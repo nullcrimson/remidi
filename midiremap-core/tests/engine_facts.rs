@@ -853,6 +853,15 @@ fn tr8_tr6s_and_rd6_play_their_charts() {
 }
 
 #[test]
+fn type_pad_808_classic_reads_its_shaker_and_cowbell_by_number() {
+    assert_eq!(decoded("hannes_type_pad", 48), Some(k("perc.shaker")));
+    assert_eq!(decoded("hannes_type_pad", 50), Some(k("perc.cowbell")));
+    assert_eq!(decoded("hannes_type_pad", 40), Some(k("snare2.hit")));
+    assert_eq!(decoded("hannes_type_pad", 35), None);
+    assert_eq!(decoded("hannes_type_pad", 52), None);
+}
+
+#[test]
 fn mt_power_reads_only_the_keys_of_its_reaper_drum_map() {
     assert_eq!(decoded("mt_power", 33), None);
     assert_eq!(decoded("mt_power", 35), Some(k("kick.main")));

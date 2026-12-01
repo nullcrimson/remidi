@@ -1,0 +1,26 @@
+id = "hannes_type_pad"
+name = "Type Pad 808 Classic (Hannes Software)"
+short_name = "Type Pad 808 Classic"
+vendor = "Hannes Software"
+notes = [
+  # Source: https://github.com/hannes-wan/type-pad-official/blob/main/examples/reaper/type-pad-808-classic.txt
+  # Hannes Software's note names for Type Pad 0.1.1's factory kit 808 Classic (program 0), as its VST3 reports
+  # them; only 36 to 51 are named. Custom kits can differ. Sub Rim is read as the side stick and Snap Snare
+  # as a second snare. The kit has a ride bell and no ride bow.
+  { note = 36, canon = "kick.main", primary = true },
+  { note = 37, canon = "snare1.sidestick", primary = true },
+  { note = 38, canon = "snare1.hit", primary = true },
+  { note = 39, canon = "perc.clap", primary = true },
+  { note = 40, canon = "snare2.hit", primary = true },
+  { note = 41, canon = "tom.floor1.hit", primary = true },
+  { note = 42, canon = "hat.closed", primary = true },
+  { note = 43, canon = "tom.rack2.hit", primary = true },
+  { note = 44, canon = "hat.pedal", primary = true },
+  { note = 45, canon = "tom.rack1.hit", primary = true },
+  { note = 46, canon = "hat.open4", primary = true },
+  { note = 47, canon = "perc.conga.high", primary = true },
+  { note = 48, canon = "perc.shaker", primary = true },
+  { note = 49, canon = "crash.1.hit", primary = true },
+  { note = 50, canon = "perc.cowbell", primary = true },
+  { note = 51, canon = "ride.1.bell", primary = true },
+]

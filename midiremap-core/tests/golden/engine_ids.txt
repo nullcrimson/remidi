@@ -85,6 +85,7 @@ ggd_poppunk_gm
 ggd_poppunk_halpern
 goran_grooves_handy
 guitar_pro
+hannes_type_pad
 hertz
 hertz2
 impact_xt
