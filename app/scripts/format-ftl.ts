@@ -15,7 +15,7 @@ class EscapeLeading extends Transformer {
   }
 }
 
-/** The Fluent file `ftl` in the layout translate-toolkit, and so Weblate, writes. */
+/** The Fluent file `ftl` in the layout translate-toolkit writes. */
 export function canonicalFtl(ftl: string): string {
   const resource = new FluentParser({ withSpans: false }).parse(ftl);
   new EscapeLeading().visit(resource);
