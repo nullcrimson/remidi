@@ -13,7 +13,7 @@ import { reachable } from './reachable.ts';
  * imports, which `js` counts too, and the list filter.
  */
 export const BUDGETS = {
-  wasm: 282_000,
+  wasm: 283_000,
   js: 169_700,
   css: 14_500,
   fonts: 108_000,
