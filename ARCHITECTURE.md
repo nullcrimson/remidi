@@ -261,8 +261,9 @@ anyhow and the WASM joins it into one message (`outer: inner`).
 
 **Fallback rules.** A chain first lists the strokes of the same drum that may stand in
 (`variants`, explicit allow-lists: a fancy stroke falls to a plain one, never the
-reverse; hi-hats keep closed with closed and open with open, foot with foot, and never
-fall onto the bell), then walks breadth-first to other drums (`neighbours`, used only
+reverse, but for a ride, whose bow, edge and choke also fall to its own bell so a ride
+with only a bell still plays them; hi-hats keep closed with closed and open with open,
+foot with foot, and never fall onto the bell), then walks breadth-first to other drums (`neighbours`, used only
 by Nearest: the other snare, the nearest toms, the nearest cymbal of the same kind,
 crash 1 for china/splash/stack and for a ride edge, the ride bell for a bell cymbal
 and for a crash bell, the main hat for an aux hat), each with its own allow-list.

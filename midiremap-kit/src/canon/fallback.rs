@@ -63,12 +63,12 @@ fn ride_bell_for(a: CymArtic) -> Canon {
 fn ride_order(a: RideArtic) -> &'static [RideArtic] {
     use RideArtic::*;
     match a {
-        Bow => &[BowTip],
-        BowTip => &[Bow],
+        Bow => &[BowTip, Bell, BellTip],
+        BowTip => &[Bow, Bell, BellTip],
         Bell => &[BellTip, Bow, BowTip],
         BellTip => &[Bell, Bow, BowTip],
-        Mute => &[Bow, BowTip],
-        Edge => &[Bow, BowTip],
+        Mute => &[Bow, BowTip, Bell, BellTip],
+        Edge => &[Bow, BowTip, Bell, BellTip],
     }
 }
 
@@ -376,19 +376,47 @@ mod tests {
     }
 
     #[test]
-    fn a_ride_tries_its_bow_tip_then_the_other_ride() {
+    fn a_ride_tries_its_bow_tip_then_its_bell_then_the_other_ride() {
         assert_eq!(
             chain("ride.1"),
-            keys(&["ride.1.bowtip", "ride.2", "ride.2.bowtip"])
+            keys(&[
+                "ride.1.bowtip",
+                "ride.1.bell",
+                "ride.1.belltip",
+                "ride.2",
+                "ride.2.bowtip",
+                "ride.2.bell",
+                "ride.2.belltip"
+            ])
         );
     }
 
     #[test]
-    fn a_ride_edge_tries_its_own_bow_then_the_other_ride_edge_then_a_crash() {
+    fn a_ride_choke_tries_its_own_bow_then_its_bell_then_the_other_ride_choke() {
+        assert_eq!(
+            chain("ride.1.mute")[..5],
+            keys(&[
+                "ride.1",
+                "ride.1.bowtip",
+                "ride.1.bell",
+                "ride.1.belltip",
+                "ride.2.mute"
+            ])
+        );
+    }
+
+    #[test]
+    fn a_ride_edge_tries_its_own_bow_then_its_bell_then_the_other_ride_edge_then_a_crash() {
         let chain = chain("ride.1.edge");
         assert_eq!(
-            chain[..3],
-            keys(&["ride.1", "ride.1.bowtip", "ride.2.edge"])
+            chain[..5],
+            keys(&[
+                "ride.1",
+                "ride.1.bowtip",
+                "ride.1.bell",
+                "ride.1.belltip",
+                "ride.2.edge"
+            ])
         );
         assert_eq!(chain[first(chain, "crash.")], k("crash.1.hit"));
     }

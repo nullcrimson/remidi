@@ -129,11 +129,16 @@ fn tom_order(a: TomArtic) -> Vec<TomArtic> {
 
 fn ride_order(a: RideArtic) -> Vec<RideArtic> {
     match a {
-        RideArtic::Bow => vec![RideArtic::BowTip],
-        RideArtic::BowTip => vec![RideArtic::Bow],
+        RideArtic::Bow => vec![RideArtic::BowTip, RideArtic::Bell, RideArtic::BellTip],
+        RideArtic::BowTip => vec![RideArtic::Bow, RideArtic::Bell, RideArtic::BellTip],
         RideArtic::Bell => vec![RideArtic::BellTip, RideArtic::Bow, RideArtic::BowTip],
         RideArtic::BellTip => vec![RideArtic::Bell, RideArtic::Bow, RideArtic::BowTip],
-        RideArtic::Mute | RideArtic::Edge => vec![RideArtic::Bow, RideArtic::BowTip],
+        RideArtic::Mute | RideArtic::Edge => vec![
+            RideArtic::Bow,
+            RideArtic::BowTip,
+            RideArtic::Bell,
+            RideArtic::BellTip,
+        ],
     }
 }
 
@@ -378,10 +383,13 @@ fn anchor(c: Canon) -> Anchor {
             }
         },
         Slot::Ride(_, a) => match a {
-            RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute => any(ride_bows()),
+            RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute => {
+                any(ride_bows().into_iter().chain(ride_bells()).collect())
+            }
             RideArtic::Bell | RideArtic::BellTip => any(bells_or_bows()),
             RideArtic::Edge => {
                 let mut anchors = ride_bows();
+                anchors.extend(ride_bells());
                 anchors.extend(all_where(|s| matches!(s, Slot::Ride(_, RideArtic::Edge))));
                 anchors.extend(crash_hits());
                 any(anchors)
