@@ -56,6 +56,10 @@ fn cym_order(a: CymArtic) -> &'static [CymArtic] {
     }
 }
 
+fn first_crash(a: CymArtic) -> Canon {
+    Canon(Slot::Cymbal(CymSlot::Crash(Idx::FIRST), a))
+}
+
 fn ride_bell_for(a: CymArtic) -> Canon {
     Canon(Slot::Ride(RideIdx::FIRST, a.on_ride_bell()))
 }
@@ -157,7 +161,6 @@ fn nearest<T: Copy + Ord, D: Ord>(
 }
 
 fn neighbours(c: Canon) -> Vec<Canon> {
-    let crash = |a| Canon(Slot::Cymbal(CymSlot::Crash(Idx::FIRST), a));
     match c.0 {
         Slot::Kick(_) | Slot::Hat(..) | Slot::Perc(_) | Slot::Hand(..) => Vec::new(),
         Slot::Snare(i, a) => SnareIdx::all()
@@ -182,27 +185,49 @@ fn neighbours(c: Canon) -> Vec<Canon> {
             let next: Vec<Canon> = match slot {
                 CymSlot::Crash(_) => a.is_bell().then(|| ride_bell_for(a)).into_iter().collect(),
                 CymSlot::China(_) => every(|s| matches!(s, CymSlot::Stack(_)))
-                    .chain(once(crash(a)))
+                    .chain(once(first_crash(a)))
                     .collect(),
                 CymSlot::Stack(_) => every(|s| matches!(s, CymSlot::China(_)))
-                    .chain(once(crash(a)))
+                    .chain(once(first_crash(a)))
                     .collect(),
-                CymSlot::Splash(_) => vec![crash(a)],
+                CymSlot::Splash(_) => vec![first_crash(a)],
                 CymSlot::Bell(_) => vec![ride_bell_for(a)],
             };
             same_kind.chain(next).collect()
         }
-        Slot::Ride(i, a) => {
-            let other = RideIdx::all()
-                .filter(|&j| j != i)
-                .map(|j| Canon(Slot::Ride(j, a)));
-            let crash_for_edge = (a == RideArtic::Edge).then(|| crash(CymArtic::Hit));
-            other.chain(crash_for_edge).collect()
-        }
+        Slot::Ride(i, a) => RideIdx::all()
+            .filter(|&j| j != i)
+            .map(|j| Canon(Slot::Ride(j, a)))
+            .collect(),
+    }
+}
+
+fn crashes_from(first: Canon) -> impl Iterator<Item = Canon> {
+    once(first)
+        .chain(walk(first))
+        .filter(|c| matches!(c.0, Slot::Cymbal(CymSlot::Crash(_), _)))
+}
+
+fn crashes_for_ride(a: RideArtic) -> Vec<Canon> {
+    match a {
+        RideArtic::Edge => crashes_from(first_crash(CymArtic::Hit)).collect(),
+        RideArtic::Bow
+        | RideArtic::BowTip
+        | RideArtic::Bell
+        | RideArtic::BellTip
+        | RideArtic::Mute => Vec::new(),
     }
 }
 
 fn fallback(c: Canon) -> Vec<Canon> {
+    let mut out = walk(c);
+    if let Slot::Ride(_, a) = c.0 {
+        out.extend(crashes_for_ride(a));
+    }
+    out
+}
+
+fn walk(c: Canon) -> Vec<Canon> {
     let mut out = variants(c);
     let mut queue: VecDeque<Canon> = once(c)
         .chain(out.iter().copied())
