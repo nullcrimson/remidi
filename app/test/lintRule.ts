@@ -32,5 +32,6 @@ export async function ruleIds(block: Linter.Config, code: string) {
 /** The rules the project lint config applies to an app component. */
 export async function componentRules(): Promise<Record<string, unknown>> {
   const config = await new ESLint({ cwd: process.cwd() }).calculateConfigForFile(COMPONENT_FILE);
+  if (config?.rules === undefined) throw new Error(`no lint config applies to ${COMPONENT_FILE}`);
   return config.rules;
 }
