@@ -263,10 +263,14 @@ anyhow and the WASM joins it into one message (`outer: inner`).
 (`variants`, explicit allow-lists: a fancy stroke falls to a plain one, never the
 reverse, but for a ride, whose bow, edge and choke also fall to its own bell so a ride
 with only a bell still plays them; hi-hats keep closed with closed and open with open,
-foot with foot, and never fall onto the bell), then walks breadth-first to other drums (`neighbours`, used only
-by Nearest: the other snare, the nearest toms, the nearest cymbal of the same kind,
-crash 1 for china/splash/stack and for a ride edge, the ride bell for a bell cymbal
-and for a crash bell, the main hat for an aux hat), each with its own allow-list.
+foot with foot, and never fall onto the bell), then walks breadth-first to other drums
+(`neighbours`, used only by Nearest: the other snare, the nearest toms, the nearest
+cymbal of the same kind, the other ride, crash 1 for china/splash/stack, the ride bell
+for a bell cymbal and for a crash bell, the main hat for an aux hat), each with its own
+allow-list. A ride's chain then ends on the crashes (`crashes_for_ride`: crash 1 played
+the same way and the crashes after it, a bell then the crash hits), so a ride reaches a
+crash only on a kit with no ride stroke left for it; that step is outside the walk, so
+no cymbal's chain reaches a crash through a ride.
 "Nearest" is one rule (`nearest`: the others by distance, the first in order on a tie)
 shared by toms, cymbals and hat openings; toms measure it by `TomPos::distance` and
 cymbals by `CymSlot::distance`, as the spreads do. A chain judges one drum alone; where a

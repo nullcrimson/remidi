@@ -27,11 +27,13 @@ enum Gap {
     Worse { landed: Canon, idle: Canon },
 }
 
-/// The backlog row a gap belongs to: a doubling up by the kind of drum left idle, a less
-/// preferred kind by the source drum whose preference it breaks.
+/// The backlog row a gap belongs to: a doubling up of a ride by its own row, of any other drum
+/// by the kind of drum left idle; a less preferred kind by the source drum whose preference it
+/// breaks.
 fn backlog(c: Canon, gap: &Gap) -> &'static str {
     match gap {
         Gap::Silent => "silent",
+        Gap::Shared { .. } if DrumKind::from(c) == DrumKind::Ride => "N91",
         Gap::Shared { idle, .. } => match DrumKind::from(*idle) {
             DrumKind::Tom => "N61",
             DrumKind::Crash

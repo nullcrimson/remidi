@@ -208,14 +208,17 @@ fn crashes_from(first: Canon) -> impl Iterator<Item = Canon> {
         .filter(|c| matches!(c.0, Slot::Cymbal(CymSlot::Crash(_), _)))
 }
 
+/// The crashes a ride stroke falls to once no ride is left: crash 1 played the same way and the
+/// crashes after it, a bell then also the crash hits, which no crash bell falls to.
 fn crashes_for_ride(a: RideArtic) -> Vec<Canon> {
+    let from = |stroke| crashes_from(first_crash(stroke));
     match a {
-        RideArtic::Edge => crashes_from(first_crash(CymArtic::Hit)).collect(),
-        RideArtic::Bow
-        | RideArtic::BowTip
-        | RideArtic::Bell
-        | RideArtic::BellTip
-        | RideArtic::Mute => Vec::new(),
+        RideArtic::Edge => from(CymArtic::Hit).collect(),
+        RideArtic::Bow => from(CymArtic::Bow).collect(),
+        RideArtic::BowTip => from(CymArtic::BowTip).collect(),
+        RideArtic::Mute => from(CymArtic::Mute).collect(),
+        RideArtic::Bell => from(CymArtic::Bell).chain(from(CymArtic::Hit)).collect(),
+        RideArtic::BellTip => from(CymArtic::BellTip).chain(from(CymArtic::Hit)).collect(),
     }
 }
 
@@ -401,9 +404,9 @@ mod tests {
     }
 
     #[test]
-    fn a_ride_tries_its_bow_tip_then_its_bell_then_the_other_ride() {
+    fn a_ride_tries_its_bow_tip_then_its_bell_then_the_other_ride_then_crash_1() {
         assert_eq!(
-            chain("ride.1"),
+            chain("ride.1")[..11],
             keys(&[
                 "ride.1.bowtip",
                 "ride.1.bell",
@@ -411,8 +414,39 @@ mod tests {
                 "ride.2",
                 "ride.2.bowtip",
                 "ride.2.bell",
-                "ride.2.belltip"
+                "ride.2.belltip",
+                "crash.1.bow",
+                "crash.1.bowtip",
+                "crash.1.hit",
+                "crash.1.edge"
             ])
+        );
+    }
+
+    #[test]
+    fn a_ride_bell_tries_the_crash_bells_before_a_crash_hit() {
+        let chain = chain("ride.1.bell");
+        let crashes = first(chain, "crash.");
+        assert_eq!(
+            chain[crashes..crashes + 2],
+            keys(&["crash.1.bell", "crash.1.belltip"])
+        );
+        let hit = chain
+            .iter()
+            .position(|&c| c == k("crash.1.hit"))
+            .expect("a ride bell ends on the crash hits");
+        assert!(chain[crashes..hit]
+            .iter()
+            .all(|c| c.to_string().ends_with(".bell") || c.to_string().ends_with(".belltip")));
+    }
+
+    #[test]
+    fn a_ride_choke_tries_the_crash_choke_before_its_hit() {
+        let chain = chain("ride.1.mute");
+        let crashes = first(chain, "crash.");
+        assert_eq!(
+            chain[crashes..crashes + 3],
+            keys(&["crash.1.mute", "crash.1.hit", "crash.1.edge"])
         );
     }
 

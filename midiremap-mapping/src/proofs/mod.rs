@@ -7,7 +7,7 @@ mod toms;
 use expect_test::expect_file;
 use midiremap_kit::{
     canon::{
-        rules::{rules, snapshot, Anchor, DrumKind},
+        rules::{rules, snapshot, stand_in_rank, Anchor, DrumKind},
         Canon,
     },
     engine::{Catalog, EngineMap},
@@ -68,22 +68,41 @@ fn every_chain_lists_the_agreed_strokes_of_its_own_drum_first() {
 }
 
 #[test]
-fn every_chain_reaches_other_drums_only_of_the_kinds_its_rules_allow_in_their_order() {
+fn every_chain_reaches_other_drums_only_of_the_kinds_its_rules_allow_one_kind_after_another() {
     for &c in Canon::all() {
         let allowed = rules(c).lands_on;
-        let mut seen: Vec<DrumKind> = Vec::new();
-        for &o in c.fallback_chain().iter().filter(|&&o| !c.same_drum(o)) {
+        let others: Vec<Canon> = c
+            .fallback_chain()
+            .iter()
+            .copied()
+            .filter(|&o| !c.same_drum(o))
+            .collect();
+        for &o in &others {
             let kind = DrumKind::from(o);
             assert!(allowed.contains(&kind), "{c} stands in with {o} ({kind})");
-            if !seen.contains(&kind) {
-                seen.push(kind);
-            }
         }
+        let mut runs: Vec<DrumKind> = others.into_iter().map(DrumKind::from).collect();
+        runs.dedup();
         let rank = |k: &DrumKind| allowed.iter().position(|a| a == k);
         assert!(
-            seen.windows(2).all(|w| rank(&w[0]) < rank(&w[1])),
-            "{c} reaches {seen:?}, rules prefer {allowed:?}"
+            runs.windows(2).all(|w| rank(&w[0]) < rank(&w[1])),
+            "{c} reaches {runs:?}, rules prefer {allowed:?} with each kind in one run"
         );
+    }
+}
+
+#[test]
+fn every_crash_on_a_rides_chain_is_a_stroke_its_rules_let_it_stand_in_on() {
+    for &c in Canon::all() {
+        if DrumKind::from(c) != DrumKind::Ride {
+            continue;
+        }
+        for &o in c.fallback_chain() {
+            assert!(
+                DrumKind::from(o) != DrumKind::Crash || stand_in_rank(c, o).is_some(),
+                "{c} falls to {o}, which its rules do not rank"
+            );
+        }
     }
 }
 

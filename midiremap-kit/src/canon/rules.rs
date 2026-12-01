@@ -282,8 +282,7 @@ fn lands_on(c: Canon) -> Vec<DrumKind> {
         Slot::Snare(..) => vec![Snare],
         Slot::Tom(..) => vec![Tom],
         Slot::Aux(..) => vec![Hat],
-        Slot::Ride(_, RideArtic::Edge) => vec![Ride, Crash],
-        Slot::Ride(..) => vec![Ride],
+        Slot::Ride(..) => vec![Ride, Crash],
         Slot::Cymbal(s, a) => {
             let own = cymbal_kind(s);
             let (mut kinds, bell_cymbal) = match s {
@@ -307,6 +306,10 @@ fn all_where(keep: impl Fn(Slot) -> bool) -> Vec<Canon> {
 
 fn crash_hits() -> Vec<Canon> {
     all_where(|s| matches!(s, Slot::Cymbal(CymSlot::Crash(_), CymArtic::Hit)))
+}
+
+fn crash_bells() -> Vec<Canon> {
+    all_where(|s| matches!(s, Slot::Cymbal(CymSlot::Crash(_), a) if a.is_bell()))
 }
 
 fn ride_bells() -> Vec<Canon> {
@@ -383,10 +386,16 @@ fn anchor(c: Canon) -> Anchor {
             }
         },
         Slot::Ride(_, a) => match a {
-            RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute => {
-                any(ride_bows().into_iter().chain(ride_bells()).collect())
-            }
-            RideArtic::Bell | RideArtic::BellTip => any(bells_or_bows()),
+            RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute => any(ride_bows()
+                .into_iter()
+                .chain(ride_bells())
+                .chain(crash_hits())
+                .collect()),
+            RideArtic::Bell | RideArtic::BellTip => any(bells_or_bows()
+                .into_iter()
+                .chain(crash_bells())
+                .chain(crash_hits())
+                .collect()),
             RideArtic::Edge => {
                 let mut anchors = ride_bows();
                 anchors.extend(ride_bells());
@@ -404,7 +413,8 @@ fn anchor(c: Canon) -> Anchor {
 }
 
 /// What a stroke does, whichever drum plays it: two drums with the same stroke can stand in
-/// for each other where their kinds allow it.
+/// for each other where their kinds allow it. A ride stroke also stands in on the crash
+/// strokes [`crash_strokes_for_ride`] names.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub(super) enum Stroke {
     Kick,
@@ -450,19 +460,45 @@ fn stroke(c: Canon) -> Stroke {
         Slot::Cymbal(s, a) => cymbal_stroke(s, a),
         Slot::Ride(_, RideArtic::Bell) => Stroke::Bell,
         Slot::Ride(_, RideArtic::BellTip) => Stroke::BellTip,
-        Slot::Ride(_, RideArtic::Edge) => Stroke::Cymbal(CymArtic::Hit),
-        Slot::Ride(_, a @ (RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute)) => {
-            Stroke::Ride(a)
-        }
+        Slot::Ride(
+            _,
+            a @ (RideArtic::Bow | RideArtic::BowTip | RideArtic::Mute | RideArtic::Edge),
+        ) => Stroke::Ride(a),
         Slot::Perc(p) => Stroke::Perc(p),
         Slot::Hand(d) => Stroke::Hand(d),
     }
 }
 
-/// Whether `d` plays the same stroke as `c` on a drum `c`'s rules let it stand in on, and
-/// how preferred that kind is (0 is the most preferred).
+/// The strokes of a crash a ride stroke stands in on: the same stroke with the strokes that
+/// stand in for it on a cymbal, an edge as a hit, and a bell then also a hit.
+fn crash_strokes_for_ride(a: RideArtic) -> Vec<CymArtic> {
+    let with_own = |stroke: CymArtic| std::iter::once(stroke).chain(cymbal_order(stroke));
+    match a {
+        RideArtic::Bow => with_own(CymArtic::Bow).collect(),
+        RideArtic::BowTip => with_own(CymArtic::BowTip).collect(),
+        RideArtic::Mute => with_own(CymArtic::Mute).collect(),
+        RideArtic::Edge => with_own(CymArtic::Hit).collect(),
+        RideArtic::Bell => with_own(CymArtic::Bell)
+            .chain(with_own(CymArtic::Hit))
+            .collect(),
+        RideArtic::BellTip => with_own(CymArtic::BellTip)
+            .chain(with_own(CymArtic::Hit))
+            .collect(),
+    }
+}
+
+fn stands_in_on_a_crash(c: Canon, d: Canon) -> bool {
+    if let (Slot::Ride(_, ride), Slot::Cymbal(CymSlot::Crash(_), crash)) = (c.0, d.0) {
+        crash_strokes_for_ride(ride).contains(&crash)
+    } else {
+        false
+    }
+}
+
+/// Whether `d` plays the same stroke as `c`, or a crash stroke a ride stroke stands in on, on a
+/// drum `c`'s rules let it stand in on, and how preferred that kind is (0 is the most preferred).
 pub fn stand_in_rank(c: Canon, d: Canon) -> Option<usize> {
-    kind_rank(c, d).filter(|_| stroke(c) == stroke(d))
+    kind_rank(c, d).filter(|_| stroke(c) == stroke(d) || stands_in_on_a_crash(c, d))
 }
 
 /// How preferred the kind of `landed` is as a stand-in for `c` by `c`'s rules (0 is the most
