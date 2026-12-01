@@ -21,7 +21,6 @@ const editor = typed<Editor>({
   canonOptions: [{ canon: 'kick.main', label: 'Kick', family: 'Kick' as const }],
   vocabulary: vocabularyOf(typed<CanonEntry[]>([{ canon: 'kick.main', label: 'Kick', family: 'Kick' }])),
   families: family_order(),
-  remappedCount: 0,
   changed: new Set<Canon>(),
   changedSrc: new Set<Canon>(),
   resetRow: vi.fn(),

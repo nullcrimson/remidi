@@ -176,12 +176,24 @@ saved-heading = ПРЕСЕТЫ
 edit-back = ← Назад
 edit-heading = Редактор нот
 edit-advanced = Дополнительно — маппинг исходных нот
-summary-remapped =
-    { $total ->
-        [one] { $remapped } из { $total } инструмента { $source } есть в { $target }
-        [few] { $remapped } из { $total } инструментов { $source } есть в { $target }
-        [many] { $remapped } из { $total } инструментов { $source } есть в { $target }
-       *[other] { $remapped } из { $total } инструмента { $source } есть в { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [1] Единственный инструмент { $source } есть в { $target }
+                [one] Все { $matched } инструмент { $source } есть в { $target }
+                [few] Все { $matched } инструмента { $source } есть в { $target }
+               *[other] Все { $matched } инструментов { $source } есть в { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } из { $total } инструмента { $source } есть в { $target }
+               *[other] { $matched } из { $total } инструментов { $source } есть в { $target }
+            }
+    }; { $moved ->
+        [0] ни один не меняет ноту
+        [one] { $moved } переходит на новую ноту
+       *[other] { $moved } переходят на новые ноты
     }
 summary-edit-tip-title = Настройте любой инструмент
 summary-edit-tip = Любому инструменту можно назначить другую ноту — выберите её в списке или на клавишах пианино. Изменения применятся при конвертации, и их можно сохранить как пресет.

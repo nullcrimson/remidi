@@ -8,7 +8,14 @@ type Messages = ReturnType<typeof messages>;
 const english = messages('en');
 
 /** The plan summary's count of the source's drums the target has, for any pair and counts. */
-export const REMAPPED = englishPattern('summary-remapped', { remapped: 'number', total: 'number', source: 'text', target: 'text' });
+export const MATCHED = englishPattern('summary-matched', {
+  coverage: { values: ['all', 'some'] },
+  matched: 'number',
+  total: 'number',
+  moved: { values: [0, 1], rest: 'number' },
+  source: 'text',
+  target: 'text',
+});
 
 const sideName = (side: 'FROM' | 'TO', m: Messages) => m(side === 'FROM' ? 'engine-from' : 'engine-to');
 

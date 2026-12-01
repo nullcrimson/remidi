@@ -11,13 +11,21 @@ const LINES: Message[] = [
   { id: 'edit-line', args: { drum: 'Snare', now: 'D1 → E2', byDefault: 'D1 → D2' } },
 ];
 
+const BREAKDOWN: PlanBreakdown = {
+  moved: 15,
+  same: 2,
+  variant: [{ drum: 'Kick (Alt)', now: 'Kick' }],
+  swapped: [{ drum: 'China', now: 'Crash 1' }],
+  dropped: ['Tom 4'],
+  unplayed: 2,
+};
+
 function renderRow(edited?: Partial<EditedState>) {
   const onReview = vi.fn();
   render(
     <SummaryRow
-      remapped={45}
-      total={47}
       onEdit={() => {}}
+      breakdown={BREAKDOWN}
       onRack={() => {}}
       names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }}
       edited={edited && { count: 2, lines: LINES, preset: { kind: 'none' }, onReview, ...edited }}
@@ -75,21 +83,10 @@ describe('SummaryRow edited chip', () => {
 });
 
 describe('SummaryRow breakdown', () => {
-  const BREAKDOWN: PlanBreakdown = {
-    moved: 15,
-    same: 2,
-    variant: [{ drum: 'Kick (Alt)', now: 'Kick' }],
-    swapped: [{ drum: 'China', now: 'Crash 1' }],
-    dropped: ['Tom 4'],
-    unplayed: 2,
-  };
-
   function renderBreakdown(breakdown: PlanBreakdown) {
     const onEdit = vi.fn();
     render(
       <SummaryRow
-        remapped={18}
-        total={22}
         onEdit={onEdit}
         onRack={() => {}}
         breakdown={breakdown}
@@ -100,9 +97,14 @@ describe('SummaryRow breakdown', () => {
   }
 
   async function open() {
-    await userEvent.hover(screen.getByRole('button', { name: '18 of 22 GetGood Drums drums have a match in EZdrummer 3' }));
+    await userEvent.hover(screen.getByRole('button', { name: /GetGood Drums drums have a match in EZdrummer 3/ }));
     return screen.findByRole('dialog');
   }
+
+  it('heads the groups with the drums that have a match and the ones that move', () => {
+    renderBreakdown(BREAKDOWN);
+    expect(screen.getByRole('button', { name: '17 of 22 GetGood Drums drums have a match in EZdrummer 3; 15 move to new notes' })).toBeInTheDocument();
+  });
 
   it('shows what happens to every drum, naming the few that changed drum', async () => {
     renderBreakdown(BREAKDOWN);

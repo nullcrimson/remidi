@@ -158,10 +158,22 @@ saved-heading = SAVED
 edit-back = ← Back
 edit-heading = Edit notes
 edit-advanced = Advanced — reassign source notes
-summary-remapped =
-    { $total ->
-        [one] { $remapped } of { $total } { $source } drum has a match in { $target }
-       *[other] { $remapped } of { $total } { $source } drums have a match in { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [one] The { $source } drum has a match in { $target }
+               *[other] All { $matched } { $source } drums have a match in { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } of { $total } { $source } drum has a match in { $target }
+               *[other] { $matched } of { $total } { $source } drums have a match in { $target }
+            }
+    }; { $moved ->
+        [0] none move to a new note
+        [one] { $moved } moves to a new note
+       *[other] { $moved } move to new notes
     }
 summary-edit-tip-title = Fine-tune each drum
 summary-edit-tip = Reassign any drum to a different target note — pick from the drum list or the piano. Your changes apply to the conversion and can be saved as a preset.

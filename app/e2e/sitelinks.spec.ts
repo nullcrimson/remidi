@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { chosenEngine, press, REMAPPED } from './steps';
+import { chosenEngine, MATCHED, press } from './steps';
 
 test('an engine page converts to that engine', async ({ page }) => {
   await page.goto('/engines/ezdrummer/');
@@ -24,7 +24,7 @@ test('a conversion table opens the converter with both of its engines', async ({
   await expect(page).toHaveURL('/#from=ggd_invasion&to=ezdrummer');
   await expect(chosenEngine(page, 'FROM')).toHaveText('GetGood Drums Invasion');
   await expect(chosenEngine(page, 'TO')).toHaveText('EZdrummer 3');
-  await expect(page.getByRole('button', { name: REMAPPED })).toBeVisible();
+  await expect(page.getByRole('button', { name: MATCHED })).toBeVisible();
 });
 
 test('the converter links a popular conversion table behind a fold', async ({ page }) => {

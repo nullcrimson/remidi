@@ -10,7 +10,7 @@ import { byNote, octaveIndexOf } from '../core/notes';
 import type { KnownEdits } from '../core/overrides';
 import type { SelectionEvent } from '../core/selection';
 import { useEngineData } from './useEngineData';
-import { isPlayed, leadNote, playedNote } from '../core/outcome';
+import { leadNote, playedNote } from '../core/outcome';
 
 export type { Notice, Pick } from './editorState';
 
@@ -102,12 +102,6 @@ export function useEditor(
     [rows],
   );
 
-  const remappedCount = useMemo(
-    () =>
-      rows.filter((r) => r.outcome.status !== 'dropped' && isPlayed(r) && leadNote(r) !== r.outcome.note)
-        .length,
-    [rows],
-  );
   const defaultCanon = useMemo(
     () => new Map(sourceNotes.map((n) => [n.note, n.canon])),
     [sourceNotes],
@@ -154,7 +148,6 @@ export function useEditor(
     overlay,
     rows,
     planError,
-    remappedCount,
     targetDrums,
     sourceNotes,
     canonOptions,

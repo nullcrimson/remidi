@@ -2,7 +2,8 @@ import type { EngineNames } from '../core/enginePair';
 import { useT } from '../locale/localeContext';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { EditFilter } from '../editor/editFilter';
-import type { PlanBreakdown } from './planBreakdown';
+import { matchedOf, totalOf, type PlanBreakdown } from './planBreakdown';
+import { wholeOf } from './sourceWords';
 import { EditedChip, type EditedState } from '../editor/EditedChip';
 import { InfoPopover } from './InfoPopover';
 import { textAction } from '../ui/styles';
@@ -11,8 +12,6 @@ import { Tooltip, TooltipBody } from '../ui/Tooltip';
 import { Rich } from '../ui/Rich';
 
 export function SummaryRow({
-  remapped,
-  total,
   onEdit,
   onRack,
   editRef,
@@ -21,27 +20,28 @@ export function SummaryRow({
   names,
   muted = false,
 }: {
-  remapped: number;
-  total: number;
   onEdit: (show?: EditFilter) => void;
   onRack: () => void;
   editRef?: FocusRef;
   edited?: EditedState;
-  breakdown?: PlanBreakdown;
+  breakdown: PlanBreakdown;
   names: EngineNames;
   muted?: boolean;
 }) {
   const t = useT();
+  const matched = matchedOf(breakdown);
+  const total = totalOf(breakdown);
+  const { moved } = breakdown;
   const summary = (
     <Rich
-      id="summary-remapped"
-      args={{ total, source: names.source, target: names.target }}
-      slots={{ remapped: (
+      id="summary-matched"
+      args={{ coverage: wholeOf(matched, total), total, moved, source: names.source, target: names.target }}
+      slots={{ matched: (
         <span className={`
           font-semibold
           ${muted ? 'text-t4' : 'text-accent'}
         `}
-        >{remapped}
+        >{matched}
         </span>
       ) }}
     />
@@ -54,13 +54,9 @@ export function SummaryRow({
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-ui text-t4">
-          {breakdown
-            ? (
-                <InfoPopover label={summary}>
-                  <BreakdownDetail total={total} breakdown={breakdown} names={names} onEdit={onEdit} />
-                </InfoPopover>
-              )
-            : summary}
+          <InfoPopover label={summary}>
+            <BreakdownDetail breakdown={breakdown} names={names} onEdit={onEdit} />
+          </InfoPopover>
         </span>
         {edited && <EditedChip {...edited} />}
       </div>
@@ -111,17 +107,17 @@ export function SummaryRow({
 }
 
 function BreakdownDetail({
-  total,
-  breakdown: { moved, same, variant, swapped, dropped, unplayed },
+  breakdown,
   names,
   onEdit,
 }: {
-  total: number;
   breakdown: PlanBreakdown;
   names: EngineNames;
   onEdit: (show: EditFilter) => void;
 }) {
   const t = useT();
+  const { moved, same, variant, swapped, dropped, unplayed } = breakdown;
+  const total = totalOf(breakdown);
   const groups = [
     { count: moved, label: t({ id: 'summary-detail-moved' }), reason: '', names: [] },
     { count: same, label: t({ id: 'summary-detail-same' }), reason: t({ id: 'summary-reason-same' }), names: [] },

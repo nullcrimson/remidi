@@ -35,7 +35,7 @@ describe('useRemapper edit path', () => {
     });
   });
 
-  it('re-plans with the picked target note and counts it as remapped', async () => {
+  it('re-plans with the picked target note', async () => {
     const { result } = renderHook(() => useRemapper(RUNTIME));
     await waitFor(() => expect(result.current.catalog.status).toBe('ready'));
     act(() => result.current.chooseSrc(engineId('ggd_invasion')));
@@ -45,7 +45,6 @@ describe('useRemapper edit path', () => {
     act(() => result.current.editor.chooseNote(shownTgtPick(result.current.editor), note(50)));
     expect(result.current.editor.overlay).toBeNull();
     expect(result.current.editor.edits[canon('KickMain')]).toBe(50);
-    expect(result.current.editor.remappedCount).toBe(1);
     expect(stub.plan).toHaveBeenCalledWith(
       'ggd_invasion',
       'ezdrummer',
@@ -125,11 +124,6 @@ describe('useRemapper edit path', () => {
     return result;
   }
 
-  it('leaves a silent row out of the counts', async () => {
-    const result = await withSilentRows();
-    expect(result.current.editor.remappedCount).toBe(0);
-  });
-
   it('opens a source picker on a silent row', async () => {
     const result = await withSilentRows();
     act(() => result.current.editor.openSrcPick(canon('KickMain')));
@@ -140,17 +134,5 @@ describe('useRemapper edit path', () => {
     const result = await withSilentRows();
     act(() => result.current.editor.openSrcPick(canon('China')));
     expect(result.current.editor.overlay).toMatchObject({ canon: 'China' });
-  });
-
-  it('counts a row as remapped only when its shown source note moves', async () => {
-    vi.mocked(stub.plan).mockReturnValue(typed<VoicePlan[]>([
-      { canon: 'KickMain', label: 'Kick', family: 'Kick', srcNotes: [36, 35], defaultTgtNote: 36, outcome: { status: 'direct', note: 36 } },
-      { canon: 'Snare', label: 'Snare', family: 'Snare', srcNotes: [26], defaultTgtNote: 38, outcome: { status: 'direct', note: 38 } },
-    ]));
-    const { result } = renderHook(() => useRemapper(RUNTIME));
-    await waitFor(() => expect(result.current.catalog.status).toBe('ready'));
-    act(() => result.current.chooseSrc(engineId('ggd_invasion')));
-    act(() => result.current.chooseTgt(engineId('ezdrummer')));
-    expect(result.current.editor.remappedCount).toBe(1);
   });
 });

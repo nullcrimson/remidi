@@ -145,9 +145,13 @@ saved-heading = 저장됨
 edit-back = ← 뒤로
 edit-heading = 노트 편집
 edit-advanced = 고급 — 원본 노트 다시 지정
-summary-remapped =
-    { $total ->
-       *[other] { $source } 악기 { $total }개 중 { $remapped }개에 { $target } 악기가 있음
+summary-matched =
+    { $coverage ->
+        [all] { $source } 악기 { $matched }개 모두 { $target } 악기가 있음
+       *[some] { $source } 악기 { $total }개 중 { $matched }개에 { $target } 악기가 있음
+    }, { $moved ->
+        [0] 노트가 바뀌는 악기 없음
+       *[other] 그중 { $moved }개는 새 노트로 이동
     }
 summary-edit-tip-title = 악기별 세부 조정
 summary-edit-tip = 어떤 악기든 다른 대상 노트로 바꿀 수 있습니다. 악기 목록이나 피아노에서 고르세요. 바꾼 내용은 변환에 적용되고, 프리셋으로 저장할 수도 있습니다.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Drum, VoicePlan } from '../../src/core/midiremap';
-import { planBreakdown } from '../../src/convert/planBreakdown';
+import { matchedOf, planBreakdown, totalOf } from '../../src/convert/planBreakdown';
 import { typed, type Loose } from '../typed';
 
 function row(label: string, extra: Partial<Loose<VoicePlan>>): VoicePlan {
@@ -40,10 +40,27 @@ describe('planBreakdown', () => {
       dropped: ['Tom 4'],
       unplayed: 1,
     });
-    expect(b.moved + b.same + b.variant.length + b.swapped.length + b.dropped.length + b.unplayed).toBe(rows.length);
+    expect(totalOf(b)).toBe(rows.length);
+  });
+
+  it('counts the moved and same drums as matched', () => {
+    const rows = [
+      row('Kick', { srcNotes: [35], outcome: { status: 'direct', note: 36 } }),
+      row('Hat', { srcNotes: [42], outcome: { status: 'direct', note: 42 } }),
+      row('China', { srcNotes: [52], outcome: { status: 'fallback', standIn: 'crash.1.hit', note: 49, otherDrum: true } }),
+    ];
+    expect(matchedOf(planBreakdown(rows, DRUMS, 'c1'))).toBe(2);
   });
 
   it('is all zeros before a pair is picked', () => {
     expect(planBreakdown([], [], 'c1')).toEqual({ moved: 0, same: 0, variant: [], swapped: [], dropped: [], unplayed: 0 });
+  });
+
+  it('counts a drum as moved only when the note it is shown under changes', () => {
+    const rows = [
+      row('Kick', { srcNotes: [36, 35], outcome: { status: 'direct', note: 36 } }),
+      row('Snare', { srcNotes: [26], outcome: { status: 'direct', note: 38 } }),
+    ];
+    expect(planBreakdown(rows, DRUMS, 'c1')).toMatchObject({ moved: 1, same: 1 });
   });
 });

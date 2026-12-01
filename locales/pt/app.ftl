@@ -166,11 +166,23 @@ saved-heading = SALVOS
 edit-back = ← Voltar
 edit-heading = Editar notas
 edit-advanced = Avançado — reatribuir notas de origem
-summary-remapped =
-    { $total ->
-        [0] { $remapped } de { $total } peças de { $source } têm uma peça em { $target }
-        [one] { $remapped } de { $total } peça de { $source } tem uma peça em { $target }
-       *[other] { $remapped } de { $total } peças de { $source } têm uma peça em { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [1] A peça de { $source } tem uma peça em { $target }
+               *[other] Todas as { $matched } peças de { $source } têm uma peça em { $target }
+            }
+       *[some]
+            { $total ->
+                [0] { $matched } de { $total } peças de { $source } têm uma peça em { $target }
+                [one] { $matched } de { $total } peça de { $source } tem uma peça em { $target }
+               *[other] { $matched } de { $total } peças de { $source } têm uma peça em { $target }
+            }
+    }; { $moved ->
+        [0] nenhuma muda de nota
+        [one] { $moved } passa para uma nota nova
+       *[other] { $moved } passam para notas novas
     }
 summary-edit-tip-title = Ajuste cada peça
 summary-edit-tip = Atribua qualquer peça a outra nota de destino — escolha na lista de peças ou no piano. Suas alterações valem para a conversão e podem ser salvas como preset.

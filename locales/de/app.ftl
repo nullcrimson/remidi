@@ -158,10 +158,22 @@ saved-heading = PRESETS
 edit-back = ← Zurück
 edit-heading = Noten bearbeiten
 edit-advanced = Erweitert – Quellnoten neu zuweisen
-summary-remapped =
-    { $total ->
-        [one] { $remapped } von { $total } Instrument aus { $source } hat ein Instrument in { $target }
-       *[other] { $remapped } von { $total } Instrumenten aus { $source } haben ein Instrument in { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [one] Das Instrument aus { $source } hat ein Instrument in { $target }
+               *[other] Alle { $matched } Instrumente aus { $source } haben ein Instrument in { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } von { $total } Instrument aus { $source } hat ein Instrument in { $target }
+               *[other] { $matched } von { $total } Instrumenten aus { $source } haben ein Instrument in { $target }
+            }
+    }; { $moved ->
+        [0] keines wechselt die Note
+        [one] { $moved } wechselt die Note
+       *[other] { $moved } wechseln die Note
     }
 summary-edit-tip-title = Instrumente einzeln anpassen
 summary-edit-tip = Sie können jedem Instrument eine andere Zielnote geben – in der Instrumentenliste oder auf der Klaviatur. Die Änderungen gelten für die Konvertierung und lassen sich als Preset speichern.

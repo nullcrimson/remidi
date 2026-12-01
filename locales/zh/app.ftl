@@ -146,9 +146,13 @@ saved-heading = 已保存
 edit-back = ← 返回
 edit-heading = 编辑音符
 edit-advanced = 高级：重新分配来源音符
-summary-remapped =
-    { $total ->
-       *[other] { $source } 的 { $total } 个鼓件中有 { $remapped } 个在 { $target } 中有对应鼓件
+summary-matched =
+    { $coverage ->
+        [all] { $source } 的 { $matched } 个鼓件均在 { $target } 中有对应鼓件
+       *[some] { $source } 的 { $total } 个鼓件中有 { $matched } 个在 { $target } 中有对应鼓件
+    }，{ $moved ->
+        [0] 没有鼓件更换音符
+       *[other] 其中 { $moved } 个更换了音符
     }
 summary-edit-tip-title = 逐个微调鼓件
 summary-edit-tip = 每个鼓件都可以改用其他目标音符，在鼓件列表或琴键上选择即可。修改会用于本次转换，也可以保存为预设。

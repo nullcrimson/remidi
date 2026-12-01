@@ -170,10 +170,22 @@ saved-heading = SALVATE
 edit-back = ← Indietro
 edit-heading = Modifica note
 edit-advanced = Avanzate — riassegna le note di origine
-summary-remapped =
-    { $total ->
-        [one] { $remapped } su { $total } strumento di { $source } ha uno strumento in { $target }
-       *[other] { $remapped } su { $total } strumenti di { $source } hanno uno strumento in { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [one] Lo strumento di { $source } ha uno strumento in { $target }
+               *[other] Tutti i { $matched } strumenti di { $source } hanno uno strumento in { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } su { $total } strumento di { $source } ha uno strumento in { $target }
+               *[other] { $matched } su { $total } strumenti di { $source } hanno uno strumento in { $target }
+            }
+    }; { $moved ->
+        [0] nessuno cambia nota
+        [one] { $moved } passa a una nota nuova
+       *[other] { $moved } passano a note nuove
     }
 summary-edit-tip-title = Regola ogni strumento
 summary-edit-tip = Puoi dare a qualsiasi strumento un'altra nota di destinazione, scegliendola dall'elenco o dalla tastiera. Le modifiche valgono per la conversione e puoi salvarle come preset.

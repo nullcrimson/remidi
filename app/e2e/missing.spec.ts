@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { addFiles, expect, hitKeys, kickAndChina, openPair, test } from './fixtures';
-import { convert, download as downloadFile, openSettings, press, REMAPPED, seen } from './steps';
+import { convert, download as downloadFile, MATCHED, openSettings, press, seen } from './steps';
 
 const moved = /^\d+ drums? played on another drum$/;
 
@@ -52,27 +52,27 @@ test('the report drops missing drums and converts again', async ({ page }) => {
   expect(await download(page)).toEqual([36]);
 });
 
-const remapped = (page: Page) => page.getByRole('button', { name: REMAPPED });
+const matched = (page: Page) => page.getByRole('button', { name: MATCHED });
 const movedHint = (page: Page) => page.getByRole('button', { name: moved });
 
-test('the remapped count explains each drum', async ({ page }) => {
+test('the match count explains each drum', async ({ page }) => {
   await openPair(page);
   const detail = page.getByRole('dialog');
-  await remapped(page).click();
+  await matched(page).click();
   await expect(detail.getByText(/^\d+ drums in this mapping$/)).toBeVisible();
   await detail.locator('summary').filter({ hasText: 'played on another drum' }).click();
   await expect(detail.getByText(/China/).first()).toBeVisible();
 });
 
-test('Escape closes the remapped count detail', async ({ page }) => {
+test('Escape closes the match count detail', async ({ page }) => {
   await openPair(page);
   const detail = page.getByRole('dialog');
-  await remapped(page).click();
+  await matched(page).click();
   await detail.waitFor();
 
   await page.keyboard.press('Escape');
   await expect(detail).toBeHidden();
-  await expect(remapped(page)).toBeFocused();
+  await expect(matched(page)).toBeFocused();
 });
 
 /** Opens the settings and presses the Missing drums label: its tip. */
@@ -97,14 +97,14 @@ test('a setting\'s tip closes on Escape', async ({ page }) => {
   await expect(tip).toHaveCount(0);
 });
 
-test('the remapped count opens the editor on the issues', async ({ page }) => {
+test('the match count opens the editor on the issues', async ({ page }) => {
   await openPair(page);
   const detail = page.getByRole('dialog');
-  await remapped(page).click();
+  await matched(page).click();
   await detail.waitFor();
   await page.keyboard.press('Escape');
   await expect(detail).toBeHidden();
-  await remapped(page).click();
+  await matched(page).click();
   await detail.getByRole('button', { name: 'Change in note editor →' }).click();
   await expect(page.getByRole('heading', { name: 'Edit notes' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /^Issues [1-9]/ })).toBeChecked();

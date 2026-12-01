@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { addFiles, expect, kick, openPair, test } from './fixtures';
-import { chosenEngine, engineCard, enginePicker, engineSide, pickEngine, REMAPPED, seen } from './steps';
+import { chosenEngine, engineCard, enginePicker, engineSide, MATCHED, pickEngine, seen } from './steps';
 
 test('Swap is disabled before any engine is chosen', async ({ page }) => {
   await page.goto('/');
@@ -37,7 +37,7 @@ test('picks a TO engine and disables it in the FROM picker', async ({ page }) =>
   await pickEngine(page, 'FROM', 'invasion', 'GetGood Drums Invasion');
   await pickEngine(page, 'TO', 'ezdrummer', 'EZdrummer 3');
   await expect(chosenEngine(page, 'TO')).toHaveText('EZdrummer 3');
-  await expect(page.getByRole('button', { name: REMAPPED })).toBeVisible();
+  await expect(page.getByRole('button', { name: MATCHED })).toBeVisible();
 
   await engineCard(page, 'FROM').click();
   const taken = enginePicker(page, 'FROM').getByRole('option', { name: 'EZdrummer 3', exact: true });

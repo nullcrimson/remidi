@@ -145,9 +145,13 @@ saved-heading = 保存済み
 edit-back = ← 戻る
 edit-heading = ノートを編集
 edit-advanced = 詳細 — 変換元ノートを割り当て直す
-summary-remapped =
-    { $total ->
-       *[other] { $total }個中{ $remapped }個の{ $source }のパーツに{ $target }のパーツがあります
+summary-matched =
+    { $coverage ->
+        [all] { $source }のパーツ{ $matched }個すべてに{ $target }のパーツがあります
+       *[some] { $total }個中{ $matched }個の{ $source }のパーツに{ $target }のパーツがあります
+    }。{ $moved ->
+        [0] ノートが変わるパーツはありません
+       *[other] うち{ $moved }個は新しいノートへ移ります
     }
 summary-edit-tip-title = パーツごとに微調整
 summary-edit-tip = どのパーツも、別の変換先ノートに割り当て直せます。パーツ一覧か鍵盤から選んでください。変更は変換に反映され、プリセットとして保存することもできます。

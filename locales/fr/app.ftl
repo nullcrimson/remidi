@@ -170,10 +170,22 @@ saved-heading = PRESETS
 edit-back = ← Retour
 edit-heading = Modifier les notes
 edit-advanced = Avancé — réattribuer les notes sources
-summary-remapped =
-    { $total ->
-        [one] { $remapped } élément { $source } sur { $total } a un équivalent dans { $target }
-       *[other] { $remapped } éléments { $source } sur { $total } ont un équivalent dans { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [one] L’élément { $source } a un équivalent dans { $target }
+               *[other] Les { $matched } éléments { $source } ont tous un équivalent dans { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } élément { $source } sur { $total } a un équivalent dans { $target }
+               *[other] { $matched } éléments { $source } sur { $total } ont un équivalent dans { $target }
+            }
+    } ; { $moved ->
+        [0] aucun ne change de note
+        [one] { $moved } passe sur une nouvelle note
+       *[other] { $moved } passent sur de nouvelles notes
     }
 summary-edit-tip-title = Réglez chaque élément
 summary-edit-tip = Vous pouvez donner une autre note cible à n’importe quel élément, depuis la liste ou le clavier. Vos modifications sont prises en compte à la conversion et peuvent être enregistrées comme preset.

@@ -167,10 +167,23 @@ saved-heading = ZAPISANE
 edit-back = ← Wstecz
 edit-heading = Edycja nut
 edit-advanced = Zaawansowane — przypisz nuty źródłowe
-summary-remapped =
-    { $total ->
-        [one] { $remapped } z { $total } instrumentu { $source } ma instrument w { $target }
-       *[other] { $remapped } z { $total } instrumentów { $source } ma instrument w { $target }
+summary-matched =
+    { $coverage ->
+        [all]
+            { $total ->
+                [1] Jedyny instrument { $source } ma odpowiednik w { $target }
+               *[other] Każdy z { $matched } instrumentów { $source } ma odpowiednik w { $target }
+            }
+       *[some]
+            { $total ->
+                [one] { $matched } z { $total } instrumentu { $source } ma odpowiednik w { $target }
+               *[other] { $matched } z { $total } instrumentów { $source } ma odpowiednik w { $target }
+            }
+    }; { $moved ->
+        [0] żaden nie zmienia nuty
+        [one] { $moved } przechodzi na nową nutę
+        [few] { $moved } przechodzą na nowe nuty
+       *[other] { $moved } przechodzi na nowe nuty
     }
 summary-edit-tip-title = Dopracuj każdy instrument
 summary-edit-tip = Przypisz dowolny instrument do innej nuty docelowej — wybierz go z listy instrumentów albo z pianina. Zmiany obowiązują w konwersji i można je zapisać jako preset.

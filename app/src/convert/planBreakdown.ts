@@ -19,7 +19,14 @@ export interface PlanBreakdown {
   unplayed: number;
 }
 
-/** Sorts the plan's drums into the groups behind the "N of M drums remapped" summary. */
+/** The drums played on their own drum in the target, on a new note or the same one. */
+export const matchedOf = (b: PlanBreakdown): number => b.moved + b.same;
+
+/** Every drum of the plan, each in one group. */
+export const totalOf = (b: PlanBreakdown): number =>
+  matchedOf(b) + b.variant.length + b.swapped.length + b.dropped.length + b.unplayed;
+
+/** Sorts the plan's drums into the groups behind the "N of M drums have a match" summary. */
 export function planBreakdown(rows: VoicePlan[], targetDrums: Drum[], oct: OctaveBase): PlanBreakdown {
   const played = rows.filter(isPlayed);
   const kept = played.filter((r) => r.outcome.status !== 'dropped' && !movesToOtherDrum(r.outcome));

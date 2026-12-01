@@ -148,7 +148,8 @@ on a phone and click elsewhere.
   answering leaves conversion to the main thread, a batch is stopped through its
   `AbortSignal`), `useConverter.ts` (its `Conv` `done` arm carries the pair it converted with), `useFileIntake.ts`, `useDropGuard.ts`, `session.ts` (the setup a reload brings back: engines, settings, unsaved
   edits; `EMPTY_SESSION` states the starting settings), `preselect.ts` (the engines a link names), `planBreakdown.ts`
-  (the groups behind the "N of M drums remapped" pop-up), `rack.ts` (`saveRack`: one Ableton
+  (the groups behind the "N of M drums have a match; K move to new notes" pop-up, and the
+  `matchedOf`/`totalOf` counts it shows), `rack.ts` (`saveRack`: one Ableton
   rack from the open mapping or a saved preset, saved and told in a notice; `rackDownloads`: the
   summary row's and the preset menu's), `stepState.ts` (which step is done,
   current or waiting), and Step (a numbered step), FileChips/CardDropzone,
@@ -201,7 +202,8 @@ on a phone and click elsewhere.
   drum file: drop `.mid` files, or try a sample groove built for the FROM layout. 2. From one
   drum layout to another: a FROM and a TO card (⇄ swaps), each opening a searchable picker
   (a bottom sheet on phones) with its favourites under the card to pick in one
-  press; the saved mapping chips and the summary row follow: "N of M drums remapped",
+  press; the saved mapping chips and the summary row follow: "N of M drums have a match; K move
+  to new notes",
   "Edit individual notes →" and "↓ Ableton rack", a MIDI Effect Rack for Live 11 and 12 that
   plays the FROM engine's MIDI on the TO engine with the note edits and the Missing drums and
   Unknown notes settings, its load step told in a notice under the row. 3. Convert: the settings folded under one line that
@@ -211,7 +213,7 @@ on a phone and click elsewhere.
   say which), all remembered in the browser, then Convert, which names its file count and
   target; the result card puts the download first. A single file downloads
   straight away; a batch offers a zip. A reload brings back the engines, settings and
-  unsaved note edits. Hovering (or tapping) the dotted "N of M drums remapped" and
+  unsaved note edits. Hovering (or tapping) the dotted match count and the
   missing-drums counts lists what happens to each drum, with a link into the editor; a
   disabled Convert says why beside the mouse. Presets live in the browser; they can be
   exported (⋯ → Export) as `<name>-drumverter.json` and imported by dropping or picking

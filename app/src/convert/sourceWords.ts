@@ -2,9 +2,9 @@ import type { Message } from '../generated/i18n';
 import type { EngineId } from '../core/midiremap';
 import type { Offered } from './sourceOffer';
 
-/** Whether a count is the whole of the hits, as the messages choose their words by. */
-export function wholeOf(count: number, hits: number): 'all' | 'some' {
-  return count === hits ? 'all' : 'some';
+/** Whether a count is the whole, as the messages choose their words by. */
+export function wholeOf(count: number, whole: number): 'all' | 'some' {
+  return count === whole ? 'all' : 'some';
 }
 
 /** What `source` misses of the hits `offered` counts: none of them known, or how many not. */

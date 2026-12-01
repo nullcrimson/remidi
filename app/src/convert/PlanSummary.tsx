@@ -32,8 +32,6 @@ export function PlanSummary({
   if (editor.planError !== null) return <PlanErrorNotice error={editor.planError} onReset={editor.reset} />;
   return (
     <SummaryRow
-      remapped={editor.remappedCount}
-      total={editor.rows.length}
       onEdit={(show) => onOpenEditor('summary', show)}
       onRack={onRack}
       breakdown={planBreakdown(editor.rows, editor.targetDrums, remapper.oct)}
