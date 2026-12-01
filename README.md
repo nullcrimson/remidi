@@ -41,8 +41,9 @@ are never uploaded.
 
 ## Translations
 
-Drumverter is translated on [Hosted Weblate](https://hosted.weblate.org/projects/drumverter/).
-[TRANSLATING.md](TRANSLATING.md) says how, for translators and for developers.
+Most of the texts in languages other than English were machine translated; a fix from a native
+speaker is welcome as an issue or a pull request. [TRANSLATING.md](TRANSLATING.md) has the rules,
+for translators and for developers.
 
 ## Workspace
 
@@ -64,7 +65,7 @@ Drumverter is translated on [Hosted Weblate](https://hosted.weblate.org/projects
 | `engines/*.toml` | One note map per engine, embedded at build time |
 | `locales/` | The locale list, and per language the Fluent messages the app shows (`app.ftl`, read by the site too), the ones only the site reads (`site.ftl`) and a documents file |
 | `content/` | The site structure and the tip links, shared by the app and the site |
-| `TRANSLATING.md` | How the `locales/` messages are translated on Hosted Weblate, and the rules for adding one |
+| `TRANSLATING.md` | The rules for translating the `locales/` messages and for adding one |
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains the design; [app/README.md](app/README.md)
 covers the UI.

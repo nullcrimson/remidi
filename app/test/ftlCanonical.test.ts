@@ -20,7 +20,7 @@ const select = (zero: string, one: string, other: string) => [
 
 const original = select('nichts wird ersetzt', 'Instrument wird ersetzt', 'Instrumente werden ersetzt');
 
-const weblateEdits = {
+const toolkitEdits = {
   plain: ftl(...original, 'notice-dismiss = Ausblenden', 'files-drop = Eine oder mehrere .mid-Dateien irgendwo ablegen'),
   select: ftl(...select('keine Trommel wird verschoben', 'Trommel auf anderer Trommel', 'Trommeln auf anderen Trommeln'), 'notice-dismiss = Schließen', 'files-drop = Eine oder mehrere .mid-Dateien irgendwo ablegen'),
   literal: ftl(...original, 'notice-dismiss = Schließen', 'files-drop = { "." }mid-Dateien hier ablegen'),
@@ -28,13 +28,13 @@ const weblateEdits = {
 
 describe('Fluent layout', () => {
   for (const path of ftlPaths([...LOCALE_CODES])) {
-    it(`${path.slice('locales/'.length)} is in the layout Weblate writes (npm run fmt:ftl)`, () => {
+    it(`${path.slice('locales/'.length)} is in the canonical layout (npm run fmt:ftl)`, () => {
       const text = readFileSync(join(root, path), 'utf8');
       expect(canonicalFtl(text)).toBe(text);
     });
   }
 
-  for (const [edit, text] of Object.entries(weblateEdits)) {
+  for (const [edit, text] of Object.entries(toolkitEdits)) {
     it(`keeps translate-toolkit's output for a ${edit} edit as it is`, () => {
       expect(canonicalFtl(text)).toBe(text);
     });
