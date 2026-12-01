@@ -7,7 +7,7 @@ const TIP_KEY = storedName('tip');
 
 const PAGE = `
   <main>
-    <div data-tip-toast hidden role="group" aria-label="Leave a tip" class="tip-toast">
+    <div data-tip-toast hidden role="group" aria-label="Leave a tip" class="toast-tip">
       <p>If it saved you some remapping, a coffee keeps it free.</p>
       <button type="button" aria-label="Close" data-tip-close>×</button>
       <ul>

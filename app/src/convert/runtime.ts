@@ -1,14 +1,20 @@
 import { createConverter, type Converter } from './converter';
+import { pageBuild } from '../core/build';
 import { moduleLoader, type LoadMidiremap } from '../core/midiremap';
+import { browserTab, updateCheck, type UpdateCheck } from '../core/update';
 
-/** What the app is handed from outside React: the converter module and the batch converter. */
+/** What the app is handed from outside React: the converter module, the batch converter and the watch for a newer build. */
 export interface Runtime {
   load: LoadMidiremap;
   converter: Converter;
+  updates: UpdateCheck;
 }
 
-/** The runtime of a browser page: the WASM module, loaded once, and a converter on a Web Worker. */
+/**
+ * The runtime of a browser page: the WASM module, loaded once, a converter on a Web Worker,
+ * and the watch for a newer build than the page's, which takes the note the last page left.
+ */
 export function browserRuntime(): Runtime {
   const load = moduleLoader();
-  return { load, converter: createConverter(load) };
+  return { load, converter: createConverter(load), updates: updateCheck(pageBuild(document), browserTab()) };
 }

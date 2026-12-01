@@ -4,6 +4,9 @@ import type { EngineId, MissingDrums, Unrecognized } from './midiremap';
 import type { SrcViaKind } from './selection';
 import type { ShareBucket } from './share';
 import type { HandoffPage, SharedHow } from './sharePage';
+import type { Unreadable } from './build';
+import type { ToastClose } from './toastClose';
+import type { Applied, PageAge } from './update';
 
 /** The kinds of error the events name: the app's own. */
 export type ErrorKind = AppError['kind'];
@@ -114,6 +117,11 @@ export interface StatEvents {
   'load-failed': { kind: ErrorKind | 'locale'; detail: string };
   crashed: { error: string; thrown: string; components: string };
   'storage-cleared': undefined;
+  'update-shown': { age: PageAge; failed: boolean; files: boolean };
+  'update-reloaded': { age: PageAge; failed: boolean; files: boolean; noted: boolean };
+  'update-dismissed': { how: ToastClose; failed: boolean; files: boolean };
+  'update-applied': Applied;
+  'update-check-failed': { why: Unreadable };
 }
 
 /** Every event name. */

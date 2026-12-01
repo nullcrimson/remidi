@@ -49,9 +49,12 @@ export default tseslint.config(
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/core/storage.ts'],
     rules: {
-      'no-restricted-globals': ['error', { name: 'localStorage', message: 'Browser storage is reached only through src/core/storage.ts.' }],
+      'no-restricted-globals': ['error',
+        { name: 'localStorage', message: 'Browser storage is reached only through src/core/storage.ts.' },
+        { name: 'sessionStorage', message: 'Browser storage is reached only through src/core/storage.ts.' },
+      ],
       'no-restricted-syntax': ['error', {
-        selector: 'MemberExpression[property.name="localStorage"]',
+        selector: 'MemberExpression[property.name=/^(local|session)Storage$/]',
         message: 'Browser storage is reached only through src/core/storage.ts.',
       }],
     },

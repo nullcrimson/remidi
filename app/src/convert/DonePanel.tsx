@@ -13,6 +13,7 @@ import type { Converted } from './useConverter';
 import { zipFiles } from './zip';
 import { Button } from '../ui/Button';
 import { noteDownload } from '../tip/tipNote';
+import type { UpdateCheck } from '../core/update';
 import { tag } from '../ui/styles';
 import { DoneBadge, type DoneTone } from './DoneBadge';
 import { fileStatus, outcomeTags } from './doneSummary';
@@ -41,6 +42,7 @@ export function DonePanel({
   onPickSource,
   onAssignNotes,
   onConvertMore,
+  updates,
   onDropMissing,
   editedDrums = 0,
   offers = [],
@@ -62,6 +64,7 @@ export function DonePanel({
   onPickSource: () => void;
   onAssignNotes: (notes: Note[]) => void;
   onConvertMore: () => void;
+  updates: UpdateCheck;
   onDropMissing?: () => void;
   editedDrums?: number;
   offers?: Offer[];
@@ -76,7 +79,7 @@ export function DonePanel({
   useEffect(() => headingRef.current?.focus(), []);
   const markSaved = (how: StatEvents['downloaded']['how']) => {
     track('downloaded', { files: how === 'zip' ? results.length : 1, how });
-    noteDownload('converted');
+    noteDownload('converted', updates);
   };
   const single = results.length === 1;
   const downloadZip = () => {

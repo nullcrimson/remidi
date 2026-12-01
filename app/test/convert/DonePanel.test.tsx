@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DonePanel } from '../../src/convert/DonePanel';
 import { ConverterTip } from '../../src/tip/ConverterTip';
+import { NO_UPDATES } from '../../src/core/update';
 
 import { recordDownloads } from '../downloads';
 import type { FailedFile } from '../../src/convert/batch';
@@ -71,7 +72,7 @@ function renderPanel({
 } = {}) {
   render(
     <>
-      <ConverterTip />
+      <ConverterTip onFocusMain={() => {}} />
       <DonePanel
         results={results}
         failures={failures}
@@ -85,6 +86,7 @@ function renderPanel({
         onPickSource={onPickSource}
         onAssignNotes={onAssignNotes}
         onConvertMore={onConvertMore}
+        updates={NO_UPDATES}
         onDropMissing={onDropMissing}
         editedDrums={editedDrums}
       />
@@ -170,6 +172,7 @@ describe('DonePanel', () => {
         onPickSource={vi.fn()}
         onAssignNotes={vi.fn()}
         onConvertMore={vi.fn()}
+        updates={NO_UPDATES}
         waiting={['split.mid', 'band.mid']}
         onShowWaiting={onShowWaiting}
       />,
@@ -266,7 +269,7 @@ describe('DonePanel', () => {
     it('floats at the top of the screen', async () => {
       renderPanel();
       await download();
-      expect(tip()).toHaveClass('tip-toast');
+      expect(tip()).toHaveClass('toast-tip');
     });
 
     it('closes with its close button', async () => {

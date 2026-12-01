@@ -101,6 +101,7 @@ describe('app structure', () => {
       'core/pageMark.ts',
       'core/sharePage.ts',
       'core/storage.ts',
+      'core/time.ts',
       'core/umami.ts',
       'generated/localeCodes',
       'locale/language.ts',
@@ -112,6 +113,7 @@ describe('app structure', () => {
       'tip/pageTip.ts',
       'tip/tipAsk.ts',
       'ui/breakpoint.ts',
+      'ui/focusReturn.ts',
     ]);
   });
 

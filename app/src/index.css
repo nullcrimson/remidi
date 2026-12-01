@@ -156,10 +156,17 @@
   }
 }
 
-@utility tip-toast {
-  @apply fixed inset-x-4 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex max-w-140 flex-col gap-3 rounded-panel border border-star/30 bg-ink p-4 shadow-popover motion-safe:animate-[tip-in_240ms_ease-out];
+@utility toast {
+  @apply fixed inset-x-4 top-[max(0.75rem,env(safe-area-inset-top))] z-30 mx-auto flex max-w-140 flex-col gap-3 rounded-panel border bg-ink p-4 shadow-popover motion-safe:animate-[toast-in_240ms_ease-out];
 }
 
+@utility toast-tip {
+  @apply toast border-star/30;
+}
+
+@utility toast-note {
+  @apply toast border-accent/25;
+}
 @utility icon-button {
   @apply tap flex shrink-0 items-center justify-center leading-none transition-colors disabled:cursor-default disabled:opacity-40;
 }
@@ -176,7 +183,7 @@
   @apply border-star bg-star text-ink hover:bg-star hover:brightness-110;
 }
 
-@keyframes tip-in {
+@keyframes toast-in {
   from {
     opacity: 0;
     transform: translateY(-8px);

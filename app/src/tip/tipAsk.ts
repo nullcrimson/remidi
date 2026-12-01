@@ -1,4 +1,5 @@
 import { readStored, writeStored } from '../core/storage';
+import { DAY, days, instant, now as clockNow, since, type Instant, type Millis } from '../core/time';
 import type { StatEvents, TipSite } from '../core/umami';
 
 /** A tip ask's answer as the events name it: an amount, or `closed`. */
@@ -28,17 +29,16 @@ export function amountAnswer(euros: number): TipAmount {
 }
 
 const FIRST_ASK = 3;
-const DAY = 24 * 60 * 60 * 1000;
 const GAP = DAY;
-const AFTER_TIP = 90 * DAY;
+const AFTER_TIP = days(90);
 
 interface TipRecord {
   downloads: number;
-  shownAt: number | null;
-  tippedAt: number | null;
+  shownAt: Instant | null;
+  tippedAt: Instant | null;
 }
 
-const time = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+const time = (value: unknown): Instant | null => (typeof value === 'number' && Number.isFinite(value) ? instant(value) : null);
 
 function load(): TipRecord {
   try {
@@ -50,7 +50,7 @@ function load(): TipRecord {
   }
 }
 
-const since = (then: number | null, now: number, wait: number) => then === null || now - then >= wait;
+const waited = (then: Instant | null, now: Instant, wait: Millis) => then === null || since(then, now) >= wait;
 
 /**
  * Counts a saved file and says whether to ask for a tip now: from the visitor's
@@ -58,15 +58,15 @@ const since = (then: number | null, now: number, wait: number) => then === null 
  * marks the time; a count that cannot be saved never asks, so a storage that reads but does
  * not write cannot ask on every file.
  */
-export function askAfterDownload(now = Date.now()): boolean {
+export function askAfterDownload(now = clockNow()): boolean {
   const r = load();
   const downloads = r.downloads + 1;
-  const ask = downloads >= FIRST_ASK && since(r.shownAt, now, GAP) && since(r.tippedAt, now, AFTER_TIP);
+  const ask = downloads >= FIRST_ASK && waited(r.shownAt, now, GAP) && waited(r.tippedAt, now, AFTER_TIP);
   const saved = writeStored('tip', JSON.stringify({ ...r, downloads, shownAt: ask ? now : r.shownAt }));
   return ask && saved;
 }
 
 /** Remembers a tip, pausing the ask for `AFTER_TIP`. */
-export function rememberTip(now = Date.now()): void {
+export function rememberTip(now = clockNow()): void {
   writeStored('tip', JSON.stringify({ ...load(), tippedAt: now }));
 }

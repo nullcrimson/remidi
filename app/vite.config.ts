@@ -7,8 +7,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { builtFile } from './scripts/devStatic.ts';
 import { localeChunkName } from './scripts/localeChunk.ts';
-import { siteManifest, STATS_SCRIPT, statsAttrs, type AnalyticsScript } from './scripts/siteManifest.ts';
+import { chunkAddress, entryChunk, siteManifest, STATS_SCRIPT, statsAttrs, type AnalyticsScript } from './scripts/siteManifest.ts';
 import { steadyFonts } from './scripts/steadyFonts.ts';
+import { builtEntry, VERSION_FILE, versionFile } from './src/core/build.ts';
 import { LOCALES } from './src/generated/i18n.ts';
 
 const BEACON = 'https://static.cloudflareinsights.com';
@@ -29,6 +30,7 @@ const CONTENT_SECURITY_POLICY = [
   `form-action 'none'`,
 ].join('; ');
 
+const APP_ENTRY = 'index';
 const PAGES_ENTRY = 'site-pages';
 
 const ANALYTICS: readonly AnalyticsScript[] = [
@@ -55,6 +57,7 @@ function siteData(): Plugin {
       const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
       const manifest = siteManifest(Object.keys(bundle), chunks, PAGES_ENTRY, CONTENT_SECURITY_POLICY, ANALYTICS);
       this.emitFile({ type: 'asset', fileName: 'site.json', source: JSON.stringify(manifest, null, 2) });
+      this.emitFile({ type: 'asset', fileName: VERSION_FILE, source: versionFile(builtEntry(chunkAddress(entryChunk(chunks, APP_ENTRY)))) });
     },
   };
 }
@@ -106,7 +109,7 @@ export default defineConfig({
   build: {
     sourcemap: 'hidden',
     rollupOptions: {
-      input: { index: 'index.html', [PAGES_ENTRY]: 'src/staticPagesEntry.ts' },
+      input: { [APP_ENTRY]: 'index.html', [PAGES_ENTRY]: 'src/staticPagesEntry.ts' },
       output: {
         chunkFileNames: (chunk) => localeChunkName(chunk.facadeModuleId) ?? 'assets/[name]-[hash].js',
       },

@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { amountAnswer, askAfterDownload, rememberTip } from '../../src/tip/tipAsk';
 import { storedName } from '../../src/core/storage';
 import tip from '../../../content/tip.json';
+import { DAY, HOUR, instant } from '../../src/core/time';
 
 const TIP_KEY = storedName('tip');
 
-const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
 const T0 = Date.UTC(2026, 9, 1, 12);
+const at = (ms: number) => instant(T0 + ms);
 
-const downloads = (count: number, now = T0) => Array.from({ length: count }, () => askAfterDownload(now));
+const downloads = (count: number, now = at(0)) => Array.from({ length: count }, () => askAfterDownload(now));
 
 describe('askAfterDownload', () => {
   beforeEach(() => localStorage.clear());
@@ -25,37 +25,37 @@ describe('askAfterDownload', () => {
 
   it('counts files across visits', () => {
     downloads(2);
-    expect(askAfterDownload(T0 + 3 * DAY)).toBe(true);
+    expect(askAfterDownload(at(3 * DAY))).toBe(true);
   });
 
   it('does not ask again within a day', () => {
     downloads(3);
-    expect(askAfterDownload(T0 + HOUR)).toBe(false);
-    expect(askAfterDownload(T0 + 23 * HOUR)).toBe(false);
+    expect(askAfterDownload(at(HOUR))).toBe(false);
+    expect(askAfterDownload(at(23 * HOUR))).toBe(false);
   });
 
   it('asks again after a day', () => {
     downloads(3);
-    expect(askAfterDownload(T0 + DAY)).toBe(true);
+    expect(askAfterDownload(at(DAY))).toBe(true);
   });
 
   it('waits another day after asking again', () => {
     downloads(3);
-    askAfterDownload(T0 + DAY);
-    expect(askAfterDownload(T0 + DAY + HOUR)).toBe(false);
+    askAfterDownload(at(DAY));
+    expect(askAfterDownload(at(DAY + HOUR))).toBe(false);
   });
 
   it('pauses for 90 days after a tip', () => {
     downloads(3);
-    rememberTip(T0 + HOUR);
-    expect(askAfterDownload(T0 + 2 * DAY)).toBe(false);
-    expect(askAfterDownload(T0 + HOUR + 89 * DAY)).toBe(false);
+    rememberTip(at(HOUR));
+    expect(askAfterDownload(at(2 * DAY))).toBe(false);
+    expect(askAfterDownload(at(HOUR + 89 * DAY))).toBe(false);
   });
 
   it('asks again once 90 days after a tip have passed', () => {
     downloads(3);
-    rememberTip(T0 + HOUR);
-    expect(askAfterDownload(T0 + HOUR + 90 * DAY)).toBe(true);
+    rememberTip(at(HOUR));
+    expect(askAfterDownload(at(HOUR + 90 * DAY))).toBe(true);
   });
 
   it('starts over from a damaged record', () => {

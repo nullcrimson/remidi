@@ -69,7 +69,9 @@ the dev server is up. The folder is not committed.
 `npm run build` also writes `dist/site.json` (the stylesheet, the content security policy, the
 analytics scripts and the static pages' script, `src/staticPagesEntry.ts`, built as a second
 entry beside `index.html`); the site generator reads it, so run the app build before the
-generator.
+generator. Beside it, `dist/version.json` names the build by its entry script's address
+(`core/build.ts`): an open converter tab compares it with its own script to learn that a
+newer build is out.
 
 Each non-English locale's messages and documents build into lazy `assets/locale-*.js`
 chunks (`locale-<code>-messages-*.js`, `locale-<code>-docs-*.js`) that English visitors never load. After `npm run build:site`, `/pl/` serves the
@@ -136,12 +138,19 @@ on a phone and click elsewhere.
   missing-drums setting, Nearest / Drop, and its hint), `unrecognized.ts` (the
   unrecognized-notes setting, Remove / Keep as they are, and its hint), `channel.ts`, `files.ts` (the accepted extensions, once: `ACCEPT_EXTENSIONS`, `splitFiles`, `withoutMidExtension`),
   `selection.ts` (`SelectionEvent`, handed to each reducer), `notice.ts` (`NoticeLine`, and `Notice`: its lines and where it shows, above the saved mappings or under the summary row of one pair), `download.ts` (`saveBlob`: save a file made in memory, free its address after ten seconds), `packing.ts` (`packed`: a file's text as the bytes its `Packing` says, gzip through `fflate`),
-  `umami.ts` (the 43 analytics events, each with its exact properties, and `send`, the typed call into Umami: the only code that reads `window.umami`; the static pages' script uses it alone) and `stats.ts` (`track`, the app's call, accepting the events of `AppEvent` only: it sends one only when its tier is on, `ENABLED_TIERS`; the four events only static pages send, `StaticOnlyEvent`, have no tier), `storage.ts` (the only module that touches `localStorage`: the closed `StorageKey` set, `storedName` which
-  puts `midiremap:` in front of it, and `readStored`, `readStoredStrict` (blocked or `{ value }`), `writeStored`, `removeStored`, `clearStored`, `onStoredChange` (the one `storage` event subscription); eslint
-  rejects `localStorage` anywhere else in `src`), `contact.ts` (the issue and contact addresses), `engineCode.ts`
+  `umami.ts` (the 55 analytics events, each with its exact properties, and `send`, the typed call into Umami: the only code that reads `window.umami`; the static pages' script uses it alone) and `stats.ts` (`track`, the app's call, accepting the events of `AppEvent` only: it sends one only when its tier is on, `ENABLED_TIERS`; the six events only static pages send, `StaticOnlyEvent`, have no tier), `storage.ts` (the only module that touches `localStorage` and `sessionStorage`: the closed `StorageKey` set, `storedName` which
+  puts `midiremap:` in front of it, and `readStored`, `readStoredStrict` (blocked or `{ value }`), `writeStored`, `removeStored`, `takeStored` (read once), `clearStored`, `onStoredChange` (the one `storage` event
+  subscription), each in the `local` area or, given `session`, this tab's; eslint rejects `localStorage` and
+  `sessionStorage` anywhere else in `src`), `time.ts` (`Millis`, `Instant`, `MINUTE` / `HOUR` / `DAY`, `minutes`, `days`, `now`, `since`), `build.ts`
+  (`Build`, the build a page runs named by its entry script's address, parsed by `buildOf`; `pageBuild`; `buildTag`, the commit the stats script is tagged with; the
+  version file: `versionFile` writes it, `publishedBuild` fetches and reads it), `update.ts` (`updateCheck`, a
+  tab's watch for a newer build: it looks at `version.json` when the converter starts, when the tab comes back
+  into view after 30 minutes, every 30 minutes while it is on screen, and at once when a lazy load fails;
+  `browserTab` hands it the page's clock, visibility, events and the reload note kept in this tab's session;
+  `NO_UPDATES` on a page no build made), `toastClose.ts` (`ToastClose`, how a toast was closed), `contact.ts` (the issue and contact addresses), `engineCode.ts`
   (the three-letter badge of an engine id).
 - `src/convert/` — the converter screen: `useRemapper.ts` (screen state, Convert + Edit; every
-  selection change is one `SelectionEvent`), `selectionState.ts` (its selection reducer and the `View`: the editor's pair and arguments, only ever on show with both engines chosen), `runtime.ts` (`Runtime { load, converter }`, made
+  selection change is one `SelectionEvent`), `selectionState.ts` (its selection reducer and the `View`: the editor's pair and arguments, only ever on show with both engines chosen), `runtime.ts` (`Runtime { load, converter, updates }`, made
   once in `main.tsx` and handed to `App`; tests hand in `test/runtime.ts`), `converter.ts`,
   `convertWorker.ts`, `workerProtocol.ts`, `batch.ts` (conversion in a module Web Worker with its own WASM instance;
   a worker that dies after answering is replaced, one that cannot start or dies before
@@ -178,7 +187,7 @@ on a phone and click elsewhere.
   `reportLink.ts` (the "Wrong mapping? Report it" form link, told the engines and language).
 - `src/tip/` — `tipAsk.ts` (the one rule: from the third kept download of any kind, at most
   once a day, paused 90 days after a tip; the amount format and the answers), TipToast
-  (pinned to the top), ConverterTip with `tipNote.ts` (`noteDownload`, the converter's ask),
+  (pinned to the top), ConverterTip with `tipNote.ts` (`noteDownload`, the converter's ask, held back while the update notice is up),
   and `pageTip.ts` (`runTipScript`, the static pages' ask and the thanks page's tip).
 - `src/locale/` — `i18n.ts` (`Translator`), `docs.ts` (the documents of a locale, `EN_DOCS`,
   `sectionBlocks`), `locale.ts` (the page's locale: read from the address, stored, put on
@@ -190,10 +199,13 @@ on a phone and click elsewhere.
 - `src/site/` — page chrome and addresses: `site.ts` (`href`, `localHref`, `targetLabel`), PageFrame (Page, Card), SiteHeader (brand + Converter · How
   to use · Note maps · FAQ), TipLink (the tip link: the footer's words, the top bar's cup), SiteFooter (section links that open modals, rendered by
   ContentBlocks from `../locales/<code>/docs.json`, the same source the static site pages
-  use), LanguageMenu, GlobeIcon, ErrorBoundary, and `plainClick.ts`.
+  use), LanguageMenu, GlobeIcon, ErrorBoundary, UpdateNotice (a newer build is out: what a reload costs, Reload), and
+  `plainClick.ts`. The root `src/ToastSlot.tsx` holds the one toast at the top of the page in both views: the
+  tip ask while one is open, else the update notice, and it sends the five `update-*` events.
 - `src/ui/` — shared presentational pieces: `styles.ts` (with `LabelTone`, `TagTone`, `TextTone`, `rowState`: the look of a pickable list row, its left rule included; `tip()` and `TIP_MAX_WIDTH_CLASS`: the small dark tip of FollowTip and the truncation tooltip), `useDialog.ts` (the open-dialog plumbing of Modal and PickerShell: it returns the `focus` and `panel` prop groups to spread), Button, TextButton, IconButton,
   ChipRadioGroup, ChipSelect, TextField, MonoLabel, ProseLink, Modal, Tooltip, Rich, ErrorText,
-  `errorTitle.ts` (`errorParts`, `errorTitle`: an `AppError` as shown text), StatusNotice, FilterInput, and `useFocusIntent.ts` (moves focus after an
+  `errorTitle.ts` (`errorParts`, `errorTitle`: an `AppError` as shown text), StatusNotice, Toast (the card pinned to
+  the top, the tip ask's and the update notice's shell), `focusReturn.ts` (the opener a toast gives focus back to), FilterInput, and `useFocusIntent.ts` (moves focus after an
   action, `ref` / `request`), `useFilter.ts`, `useTruncationTooltip.tsx`, `reveal.ts`.
 
 ## Views

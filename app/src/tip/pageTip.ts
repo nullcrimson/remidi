@@ -1,5 +1,6 @@
 import { knownMark } from '../core/pageMark';
 import { send, type PageDownload } from '../core/umami';
+import { returnFocus } from '../ui/focusReturn';
 import { amountAnswer, answerTip, askAfterDownload, rememberTip, tipEuros, type TipAnswer } from './tipAsk';
 
 const PAGE_DOWNLOADS: readonly PageDownload[] = ['drum-map', 'note-map', 'rack'];
@@ -38,7 +39,7 @@ export function runTipScript(document: Document, onPhone: () => boolean): void {
     const hadFocus = toast.contains(document.activeElement);
     send('tip-answered', answerTip(given, 'static'));
     toast.hidden = true;
-    if (hadFocus && opener?.isConnected) opener.focus();
+    if (hadFocus) returnFocus(opener, () => {});
   };
 
   document.querySelectorAll<HTMLElement>('[data-download]').forEach((wrapper) => {

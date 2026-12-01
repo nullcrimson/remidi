@@ -38,7 +38,7 @@ import { CatalogStatus } from './convert/CatalogStatus';
 import { useT } from './locale/localeContext';
 import type { Notice, NoticeLine } from './core/notice';
 import { rackDownloads } from './convert/rack';
-import { ConverterTip } from './tip/ConverterTip';
+import { ToastSlot } from './ToastSlot';
 import type { Runtime } from './convert/runtime';
 
 export default function App({ runtime }: { runtime: Runtime }) {
@@ -52,16 +52,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
   const saved = useSavedMappings();
   const [reportOpen, setReportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const presets = usePresetActions(
-    {
-      ...remapper,
-      edits: editor.edits,
-      srcEdits: editor.srcEdits,
-      openEditor: () => openEditor('preset'),
-    },
-    saved,
-    notify,
-  );
+  const presets = usePresetActions({ ...remapper, edits: editor.edits, srcEdits: editor.srcEdits, openEditor: () => openEditor('preset') }, saved, notify);
   const openPreset = presets.open(remapper.presetId);
   const edited = useEditedSummary(editor, remapper.oct, openPreset);
   const { request } = focus;
@@ -90,9 +81,10 @@ export default function App({ runtime }: { runtime: Runtime }) {
     setNotice(null);
     request('main');
   };
-  const racks = rackDownloads(remapper, openPreset, setNotice);
+  const racks = rackDownloads(remapper, openPreset, setNotice, runtime.updates);
   const sourceNotice = <SourceAdviceNotice remapper={remapper} surface={surface} sentenceRef={focus.ref('sourceNotice')} onUsed={() => request('from')} />;
-  const dropping = (page: ReactElement) => <CardDropzone onFiles={dropFiles}>{page}</CardDropzone>;
+  const slot = <ToastSlot updates={runtime.updates} tips={view.kind !== 'edit'} files={remapper.files.length > 0} presetsUnsaved={saved.unsaved} onFocusMain={() => request('main')} />;
+  const dropping = (page: ReactElement) => <CardDropzone onFiles={dropFiles}>{slot}{page}</CardDropzone>;
 
   if (view.kind === 'edit') {
     const shown = namesOf(remapper.engines, view.pair);
@@ -182,6 +174,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
 
         <ConvertStepEnd
           remapper={remapper}
+          updates={runtime.updates}
           surface={surface}
           reportView={reportView}
           editedDrums={edited.count}
@@ -208,7 +201,6 @@ export default function App({ runtime }: { runtime: Runtime }) {
       after={<PopularConversions engines={remapper.engines} />}
     >
       <Card mainRef={focus.ref('main')}>
-        <ConverterTip />
         <div className="
           flex flex-col gap-7 p-5
           sm:p-[34px_34px_30px]

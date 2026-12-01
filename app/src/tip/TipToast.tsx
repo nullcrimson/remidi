@@ -1,10 +1,9 @@
 import tip from '../../../content/tip.json';
 import { LOCALES } from '../generated/i18n';
 import { useLocale } from '../locale/localeContext';
-import { useRef } from 'react';
 import { track } from '../core/stats';
 import { amountAnswer, answerTip, tipEuros, type TipAnswer } from './tipAsk';
-import { IconButton } from '../ui/IconButton';
+import { Toast } from '../ui/Toast';
 
 /**
  * The ask for a tip, pinned to the top of the screen: a short note and Stripe links, each
@@ -15,56 +14,50 @@ export function TipToast({ onClose }: { onClose: (hadFocus: boolean) => void }) 
   const { translator } = useLocale();
   const { t, locale } = translator;
   const euros = tipEuros(LOCALES[locale].langTag);
-  const ref = useRef<HTMLDivElement>(null);
-  const answer = (given: TipAnswer) => {
+  const answer = (given: TipAnswer, hadFocus: boolean) => {
     track('tip-answered', answerTip(given, 'converter'));
-    onClose(ref.current?.contains(document.activeElement) ?? false);
+    onClose(hadFocus);
   };
-  const close = () => answer('closed');
 
   return (
-    <div
-      ref={ref}
+    <Toast
+      tone="tip"
       role="group"
-      aria-label={t({ id: 'tip-amounts' })}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close();
-      }}
-      className="tip-toast"
+      label={t({ id: 'tip-amounts' })}
+      lead={<p className="tip-cup text-ui/relaxed text-t3">{t({ id: 'tip-ask' })}</p>}
+      onClose={(hadFocus) => answer('closed', hadFocus)}
     >
-      <div className="flex items-start justify-between gap-3">
-        <p className="tip-cup text-ui/relaxed text-t3">{t({ id: 'tip-ask' })}</p>
-        <IconButton label={t({ id: 'close' })} onClick={close}>×</IconButton>
-      </div>
-      <ul className="flex flex-wrap items-center gap-2">
-        {tip.amounts.map((a) => (
-          <li key={a.href}>
+      {(focusInside) => (
+        <ul className="flex flex-wrap items-center gap-2">
+          {tip.amounts.map((a) => (
+            <li key={a.href}>
+              <a
+                href={a.href}
+                target="_blank"
+                rel="noopener"
+                data-euros={a.euros}
+                onClick={() => answer(amountAnswer(a.euros), focusInside())}
+                className={'featured' in a && a.featured
+                  ? `tip-amount tip-amount-featured`
+                  : `tip-amount`}
+              >
+                {euros.format(a.euros)}
+              </a>
+            </li>
+          ))}
+          <li className="ml-1">
             <a
-              href={a.href}
+              href={tip.other}
               target="_blank"
               rel="noopener"
-              data-euros={a.euros}
-              onClick={() => answer(amountAnswer(a.euros))}
-              className={'featured' in a && a.featured
-                ? `tip-amount tip-amount-featured`
-                : `tip-amount`}
+              onClick={() => answer('other', focusInside())}
+              className="prose-link text-ui"
             >
-              {euros.format(a.euros)}
+              {t({ id: 'tip-other' })}
             </a>
           </li>
-        ))}
-        <li className="ml-1">
-          <a
-            href={tip.other}
-            target="_blank"
-            rel="noopener"
-            onClick={() => answer('other')}
-            className="prose-link text-ui"
-          >
-            {t({ id: 'tip-other' })}
-          </a>
-        </li>
-      </ul>
-    </div>
+        </ul>
+      )}
+    </Toast>
   );
 }

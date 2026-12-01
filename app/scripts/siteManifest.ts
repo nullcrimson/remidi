@@ -56,11 +56,22 @@ function fontPreloadsOf(files: readonly string[]): string[] {
   return fonts.map((file) => `/${file}`);
 }
 
+/** The entry chunk named `entry`; a bundle without it is a fault of the build. */
+export function entryChunk(chunks: readonly EmittedChunk[], entry: string): EmittedChunk {
+  const script = chunks.find((chunk) => chunk.isEntry && chunk.name === entry);
+  if (script === undefined) throw new Error(`expected an entry chunk named ${entry} in the bundle`);
+  return script;
+}
+
+/** The address a page loads `chunk` from. */
+export function chunkAddress(chunk: EmittedChunk): string {
+  return `/${chunk.fileName}`;
+}
+
 /** The entry named `entry` and every chunk it imports statically, directly or through another chunk. */
 export function pageScriptOf(chunks: readonly EmittedChunk[], entry: string): PageScript {
   const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
-  const script = chunks.find((chunk) => chunk.isEntry && chunk.name === entry);
-  if (script === undefined) throw new Error(`expected an entry chunk named ${entry} in the bundle`);
+  const script = entryChunk(chunks, entry);
   const preload: string[] = [];
   const pending = [...script.imports];
   for (let file = pending.shift(); file !== undefined; file = pending.shift()) {
@@ -70,7 +81,7 @@ export function pageScriptOf(chunks: readonly EmittedChunk[], entry: string): Pa
     preload.push(file);
     pending.push(...imported.imports);
   }
-  return { src: `/${script.fileName}`, preload: preload.map((file) => `/${file}`) };
+  return { src: chunkAddress(script), preload: preload.map((file) => `/${file}`) };
 }
 
 /** The `site.json` content for a bundle of emitted `files` and `chunks`. */

@@ -1,5 +1,33 @@
-import { describe, expect, it, vi } from 'vitest';
-import { onStoredChange, storedName } from '../../src/core/storage';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onStoredChange, readStored, storedName, takeStored, writeStored } from '../../src/core/storage';
+
+describe('the session area', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    sessionStorage.clear();
+  });
+
+  it('keeps a value for this tab only, under its stored name', () => {
+    writeStored('update', 'left', 'session');
+    expect(sessionStorage.getItem('midiremap:update')).toBe('left');
+    expect(readStored('update')).toBeNull();
+  });
+
+  it('gives a taken value once', () => {
+    writeStored('update', 'left', 'session');
+    expect(takeStored('update', 'session')).toBe('left');
+    expect(takeStored('update', 'session')).toBeNull();
+  });
+
+  it('keeps nothing and gives nothing when the storage is blocked', () => {
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    vi.stubGlobal('sessionStorage', { getItem: blocked, setItem: blocked, removeItem: blocked });
+    expect(writeStored('update', 'left', 'session')).toBe(false);
+    expect(takeStored('update', 'session')).toBeNull();
+  });
+});
 
 describe('onStoredChange', () => {
   const fire = (key: string | null) => window.dispatchEvent(new StorageEvent('storage', { key }));

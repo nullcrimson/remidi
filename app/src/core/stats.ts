@@ -1,10 +1,5 @@
 import { send, type AppEvent, type StatArgs } from './umami';
 
-/** The build the page is, as the stats script's tag names it (its short commit), or null when the script carries none. */
-export function buildTag(): string | null {
-  return document.querySelector<HTMLScriptElement>('script[data-website-id]')?.dataset.tag ?? null;
-}
-
 /** The longest string Umami keeps in a property; it cuts longer ones. */
 const STRING_PROP_CHARS = 500;
 
@@ -77,6 +72,11 @@ const TIER_OF = {
   'load-failed': 3,
   crashed: 3,
   'storage-cleared': 3,
+  'update-shown': 3,
+  'update-reloaded': 3,
+  'update-dismissed': 3,
+  'update-applied': 3,
+  'update-check-failed': 3,
 } as const satisfies Record<AppEvent, Tier>;
 
 /** The tiers that are sent; an event of any other tier is not. */

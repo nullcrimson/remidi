@@ -14,11 +14,11 @@ import { reachable } from './reachable.ts';
  */
 export const BUDGETS = {
   wasm: 283_000,
-  js: 169_700,
+  js: 172_100,
   css: 14_500,
   fonts: 108_000,
   locale: 12_000,
-  page: 3_250,
+  page: 3_350,
 } as const;
 
 type Kind = keyof typeof BUDGETS;

@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { track } from '../core/stats';
 import type { ConverterDownload } from '../core/umami';
+import type { UpdateCheck } from '../core/update';
+import { focusedElement } from '../ui/focusReturn';
 import { askAfterDownload } from './tipAsk';
 
 /** A tip ask on screen: the element that had focus when the download raised it, to take focus back on close. */
@@ -23,12 +25,14 @@ function subscribe(listener: () => void): () => void {
 
 /**
  * Counts a download the visitor keeps from the converter and, when `askAfterDownload` says so,
- * puts the tip ask on screen and counts it once, naming the download that raised it.
+ * puts the tip ask on screen and counts it once, naming the download that raised it. While
+ * `updates` knows a newer build, the update notice has the slot: the download is neither
+ * counted nor asked after.
  */
-export function noteDownload(after: ConverterDownload): void {
-  if (!askAfterDownload()) return;
+export function noteDownload(after: ConverterDownload, updates: UpdateCheck): void {
+  if (updates.outdated() !== null || !askAfterDownload()) return;
   track('tip-asked', { site: 'converter', after });
-  publish({ opener: document.activeElement instanceof HTMLElement ? document.activeElement : null });
+  publish({ opener: focusedElement() });
 }
 
 /** Takes the tip ask off the screen. */
