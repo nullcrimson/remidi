@@ -30,9 +30,9 @@ pub enum RenderError {
 
 fn pair_summary(texts: &Texts, src: &str, tgt: &str, tally: Tally) -> String {
     texts.say(Phrase::maps_pair_summary(
-        tally.approximated,
-        tally.dropped,
-        tally.exact,
+        tally.approximated(),
+        tally.dropped(),
+        tally.exact(),
         src,
         tgt,
         tally.total(),
@@ -526,6 +526,7 @@ mod tests {
     use super::*;
     use crate::{
         meta::{fit, DESCRIPTION_MAX},
+        pages::Counts,
         routes::pair_href,
     };
 
@@ -1377,8 +1378,15 @@ mod tests {
     fn pair_counts_use_the_tag_utility() {
         for p in &crate::fixtures::site().pairs {
             let html = page(&p.href().in_locale(Locale::En).file());
-            let shown =
-                1 + usize::from(p.tally.approximated > 0) + usize::from(p.tally.dropped > 0);
+            let shown = [
+                p.tally.approximated(),
+                p.tally.kit.dropped,
+                p.tally.percussion.dropped,
+            ]
+            .iter()
+            .filter(|&&n| n > 0)
+            .count()
+                + 1;
             let tags = attrs(html, "span.tag", "data-tone");
             assert_eq!(tags.len(), shown, "{}", p.slug());
             assert_eq!(tags[0], "neutral", "{}", p.slug());
@@ -1389,6 +1397,19 @@ mod tests {
                 p.slug()
             );
             assert!(!html.contains(r#"data-tone="gold""#), "{}", p.slug());
+        }
+    }
+
+    #[test]
+    fn a_pair_page_marks_only_missing_kit_drums_as_danger() {
+        for p in &crate::fixtures::site().pairs {
+            let tones = attrs(pair_page(p), "span.tag", "data-tone");
+            assert_eq!(
+                tones.iter().any(|t| t == "danger"),
+                p.tally.kit.dropped > 0,
+                "{}",
+                p.slug()
+            );
         }
     }
 
@@ -1435,7 +1456,7 @@ mod tests {
         for p in &crate::fixtures::site().pairs {
             assert_eq!(
                 !texts(pair_page(p), "ul.merge-list").is_empty(),
-                p.tally.approximated > 0,
+                p.tally.approximated() > 0,
                 "{}",
                 p.slug()
             );
@@ -1447,7 +1468,7 @@ mod tests {
         for p in &crate::fixtures::site().pairs {
             assert_eq!(
                 page_text(pair_page(p)).contains(&format!("{} has no drum for ", p.tgt.name)),
-                p.tally.dropped > 0,
+                p.tally.dropped() > 0,
                 "{}",
                 p.slug()
             );
@@ -1531,15 +1552,13 @@ mod tests {
         let html = page("engines/index.html");
         let cells: Vec<&str> = anchors(html)
             .into_iter()
-            .filter(|a| {
-                a.contains(r#"href="/convert/"#) && a.contains(r#"% of notes map exactly""#)
-            })
+            .filter(|a| a.contains(r#"href="/convert/"#) && a.contains(r#"% of kit notes play""#))
             .collect();
         assert_eq!(cells.len(), 56);
     }
 
     #[test]
-    fn index_matrix_cells_show_the_share_of_exact_notes() {
+    fn index_matrix_cells_show_the_share_of_kit_notes_that_play() {
         let html = page("engines/index.html");
         let matrix = html
             .split(">Every pair between the top 8</h2>")
@@ -1548,9 +1567,9 @@ mod tests {
         for row in &crate::fixtures::site().index.matrix {
             for cell in row.cells.iter().flatten() {
                 let tag = anchor_to(matrix, &cell.link.href().to_string());
-                let percent = cell.tally.exact_percent();
+                let percent = cell.tally.kit_played_percent();
                 assert!(
-                    tag.contains(&format!(r#": {percent}% of notes map exactly""#)),
+                    tag.contains(&format!(r#": {percent}% of kit notes play""#)),
                     "{}",
                     cell.link.slug
                 );
@@ -1730,16 +1749,21 @@ mod tests {
         in_locale(Locale::En, |t| pair_summary(t, "A", "B", counts))
     }
 
+    fn kit_tally(exact: usize, approximated: usize, dropped: usize) -> Tally {
+        Tally {
+            kit: Counts {
+                exact,
+                approximated,
+                dropped,
+            },
+            percussion: Counts::default(),
+        }
+    }
+
     #[test]
     fn pair_summary_agrees_in_number_for_single_counts() {
         assert_eq!(
-            english_summary(
-                Tally {
-                    exact: 1,
-                    approximated: 1,
-                    dropped: 1
-                }
-            ),
+            english_summary(kit_tally(1, 1, 1)),
             "Of 3 A notes, 1 maps exactly to B, 1 is approximated with the closest available drum, and 1 has no equivalent."
         );
     }
@@ -1747,13 +1771,7 @@ mod tests {
     #[test]
     fn pair_summary_agrees_in_number_for_plural_counts() {
         assert_eq!(
-            english_summary(
-                Tally {
-                    exact: 2,
-                    approximated: 0,
-                    dropped: 3
-                }
-            ),
+            english_summary(kit_tally(2, 0, 3)),
             "Of 5 A notes, 2 map exactly to B, 0 are approximated with the closest available drum, and 3 have no equivalent."
         );
     }

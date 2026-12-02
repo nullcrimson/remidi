@@ -200,17 +200,18 @@ test('a conversion table that changes nothing says every note keeps its drum', a
   await expect(changes(page).getByRole('listitem')).toHaveCount(0);
 });
 
-test('a matrix cell shows the share of exact notes in the table it opens', async ({ page }) => {
+test('a matrix cell shows the share of kit notes that play in the table it opens', async ({ page }) => {
   await page.goto('/engines/');
-  const cell = page.getByRole('link', { name: /^GetGood Drums Invasion to EZdrummer 3: \d+% of notes map exactly$/ });
+  const cell = page.getByRole('link', { name: /^GetGood Drums Invasion to EZdrummer 3: \d+% of kit notes play$/ });
   const share = (await cell.textContent())!.trim();
-  await expect(cell).toHaveAccessibleName(`GetGood Drums Invasion to EZdrummer 3: ${share} of notes map exactly`);
+  await expect(cell).toHaveAccessibleName(`GetGood Drums Invasion to EZdrummer 3: ${share} of kit notes play`);
 
   await press(cell);
   await expect(page).toHaveURL('/convert/ggd-invasion-to-ezdrummer/');
-  const exact = await page.locator('tr[data-outcome=exact]').count();
-  const all = await page.locator('tr[data-outcome]').count();
-  expect(share).toBe(`${Math.round((100 * exact) / all)}%`);
+  const kit = page.locator('tbody').filter({ hasNot: page.locator('th', { hasText: /^Percussion$/ }) });
+  const played = await kit.locator('tr[data-outcome=exact], tr[data-outcome=approximated]').count();
+  const all = await kit.locator('tr[data-outcome]').count();
+  expect(share).toBe(`${Math.round((100 * played) / all)}%`);
 });
 
 test('an engine page filters its drums', async ({ page }) => {

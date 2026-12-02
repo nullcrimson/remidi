@@ -51,8 +51,8 @@ maps-note-count =
     }
 maps-matrix-heading = Wszystkie pary spośród { $count } najpopularniejszych
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source } na { $target }: { $percent }% nut pasuje dokładnie
-maps-matrix-hint = Każda komórka pokazuje odsetek nut, które pasują dokładnie, i otwiera tę tabelę.
+maps-matrix-share-label = { $source } na { $target }: gra { $percent }% nut zestawu
+maps-matrix-hint = Każda komórka pokazuje odsetek nut zestawu, które grają, dokładnie lub na najbliższym instrumencie, i otwiera tę tabelę; perkusjonalia nie są liczone.
 maps-all-engines =
     { $count ->
         [one] Wszystkie { $count } wtyczka
@@ -96,7 +96,7 @@ maps-core-heading = Nuty, których użyjesz najczęściej
 maps-core-hint = Główna nuta każdego instrumentu, ta, którą zapisuje konwerter.
 maps-pair-heading = Konwertuj { $sourceMidi } na { $target }
 maps-pair-title = Konwertuj { $sourceMidi } na { $target }
-maps-pair-description = Konwertuj MIDI { $source } na { $target }. Dokładne: { $exact }, zastąpione: { $approximated }, usunięte: { $dropped }.
+maps-pair-description = Konwertuj MIDI { $source } na { $target }. Dokładne: { $exact }, zastąpione: { $approximated }, bez odpowiednika: { $dropped }.
 maps-pair-description-more = Darmowy konwerter w przeglądarce.
 maps-pair-description-short = Konwertuj MIDI { $source } na { $target }.
 maps-pair-summary = Z { $total } nut { $source }: { $exact } zmapowano dokładnie na { $target }, { $approximated } zastąpiono najbardziej podobnym dostępnym instrumentem, a dla { $dropped } nie ma odpowiednika.
@@ -109,7 +109,8 @@ maps-steps-label = Konwersja w trzech krokach
 maps-reverse = ⇄ Odwróć kierunek
 maps-exact-count = dokładne: { $count }
 maps-approximated-count = zastąpione: { $count }
-maps-dropped-count = usunięte: { $count }
+maps-kit-missing-count = elementy zestawu bez odpowiednika w { $target }: { $count }
+maps-percussion-missing-count = perkusjonalia bez odpowiednika w { $target }: { $count }
 maps-rows = Wiersze
 maps-rows-changes = Zmienione { $count }
 maps-column-engine-note = Nuta { $engine }

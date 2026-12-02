@@ -34,8 +34,8 @@ maps-quick-label = 常用鼓音源
 maps-note-count = { $count } 个音符
 maps-matrix-heading = 前 { $count } 款之间的所有组合
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source } 到 { $target }：{ $percent }% 的音符完全对应
-maps-matrix-hint = 每个格子显示完全对应的音符比例，点击即可打开该对照表。
+maps-matrix-share-label = { $source } 到 { $target }：{ $percent }% 的套鼓音符能发声
+maps-matrix-hint = 每个格子显示能发声的套鼓音符比例（完全对应或用最接近的鼓，不含打击乐），点击即可打开该对照表。
 maps-all-engines = 全部 { $count } 款鼓音源
 maps-filter-engines-label = 筛选鼓音源
 maps-filter-engines-placeholder = 筛选鼓音源…
@@ -68,7 +68,7 @@ maps-pair-title = 将 { $sourceMidi } 转换为 { $target }
 maps-pair-description =
     将 { $source } 鼓 MIDI 转换为 { $target }：{ $exact } 个音符{ $exact ->
        *[other] 精确对应
-    }，{ $approximated } 个替换，{ $dropped } 个删除。
+    }，{ $approximated } 个替换，{ $dropped } 个无对应。
 maps-pair-description-more = 免费的浏览器端转换器。
 maps-pair-description-short = 将 { $source } 鼓 MIDI 转换为 { $target }。
 maps-pair-summary =
@@ -88,7 +88,8 @@ maps-steps-label = 三步完成转换
 maps-reverse = ⇄ 反向转换
 maps-exact-count = 精确 { $count }
 maps-approximated-count = 替换 { $count }
-maps-dropped-count = 删除 { $count }
+maps-kit-missing-count = { $target } 没有的套鼓 { $count }
+maps-percussion-missing-count = { $target } 没有的打击乐 { $count }
 maps-rows = 显示
 maps-rows-changes = 有变化 { $count }
 maps-column-engine-note = { $engine } 音符

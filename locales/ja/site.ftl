@@ -34,8 +34,8 @@ maps-quick-label = よく使われる音源
 maps-note-count = { $count }個のノート
 maps-matrix-heading = 上位{ $count }音源のすべての組み合わせ
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source }から{ $target }へ：{ $percent }%のノートが完全一致
-maps-matrix-hint = 各セルは完全一致するノートの割合です。クリックするとその変換表が開きます。
+maps-matrix-share-label = { $source }から{ $target }へ：キットのノートの{ $percent }%が鳴る
+maps-matrix-hint = 各セルは、完全一致または最も近いドラムで鳴るキットのノートの割合です（パーカッションは除く）。クリックするとその変換表が開きます。
 maps-all-engines = 全{ $count }種類のドラム音源
 maps-filter-engines-label = ドラム音源を絞り込み
 maps-filter-engines-placeholder = 音源を検索…
@@ -68,7 +68,7 @@ maps-pair-title = { $sourceMidi }を{ $target }用に変換
 maps-pair-description =
     { $source }のドラムMIDIを{ $target }用に変換：{ $exact ->
        *[other] 一致{ $exact }個
-    }、置き換え{ $approximated }個、削除{ $dropped }個。
+    }、置き換え{ $approximated }個、対応なし{ $dropped }個。
 maps-pair-description-more = ブラウザで使える無料コンバーター。
 maps-pair-description-short = { $source }のドラムMIDIを{ $target }用に変換。
 maps-pair-summary =
@@ -88,7 +88,8 @@ maps-steps-label = 3ステップで変換
 maps-reverse = ⇄ 逆方向
 maps-exact-count = 一致 { $count }
 maps-approximated-count = 置き換え { $count }
-maps-dropped-count = 削除 { $count }
+maps-kit-missing-count = { $target }にないキット { $count }
+maps-percussion-missing-count = { $target }にないパーカッション { $count }
 maps-rows = 表示する行
 maps-rows-changes = 変更{ $count }件
 maps-column-engine-note = { $engine }のノート

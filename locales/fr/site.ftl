@@ -50,8 +50,8 @@ maps-note-count =
     }
 maps-matrix-heading = Toutes les paires entre les { $count } principaux
 maps-matrix-share = { $percent } %
-maps-matrix-share-label = { $source } vers { $target } : { $percent } % des notes correspondent exactement
-maps-matrix-hint = Chaque case indique la part des notes qui correspondent exactement et ouvre cette table.
+maps-matrix-share-label = { $source } vers { $target } : { $percent } % des notes du kit sont jouées
+maps-matrix-hint = Chaque case indique la part des notes du kit qui sont jouées, exactement ou par l'élément le plus proche, et ouvre cette table ; les percussions ne comptent pas.
 maps-all-engines =
     { $count ->
         [one] { $count } plugin
@@ -100,10 +100,7 @@ maps-pair-description =
     }, { $approximated } { $approximated ->
         [one] remplacée
        *[other] remplacées
-    }, { $dropped } { $dropped ->
-        [one] supprimée
-       *[other] supprimées
-    }.
+    }, { $dropped } sans équivalent.
 maps-pair-description-more = Convertisseur gratuit dans le navigateur.
 maps-pair-description-short = Convertir du MIDI batterie { $source } vers { $target }.
 maps-pair-summary =
@@ -137,11 +134,16 @@ maps-approximated-count =
         [one] { $count } remplacée
        *[other] { $count } remplacées
     }
-maps-dropped-count =
+maps-kit-missing-count =
     { $count ->
-        [one] { $count } supprimée
-       *[other] { $count } supprimées
-    }
+        [one] { $count } élément du kit manquant
+       *[other] { $count } éléments du kit manquants
+    } dans { $target }
+maps-percussion-missing-count =
+    { $count ->
+        [one] { $count } percussion manquante
+       *[other] { $count } percussions manquantes
+    } dans { $target }
 maps-rows = Lignes
 maps-rows-changes = Différences { $count }
 maps-column-engine-note = Note { $engine }

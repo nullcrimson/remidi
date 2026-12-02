@@ -38,8 +38,8 @@ maps-note-count =
     }
 maps-matrix-heading = Every pair between the top { $count }
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source } to { $target }: { $percent }% of notes map exactly
-maps-matrix-hint = Each cell is the share of notes that map exactly, and opens that table.
+maps-matrix-share-label = { $source } to { $target }: { $percent }% of kit notes play
+maps-matrix-hint = Each cell is the share of kit notes that play, exactly or on the closest drum, and opens that table; percussion is left out.
 maps-all-engines = All { $count } engines
 maps-filter-engines-label = Filter engines
 maps-filter-engines-placeholder = Filter engines…
@@ -73,7 +73,7 @@ maps-pair-description =
     Convert { $source } drum MIDI to { $target }: { $exact } { $exact ->
         [one] note maps
        *[other] notes map
-    } exactly, { $approximated } approximated, { $dropped } dropped.
+    } exactly, { $approximated } approximated, { $dropped } with no equivalent.
 maps-pair-description-more = Free in-browser converter.
 maps-pair-description-short = Convert { $source } drum MIDI to { $target }.
 maps-pair-summary =
@@ -96,7 +96,12 @@ maps-steps-label = Convert in three steps
 maps-reverse = ⇄ Reverse direction
 maps-exact-count = { $count } exact
 maps-approximated-count = { $count } approximated
-maps-dropped-count = { $count } dropped
+maps-kit-missing-count =
+    { $count } kit { $count ->
+        [one] drum
+       *[other] drums
+    } not in { $target }
+maps-percussion-missing-count = { $count } percussion not in { $target }
 maps-rows = Rows
 maps-rows-changes = Changes { $count }
 maps-column-engine-note = { $engine } note

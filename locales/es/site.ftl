@@ -38,8 +38,8 @@ maps-note-count =
     }
 maps-matrix-heading = Todos los pares entre los { $count } principales
 maps-matrix-share = { $percent } %
-maps-matrix-share-label = { $source } a { $target }: el { $percent } % de las notas coincide exactamente
-maps-matrix-hint = Cada celda muestra el porcentaje de notas que coinciden exactamente y abre esa tabla.
+maps-matrix-share-label = { $source } a { $target }: suena el { $percent } % de las notas del kit
+maps-matrix-hint = Cada celda muestra el porcentaje de notas del kit que suenan, exactas o con el sonido más parecido, y abre esa tabla; la percusión no cuenta.
 maps-all-engines = Los { $count } plugins
 maps-filter-engines-label = Filtrar plugins
 maps-filter-engines-placeholder = Filtrar plugins…
@@ -69,7 +69,7 @@ maps-core-heading = Las notas que más vas a usar
 maps-core-hint = La nota principal de cada pieza, la que escribe el conversor.
 maps-pair-heading = Convertir { $sourceMidi } a { $target }
 maps-pair-title = Convertir { $sourceMidi } a { $target }
-maps-pair-description = Convierte MIDI de batería de { $source } a { $target }. Notas exactas: { $exact }, reemplazadas: { $approximated }, quitadas: { $dropped }.
+maps-pair-description = Convierte MIDI de batería de { $source } a { $target }. Notas exactas: { $exact }, reemplazadas: { $approximated }, sin equivalente: { $dropped }.
 maps-pair-description-more = Conversor gratuito en el navegador.
 maps-pair-description-short = Convierte MIDI de batería de { $source } a { $target }.
 maps-pair-summary =
@@ -100,11 +100,16 @@ maps-approximated-count =
         [one] { $count } reemplazada
        *[other] { $count } reemplazadas
     }
-maps-dropped-count =
+maps-kit-missing-count =
     { $count ->
-        [one] { $count } quitada
-       *[other] { $count } quitadas
-    }
+        [one] { $count } pieza del kit
+       *[other] { $count } piezas del kit
+    } sin equivalente en { $target }
+maps-percussion-missing-count =
+    { $count ->
+        [one] { $count } sonido de percusión
+       *[other] { $count } sonidos de percusión
+    } sin equivalente en { $target }
 maps-rows = Filas
 maps-rows-changes = Cambios { $count }
 maps-column-engine-note = Nota de { $engine }

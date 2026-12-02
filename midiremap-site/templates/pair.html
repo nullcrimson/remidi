@@ -23,9 +23,10 @@
 {% call macros::phone_handoff("pair") %}{% endcall %}
 
 <div class="flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
-  <span class="tag" data-tone="neutral">{{ texts.say(Phrase::maps_exact_count(page.tally.exact)) }}</span>
-  {% if page.tally.approximated > 0 %}<span class="tag" data-tone="bright">{{ texts.say(Phrase::maps_approximated_count(page.tally.approximated)) }}</span>{% endif %}
-  {% if page.tally.dropped > 0 %}<span class="tag" data-tone="danger">{{ texts.say(Phrase::maps_dropped_count(page.tally.dropped)) }}</span>{% endif %}
+  <span class="tag" data-tone="neutral">{{ texts.say(Phrase::maps_exact_count(page.tally.exact())) }}</span>
+  {% if page.tally.approximated() > 0 %}<span class="tag" data-tone="bright">{{ texts.say(Phrase::maps_approximated_count(page.tally.approximated())) }}</span>{% endif %}
+  {% if page.tally.kit.dropped > 0 %}<span class="tag" data-tone="danger">{{ texts.say(Phrase::maps_kit_missing_count(page.tally.kit.dropped, page.tgt.name.as_str())) }}</span>{% endif %}
+  {% if page.tally.percussion.dropped > 0 %}<span class="tag" data-tone="neutral">{{ texts.say(Phrase::maps_percussion_missing_count(page.tally.percussion.dropped, page.tgt.name.as_str())) }}</span>{% endif %}
   <span aria-hidden="true" class="basis-full sm:basis-0 sm:grow"></span>
   {% if page.tally.changes() > 0 %}
   <div role="radiogroup" aria-label="{{ texts.get(Plain::MapsRows) }}" class="inline-flex gap-1">

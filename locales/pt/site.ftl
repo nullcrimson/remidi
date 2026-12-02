@@ -38,8 +38,8 @@ maps-note-count =
     }
 maps-matrix-heading = Todos os pares entre os { $count } principais
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source } para { $target }: { $percent }% das notas batem exatamente
-maps-matrix-hint = Cada célula mostra a parcela de notas que batem exatamente e abre essa tabela.
+maps-matrix-share-label = { $source } para { $target }: { $percent }% das notas do kit tocam
+maps-matrix-hint = Cada célula mostra a parcela de notas do kit que tocam, exatas ou no som mais próximo, e abre essa tabela; a percussão fica de fora.
 maps-all-engines = Todos os { $count } plugins
 maps-filter-engines-label = Filtrar plugins
 maps-filter-engines-placeholder = Filtrar plugins…
@@ -78,11 +78,7 @@ maps-pair-description =
         [0] substituídas
         [one] substituída
        *[other] substituídas
-    } e { $dropped } { $dropped ->
-        [0] removidas
-        [one] removida
-       *[other] removidas
-    }.
+    } e { $dropped } sem equivalente.
 maps-pair-description-more = Conversor grátis no navegador.
 maps-pair-description-short = Converta MIDI de bateria de { $source } para { $target }.
 maps-pair-summary =
@@ -117,11 +113,16 @@ maps-approximated-count =
         [one] { $count } substituída
        *[other] { $count } substituídas
     }
-maps-dropped-count =
+maps-kit-missing-count =
     { $count ->
-        [one] { $count } removida
-       *[other] { $count } removidas
-    }
+        [one] { $count } peça do kit ausente
+       *[other] { $count } peças do kit ausentes
+    } em { $target }
+maps-percussion-missing-count =
+    { $count ->
+        [one] { $count } percussão ausente
+       *[other] { $count } percussões ausentes
+    } em { $target }
 maps-rows = Linhas
 maps-rows-changes = Alteradas { $count }
 maps-column-engine-note = Nota ({ $engine })

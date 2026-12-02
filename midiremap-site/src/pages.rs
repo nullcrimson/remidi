@@ -319,39 +319,85 @@ impl Changes {
     }
 }
 
-/// How many of a pair's notes land exactly, approximately, or nowhere.
+/// How many notes of one kind land exactly, approximately, or nowhere.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Tally {
+pub struct Counts {
     pub exact: usize,
     pub approximated: usize,
     pub dropped: usize,
 }
 
+impl Counts {
+    fn count(&mut self, outcome: Outcome) {
+        match outcome {
+            Outcome::Direct(_) => self.exact += 1,
+            Outcome::Fallback(_) => self.approximated += 1,
+            Outcome::Dropped { .. } => self.dropped += 1,
+        }
+    }
+
+    fn total(&self) -> usize {
+        self.exact + self.approximated + self.dropped
+    }
+
+    fn played(&self) -> usize {
+        self.exact + self.approximated
+    }
+}
+
+/// A pair's notes counted apart for the kit and for percussion, which many engines lack.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tally {
+    pub kit: Counts,
+    pub percussion: Counts,
+}
+
 impl Tally {
     fn of<'a>(rows: impl IntoIterator<Item = &'a PairRow>) -> Self {
         rows.into_iter().fold(Self::default(), |mut tally, row| {
-            match row.outcome {
-                Outcome::Direct(_) => tally.exact += 1,
-                Outcome::Fallback(_) => tally.approximated += 1,
-                Outcome::Dropped { .. } => tally.dropped += 1,
-            }
+            let counts = match row.outcome.canon().family() {
+                Family::Percussion => &mut tally.percussion,
+                Family::Kick
+                | Family::Snare
+                | Family::Toms
+                | Family::HiHat
+                | Family::Cymbals
+                | Family::Aux => &mut tally.kit,
+            };
+            counts.count(row.outcome);
             tally
         })
     }
 
+    /// Notes that land on their exact equivalent.
+    pub fn exact(&self) -> usize {
+        self.kit.exact + self.percussion.exact
+    }
+
+    /// Notes another drum plays.
+    pub fn approximated(&self) -> usize {
+        self.kit.approximated + self.percussion.approximated
+    }
+
+    /// Notes nothing plays.
+    pub fn dropped(&self) -> usize {
+        self.kit.dropped + self.percussion.dropped
+    }
+
     /// All the pair's notes.
     pub fn total(&self) -> usize {
-        self.exact + self.approximated + self.dropped
+        self.kit.total() + self.percussion.total()
     }
 
     /// Notes that do not land on their exact equivalent.
     pub fn changes(&self) -> usize {
-        self.approximated + self.dropped
+        self.approximated() + self.dropped()
     }
 
-    /// The share of the notes that land exactly, in whole percent; 0 when there are none.
-    pub fn exact_percent(&self) -> usize {
-        rounded_percent(self.exact, self.total()).unwrap_or(0)
+    /// The share of the kit notes that play, exactly or on another drum, in whole percent;
+    /// 100 when there are none, since none is lost.
+    pub fn kit_played_percent(&self) -> usize {
+        rounded_percent(self.kit.played(), self.kit.total()).unwrap_or(100)
     }
 }
 
@@ -1391,33 +1437,54 @@ mod tests {
         }
     }
 
-    fn share(exact: usize, approximated: usize, dropped: usize) -> usize {
+    fn kit(exact: usize, approximated: usize, dropped: usize) -> Tally {
         Tally {
-            exact,
-            approximated,
-            dropped,
+            kit: Counts {
+                exact,
+                approximated,
+                dropped,
+            },
+            percussion: Counts::default(),
         }
-        .exact_percent()
     }
 
     #[test]
-    fn a_pair_without_notes_maps_no_share_exactly() {
-        assert_eq!(share(0, 0, 0), 0);
+    fn a_pair_without_kit_notes_loses_none() {
+        assert_eq!(kit(0, 0, 0).kit_played_percent(), 100);
     }
 
     #[test]
-    fn exact_percent_rounds_to_the_nearest_whole_percent() {
-        assert_eq!((share(1, 2, 0), share(2, 1, 0)), (33, 67));
+    fn kit_played_percent_counts_approximated_notes_as_played() {
+        assert_eq!(kit(1, 2, 1).kit_played_percent(), 75);
     }
 
     #[test]
-    fn exact_percent_rounds_a_half_up() {
-        assert_eq!(share(1, 0, 199), 1);
+    fn kit_played_percent_rounds_to_the_nearest_whole_percent() {
+        assert_eq!(
+            (
+                kit(1, 0, 2).kit_played_percent(),
+                kit(2, 0, 1).kit_played_percent()
+            ),
+            (33, 67)
+        );
     }
 
     #[test]
-    fn exact_percent_of_all_exact_notes_is_a_hundred() {
-        assert_eq!(share(5, 0, 0), 100);
+    fn kit_played_percent_rounds_a_half_up() {
+        assert_eq!(kit(1, 0, 199).kit_played_percent(), 1);
+    }
+
+    #[test]
+    fn kit_played_percent_leaves_percussion_out() {
+        let tally = Tally {
+            percussion: Counts {
+                exact: 0,
+                approximated: 0,
+                dropped: 9,
+            },
+            ..kit(3, 1, 0)
+        };
+        assert_eq!(tally.kit_played_percent(), 100);
     }
 
     #[test]
@@ -1590,32 +1657,42 @@ mod tests {
     fn a_tally_counts_each_outcome_in_its_own_field() {
         let catalog = Catalog::builtin();
         let (src, tgt) = (
-            catalog.get("ggd_invasion").unwrap(),
-            catalog.get("general_midi").unwrap(),
+            catalog.get("guitar_pro").unwrap(),
+            catalog.get("superior_drummer3").unwrap(),
         );
         let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Drop);
         let played: Vec<PairRow> = mapping
             .played()
             .map(|(note, outcome)| PairRow::new(note, outcome))
             .collect();
-        let first = |kind: fn(&Outcome) -> bool| {
+        let first = |kind: fn(&Outcome) -> bool, percussion: bool| {
             played
                 .iter()
-                .find(|r| kind(&r.outcome()))
+                .find(|r| {
+                    kind(&r.outcome())
+                        && (r.outcome().canon().family() == Family::Percussion) == percussion
+                })
                 .expect("the pair has each kind of outcome")
         };
         let rows = [
-            first(|o| matches!(o, Outcome::Direct(_))),
-            first(|o| matches!(o, Outcome::Fallback(_))),
-            first(|o| matches!(o, Outcome::Dropped { .. })),
-            first(|o| matches!(o, Outcome::Dropped { .. })),
+            first(|o| matches!(o, Outcome::Direct(_)), false),
+            first(|o| matches!(o, Outcome::Fallback(_)), false),
+            first(|o| matches!(o, Outcome::Dropped { .. }), true),
+            first(|o| matches!(o, Outcome::Dropped { .. }), true),
         ];
         assert_eq!(
             Tally::of(rows),
             Tally {
-                exact: 1,
-                approximated: 1,
-                dropped: 2
+                kit: Counts {
+                    exact: 1,
+                    approximated: 1,
+                    dropped: 0
+                },
+                percussion: Counts {
+                    exact: 0,
+                    approximated: 0,
+                    dropped: 2
+                },
             }
         );
     }
@@ -1623,11 +1700,14 @@ mod tests {
     #[test]
     fn a_tallys_total_is_the_sum_of_its_counts() {
         let tally = Tally {
-            exact: 1,
-            approximated: 2,
-            dropped: 4,
+            percussion: Counts {
+                exact: 8,
+                approximated: 16,
+                dropped: 32,
+            },
+            ..kit(1, 2, 4)
         };
-        assert_eq!(tally.total(), 7);
+        assert_eq!(tally.total(), 63);
     }
 
     #[test]

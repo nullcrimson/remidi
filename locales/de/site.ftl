@@ -38,8 +38,8 @@ maps-note-count =
     }
 maps-matrix-heading = Alle Paare unter den Top { $count }
 maps-matrix-share = { $percent } %
-maps-matrix-share-label = { $source } nach { $target }: { $percent } % der Noten passen exakt
-maps-matrix-hint = Jede Zelle zeigt den Anteil der Noten, die exakt passen, und öffnet die Tabelle.
+maps-matrix-share-label = { $source } nach { $target }: { $percent } % der Kit-Noten klingen
+maps-matrix-hint = Jede Zelle zeigt den Anteil der Kit-Noten, die klingen, exakt oder auf dem nächstliegenden Instrument, und öffnet die Tabelle; Percussion zählt nicht mit.
 maps-all-engines = Alle { $count } Plugins
 maps-filter-engines-label = Plugins filtern
 maps-filter-engines-placeholder = Plugins filtern…
@@ -73,7 +73,7 @@ maps-pair-description =
     Drum-MIDI von { $source } nach { $target } konvertieren: { $exact } { $exact ->
         [one] Note passt
        *[other] Noten passen
-    } exakt, { $approximated } ersetzt, { $dropped } entfernt.
+    } exakt, { $approximated } ersetzt, { $dropped } ohne Entsprechung.
 maps-pair-description-more = Kostenloser Konverter im Browser.
 maps-pair-description-short = Drum-MIDI von { $source } nach { $target } konvertieren.
 maps-pair-summary =
@@ -99,7 +99,16 @@ maps-steps-label = In drei Schritten konvertieren
 maps-reverse = ⇄ Richtung umkehren
 maps-exact-count = { $count } exakt
 maps-approximated-count = { $count } ersetzt
-maps-dropped-count = { $count } entfernt
+maps-kit-missing-count =
+    { $count } { $count ->
+        [one] Kit-Instrument fehlt
+       *[other] Kit-Instrumente fehlen
+    } in { $target }
+maps-percussion-missing-count =
+    { $count } { $count ->
+        [one] Percussion-Instrument fehlt
+       *[other] Percussion-Instrumente fehlen
+    } in { $target }
 maps-rows = Zeilen
 maps-rows-changes = Geändert { $count }
 maps-column-engine-note = Note in { $engine }

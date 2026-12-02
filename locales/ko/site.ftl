@@ -34,8 +34,8 @@ maps-quick-label = 많이 쓰는 음원
 maps-note-count = 노트 { $count }개
 maps-matrix-heading = 상위 { $count }개 음원의 모든 조합
 maps-matrix-share = { $percent }%
-maps-matrix-share-label = { $source } → { $target }: 노트의 { $percent }%가 정확히 일치
-maps-matrix-hint = 각 칸은 정확히 일치하는 노트의 비율이며, 누르면 해당 변환표가 열립니다.
+maps-matrix-share-label = { $source } → { $target }: 킷 노트의 { $percent }%가 재생됨
+maps-matrix-hint = 각 칸은 정확히 또는 가장 가까운 드럼으로 재생되는 킷 노트의 비율이며(퍼커션 제외), 누르면 해당 변환표가 열립니다.
 maps-all-engines = 전체 음원 { $count }개
 maps-filter-engines-label = 음원 검색
 maps-filter-engines-placeholder = 음원 검색…
@@ -68,7 +68,7 @@ maps-pair-title = { $sourceMidi }를 { $target }용으로 변환
 maps-pair-description =
     { $source } 드럼 MIDI를 { $target }용으로 변환: 정확히 일치 { $exact ->
        *[other] { $exact }개
-    }, 대체 { $approximated }개, 제외 { $dropped }개.
+    }, 대체 { $approximated }개, 대응 없음 { $dropped }개.
 maps-pair-description-more = 무료 브라우저 변환기.
 maps-pair-description-short = { $source } 드럼 MIDI를 { $target }용으로 변환.
 maps-pair-summary =
@@ -88,7 +88,8 @@ maps-steps-label = 세 단계로 변환
 maps-reverse = ⇄ 방향 바꾸기
 maps-exact-count = 일치 { $count }
 maps-approximated-count = 대체 { $count }
-maps-dropped-count = 제외 { $count }
+maps-kit-missing-count = { $target }에 없는 킷 { $count }
+maps-percussion-missing-count = { $target }에 없는 퍼커션 { $count }
 maps-rows = 표시할 행
 maps-rows-changes = 변경 { $count }
 maps-column-engine-note = { $engine } 노트

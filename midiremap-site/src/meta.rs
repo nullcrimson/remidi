@@ -80,9 +80,9 @@ fn conversion_meta(src: &str, tgt: &str, tally: Tally, path: SitePath, texts: &T
         name: texts.say(Phrase::maps_pair_title(with_midi(src), tgt)),
         description: fit(
             &texts.say(Phrase::maps_pair_description(
-                tally.approximated,
-                tally.dropped,
-                tally.exact,
+                tally.approximated(),
+                tally.dropped(),
+                tally.exact(),
                 src,
                 tgt,
             )),
