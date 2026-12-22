@@ -14,11 +14,6 @@ pub(super) fn pair_slug(src: &str, tgt: &str) -> String {
     format!("{}-to-{}", slug(src), slug(tgt))
 }
 
-/// A pair as its pages name it: source → target.
-pub fn pair_title(src: &str, tgt: &str) -> String {
-    format!("{src} → {tgt}")
-}
-
 pub struct EngineLink {
     pub id: String,
     pub slug: String,
@@ -116,6 +111,6 @@ impl PairLink {
 
     /// The pair as its pages name it: source → target.
     pub fn title(&self) -> String {
-        pair_title(&self.src_name, &self.tgt_name)
+        format!("{} → {}", self.src_name, self.tgt_name)
     }
 }

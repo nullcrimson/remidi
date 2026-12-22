@@ -3,7 +3,7 @@ use midiremap_daw::SITE_NAME;
 use super::texts::Texts;
 use crate::{
     address::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS},
-    model::{pair_title, EnginePage, IndexPage, PairPage, PairSummary, Tally},
+    model::{EnginePage, IndexPage, PairLink, Tally},
     words::{Phrase, Plain, SectionKey},
 };
 
@@ -13,18 +13,14 @@ pub const TITLE_MAX: usize = 70;
 
 /// A page's name, search snippet and canonical address.
 pub struct Meta {
-    name: String,
+    /// The page's name, as links to it read.
+    pub name: String,
     shorter_names: Vec<String>,
     pub description: String,
     pub canonical: String,
 }
 
 impl Meta {
-    /// The page's name, as links to it read.
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
     /// The page's title: its name and the site's, or, where that would run past
     /// [`TITLE_MAX`], a shorter name, then a name without the site's.
     pub fn title(&self) -> String {
@@ -92,11 +88,12 @@ pub fn engine_meta(p: &EnginePage, texts: &Texts) -> Meta {
     }
 }
 
-/// A conversion page's meta: the bare pair names it where the title phrase runs too long.
-fn conversion_meta(src: &str, tgt: &str, tally: Tally, path: SitePath, texts: &Texts) -> Meta {
+/// A pair page's meta: the bare pair names it where the title phrase runs too long.
+pub fn pair_meta(link: &PairLink, tally: Tally, texts: &Texts) -> Meta {
+    let (src, tgt) = (link.src_name.as_str(), link.tgt_name.as_str());
     Meta {
         name: texts.say(Phrase::maps_pair_title(with_midi(src), tgt)),
-        shorter_names: vec![pair_title(src, tgt)],
+        shorter_names: vec![link.title()],
         description: fit(
             &texts.say(Phrase::maps_pair_description(
                 tally.approximated(),
@@ -109,22 +106,8 @@ fn conversion_meta(src: &str, tgt: &str, tally: Tally, path: SitePath, texts: &T
             &[texts.get(Plain::MapsPairDescriptionMore).to_owned()],
             DESCRIPTION_MAX,
         ),
-        canonical: path.in_locale(texts.locale).url(),
+        canonical: link.href().in_locale(texts.locale).url(),
     }
-}
-
-pub fn pair_meta(p: &PairPage, texts: &Texts) -> Meta {
-    conversion_meta(&p.src.name, &p.tgt.name, p.tally, p.href(), texts)
-}
-
-pub fn summary_meta(p: &PairSummary, texts: &Texts) -> Meta {
-    conversion_meta(
-        &p.link.src_name,
-        &p.link.tgt_name,
-        p.tally,
-        p.link.href(),
-        texts,
-    )
 }
 
 pub fn section_meta(k: SectionKey, texts: &Texts) -> Meta {
@@ -168,7 +151,7 @@ pub fn index_meta(p: &IndexPage, texts: &Texts) -> Meta {
         Phrase::maps_index_title,
         &[],
         Phrase::maps_index_description,
-        p.all.len(),
+        p.engine_count,
         NOTE_MAPS,
     )
 }
@@ -179,7 +162,7 @@ pub fn drum_maps_meta(p: &IndexPage, texts: &Texts) -> Meta {
         Phrase::drum_maps_title,
         &[Phrase::drum_maps_title_short],
         Phrase::drum_maps_description,
-        p.all.len(),
+        p.engine_count,
         DRUM_MAPS,
     )
 }

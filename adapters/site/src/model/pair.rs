@@ -13,11 +13,11 @@ use midiremap_note::Note;
 
 use super::{
     error::BuildError,
-    links::{pair_slug, pair_title, Download, EngineLink, PairLink, Route},
+    links::{pair_slug, Download, EngineLink, PairLink, Route},
     rows::{by_family, FamilyGroup, PairRow},
     tally::Tally,
 };
-use crate::address::{pair_href, rack_href, Page, SitePath};
+use crate::address::{rack_href, SitePath, StaticPage};
 
 /// A target drum that plays source drums it has no exact equivalent for.
 pub struct Merge {
@@ -72,6 +72,8 @@ impl Changes {
 }
 
 pub struct PairPage {
+    /// The link to this page, as the other pages show it.
+    pub link: PairLink,
     pub src: EngineLink,
     pub tgt: EngineLink,
     /// The source notes by the family of their drum, each family in note order.
@@ -86,32 +88,9 @@ pub struct PairPage {
 }
 
 impl PairPage {
-    /// The link to this page, as the other pages show it.
-    pub fn link(&self) -> PairLink {
-        PairLink {
-            slug: self.slug(),
-            src_name: self.src.name.clone(),
-            tgt_name: self.tgt.name.clone(),
-        }
-    }
-
-    /// The pair's part of the page's address.
-    pub fn slug(&self) -> String {
-        pair_slug(&self.src.id, &self.tgt.id)
-    }
-
-    /// The pair as the page names it: source → target.
-    pub fn title(&self) -> String {
-        pair_title(&self.src.name, &self.tgt.name)
-    }
-
-    pub fn href(&self) -> SitePath {
-        pair_href(&self.slug())
-    }
-
     /// This page, as routing sees it.
-    pub fn page(&self) -> Page {
-        Page::Pair(self.href())
+    pub fn page(&self) -> StaticPage {
+        StaticPage::Pair(self.link.href())
     }
 }
 
@@ -125,9 +104,9 @@ pub(super) fn summary(pairs: &[PairPage], src: &str, tgt: &str) -> Result<PairSu
     let slug = pair_slug(src, tgt);
     pairs
         .iter()
-        .find(|p| p.slug() == slug)
+        .find(|p| p.link.slug == slug)
         .map(|p| PairSummary {
-            link: p.link(),
+            link: p.link.clone(),
             tally: p.tally,
         })
         .ok_or(BuildError::NoPairPage(slug))
@@ -151,7 +130,7 @@ pub(super) fn default_mapping<'a>(src: &'a EngineMap, tgt: &'a EngineMap) -> Map
 fn pair_rows(mapping: &Mapping) -> Vec<FamilyGroup<PairRow>> {
     by_family(mapping.played().map(|(note, outcome)| {
         let row = PairRow::new(note, outcome);
-        (row.source().entry.family(), row)
+        (row.source.entry.family(), row)
     }))
 }
 
@@ -164,16 +143,17 @@ pub(super) fn pair_page(
     let mapping = default_mapping(src, tgt);
     let groups = pair_rows(&mapping);
     let rows = || groups.iter().flat_map(|g| &g.rows);
-    let slug = pair_slug(src.id(), tgt.id());
+    let link = PairLink::of(src, tgt);
     let RackFile {
         file_name,
         xml,
         packing,
         ..
     } = rack_file(&mapping, None);
-    let href = rack_href(&slug);
+    let href = rack_href(&link.slug);
     let rack = (href.clone(), packing.pack(xml));
     let page = PairPage {
+        link,
         src: EngineLink::of(src),
         tgt: EngineLink::of(tgt),
         tally: Tally::of(rows()),

@@ -2,10 +2,7 @@ use std::{borrow::Borrow, collections::HashMap};
 
 use serde::Deserialize;
 
-use super::{
-    converter_step::ConverterStep,
-    messages::{I18nError, Locale, PerLocale, SectionKey},
-};
+use super::messages::{I18nError, Locale, PerLocale, SectionKey};
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -44,6 +41,14 @@ pub struct Note {
 pub struct Qa {
     pub q: String,
     pub a: Vec<Inline>,
+}
+
+/// A step of the converter.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ConverterStep {
+    File,
+    Engines,
+    Convert,
 }
 
 /// What the guide says about each of the converter's steps.
@@ -136,8 +141,13 @@ impl Docs {
             .collect()
     }
 
-    pub fn load() -> Result<Self, I18nError> {
+    fn checked() -> Result<Self, I18nError> {
         PerLocale::try_new(|l| Self::parse(l, l.docs())).map(Self)
+    }
+
+    /// Every locale's documents, embedded at build time.
+    pub fn load() -> Self {
+        Self::checked().expect("every locale's documents load, as every_locales_docs_load proves")
     }
 
     #[cfg(test)]
@@ -157,6 +167,11 @@ impl Docs {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_locales_docs_load() {
+        assert!(Docs::checked().is_ok());
+    }
 
     #[test]
     fn docs_reject_an_unknown_section() {

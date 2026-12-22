@@ -1,3 +1,6 @@
+//! The variables a message uses. `fluent-syntax` has no visitor, unlike `@fluent/syntax`, which
+//! the app's generator uses.
+
 use std::collections::BTreeSet;
 
 use fluent_syntax::ast;

@@ -2,7 +2,7 @@ use askama::Template;
 
 use super::{schema::converter_schema, texts::Texts};
 use crate::{
-    address::{alternates, home, og_image_url, Alternate, LocalPath, CONVERTER_PAGE, NOTE_MAPS},
+    address::{alternates, home, og_image_url, Alternate, LocalPath, Page, NOTE_MAPS},
     model::PairSummary,
     words::{Docs, Locale, Messages, Phrase, Plain},
 };
@@ -71,6 +71,7 @@ struct AppNoscript<'a> {
     load_failed_reload: &'a str,
 }
 
+/// `html` with the text between two comment markers replaced: too little for an HTML rewriter.
 fn replace_region(html: &str, (open, close): (&str, &str), with: &str) -> Option<String> {
     let start = html.find(open)? + open.len();
     let end = start + html[start..].find(close)?;
@@ -107,7 +108,7 @@ pub fn localize_shell(
         twitter_description: get(Plain::ConverterTwitterDescription),
         image_alt: get(Plain::ConverterImageAlt),
         og_image: og_image_url(),
-        alternates: alternates(&CONVERTER_PAGE, docs),
+        alternates: alternates(&Page::Converter, docs),
         json_ld: converter_schema(get(Plain::ConverterAppDescription), &canonical, &site_root),
         canonical,
     }

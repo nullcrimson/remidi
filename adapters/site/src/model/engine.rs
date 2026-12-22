@@ -11,7 +11,7 @@ use super::{
     pair::default_mapping,
     rows::{by_family, EngineRow, FamilyGroup, NoteRole},
 };
-use crate::address::Page;
+use crate::address::StaticPage;
 
 pub struct EnginePage {
     pub engine: EngineLink,
@@ -27,8 +27,8 @@ pub struct EnginePage {
 
 impl EnginePage {
     /// This page, as routing sees it.
-    pub fn page(&self) -> Page {
-        Page::Everywhere(self.engine.href())
+    pub fn page(&self) -> StaticPage {
+        StaticPage::Engine(self.engine.href())
     }
 
     /// Whether any note plays a drum that already has its main note.

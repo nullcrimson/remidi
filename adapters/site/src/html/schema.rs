@@ -1,10 +1,10 @@
 use midiremap_daw::SITE_NAME;
 use serde_json::{json, Value};
 
-use super::texts::Texts;
+use super::{steps::GUIDE_STEPS, texts::Texts};
 use crate::{
     address::logo_url,
-    words::{Block, ContentPage, ConverterStep, Inline, SectionKey, GUIDE_STEPS},
+    words::{Block, ContentPage, Inline, SectionKey},
 };
 
 const SCHEMA_ORG: &str = "https://schema.org";
@@ -53,13 +53,8 @@ pub fn breadcrumb_schema(trail: &[(&str, String)]) -> String {
     }))
 }
 
-/// The HowTo schema for the converter's `steps` in `blocks`, each named by `title`.
-fn how_to_schema<'a>(
-    heading: &str,
-    blocks: &[Block],
-    steps: &[ConverterStep],
-    title: impl Fn(ConverterStep) -> &'a str,
-) -> String {
+/// The HowTo schema for the converter's steps in `blocks`.
+fn how_to_schema(heading: &str, blocks: &[Block], texts: &Texts) -> String {
     let steps: Vec<Value> = blocks
         .iter()
         .filter_map(|b| match b {
@@ -67,10 +62,10 @@ fn how_to_schema<'a>(
             _ => None,
         })
         .flat_map(|bodies| {
-            steps.iter().map(|&step| {
+            GUIDE_STEPS.map(|(step, _)| {
                 json!({
                     "@type": "HowToStep",
-                    "name": title(step),
+                    "name": texts.step(step),
                     "text": bodies.body(step),
                 })
             })
@@ -87,12 +82,7 @@ fn how_to_schema<'a>(
 pub fn section_schema(key: SectionKey, page: &ContentPage, texts: &Texts) -> Option<String> {
     match key {
         SectionKey::Faq => Some(faq_schema(page.blocks)),
-        SectionKey::Guide => Some(how_to_schema(
-            page.heading,
-            page.blocks,
-            &GUIDE_STEPS.map(|s| s.step),
-            |step| texts.step(step),
-        )),
+        SectionKey::Guide => Some(how_to_schema(page.heading, page.blocks, texts)),
         SectionKey::Issue | SectionKey::Contact | SectionKey::Terms => None,
     }
 }
@@ -124,7 +114,7 @@ pub fn converter_schema(description: &str, canonical: &str, site_root: &str) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::words::ConverterStep;
+    use crate::words::Locale;
 
     fn blocks(json: &str) -> Vec<Block> {
         serde_json::from_str(json).unwrap()
@@ -154,39 +144,27 @@ mod tests {
     }
 
     #[test]
-    fn how_to_schema_names_the_converters_steps() {
+    fn how_to_schema_lists_the_steps_in_the_converters_order() {
         let how: serde_json::Value = serde_json::from_str(&how_to_schema(
             "Heading",
             &blocks(
                 r#"[{ "converter-steps": { "file": "Drop it.", "engines": "Pick two.", "convert": "Press it." } }]"#,
             ),
-            &[
-                ConverterStep::File,
-                ConverterStep::Engines,
-                ConverterStep::Convert,
-            ],
-            |step| match step {
-                ConverterStep::File => "File",
-                ConverterStep::Engines => "Engines",
-                ConverterStep::Convert => "Convert",
+            &Texts {
+                messages: crate::fixtures::messages(),
+                docs: crate::fixtures::docs(),
+                locale: Locale::En,
             },
         ))
         .unwrap();
         assert_eq!(how["name"], "Heading");
-        let steps: Vec<(&str, &str)> = how["step"]
+        let bodies: Vec<&str> = how["step"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|s| (s["name"].as_str().unwrap(), s["text"].as_str().unwrap()))
+            .map(|s| s["text"].as_str().unwrap())
             .collect();
-        assert_eq!(
-            steps,
-            [
-                ("File", "Drop it."),
-                ("Engines", "Pick two."),
-                ("Convert", "Press it.")
-            ]
-        );
+        assert_eq!(bodies, ["Drop it.", "Pick two.", "Press it."]);
     }
 
     #[test]

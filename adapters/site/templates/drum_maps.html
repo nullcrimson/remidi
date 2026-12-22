@@ -2,24 +2,24 @@
 {% import "macros.html" as macros %}
 {% macro downloads(e) %}<span class="link-chips">{% for d in e.drum_maps() %}{% call macros::drum_map_download(e, d) %}{% endcall %}{% endfor %}{% call macros::note_map_download(e) %}{% endcall %}</span>{% endmacro %}
 {% macro group_heading(heading) %}<h3 class="pt-4 pb-1.5 font-mono text-caption tracking-[0.14em] text-t5 uppercase">{{ heading }}</h3>{% endmacro %}
-{% macro step_heading(s, text) %}<div class="flex items-center gap-2.5">{% call macros::step_badge(s.number, s.state) %}<h2 class="font-display text-title font-semibold text-t1">{{ text }}</h2>{% endcall %}</div>{% endmacro %}
+{% macro step_heading(number, state, text) %}<div class="flex items-center gap-2.5">{% call macros::step_badge(number, state) %}<h2 class="font-display text-title font-semibold text-t1">{{ text }}</h2>{% endcall %}</div>{% endmacro %}
 {% block content %}
 <div class="flex flex-col gap-2.5">
   <h1 class="font-display text-display/tight font-bold text-t1">{{ texts.get(Plain::DrumMapsHeading) }}</h1>
-  <p class="text-body/relaxed text-t3">{{ texts.say(Phrase::drum_maps_intro(page.all.len())) }}</p>
+  <p class="text-body/relaxed text-t3">{{ texts.say(Phrase::drum_maps_intro(page.engine_count)) }}</p>
 </div>
 {% call macros::phone_handoff() %}{% endcall %}
 
-{% for s in steps %}
+{% for (step, state) in steps %}
 <section class="flex flex-col gap-3">
-  {% match s.step %}
+  {% match step %}
   {% when DrumMapStep::PickDaw %}
-  {% call step_heading(s, texts.get(Plain::DrumMapsPickDaw)) %}{% endcall %}
+  {% call step_heading(loop.index, state, texts.get(Plain::DrumMapsPickDaw)) %}{% endcall %}
   <div role="radiogroup" aria-label="{{ texts.get(Plain::DrumMapsPickDaw) }}" class="inline-flex flex-wrap gap-1">
     {% for (daw, _) in daws %}{% let id = format!("daw-{}", daw.key()) %}{% call macros::chip("daw", id, *daw == Daw::Reaper, daw.name()) %}{% endcall %}{% endfor %}{% call macros::chip("daw", "daw-pdf", false, "PDF") %}{% endcall %}
   </div>
   {% when DrumMapStep::Load %}
-  {% call step_heading(s, texts.get(Plain::DrumMapsHowHeading)) %}{% endcall %}
+  {% call step_heading(loop.index, state, texts.get(Plain::DrumMapsHowHeading)) %}{% endcall %}
   <dl class="flex flex-col gap-3">
     {% for (daw, how) in daws %}
     <div data-daw="{{ daw.key() }}" class="flex flex-col gap-1">
@@ -34,7 +34,7 @@
   </dl>
   <p class="text-ui/relaxed text-t4">{{ texts.get(Plain::DrumMapsOther) }}</p>
   {% when DrumMapStep::Download %}
-  {% call step_heading(s, texts.say(Phrase::drum_maps_list_heading(page.all.len()))) %}{% endcall %}
+  {% call step_heading(loop.index, state, texts.say(Phrase::drum_maps_list_heading(page.engine_count))) %}{% endcall %}
   <input
     type="search"
     hidden
@@ -54,7 +54,7 @@
       </ul>
     </li>
     <li data-group>
-      {% call group_heading(texts.say(Phrase::maps_all_engines(page.all.len()))) %}{% endcall %}
+      {% call group_heading(texts.say(Phrase::maps_all_engines(page.engine_count))) %}{% endcall %}
       <ul class="flex flex-col">
 {% for e in page.listed -%}
 <li data-q="{{ e.search() }}" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 border-t border-white/5 py-2"><a href="{{ texts.path(e.link.href()) }}" class="text-ui text-t2 transition-colors hover:text-accent">{{ e.link.name }}</a>{% call downloads(e.link) %}{% endcall %}{% for v in e.variants %}<span class="flex basis-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5 pl-3"><a href="{{ texts.path(v.link.href()) }}" class="text-label text-t4 transition-colors hover:text-accent">{{ v.label }}</a>{% call downloads(v.link) %}{% endcall %}</span>{% endfor %}</li>

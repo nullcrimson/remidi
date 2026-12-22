@@ -2,7 +2,6 @@ use askama::Template;
 
 use crate::{
     address::{alternates, drum_map_files, sitemap_url, Alternate, LocalPath},
-    html::RenderError,
     model::Site,
     words::Docs,
 };
@@ -20,7 +19,7 @@ struct Sitemap {
 }
 
 /// Every indexed page's address, each with `xhtml:link`s to its indexed versions.
-pub fn sitemap(site: &Site, docs: &Docs) -> Result<String, RenderError> {
+pub fn sitemap(site: &Site, docs: &Docs) -> askama::Result<String> {
     let pages = site
         .pages()
         .iter()
@@ -29,7 +28,7 @@ pub fn sitemap(site: &Site, docs: &Docs) -> Result<String, RenderError> {
             versions: alternates(page, docs),
         })
         .collect();
-    Ok(Sitemap { pages }.render()?)
+    Sitemap { pages }.render()
 }
 
 pub fn robots() -> String {
@@ -48,7 +47,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        address::{pair_href, Page, DRUM_MAPS},
+        address::{pair_href, Page, StaticPage, DRUM_MAPS},
         model::{EXCLUDED_IDS, TARGETS},
         words::{Locale, SectionKey},
     };
@@ -251,7 +250,7 @@ mod tests {
 
     #[test]
     fn lists_no_pair_page_of_an_unreviewed_locale() {
-        let pair = Page::Pair(pair_href("addictive-drums2-to-ezdrummer"));
+        let pair = Page::from(StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer")));
         for &l in Locale::ALL.iter().filter(|l| !l.reviewed()) {
             let url = pair.in_locale(l, crate::fixtures::docs()).unwrap().url();
             assert!(all_urls().iter().all(|(loc, _)| *loc != url), "{url}");

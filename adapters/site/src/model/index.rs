@@ -71,7 +71,8 @@ pub struct IndexPage {
     pub more: Vec<ListedEngine>,
     /// Every engine that is no variant of another, by name, with its variants.
     pub listed: Vec<ListedEngine>,
-    pub all: Vec<EngineLink>,
+    /// How many engines have a page.
+    pub engine_count: usize,
 }
 
 impl IndexPage {

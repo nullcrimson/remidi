@@ -10,7 +10,7 @@ use scraper::{ElementRef, Html, Selector};
 
 use super::{
     digest::{digest, Tables},
-    meta::{fit, pair_meta, DESCRIPTION_MAX, TITLE_MAX},
+    meta::{fit, DESCRIPTION_MAX, TITLE_MAX},
     pages::pair_summary,
     tip::TIP_LINKS,
     *,
@@ -628,13 +628,13 @@ fn a_pair_page_counts_each_outcome_it_has_and_marks_only_missing_kit_drums_as_da
             attrs(pair_page(p), "span.tag", "data-tone"),
             expected,
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
 
 fn pair_page(p: &PairPage) -> &'static str {
-    page(&p.href().in_locale(Locale::En).file())
+    page(&p.link.href().in_locale(Locale::En).file())
 }
 
 #[test]
@@ -648,7 +648,7 @@ fn a_pair_page_without_changes_says_every_note_lands_on_its_own_drum() {
             page_text(pair_page(p)).contains(&none),
             p.tally.changes() == 0,
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
@@ -660,7 +660,7 @@ fn a_pair_page_lists_merged_drums_only_when_it_approximates_some() {
             !texts(pair_page(p), "ul.merge-list").is_empty(),
             p.tally.approximated() > 0,
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
@@ -672,7 +672,7 @@ fn a_pair_page_names_the_drums_the_target_lacks_only_when_it_drops_some() {
             page_text(pair_page(p)).contains(&format!("{} has no drum for ", p.tgt.name)),
             p.tally.dropped() > 0,
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
@@ -680,7 +680,7 @@ fn a_pair_page_names_the_drums_the_target_lacks_only_when_it_drops_some() {
 #[test]
 fn an_all_exact_group_hides_with_the_exact_rows() {
     for p in &crate::fixtures::site().pairs {
-        let html = page(&p.href().in_locale(Locale::En).file());
+        let html = page(&p.link.href().in_locale(Locale::En).file());
         let groups: Vec<(bool, &str)> = html
             .split("<tbody")
             .skip(1)
@@ -689,16 +689,16 @@ fn an_all_exact_group_hides_with_the_exact_rows() {
                 (open == r#" data-outcome="exact""#, body)
             })
             .collect();
-        assert_eq!(groups.len(), p.groups.len(), "{}", p.slug());
+        assert_eq!(groups.len(), p.groups.len(), "{}", p.link.slug);
         for ((hidden, body), g) in groups.iter().zip(&p.groups) {
-            assert_eq!(*hidden, g.all_exact(), "{}: {}", p.slug(), g.family);
+            assert_eq!(*hidden, g.all_exact(), "{}: {}", p.link.slug, g.family);
             assert!(
                 body.starts_with(&format!(
                     "\n<tr><th scope=\"rowgroup\" colspan=\"6\">{}</th></tr>",
                     g.family
                 )),
                 "{}",
-                p.slug()
+                p.link.slug
             );
         }
     }
@@ -744,6 +744,17 @@ fn engine_titles_lead_with_the_keyword() {
 }
 
 #[test]
+fn an_engines_description_names_the_drum_maps_where_they_fit() {
+    let site = crate::fixtures::site();
+    let bfd3 = site.engines.iter().find(|p| p.engine.id == "bfd3").unwrap();
+    let description = in_locale(Locale::En, |t| engine_meta(bfd3, t).description);
+    assert!(
+        description.contains("Free Cubase, Reaper, Studio One, Ableton and Logic drum maps."),
+        "{description}"
+    );
+}
+
+#[test]
 fn descriptions_end_on_a_whole_sentence() {
     let site = crate::fixtures::site();
     for &l in Locale::ALL {
@@ -752,7 +763,11 @@ fn descriptions_end_on_a_whole_sentence() {
                 .engines
                 .iter()
                 .map(|p| engine_meta(p, t).description)
-                .chain(site.pairs.iter().map(|p| pair_meta(p, t).description))
+                .chain(
+                    site.pairs
+                        .iter()
+                        .map(|p| pair_meta(&p.link, p.tally, t).description),
+                )
                 .chain(std::iter::once(index_meta(&site.index, t).description));
             for d in descriptions {
                 assert!(d.ends_with(['.', '。']), "{d}");
@@ -964,7 +979,7 @@ fn pair_descriptions_fit() {
         let long: Vec<String> = site
             .pairs
             .iter()
-            .map(|p| pair_meta(p, t).description)
+            .map(|p| pair_meta(&p.link, p.tally, t).description)
             .filter(|d| d.chars().count() > DESCRIPTION_MAX)
             .collect();
         assert_eq!(long, Vec::<String>::new());
@@ -1046,10 +1061,9 @@ fn every_drum_map_download_names_its_daw() {
 
 fn every_engine_slug() -> Vec<String> {
     let mut every: Vec<String> = crate::fixtures::site()
-        .index
-        .all
+        .engines
         .iter()
-        .map(|e| format!("{}/", e.slug))
+        .map(|p| format!("{}/", p.engine.slug))
         .collect();
     every.sort();
     every

@@ -120,14 +120,17 @@ fn every_target_is_a_hub_engine() {
 #[test]
 fn pair_slugs_are_distinct() {
     let s = site();
-    let slugs: HashSet<_> = s.pairs.iter().map(PairPage::slug).collect();
+    let slugs: HashSet<_> = s.pairs.iter().map(|p| p.link.slug.clone()).collect();
     assert_eq!(slugs.len(), s.pairs.len());
 }
 
 /// The slugs of the pairs `wanted` admits, the pages there are.
 fn pairs_where(wanted: impl Fn(&PairPage) -> bool) -> BTreeSet<String> {
     let pairs = site().pairs.iter();
-    pairs.filter(|p| wanted(p)).map(PairPage::slug).collect()
+    pairs
+        .filter(|p| wanted(p))
+        .map(|p| p.link.slug.clone())
+        .collect()
 }
 
 fn slugs(links: &[PairLink]) -> BTreeSet<String> {
@@ -156,28 +159,28 @@ fn every_engine_page_lists_exactly_the_pairs_from_and_to_its_engine() {
 #[test]
 fn every_pair_page_lists_the_other_pairs_from_its_source() {
     for page in &site().pairs {
-        let others = pairs_where(|p| p.src.id == page.src.id && p.slug() != page.slug());
-        assert_eq!(slugs(&page.siblings), others, "{}", page.slug());
+        let others = pairs_where(|p| p.src.id == page.src.id && p.link.slug != page.link.slug);
+        assert_eq!(slugs(&page.siblings), others, "{}", page.link.slug);
     }
 }
 
 #[test]
 fn only_a_pair_whose_other_direction_has_a_page_links_a_reverse_page() {
     let s = site();
-    let slugs: HashSet<String> = s.pairs.iter().map(PairPage::slug).collect();
+    let slugs: HashSet<String> = s.pairs.iter().map(|p| p.link.slug.clone()).collect();
     for p in &s.pairs {
         let other_way = pair_slug(&p.tgt.id, &p.src.id);
         assert_eq!(
             p.reverse.is_some(),
             slugs.contains(other_way.as_str()),
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
 
 fn pair(slug: &str) -> &'static PairPage {
-    site().pairs.iter().find(|p| p.slug() == slug).unwrap()
+    site().pairs.iter().find(|p| p.link.slug == slug).unwrap()
 }
 
 fn rows(p: &PairPage) -> impl Iterator<Item = &PairRow> {
@@ -193,14 +196,18 @@ fn pair_groups_follow_family_order() {
             .copied()
             .filter(|f| families.contains(f))
             .collect();
-        assert_eq!(families, order, "{}", p.slug());
+        assert_eq!(families, order, "{}", p.link.slug);
     }
 }
 
 #[test]
 fn pair_groups_are_never_empty() {
     for p in &site().pairs {
-        assert!(p.groups.iter().all(|g| !g.rows.is_empty()), "{}", p.slug());
+        assert!(
+            p.groups.iter().all(|g| !g.rows.is_empty()),
+            "{}",
+            p.link.slug
+        );
     }
 }
 
@@ -211,7 +218,7 @@ fn pair_rows_ascend_by_note_within_a_group() {
             assert!(
                 g.rows.is_sorted_by_key(|r| r.source.note),
                 "{}: {}",
-                p.slug(),
+                p.link.slug,
                 g.family
             );
         }
@@ -236,17 +243,17 @@ fn merges_cover_every_approximated_row_once() {
                 holding.len(),
                 1,
                 "{}: {}",
-                p.slug(),
+                p.link.slug,
                 row.source.entry.canon()
             );
-            assert_eq!(holding[0].target.note, note, "{}", p.slug());
+            assert_eq!(holding[0].target.note, note, "{}", p.link.slug);
         }
         let approximated: HashSet<Canon> = rows(p)
             .filter(|r| matches!(r.outcome, Outcome::Fallback(_)))
             .map(|r| r.source.entry.canon())
             .collect();
         let merged: usize = p.changes.merges.iter().map(|m| m.sources.len()).sum();
-        assert_eq!(merged, approximated.len(), "{}", p.slug());
+        assert_eq!(merged, approximated.len(), "{}", p.link.slug);
     }
 }
 
@@ -258,7 +265,7 @@ fn merges_put_the_busiest_target_first() {
                 .merges
                 .is_sorted_by_key(|m| (Reverse(m.sources.len()), m.target.note)),
             "{}",
-            p.slug()
+            p.link.slug
         );
     }
 }
@@ -270,7 +277,7 @@ fn dropped_lists_every_dropped_row() {
             .filter(|r| matches!(r.outcome, Outcome::Dropped { .. }))
             .map(|r| r.source.entry.canon())
             .collect();
-        assert_eq!(p.changes.dropped, dropped, "{}", p.slug());
+        assert_eq!(p.changes.dropped, dropped, "{}", p.link.slug);
     }
 }
 
@@ -324,8 +331,8 @@ fn matrix_cells_are_the_hub_pairs_summaries() {
     for row in &s.index.matrix {
         for cell in row.cells.iter().flatten() {
             let page = pair(&cell.link.slug);
-            assert_eq!(cell.tally, page.tally, "{}", page.slug());
-            assert_eq!(cell.link.tgt_name, page.tgt.name, "{}", page.slug());
+            assert_eq!(cell.tally, page.tally, "{}", page.link.slug);
+            assert_eq!(cell.link.tgt_name, page.tgt.name, "{}", page.link.slug);
         }
     }
 }
@@ -455,8 +462,7 @@ fn a_tally_counts_each_outcome_in_its_own_field() {
         played
             .iter()
             .find(|r| {
-                kind(&r.outcome())
-                    && (r.outcome().canon().family() == Family::Percussion) == percussion
+                kind(&r.outcome) && (r.outcome.canon().family() == Family::Percussion) == percussion
             })
             .expect("the pair has each kind of outcome")
     };
@@ -508,7 +514,7 @@ fn pair_rows_agree_with_the_converter() {
                 written(row.source.note, &mapping),
                 row.target().map(|t| t.note.get()),
                 "{} note {}",
-                p.slug(),
+                p.link.slug,
                 row.source.note.get()
             );
         }

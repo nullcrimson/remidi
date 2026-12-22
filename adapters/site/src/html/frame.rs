@@ -4,40 +4,41 @@ use super::{
 };
 use crate::{
     address::{
-        alternates, home, og_image_url, page_in, Alternate, LocalPath, NavTarget, Page, FOOTER, NAV,
+        alternates, home, og_image_url, page_in, Alternate, LocalPath, NavTarget, Page, StaticPage,
+        FOOTER, NAV,
     },
     app_build::{AnalyticsScript, PageScript, SiteManifest},
     words::{Locale, Plain},
 };
 
-#[derive(Clone, Copy)]
-pub(super) enum PageKind {
-    Index,
-    Engine,
-    Pair,
-    DrumMaps,
-    Doc,
-}
-
-impl std::fmt::Display for PageKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Index => "index",
-            Self::Engine => "engine",
-            Self::Pair => "pair",
-            Self::DrumMaps => "drum-maps",
-            Self::Doc => "doc",
-        })
+/// The page's kind, as the `page` of its events names it.
+fn kind(page: &StaticPage) -> &'static str {
+    match page {
+        StaticPage::NoteMaps => "index",
+        StaticPage::Engine(_) => "engine",
+        StaticPage::Pair(_) => "pair",
+        StaticPage::DrumMaps => "drum-maps",
+        StaticPage::Section(_) | StaticPage::Thanks => "doc",
     }
 }
 
-impl PageKind {
-    /// Whether the page offers files to download, and so carries the tip ask its downloads raise.
-    pub(super) fn asks_tip(self) -> bool {
-        match self {
-            Self::Engine | Self::Pair | Self::DrumMaps => true,
-            Self::Index | Self::Doc => false,
+/// Whether the page offers files to download, and so carries the tip ask its downloads raise.
+fn asks_tip(page: &StaticPage) -> bool {
+    match page {
+        StaticPage::Engine(_) | StaticPage::Pair(_) | StaticPage::DrumMaps => true,
+        StaticPage::NoteMaps | StaticPage::Section(_) | StaticPage::Thanks => false,
+    }
+}
+
+/// The menu entry the page belongs to.
+fn menu_entry(page: &StaticPage) -> Option<NavTarget> {
+    match page {
+        StaticPage::NoteMaps | StaticPage::Engine(_) | StaticPage::Pair(_) => {
+            Some(NavTarget::NoteMaps)
         }
+        StaticPage::DrumMaps => Some(NavTarget::DrumMaps),
+        StaticPage::Section(k) => Some(NavTarget::Section(*k)),
+        StaticPage::Thanks => None,
     }
 }
 
@@ -154,7 +155,7 @@ pub(super) struct Frame<'a> {
     pub(super) tip_toast: Option<TipToast<'a>>,
     pub(super) home: LocalPath,
     pub(super) open_converter: &'a str,
-    pub(super) kind: PageKind,
+    pub(super) kind: &'static str,
     pub(super) json_ld: Option<String>,
 }
 
@@ -162,12 +163,13 @@ impl<'a> Frame<'a> {
     pub(super) fn new(
         manifest: &'a SiteManifest,
         texts: &Texts<'a>,
-        current: Option<NavTarget>,
+        page: StaticPage,
         json_ld: Option<String>,
-        page: &Page,
-        kind: PageKind,
     ) -> Self {
         let here = texts.locale;
+        let (kind, current) = (kind(&page), menu_entry(&page));
+        let tip_toast = asks_tip(&page).then(|| TipToast::of(texts));
+        let page = &Page::from(page);
         Self {
             lang: here.lang_tag(),
             og_image: og_image_url(),
@@ -214,7 +216,7 @@ impl<'a> Frame<'a> {
             footer: texts.links(FOOTER, None),
             tip: texts.get(Plain::TipLink),
             tip_href: &TIP_LINKS.other,
-            tip_toast: kind.asks_tip().then(|| TipToast::of(texts)),
+            tip_toast,
             home: home(texts.locale),
             open_converter: texts.get(Plain::OpenConverter),
             kind,

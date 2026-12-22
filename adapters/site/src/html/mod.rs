@@ -8,14 +8,15 @@ mod meta;
 mod pages;
 mod schema;
 mod shell;
+mod steps;
 #[cfg(test)]
 mod tests;
 mod texts;
 mod tip;
 
 pub use self::{
-    meta::{drum_maps_meta, engine_meta, index_meta, section_meta, summary_meta, Meta},
-    pages::{render_site, RenderError},
+    meta::{drum_maps_meta, engine_meta, index_meta, pair_meta, section_meta, Meta},
+    pages::render_site,
     shell::{localize_shell, ShellError},
     texts::Texts,
 };

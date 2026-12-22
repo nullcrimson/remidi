@@ -31,16 +31,13 @@ pub use self::{
     engine::EnginePage,
     error::BuildError,
     index::IndexPage,
-    links::{pair_title, EngineLink},
+    links::{EngineLink, PairLink},
     pair::{PairPage, PairSummary},
     rows::{EngineRow, FamilyGroup, NoteRole},
     tally::Tally,
 };
 use crate::{
-    address::{
-        drum_map_href, Page, SitePath, CONVERTER_PAGE, DRUM_MAPS_PAGE, NOTE_MAPS_PAGE, POPULAR,
-        THANKS_PAGE,
-    },
+    address::{drum_map_href, Page, SitePath, StaticPage, POPULAR},
     words::SectionKey,
 };
 
@@ -71,12 +68,15 @@ impl Site {
     /// Every page of the site, as routing sees it: the converter, the note-map and drum-map
     /// indexes, each engine and pair page, each document section and the thank-you page.
     pub fn pages(&self) -> Vec<Page> {
-        [CONVERTER_PAGE, NOTE_MAPS_PAGE, DRUM_MAPS_PAGE]
+        let generated = [StaticPage::NoteMaps, StaticPage::DrumMaps]
             .into_iter()
             .chain(self.engines.iter().map(EnginePage::page))
             .chain(self.pairs.iter().map(PairPage::page))
-            .chain(SectionKey::ALL.iter().map(|&k| Page::Section(k)))
-            .chain([THANKS_PAGE])
+            .chain(SectionKey::ALL.iter().map(|&k| StaticPage::Section(k)))
+            .chain([StaticPage::Thanks]);
+        [Page::Converter]
+            .into_iter()
+            .chain(generated.map(Page::from))
             .collect()
     }
 }
@@ -174,7 +174,7 @@ impl Site {
             vendors,
             more,
             listed: listed(catalog, &maps),
-            all: maps.iter().map(|m| EngineLink::of(m)).collect(),
+            engine_count: maps.len(),
         };
         Ok(Site {
             index,
@@ -186,7 +186,7 @@ impl Site {
         })
     }
 
-    /// Every file the site serves for download, by address: the drum maps and the racks.
+    /// The drum maps and the racks, by address.
     pub fn files(&self) -> impl Iterator<Item = &(SitePath, Vec<u8>)> {
         self.drum_map_files.iter().chain(&self.rack_files)
     }

@@ -11,7 +11,7 @@ pub const THANKS: SitePath = SitePath::fixed("/thanks/");
 
 const OG_IMAGE: SitePath = SitePath::fixed("/og-image.png");
 
-const SITEMAP: SitePath = SitePath::fixed("/sitemap.xml");
+pub const SITEMAP: SitePath = SitePath::fixed("/sitemap.xml");
 
 const LOGO: SitePath = SitePath::fixed("/icon-512.png");
 
@@ -126,15 +126,6 @@ pub fn pair_href(slug: &str) -> SitePath {
     SitePath::new(format!("/convert/{slug}/"))
 }
 
-/// The converter as a page, for the language menu and `hreflang`.
-pub const CONVERTER_PAGE: Page = Page::Everywhere(CONVERTER);
-/// The note-map index as a page.
-pub const NOTE_MAPS_PAGE: Page = Page::Everywhere(NOTE_MAPS);
-/// The drum-map index as a page.
-pub const DRUM_MAPS_PAGE: Page = Page::Everywhere(DRUM_MAPS);
-/// The thank-you page, which no index lists.
-pub const THANKS_PAGE: Page = Page::Unlisted(THANKS);
-
 fn section_path(key: SectionKey) -> SitePath {
     SitePath::new(format!("/{}/", key.slug()))
 }
@@ -166,38 +157,55 @@ pub fn label(target: NavTarget) -> Plain {
     }
 }
 
-/// A static page, as the language menu and `hreflang` see it.
+/// A page, as the language menu and `hreflang` see it.
 pub enum Page {
+    Converter,
+    Static(StaticPage),
+}
+
+/// A generated page, an engine's and a pair's by its English path.
+pub enum StaticPage {
+    NoteMaps,
+    DrumMaps,
+    Engine(SitePath),
+    /// Every locale has it, but search engines index it only in reviewed locales.
+    Pair(SitePath),
     /// A document section, which a locale may lack.
     Section(SectionKey),
-    /// A page every locale has, by its English path.
-    Everywhere(SitePath),
-    /// A conversion pair page, by its English path: every locale has it, but search engines
-    /// index it only in reviewed locales.
-    Pair(SitePath),
-    /// A page every locale has and search engines index in none, by its English path.
-    Unlisted(SitePath),
+    /// Indexed in no locale.
+    Thanks,
+}
+
+impl From<StaticPage> for Page {
+    fn from(page: StaticPage) -> Self {
+        Self::Static(page)
+    }
 }
 
 impl Page {
     /// The page's address in `locale`, or `None` when the locale has no version of it.
     pub fn in_locale(&self, locale: Locale, docs: &Docs) -> Option<LocalPath> {
-        match self {
-            Page::Section(k) => docs
-                .has(locale, *k)
-                .then(|| section_path(*k).in_locale(locale)),
-            Page::Everywhere(path) | Page::Pair(path) | Page::Unlisted(path) => {
-                Some(path.in_locale(locale))
-            }
-        }
+        Some(match self {
+            Page::Converter => home(locale),
+            Page::Static(page) => match page {
+                StaticPage::NoteMaps => NOTE_MAPS.in_locale(locale),
+                StaticPage::DrumMaps => DRUM_MAPS.in_locale(locale),
+                StaticPage::Engine(path) | StaticPage::Pair(path) => path.in_locale(locale),
+                StaticPage::Section(k) if docs.has(locale, *k) => {
+                    section_path(*k).in_locale(locale)
+                }
+                StaticPage::Section(_) => return None,
+                StaticPage::Thanks => THANKS.in_locale(locale),
+            },
+        })
     }
 
     /// Whether search engines may index the page's version in `locale`.
     pub fn indexed_in(&self, locale: Locale) -> bool {
         match self {
-            Page::Section(_) | Page::Everywhere(_) => true,
-            Page::Pair(_) => locale.reviewed(),
-            Page::Unlisted(_) => false,
+            Page::Static(StaticPage::Pair(_)) => locale.reviewed(),
+            Page::Static(StaticPage::Thanks) => false,
+            Page::Converter | Page::Static(_) => true,
         }
     }
 
@@ -300,7 +308,12 @@ mod tests {
     fn a_translated_section_switches_to_its_translation() {
         let docs = crate::fixtures::docs();
         assert_eq!(
-            page_in(&Page::Section(SectionKey::Faq), Locale::Pl, docs).to_string(),
+            page_in(
+                &Page::Static(StaticPage::Section(SectionKey::Faq)),
+                Locale::Pl,
+                docs
+            )
+            .to_string(),
             "/pl/faq/"
         );
     }
@@ -309,7 +322,12 @@ mod tests {
     fn a_translated_section_switches_back_to_english() {
         let docs = crate::fixtures::docs();
         assert_eq!(
-            page_in(&Page::Section(SectionKey::Faq), Locale::En, docs).to_string(),
+            page_in(
+                &Page::Static(StaticPage::Section(SectionKey::Faq)),
+                Locale::En,
+                docs
+            )
+            .to_string(),
             "/faq/"
         );
     }
@@ -325,7 +343,12 @@ mod tests {
     fn an_untranslated_section_switches_to_the_converter() {
         let docs = polish_without_terms();
         assert_eq!(
-            page_in(&Page::Section(SectionKey::Terms), Locale::Pl, &docs).to_string(),
+            page_in(
+                &Page::Static(StaticPage::Section(SectionKey::Terms)),
+                Locale::Pl,
+                &docs
+            )
+            .to_string(),
             "/pl/"
         );
     }
@@ -360,7 +383,7 @@ mod tests {
     #[test]
     fn a_note_map_page_switches_to_the_same_page_in_another_locale() {
         let docs = crate::fixtures::docs();
-        let page = Page::Everywhere(SitePath::new("/engines/ezdrummer/"));
+        let page = Page::Static(StaticPage::Engine(SitePath::new("/engines/ezdrummer/")));
         assert_eq!(
             page_in(&page, Locale::Pl, docs).to_string(),
             "/pl/engines/ezdrummer/"
@@ -371,14 +394,14 @@ mod tests {
     fn a_note_map_page_lists_every_locale_and_the_default() {
         let docs = crate::fixtures::docs();
         assert_eq!(
-            alternates(&NOTE_MAPS_PAGE, docs).len(),
+            alternates(&StaticPage::NoteMaps.into(), docs).len(),
             Locale::ALL.len() + 1
         );
     }
 
     #[test]
     fn a_pair_page_is_indexed_only_in_reviewed_locales() {
-        let pair = Page::Pair(pair_href("addictive-drums2-to-ezdrummer"));
+        let pair = Page::Static(StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer")));
         for &l in Locale::ALL {
             assert_eq!(pair.indexed_in(l), l.reviewed(), "{l:?}");
         }
@@ -386,15 +409,16 @@ mod tests {
 
     #[test]
     fn every_other_page_is_indexed_in_every_locale() {
-        assert!(Locale::ALL.iter().all(|&l| NOTE_MAPS_PAGE.indexed_in(l)));
+        let note_maps = Page::from(StaticPage::NoteMaps);
+        assert!(Locale::ALL.iter().all(|&l| note_maps.indexed_in(l)));
         assert!(Locale::ALL
             .iter()
-            .all(|&l| Page::Section(SectionKey::Faq).indexed_in(l)));
+            .all(|&l| Page::Static(StaticPage::Section(SectionKey::Faq)).indexed_in(l)));
     }
 
     #[test]
     fn a_pair_page_lists_the_reviewed_locales_and_the_default() {
-        let pair = Page::Pair(pair_href("addictive-drums2-to-ezdrummer"));
+        let pair = Page::Static(StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer")));
         let tags: Vec<&str> = alternates(&pair, crate::fixtures::docs())
             .iter()
             .map(|a| a.tag)
@@ -416,7 +440,10 @@ mod tests {
     }
 
     fn faq_versions() -> Vec<(&'static str, String)> {
-        versions(&Page::Section(SectionKey::Faq), crate::fixtures::docs())
+        versions(
+            &Page::Static(StaticPage::Section(SectionKey::Faq)),
+            crate::fixtures::docs(),
+        )
     }
 
     fn version(tag: &'static str, path: &str) -> (&'static str, String) {
@@ -456,7 +483,11 @@ mod tests {
     #[test]
     fn a_section_only_english_has_lists_english_and_the_default() {
         assert_eq!(
-            alternates(&Page::Section(SectionKey::Terms), &polish_without_terms()).len(),
+            alternates(
+                &Page::Static(StaticPage::Section(SectionKey::Terms)),
+                &polish_without_terms()
+            )
+            .len(),
             2
         );
     }

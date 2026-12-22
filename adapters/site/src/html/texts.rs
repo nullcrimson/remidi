@@ -50,8 +50,17 @@ impl<'a> Texts<'a> {
         self.messages.say(self.locale, phrase)
     }
 
+    /// The word a pair table's row is marked with, which the stylesheet and the filter read.
+    pub fn outcome_key(&self, outcome: &Outcome) -> &'static str {
+        match outcome {
+            Outcome::Direct(_) => "exact",
+            Outcome::Fallback(_) => "approximated",
+            Outcome::Dropped { .. } => "dropped",
+        }
+    }
+
     /// How the pair table names the outcome of a row.
-    pub fn status(&self, outcome: Outcome) -> &'a str {
+    pub fn status(&self, outcome: &Outcome) -> &'a str {
         self.get(match outcome {
             Outcome::Direct(_) => Plain::MapsStatusExact,
             Outcome::Fallback(_) => Plain::MapsStatusApproximated,

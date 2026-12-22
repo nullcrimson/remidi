@@ -2,7 +2,7 @@ use midiremap_daw::SITE_NAME;
 
 use crate::{
     address::home,
-    html::{drum_maps_meta, engine_meta, index_meta, section_meta, summary_meta, Meta, Texts},
+    html::{drum_maps_meta, engine_meta, index_meta, pair_meta, section_meta, Meta, Texts},
     model::Site,
     words::{Docs, Locale, Messages, Plain, SectionKey},
 };
@@ -12,7 +12,7 @@ fn line(name: &str, url: &str, description: &str) -> String {
 }
 
 fn entry(meta: Meta) -> String {
-    line(meta.name(), &meta.canonical, &meta.description)
+    line(&meta.name, &meta.canonical, &meta.description)
 }
 
 /// `/llms.txt` (llmstxt.org): what Drumverter is and where its English pages are, for
@@ -31,7 +31,7 @@ pub fn llms_txt(site: &Site, messages: &Messages, docs: &Docs) -> String {
     let popular = site
         .popular
         .iter()
-        .map(|p| entry(summary_meta(p, &texts)))
+        .map(|p| entry(pair_meta(&p.link, p.tally, &texts)))
         .collect::<String>();
     let engines = site
         .engines

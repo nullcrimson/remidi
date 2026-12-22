@@ -27,7 +27,7 @@ use self::{
 };
 use crate::{
     address::SitePath,
-    model::{EngineLink, EngineRow, FamilyGroup, NoteRole, Site},
+    model::{EnginePage, NoteRole, Site},
 };
 
 static MARK: &[u8] = include_bytes!("../../../../app/public/icon-512.png");
@@ -117,11 +117,11 @@ pub struct NoteMapError {
 
 /// Every engine page's note map PDF, by address, in the order of the engine pages.
 pub fn note_map_files(site: &Site) -> Result<Vec<(SitePath, Vec<u8>)>, NoteMapError> {
-    let engines = site.index.all.len();
+    let engines = site.index.engine_count;
     site.engines
         .iter()
         .map(|page| {
-            note_map_pdf(&page.engine, &page.groups, engines)
+            note_map_pdf(page, engines)
                 .map(|pdf| (page.engine.note_map().href, pdf))
                 .map_err(|e| NoteMapError {
                     engine: page.engine.id.clone(),
@@ -134,18 +134,15 @@ pub fn note_map_files(site: &Site) -> Result<Vec<(SitePath, Vec<u8>)>, NoteMapEr
 /// The engine's note map as a PDF: its notes by family on A4 pages, closed by a note on the
 /// octave conventions and a footer naming the site; `engines` is how many engines the site
 /// covers.
-pub fn note_map_pdf(
-    engine: &EngineLink,
-    groups: &[FamilyGroup<EngineRow>],
-    engines: usize,
-) -> Result<Vec<u8>, KrillaError> {
+pub fn note_map_pdf(page: &EnginePage, engines: usize) -> Result<Vec<u8>, KrillaError> {
+    let EnginePage {
+        engine,
+        groups,
+        total,
+        ..
+    } = page;
     let faces = Faces::load();
-    let total: usize = groups.iter().map(|g| g.rows.len()).sum();
-    let has_extra = groups
-        .iter()
-        .flat_map(|g| &g.rows)
-        .any(|r| r.role == NoteRole::Extra);
-    let guide = guide(has_extra);
+    let guide = guide(page.has_extra());
     let title_size = fit(
         &faces.display_bold,
         &engine.name,
@@ -601,7 +598,7 @@ mod tests {
     }
 
     fn pdf(page: &EnginePage) -> Vec<u8> {
-        note_map_pdf(&page.engine, &page.groups, ENGINES).expect("a PDF")
+        note_map_pdf(page, ENGINES).expect("a PDF")
     }
 
     fn text(pdf: &[u8]) -> String {
@@ -771,6 +768,14 @@ mod tests {
     }
 
     #[test]
+    fn the_reading_guide_names_every_daw_with_a_drum_map() {
+        let guide: String = GUIDE.concat().iter().map(|(_, run)| *run).collect();
+        for daw in midiremap_daw::Daw::ALL {
+            assert!(guide.contains(daw.name()), "{}", daw.name());
+        }
+    }
+
+    #[test]
     fn every_engine_has_a_note_map_pdf() {
         let files = note_map_files(site()).expect("PDFs");
         assert_eq!(files.len(), site().engines.len());
@@ -779,7 +784,7 @@ mod tests {
             assert_eq!(*href, p.engine.note_map().href);
             assert!(bytes.starts_with(b"%PDF-"), "{}", p.engine.id);
         }
-        let footer = format!("for {} engines", site().index.all.len());
+        let footer = format!("for {} engines", site().index.engine_count);
         assert!(text(&files[0].1).contains(&footer), "{footer}");
     }
 }

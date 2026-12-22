@@ -3,33 +3,24 @@ use midiremap_daw::Daw;
 use midiremap_note::OctaveBase;
 
 use super::{
-    frame::{Frame, PageKind},
+    frame::Frame,
     meta::{
         content_meta, drum_maps_meta, engine_meta, index_meta, pair_meta, section_meta, with_midi,
         Meta,
     },
     schema::{breadcrumb_schema, section_schema},
+    steps::{DrumMapStep, Steps, DRUM_MAP_STEPS, GUIDE_STEPS, PAIR_STEPS},
     texts::Texts,
 };
 use crate::{
-    address::{
-        href, NavTarget, Page, SitePath, DRUM_MAPS, DRUM_MAPS_PAGE, NOTE_MAPS, NOTE_MAPS_PAGE,
-        THANKS, THANKS_PAGE,
-    },
+    address::{href, NavTarget, SitePath, StaticPage, DRUM_MAPS, NOTE_MAPS, THANKS},
     app_build::SiteManifest,
     model::{EnginePage, IndexPage, NoteRole, PairPage, PairSummary, Site, Tally},
     words::{
-        listed, Block, Closing, ContentPage, ConverterStep, Docs, Locale, Messages, Phrase, Plain,
-        SectionKey, ShownStep, StepState, GUIDE_STEPS, PAIR_STEPS,
+        Block, Closing, ContentPage, ConverterStep, Docs, Locale, Messages, Phrase, Plain,
+        SectionKey,
     },
 };
-
-/// What stops the static pages from being rendered.
-#[derive(thiserror::Error, Debug)]
-pub enum RenderError {
-    #[error(transparent)]
-    Template(#[from] askama::Error),
-}
 
 pub(super) fn pair_summary(texts: &Texts, src: &str, tgt: &str, tally: Tally) -> String {
     texts.say(Phrase::maps_pair_summary(
@@ -49,21 +40,6 @@ fn pair_heading(p: &PairPage, texts: &Texts) -> String {
     ))
 }
 
-/// A step of the drum maps page.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum DrumMapStep {
-    PickDaw,
-    Load,
-    Download,
-}
-
-/// The drum maps page's steps as it lists them.
-const DRUM_MAP_STEPS: [ShownStep<DrumMapStep>; 3] = listed([
-    (DrumMapStep::PickDaw, StepState::Current),
-    (DrumMapStep::Load, StepState::Later),
-    (DrumMapStep::Download, StepState::Later),
-]);
-
 fn daw_steps<'a>(texts: &Texts<'a>) -> Vec<(Daw, &'a str)> {
     Daw::ALL
         .iter()
@@ -81,8 +57,6 @@ fn how_to_load(daw: Daw) -> Plain {
         Daw::Logic => Plain::DrumMapsLogic,
     }
 }
-
-const IN_NOTE_MAPS: Option<NavTarget> = Some(NavTarget::NoteMaps);
 
 #[derive(Template)]
 #[template(path = "engine.html")]
@@ -103,7 +77,7 @@ struct PairHtml<'a> {
     heading: String,
     summary: String,
     rack: String,
-    steps: [ShownStep<ConverterStep>; 3],
+    steps: Steps<ConverterStep>,
     page: &'a PairPage,
 }
 
@@ -124,7 +98,7 @@ struct DrumMapsHtml<'a> {
     frame: Frame<'a>,
     texts: &'a Texts<'a>,
     page: &'a IndexPage,
-    steps: [ShownStep<DrumMapStep>; 3],
+    steps: Steps<DrumMapStep>,
     daws: Vec<(Daw, &'a str)>,
 }
 
@@ -135,7 +109,7 @@ struct ContentHtml<'a> {
     frame: Frame<'a>,
     texts: &'a Texts<'a>,
     page: &'a ContentPage<'a>,
-    steps: [ShownStep<ConverterStep>; 3],
+    steps: Steps<ConverterStep>,
     closing: Closing,
 }
 
@@ -154,7 +128,7 @@ pub fn render_site(
     manifest: &SiteManifest,
     messages: &Messages,
     docs: &Docs,
-) -> Result<Vec<(String, String)>, RenderError> {
+) -> Result<Vec<(String, String)>, askama::Error> {
     let mut out = vec![];
     for &locale in Locale::ALL {
         let texts = Texts {
@@ -180,7 +154,7 @@ fn render_thanks(
             texts.get(Plain::ThanksDescription).to_owned(),
             &path,
         ),
-        frame: Frame::new(manifest, texts, None, None, &THANKS_PAGE, PageKind::Doc),
+        frame: Frame::new(manifest, texts, StaticPage::Thanks, None),
         texts,
     }
     .render()?;
@@ -191,10 +165,8 @@ fn render_note_maps(
     site: &Site,
     manifest: &SiteManifest,
     texts: &Texts,
-) -> Result<Vec<(String, String)>, RenderError> {
-    let frame = |page: Page, kind: PageKind, json_ld: Option<String>| {
-        Frame::new(manifest, texts, IN_NOTE_MAPS, json_ld, &page, kind)
-    };
+) -> Result<Vec<(String, String)>, askama::Error> {
+    let frame = |page, json_ld| Frame::new(manifest, texts, page, json_ld);
     let trail = |name: &str, path: &SitePath| {
         Some(breadcrumb_schema(&[
             (
@@ -208,7 +180,7 @@ fn render_note_maps(
         NOTE_MAPS.in_locale(texts.locale).file(),
         IndexHtml {
             meta: index_meta(&site.index, texts),
-            frame: frame(NOTE_MAPS_PAGE, PageKind::Index, None),
+            frame: frame(StaticPage::NoteMaps, None),
             texts,
             page: &site.index,
             popular: &site.popular,
@@ -219,14 +191,7 @@ fn render_note_maps(
         DRUM_MAPS.in_locale(texts.locale).file(),
         DrumMapsHtml {
             meta: drum_maps_meta(&site.index, texts),
-            frame: Frame::new(
-                manifest,
-                texts,
-                Some(NavTarget::DrumMaps),
-                None,
-                &DRUM_MAPS_PAGE,
-                PageKind::DrumMaps,
-            ),
+            frame: frame(StaticPage::DrumMaps, None),
             texts,
             page: &site.index,
             steps: DRUM_MAP_STEPS,
@@ -240,7 +205,7 @@ fn render_note_maps(
             path.in_locale(texts.locale).file(),
             EngineHtml {
                 meta: engine_meta(p, texts),
-                frame: frame(p.page(), PageKind::Engine, trail(&p.engine.name, &path)),
+                frame: frame(p.page(), trail(&p.engine.name, &path)),
                 texts,
                 intro: texts.say(Phrase::maps_engine_intro(&p.engine.name, p.total)),
                 page: p,
@@ -249,12 +214,12 @@ fn render_note_maps(
         ));
     }
     for p in &site.pairs {
-        let path = p.href();
+        let path = p.link.href();
         out.push((
             path.in_locale(texts.locale).file(),
             PairHtml {
-                meta: pair_meta(p, texts),
-                frame: frame(p.page(), PageKind::Pair, trail(&p.title(), &path)),
+                meta: pair_meta(&p.link, p.tally, texts),
+                frame: frame(p.page(), trail(&p.link.title(), &path)),
                 texts,
                 heading: pair_heading(p, texts),
                 summary: pair_summary(texts, &p.src.name, &p.tgt.name, p.tally),
@@ -277,8 +242,7 @@ fn render_sections(
         let Some(blocks) = texts.docs.blocks(texts.locale, k) else {
             continue;
         };
-        let target = NavTarget::Section(k);
-        let path = href(target, texts.locale, texts.docs);
+        let path = href(NavTarget::Section(k), texts.locale, texts.docs);
         let page = ContentPage {
             heading: texts.get(k.heading()),
             blocks,
@@ -290,10 +254,8 @@ fn render_sections(
                 frame: Frame::new(
                     manifest,
                     texts,
-                    Some(target),
+                    StaticPage::Section(k),
                     section_schema(k, &page, texts),
-                    &Page::Section(k),
-                    PageKind::Doc,
                 ),
                 texts,
                 page: &page,

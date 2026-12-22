@@ -1,3 +1,14 @@
+//! Writes the site's static pages, and every file they offer, into the app's build.
+//!
+//! The modules use each other in one order, lowest first, held by review:
+//!
+//! - `words` uses no other module: what the site says;
+//! - `address` uses `words`: where each page and file is;
+//! - `model` uses both: what the site has;
+//! - `html` uses all three and `app_build`, which reads what the app's build left;
+//! - `note_map_pdf`, `sitemap` and `llms` are the other outputs, over `address`, `model` and, for
+//!   `llms`, `html`.
+
 mod address;
 mod app_build;
 #[cfg(test)]
@@ -20,11 +31,11 @@ use midiremap_daw::SITE_NAME;
 use midiremap_kit::engine::Catalog;
 
 use crate::{
-    address::home,
+    address::{home, SITEMAP},
     app_build::{AppBuild, ManifestError},
-    html::{RenderError, ShellError},
+    html::ShellError,
     model::{BuildError, Site},
-    words::{Docs, I18nError, Locale, Messages},
+    words::{Docs, Locale, Messages},
 };
 
 const FILTER_JS: &str = include_str!("../static/filter.js");
@@ -44,9 +55,7 @@ pub enum SiteError {
     #[error(transparent)]
     Shell(#[from] ShellError),
     #[error(transparent)]
-    Render(#[from] RenderError),
-    #[error(transparent)]
-    I18n(#[from] I18nError),
+    Render(#[from] askama::Error),
     #[error(transparent)]
     NoteMap(#[from] note_map_pdf::NoteMapError),
     #[error("cannot write {path}: {source}")]
@@ -74,7 +83,7 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
     } = AppBuild::read(out_dir)?;
     let site = Site::build(Catalog::shared())?;
     let messages = Messages::load();
-    let docs = Docs::load()?;
+    let docs = Docs::load();
     let pages = html::render_site(&site, &manifest, &messages, &docs)?;
     let written = pages.len();
     for (rel, page) in pages {
@@ -91,7 +100,10 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
         write(out_dir.join(path.download()), file)?;
     }
     write(out_dir.join("filter.js"), FILTER_JS)?;
-    write(out_dir.join("sitemap.xml"), sitemap::sitemap(&site, &docs)?)?;
+    write(
+        out_dir.join(SITEMAP.download()),
+        sitemap::sitemap(&site, &docs)?,
+    )?;
     write(out_dir.join("robots.txt"), sitemap::robots())?;
     write(
         out_dir.join("llms.txt"),

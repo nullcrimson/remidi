@@ -52,8 +52,8 @@ impl EngineRow {
 }
 
 pub struct PairRow {
-    pub(super) source: Drum,
-    pub(super) outcome: Outcome,
+    pub source: Drum,
+    pub outcome: Outcome,
 }
 
 impl PairRow {
@@ -62,23 +62,6 @@ impl PairRow {
         Self {
             source: Drum::new(note, outcome.canon()),
             outcome,
-        }
-    }
-
-    pub fn source(&self) -> &Drum {
-        &self.source
-    }
-
-    pub fn outcome(&self) -> Outcome {
-        self.outcome
-    }
-
-    /// The word the page marks the outcome with.
-    pub fn outcome_word(&self) -> &'static str {
-        match self.outcome {
-            Outcome::Direct(_) => "exact",
-            Outcome::Fallback(_) => "approximated",
-            Outcome::Dropped { .. } => "dropped",
         }
     }
 
