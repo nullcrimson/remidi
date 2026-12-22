@@ -1,3 +1,6 @@
+//! The files other programs read. No crate writes an Ableton rack, a Cubase drum map, a Studio One
+//! pitch list or a Reaper note-name list; the bytes go through `quick-xml` and `plist`.
+
 mod ableton;
 mod file;
 mod formats;

@@ -1,3 +1,6 @@
+//! Bar numbers from ticks. `midly` stops at events and `nodi` at playback time: no crate turns
+//! ticks into bars across changes of meter.
+
 use std::{fmt, num::NonZeroU32};
 
 use midly::{num::u28, MetaMessage, Smf, Timing, TrackEvent, TrackEventKind};

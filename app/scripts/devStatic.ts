@@ -1,3 +1,5 @@
+/** @file `sirv` would send the file, but which addresses are Vite's is the rule written here. */
+
 import { existsSync, statSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
 

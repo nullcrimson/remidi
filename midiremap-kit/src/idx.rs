@@ -1,3 +1,6 @@
+//! A 1-based position. `deranged` and `bounded-integer` hold a range too, but have neither a walk
+//! over every position nor a count from zero, which the drums use throughout.
+
 use std::fmt;
 
 use serde::Deserialize;

@@ -1,3 +1,5 @@
+/** @file `@fluent/react` does this too, but predates React 19 and is larger. */
+
 import { Fragment } from 'react';
 import type { ArgsOf, Message, MessageId } from '../generated/i18n';
 import { useT } from '../locale/localeContext';

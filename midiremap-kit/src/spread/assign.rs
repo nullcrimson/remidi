@@ -1,3 +1,6 @@
+//! Drums landing on fewer or more places in order, at the least cost. The assignment solvers of
+//! `pathfinding` do not keep the order, and the rule for ties is ours.
+
 use std::{
     iter::once,
     ops::{Add, Deref},

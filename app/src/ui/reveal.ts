@@ -1,3 +1,5 @@
+/** @file `scrollIntoView` scrolls the page along with the list, except with `container: 'nearest'`, which not every browser has. */
+
 interface RowBox {
   top: number;
   height: number;

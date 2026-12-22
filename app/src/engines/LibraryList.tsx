@@ -1,3 +1,5 @@
+/** @file Floating UI's `useListNavigation` has no PageUp or PageDown and goes by index, not by engine. */
+
 import { useT } from '../locale/localeContext';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { FocusRef } from '../ui/useFocusIntent';

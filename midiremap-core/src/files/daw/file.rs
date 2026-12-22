@@ -1,3 +1,6 @@
+//! File names. `sanitize-filename` brings `regex` into the wasm, and another rule would rename the
+//! files visitors download.
+
 use crate::files::credited;
 
 /// A file name without its extension: every character Windows forbids in a file name

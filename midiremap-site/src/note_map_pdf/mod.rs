@@ -1,3 +1,6 @@
+//! The printable note map. `typst` would make it a template, but every PDF would change its look and
+//! the build would carry a compiler.
+
 mod face;
 mod layout;
 

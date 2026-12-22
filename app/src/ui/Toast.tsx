@@ -1,3 +1,5 @@
+/** @file One fixed slot with no stack and no timer: a toast library does not fit the size budget for that. */
+
 import { useId, type ReactNode } from 'react';
 import type { ToastClose } from '../core/toastClose';
 import { useT } from '../locale/localeContext';

@@ -1,3 +1,5 @@
+/** @file A service worker (`vite-plugin-pwa`) would change caching for every visitor to learn of a new build; this asks for one small file. */
+
 import { buildOf, buildTag, publishedBuild, type Build, type Published, type Unreadable } from './build';
 import { takeStored, writeStored } from './storage';
 import { after, DAY, HOUR, millis, MINUTE, minutes, now, since, type Instant, type Millis } from './time';

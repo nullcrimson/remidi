@@ -1,3 +1,5 @@
+/** @file Read by hand: `valibot` costs 1.8 kB for one preset's shape, and entries that do not parse are set aside here, not refused. */
+
 import { parseEngineId } from '../core/enginePair';
 import type { EngineId, PresetName } from '../core/midiremap';
 import { parseEdits, parseSrcEdits, type StoredEdits } from '../core/overrides';

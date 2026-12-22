@@ -1,3 +1,5 @@
+/** @file `react-dropzone` does not fit the size budget for the few drag events handled here. */
+
 import { useT } from '../locale/localeContext';
 import { useEffect, useRef, useState } from 'react';
 import { takeFiles, type OnFiles } from '../core/files';

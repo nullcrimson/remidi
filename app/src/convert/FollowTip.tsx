@@ -1,3 +1,5 @@
+/** @file Floating UI's `useClientPoint` does the same for 0.6 kB more script than the size budget has room for. */
+
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ElementChildren } from '../ui/elementChildren';

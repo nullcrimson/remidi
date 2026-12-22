@@ -1,3 +1,5 @@
+/** @file `Intl.Locale` matches the languages: `@fluent/langneg` does not fit the size budget of a static page's script. */
+
 import { LOCALE_CODES, LOCALES, type Locale } from '../generated/i18n';
 import { sameLanguage } from './language';
 

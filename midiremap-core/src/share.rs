@@ -1,3 +1,6 @@
+//! Shares of a count. A ratio of `num-rational` is reduced and forgets its whole; a share adds up
+//! parts and wholes.
+
 use std::{num::NonZeroU32, ops::Add};
 
 /// A part of a non-empty whole, such as the hits a source misses of those read.

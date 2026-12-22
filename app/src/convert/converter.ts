@@ -1,3 +1,5 @@
+/** @file `comlink` cannot restart a dead worker, give up a batch or fall back to the main thread, which is what this does. */
+
 import type { BatchResult } from './batch';
 import { answerHere, type Answer, type WorkerReply, type WorkerRequest } from './workerProtocol';
 import type { EnginePair } from '../core/enginePair';

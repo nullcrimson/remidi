@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 publish = false
+description = "The gate: runs every check, side by side where the steps allow. moon does the same from a config file, but needs a hand-kept list of the files each step reads."
 
 [dependencies]
 anyhow = "1"
