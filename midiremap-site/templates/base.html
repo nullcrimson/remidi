@@ -11,7 +11,7 @@
     {% for a in frame.alternates %}<link rel="alternate" hreflang="{{ a.tag }}" href="{{ a.url() }}" />
     {% endfor %}    {% include "icons.html" %}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="{{ crate::routes::SITE_NAME }}" />
+    <meta property="og:site_name" content="{{ midiremap_core::SITE_NAME }}" />
     <meta property="og:title" content="{{ meta.title() }}" />
     <meta property="og:description" content="{{ meta.description }}" />
     <meta property="og:url" content="{{ meta.canonical }}" />
@@ -35,7 +35,7 @@
           class="skip-link"
         >{{ frame.skip }}</a>
         <header class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-1">
-          {% call macros::converter_link(None, None, "tap brand-mark hover:text-t1", crate::routes::SITE_NAME) %}{% endcall %}
+          {% call macros::converter_link(None, None, "tap brand-mark hover:text-t1", midiremap_core::SITE_NAME) %}{% endcall %}
           {% call macros::converter_link(None, None, "nav-cta", frame.open_converter) %}{% endcall %}
           <nav aria-label="{{ frame.nav_main }}" class="basis-full sm:ml-auto sm:basis-auto">
             <ul class="flex flex-wrap gap-x-5 gap-y-1 text-ui">

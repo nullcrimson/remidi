@@ -1,10 +1,11 @@
+use midiremap_core::SITE_NAME;
 use serde_json::{json, Value};
 
 use crate::{
     content::{Block, ContentPage, Inline},
     converter_step::{converter_steps, ConverterStep},
     i18n::SectionKey,
-    routes::{logo_url, SITE_NAME},
+    routes::logo_url,
     texts::Texts,
 };
 

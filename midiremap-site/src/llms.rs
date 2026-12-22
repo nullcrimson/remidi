@@ -1,8 +1,10 @@
+use midiremap_core::SITE_NAME;
+
 use crate::{
     i18n::{Docs, Locale, Messages, Plain, SectionKey},
     meta::{drum_maps_meta, engine_meta, index_meta, section_meta, summary_meta, Meta},
     pages::Site,
-    routes::{home, SITE_NAME},
+    routes::home,
     texts::Texts,
 };
 

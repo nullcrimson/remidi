@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use super::{file::FileStem, packing::Packing};
 use crate::{
-    files::PresetName,
+    files::{PresetName, SITE_DOMAIN},
     xml::{self, nest, Indent, Xml},
 };
 
@@ -101,12 +101,15 @@ fn remap_rack(mapping: &Mapping) -> String {
             })
         })
         .collect::<Vec<_>>();
-    let title = format!(
-        "{} → {}",
+    let (source, target) = (
         mapping.source().display_name(),
-        mapping.target().display_name()
+        mapping.target().display_name(),
     );
-    rack(&title, &chains)
+    rack(
+        &format!("{source} → {target}"),
+        &format!("Plays drum MIDI written for {source} on {target}. Made with {SITE_DOMAIN}."),
+        &chains,
+    )
 }
 
 /// An Ableton Live 11 MIDI Effect Rack preset, which Live 12 also opens (the XML a `.adg`
@@ -122,7 +125,14 @@ pub(crate) fn note_name_rack(map: &EngineMap) -> String {
             shift: None,
         })
         .collect();
-    rack(map.display_name(), &chains)
+    let engine = map.display_name();
+    rack(
+        engine,
+        &format!(
+            "Drum names for {engine}, from {SITE_DOMAIN}: free drum MIDI conversion and drum maps."
+        ),
+        &chains,
+    )
 }
 
 #[derive(Default)]
@@ -135,7 +145,8 @@ impl Ids {
     }
 }
 
-fn rack(title: &str, chains: &[Chain]) -> String {
+/// The rack preset named `title`, with `info` as the text Live's Info View shows for it.
+fn rack(title: &str, info: &str, chains: &[Chain]) -> String {
     let mut ids = Ids::default();
     xml::document(Indent::Tab, "UTF-8", |w| {
         xml::element(
@@ -151,7 +162,7 @@ fn rack(title: &str, chains: &[Chain]) -> String {
             |w| {
                 nest(w, "GroupDevicePreset", |w| {
                     value(w, "OverwriteProtectionNumber", PROTECTION)?;
-                    nest(w, "Device", |w| group_device(w, title, &mut ids))?;
+                    nest(w, "Device", |w| group_device(w, title, info, &mut ids))?;
                     default_preset_ref(w, "MidiEffectGroupDevice")?;
                     nest(w, "BranchPresets", |w| {
                         chains
@@ -232,7 +243,14 @@ fn dial(
     })
 }
 
-fn device_head(w: &mut Xml, name: &str, show_preset_name: bool, ids: &mut Ids) -> io::Result<()> {
+/// The fields every device opens with; `info` is the text Live's Info View shows for it.
+fn device_head(
+    w: &mut Xml,
+    name: &str,
+    info: &str,
+    show_preset_name: bool,
+    ids: &mut Ids,
+) -> io::Result<()> {
     value(w, "LomId", 0)?;
     value(w, "LomIdView", 0)?;
     flag(w, "IsExpanded", true)?;
@@ -247,7 +265,7 @@ fn device_head(w: &mut Xml, name: &str, show_preset_name: bool, ids: &mut Ids) -
     flag(w, "IsFolded", false)?;
     flag(w, "ShouldShowPresetName", show_preset_name)?;
     value(w, "UserName", name)?;
-    value(w, "Annotation", "")?;
+    value(w, "Annotation", info)?;
     nest(w, "SourceContext", |w| empty(w, "Value"))?;
     value(w, "OverwriteProtectionNumber", PROTECTION)
 }
@@ -256,9 +274,9 @@ fn numbered(w: &mut Xml, tag: &str, v: impl Fn(usize) -> String) -> io::Result<(
     (0..MACROS).try_for_each(|i| value(w, &format!("{tag}.{i}"), v(i)))
 }
 
-fn group_device(w: &mut Xml, title: &str, ids: &mut Ids) -> io::Result<()> {
+fn group_device(w: &mut Xml, title: &str, info: &str, ids: &mut Ids) -> io::Result<()> {
     with_id(w, "MidiEffectGroupDevice", "0", |w| {
-        device_head(w, title, true, ids)?;
+        device_head(w, title, info, true, ids)?;
         empty(w, "Branches")?;
         flag(w, "IsBranchesListVisible", true)?;
         flag(w, "IsReturnBranchesListVisible", false)?;
@@ -325,7 +343,7 @@ fn device_preset(
 
 fn pitch(w: &mut Xml, shift: i16, ids: &mut Ids) -> io::Result<()> {
     device_preset(w, "MidiPitcher", |w| {
-        device_head(w, "", false, ids)?;
+        device_head(w, "", "", false, ids)?;
         dial(w, "Pitch", shift, (-128, 128), ids)?;
         value(w, "PitchScrollPosArranger", 0)?;
         value(w, "PitchScrollPosEnvelope", 0)?;
@@ -346,7 +364,7 @@ fn chain(w: &mut Xml, index: usize, c: &Chain, ids: &mut Ids) -> io::Result<()> 
         }
         nest(w, "MixerPreset", |w| {
             device_preset(w, "MidiBranchMixerDevice", |w| {
-                device_head(w, "", true, ids)?;
+                device_head(w, "", "", true, ids)?;
                 switch(w, "Speaker", ids)
             })
         })?;

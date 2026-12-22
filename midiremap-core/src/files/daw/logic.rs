@@ -6,6 +6,8 @@ use midiremap_note::Note;
 use plist::{Dictionary, Value};
 use uuid::Uuid;
 
+use crate::files::SITE_DOMAIN;
+
 /// The steps of each row, all off: a template holds rows, not a groove.
 const STEPS: usize = 16;
 /// The note a row's pitch is written against: Logic's C3.
@@ -73,7 +75,7 @@ fn int(value: i64) -> Value {
 
 /// The id Logic keys a row by: one per engine and note, so no two rows Logic knows share one.
 fn row_id(engine: &str, note: Note) -> String {
-    let name = format!("https://drumverter.com/drum-maps/{engine}/{}", note.get());
+    let name = format!("https://{SITE_DOMAIN}/drum-maps/{engine}/{}", note.get());
     format!(
         "{:X}",
         Uuid::new_v5(&Uuid::NAMESPACE_URL, name.as_bytes()).hyphenated()

@@ -15,6 +15,7 @@ use krilla::{
     surface::Surface,
     Data, Document,
 };
+use midiremap_core::{SITE_DOMAIN, SITE_NAME};
 
 use self::{
     face::{Face, Faces},
@@ -22,7 +23,7 @@ use self::{
 };
 use crate::{
     pages::{EngineLink, EngineRow, FamilyGroup, NoteCell, NoteRole, Site},
-    routes::{SitePath, DOMAIN, SITE_NAME},
+    routes::SitePath,
 };
 
 static MARK: &[u8] = include_bytes!("../../../app/public/icon-512.png");
@@ -186,8 +187,8 @@ pub fn note_map_pdf(
     let size = Size::from_wh(PAGE_W, PAGE_H).expect("A4 is a size");
     let mark = Image::from_png(Data::from(MARK), true).expect("the bundled mark is a PNG");
     let href = engine.href().to_string();
-    let address = format!("{DOMAIN}{}", href.trim_end_matches('/'));
-    let url = format!("https://{DOMAIN}{href}");
+    let address = format!("{SITE_DOMAIN}{}", href.trim_end_matches('/'));
+    let url = engine.href().english_url();
     for (index, page_columns) in pages.iter().enumerate() {
         let mut page = document.start_page_with(PageSettings::new(size));
         let link = {

@@ -142,7 +142,6 @@ fn read_back(daw: Daw, file: &str) -> Named {
 }
 
 static CATALOG: LazyLock<Catalog> = LazyLock::new(Catalog::builtin);
-const CREDIT: &str = "drumverter.com";
 
 fn invasion() -> &'static EngineMap {
     CATALOG.get("ggd_invasion").unwrap()
@@ -153,7 +152,7 @@ fn every_file_names_exactly_the_notes_each_engine_plays() {
     for map in CATALOG.engines() {
         for &daw in Daw::ALL {
             assert_eq!(
-                read_back(daw, &daw.drum_map(map, CREDIT)),
+                read_back(daw, &daw.drum_map(map)),
                 played(map),
                 "{} {}",
                 map.id(),
@@ -165,7 +164,7 @@ fn every_file_names_exactly_the_notes_each_engine_plays() {
 
 #[test]
 fn the_cubase_map_lists_all_128_notes() {
-    let file = Daw::Cubase.drum_map(invasion(), CREDIT);
+    let file = Daw::Cubase.drum_map(invasion());
     let notes = cubase_values(&file, "DrumMap/list[Map]/item/int[INote]");
     let expected: Vec<String> = (0..=127).map(|n: u8| n.to_string()).collect();
     assert_eq!(notes, expected);
@@ -173,7 +172,7 @@ fn the_cubase_map_lists_all_128_notes() {
 
 #[test]
 fn the_cubase_map_sends_each_note_out_unchanged() {
-    let file = Daw::Cubase.drum_map(invasion(), CREDIT);
+    let file = Daw::Cubase.drum_map(invasion());
     assert_eq!(
         cubase_values(&file, "DrumMap/list[Map]/item/int[INote]"),
         cubase_values(&file, "DrumMap/list[Map]/item/int[ONote]")
@@ -183,13 +182,10 @@ fn the_cubase_map_sends_each_note_out_unchanged() {
 #[test]
 fn the_cubase_order_puts_played_notes_first_and_holds_every_note_once() {
     let map = invasion();
-    let order: Vec<u8> = cubase_values(
-        &Daw::Cubase.drum_map(map, CREDIT),
-        "DrumMap/list[Order]/item",
-    )
-    .iter()
-    .map(|v| v.parse().unwrap())
-    .collect();
+    let order: Vec<u8> = cubase_values(&Daw::Cubase.drum_map(map), "DrumMap/list[Order]/item")
+        .iter()
+        .map(|v| v.parse().unwrap())
+        .collect();
     let played: Vec<u8> = played(map).into_iter().map(|(n, _)| n).collect();
     assert_eq!(&order[..played.len()], played.as_slice());
     assert_eq!(order.iter().collect::<BTreeSet<_>>().len(), 128);
@@ -197,7 +193,7 @@ fn the_cubase_order_puts_played_notes_first_and_holds_every_note_once() {
 
 #[test]
 fn the_cubase_map_has_the_shape_cubase_saves() {
-    let file = Daw::Cubase.drum_map(invasion(), CREDIT);
+    let file = Daw::Cubase.drum_map(invasion());
     let doc = Document::parse(&file).unwrap();
     let shape: BTreeSet<String> = doc
         .descendants()
@@ -216,11 +212,11 @@ fn the_cubase_map_has_the_shape_cubase_saves() {
 }
 
 #[test]
-fn the_cubase_map_is_named_after_the_engine() {
-    let file = Daw::Cubase.drum_map(invasion(), CREDIT);
+fn the_cubase_map_is_named_after_the_engine_and_the_site() {
+    let file = Daw::Cubase.drum_map(invasion());
     assert_eq!(
         cubase_values(&file, "DrumMap/string[Name]"),
-        ["GetGood Drums Invasion"]
+        ["GetGood Drums Invasion (Drumverter)"]
     );
 }
 
@@ -230,13 +226,13 @@ fn names_survive_markup_characters() {
         r#"{"id":"odd","name":"Odd","short_name":"Rock & <Roll> \"Kit\"","notes":[{"note":36,"canon":"kick.main","primary":true}]}"#,
     )
     .unwrap();
-    let file = Daw::Cubase.drum_map(&map, CREDIT);
+    let file = Daw::Cubase.drum_map(&map);
     assert_eq!(
         cubase_values(&file, "DrumMap/string[Name]"),
-        [r#"Rock & <Roll> "Kit""#]
+        [r#"Rock & <Roll> "Kit" (Drumverter)"#]
     );
     assert!(Daw::Reaper
-        .drum_map(&map, CREDIT)
+        .drum_map(&map)
         .contains("# Rock & <Roll> \"Kit\" (drumverter.com)"));
 }
 
@@ -244,15 +240,15 @@ fn names_survive_markup_characters() {
 fn files_match_the_recorded_invasion_maps() {
     let map = invasion();
     assert_eq!(
-        Daw::Reaper.drum_map(map, CREDIT),
+        Daw::Reaper.drum_map(map),
         include_str!("golden/ggd_invasion.txt")
     );
     assert_eq!(
-        Daw::Cubase.drum_map(map, CREDIT),
+        Daw::Cubase.drum_map(map),
         include_str!("golden/ggd_invasion.drm")
     );
     assert_eq!(
-        Daw::StudioOne.drum_map(map, CREDIT),
+        Daw::StudioOne.drum_map(map),
         include_str!("golden/ggd_invasion.pitchlist")
     );
 }
@@ -267,7 +263,7 @@ fn each_daw_has_its_own_key_and_extension() {
 
 #[test]
 fn a_logic_row_plays_the_note_its_id_names() {
-    for row in logic_rows(&Daw::Logic.drum_map(invasion(), CREDIT)) {
+    for row in logic_rows(&Daw::Logic.drum_map(invasion())) {
         let settings = row_note_settings(&row);
         let pitch = int(settings, "kStepSequenceNoteKey")
             + 12 * int(settings, "kStepSequenceOctaveTransposeKey")
@@ -278,7 +274,7 @@ fn a_logic_row_plays_the_note_its_id_names() {
 
 #[test]
 fn logic_rows_keep_their_notes_off_the_scale() {
-    for row in logic_rows(&Daw::Logic.drum_map(invasion(), CREDIT)) {
+    for row in logic_rows(&Daw::Logic.drum_map(invasion())) {
         let quantize = row_note_settings(&row).get("kStepSequenceNoteScaleQuantizeKey");
         assert_eq!(quantize.and_then(Value::as_boolean), Some(false));
     }
@@ -294,7 +290,7 @@ fn logic_rows_come_family_by_family() {
             .map(|d| d.entry.family())
             .unwrap()
     };
-    let families: Vec<Family> = logic_rows(&Daw::Logic.drum_map(map, CREDIT))
+    let families: Vec<Family> = logic_rows(&Daw::Logic.drum_map(map))
         .iter()
         .map(|row| family_of(row_note(row)))
         .collect();
@@ -332,7 +328,7 @@ fn key_paths(value: &Value, at: &str, out: &mut BTreeSet<String>) {
 fn the_logic_template_writes_only_keys_a_logic_template_has() {
     let mut written = BTreeSet::new();
     key_paths(
-        &logic_pattern(&Daw::Logic.drum_map(invasion(), CREDIT)),
+        &logic_pattern(&Daw::Logic.drum_map(invasion())),
         "",
         &mut written,
     );
@@ -347,7 +343,7 @@ fn the_logic_template_writes_only_keys_a_logic_template_has() {
 #[test]
 fn logic_templates_of_two_engines_share_no_row_id() {
     let row_ids = |id: &str| -> BTreeSet<String> {
-        logic_rows(&Daw::Logic.drum_map(CATALOG.get(id).unwrap(), CREDIT))
+        logic_rows(&Daw::Logic.drum_map(CATALOG.get(id).unwrap()))
             .iter()
             .map(|row| {
                 let id = row
@@ -361,9 +357,22 @@ fn logic_templates_of_two_engines_share_no_row_id() {
 }
 
 #[test]
+fn a_logic_row_keeps_its_id_from_build_to_build() {
+    let kick = logic_rows(&Daw::Logic.drum_map(invasion()))
+        .into_iter()
+        .find(|row| row_note(row) == 36)
+        .unwrap();
+    assert_eq!(
+        kick.get("kStepSequenceRowUUIDKey")
+            .and_then(Value::as_string),
+        Some("7E076318-1B7D-52B4-8403-772A75287C15")
+    );
+}
+
+#[test]
 fn logic_draws_each_tom_with_its_own_picture() {
     let icon_of = |name: &str| {
-        logic_rows(&Daw::Logic.drum_map(invasion(), CREDIT))
+        logic_rows(&Daw::Logic.drum_map(invasion()))
             .iter()
             .find(|row| {
                 row.get("kStepSequenceRowNameKey")
@@ -385,7 +394,7 @@ fn logic_draws_each_tom_with_its_own_picture() {
 
 #[test]
 fn logic_draws_latin_percussion_with_the_percussion_picture() {
-    let rows = logic_rows(&Daw::Logic.drum_map(CATALOG.get("general_midi").unwrap(), CREDIT));
+    let rows = logic_rows(&Daw::Logic.drum_map(CATALOG.get("general_midi").unwrap()));
     let bongo = rows
         .iter()
         .find(|row| {

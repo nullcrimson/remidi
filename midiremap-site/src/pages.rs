@@ -12,7 +12,7 @@ use crate::{
     i18n::SectionKey,
     routes::{
         drum_map_href, engine_href, note_map_href, pair_href, rack_href, Page, SitePath,
-        CONVERTER_PAGE, DOMAIN, DRUM_MAPS_PAGE, NOTE_MAPS_PAGE, POPULAR, SITE_NAME, THANKS_PAGE,
+        CONVERTER_PAGE, DRUM_MAPS_PAGE, NOTE_MAPS_PAGE, POPULAR, THANKS_PAGE,
     },
 };
 
@@ -83,9 +83,7 @@ impl EngineLink {
                 daw,
                 file: Download {
                     href: drum_map_href(&self.slug, daw),
-                    file_name: FileStem::parse(&format!("{} ({SITE_NAME})", self.name))
-                        .expect("a name with the site's name after it is never blank")
-                        .with_extension(daw.extension()),
+                    file_name: FileStem::credited(&self.name).with_extension(daw.extension()),
                 },
             })
             .collect()
@@ -95,9 +93,7 @@ impl EngineLink {
     pub fn note_map(&self) -> Download {
         Download {
             href: note_map_href(&self.slug),
-            file_name: FileStem::parse(&format!("{} note map ({SITE_NAME})", self.name))
-                .expect("a name with the site's name after it is never blank")
-                .with_extension("pdf"),
+            file_name: FileStem::credited(&format!("{} note map", self.name)).with_extension("pdf"),
         }
     }
 
@@ -822,7 +818,7 @@ impl Site {
                 Daw::ALL.iter().map(|&daw| {
                     (
                         drum_map_href(&slug(m.id()), daw),
-                        daw.packing().pack(daw.drum_map(m, DOMAIN)),
+                        daw.packing().pack(daw.drum_map(m)),
                     )
                 })
             })
@@ -960,7 +956,7 @@ mod tests {
         let maps = Catalog::builtin();
         assert_eq!(
             xml,
-            Daw::AbletonLive.drum_map(maps.get("ggd_invasion").unwrap(), DOMAIN)
+            Daw::AbletonLive.drum_map(maps.get("ggd_invasion").unwrap())
         );
     }
 
@@ -971,7 +967,7 @@ mod tests {
         for daw in [Daw::Reaper, Daw::Cubase, Daw::StudioOne] {
             assert_eq!(
                 drum_map_file("ggd_invasion", daw),
-                daw.drum_map(invasion, DOMAIN).as_bytes(),
+                daw.drum_map(invasion).as_bytes(),
                 "{}",
                 daw.key()
             );

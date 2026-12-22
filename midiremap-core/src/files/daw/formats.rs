@@ -4,7 +4,10 @@ use midiremap_kit::engine::EngineMap;
 use midiremap_note::Note;
 use midiremap_smf::midi::{channel_wire, Channel};
 
-use crate::xml::{self, element, empty, nest, Indent, Xml};
+use crate::{
+    files::{credited, SITE_DOMAIN},
+    xml::{self, element, empty, nest, Indent, Xml},
+};
 
 const UNNAMED: &str = "---";
 
@@ -15,14 +18,14 @@ fn named_notes(map: &EngineMap) -> Vec<(Note, String)> {
         .collect()
 }
 
-/// Reaper MIDI note names, with `credit` in the header.
-pub(super) fn reaper(map: &EngineMap, credit: &str) -> String {
+/// Reaper MIDI note names, with the engine's name and the site's domain in the header.
+pub(super) fn reaper(map: &EngineMap) -> String {
     let lines: String = named_notes(map)
         .iter()
         .map(|(note, name)| format!("{} {name}\n", note.get()))
         .collect();
     format!(
-        "# MIDI note/CC name map\n# {} ({credit})\n{lines}",
+        "# MIDI note/CC name map\n# {} ({SITE_DOMAIN})\n{lines}",
         map.display_name()
     )
 }
@@ -62,8 +65,8 @@ fn cubase_order(notes: &[(Note, String)]) -> Vec<Note> {
     played.iter().copied().chain(rest).collect()
 }
 
-/// A Cubase drum map: every note on itself on the drum channel, named after its drum, the
-/// played notes listed first.
+/// A Cubase drum map named after the engine and the site: every note on itself on the drum
+/// channel, named after its drum, the played notes listed first.
 pub(super) fn cubase(map: &EngineMap) -> String {
     let notes = named_notes(map);
     let name_of = |n: Note| {
@@ -74,7 +77,7 @@ pub(super) fn cubase(map: &EngineMap) -> String {
     };
     xml::document(Indent::Spaces(3), "utf-8", |w| {
         nest(w, "DrumMap", |w| {
-            wide_string(w, "Name", map.display_name())?;
+            wide_string(w, "Name", &credited(map.display_name()))?;
             list(w, "Quantize", "list", |w| {
                 item(w, |w| {
                     int(w, "Grid", 4)?;

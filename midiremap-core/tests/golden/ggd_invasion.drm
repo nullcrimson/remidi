@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <DrumMap>
-   <string name="Name" value="GetGood Drums Invasion" wide="true"/>
+   <string name="Name" value="GetGood Drums Invasion (Drumverter)" wide="true"/>
    <list name="Quantize" type="list">
       <item>
          <int name="Grid" value="4"/>

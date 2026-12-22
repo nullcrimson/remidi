@@ -1,7 +1,9 @@
+use midiremap_core::SITE_NAME;
+
 use crate::{
     i18n::{Phrase, Plain, SectionKey},
     pages::{EnginePage, IndexPage, PairPage, PairSummary, Tally},
-    routes::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS, SITE_NAME},
+    routes::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS},
     texts::Texts,
 };
 

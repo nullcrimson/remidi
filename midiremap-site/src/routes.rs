@@ -1,16 +1,10 @@
 use std::{borrow::Cow, fmt};
 
-use midiremap_core::Daw;
+use midiremap_core::{Daw, SITE_DOMAIN};
 
 use crate::i18n::{Docs, Locale, Plain, SectionKey};
 
 include!(concat!(env!("OUT_DIR"), "/routes.rs"));
-
-/// The site's domain, which its drum map files credit.
-pub const DOMAIN: &str = "drumverter.com";
-
-/// The site's name, as page titles, social cards, schema and `/llms.txt` carry it.
-pub const SITE_NAME: &str = "Drumverter";
 
 /// Where Stripe sends a visitor back after a tip.
 pub const THANKS: SitePath = SitePath::fixed("/thanks/");
@@ -43,6 +37,11 @@ impl SitePath {
         };
         LocalPath(format!("{prefix}{}", self.0))
     }
+
+    /// The full URL of the page's English address: `https://drumverter.com/engines/`.
+    pub fn english_url(&self) -> String {
+        self.in_locale(Locale::En).url()
+    }
 }
 
 impl fmt::Display for SitePath {
@@ -58,7 +57,7 @@ pub struct LocalPath(String);
 impl LocalPath {
     /// The full URL search engines and social cards see.
     pub fn url(&self) -> String {
-        format!("https://{DOMAIN}{}", self.0)
+        format!("https://{SITE_DOMAIN}{}", self.0)
     }
 
     /// The file the address is served from, relative to the site root.
@@ -73,23 +72,19 @@ impl fmt::Display for LocalPath {
     }
 }
 
-fn asset_url(path: &SitePath) -> String {
-    path.in_locale(Locale::En).url()
-}
-
 /// The full URL of the social card image.
 pub fn og_image_url() -> String {
-    asset_url(&OG_IMAGE)
+    OG_IMAGE.english_url()
 }
 
 /// The full URL of the logo search engines show for the site.
 pub fn logo_url() -> String {
-    asset_url(&LOGO)
+    LOGO.english_url()
 }
 
 /// The full URL of the sitemap.
 pub fn sitemap_url() -> String {
-    asset_url(&SITEMAP)
+    SITEMAP.english_url()
 }
 
 /// A note-map engine page's address.

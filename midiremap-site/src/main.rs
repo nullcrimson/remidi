@@ -26,14 +26,14 @@ use std::{
 };
 
 use clap::Parser;
-use midiremap_core::Catalog;
+use midiremap_core::{Catalog, SITE_NAME};
 
 use crate::{
     i18n::{Docs, I18nError, Locale, Messages},
     manifest::{AppBuild, ManifestError},
     pages::{BuildError, Site},
     render::RenderError,
-    routes::{home, SITE_NAME},
+    routes::home,
     shell::ShellError,
 };
 

@@ -1,3 +1,5 @@
+use crate::files::credited;
+
 /// A file name without its extension: every character Windows forbids in a file name
 /// replaced by `-`, and no trailing dot or space, which Windows drops.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -16,6 +18,13 @@ impl FileStem {
             .collect();
         let stem = cleaned.trim_end_matches(['.', ' ']);
         (!stem.trim().is_empty()).then(|| FileStem(stem.to_owned()))
+    }
+
+    /// `name` with the site's name after it, as the site's downloads are named:
+    /// `EZdrummer 3 (Drumverter)`.
+    pub fn credited(name: &str) -> FileStem {
+        FileStem::parse(&credited(name))
+            .expect("a name with the site's name after it is never blank")
     }
 
     /// The file name of this stem with `extension`.

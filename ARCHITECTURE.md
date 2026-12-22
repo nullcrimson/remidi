@@ -702,9 +702,11 @@ whether those notes are written.
 - `Daw { Reaper, Cubase, StudioOne, AbletonLive, Logic }` (`files/daw/mod.rs`,
   `Daw::ALL`) and one `Format` entry per DAW: its names, the drum-map file's extension,
   how the file is packed and how its text is written for an engine.
-  `daw.drum_map(map, credit)` writes an engine's drum map: Reaper note names (with
-  `credit` in the header), a Cubase `.drm`, a Studio One `.pitchlist`
-  (`files/daw/formats.rs`), an Ableton note-name rack (`files/daw/ableton.rs`) and a
+  `daw.drum_map(map)` writes an engine's drum map: Reaper note names (with
+  `SITE_DOMAIN`, the site's domain from `files/credit.rs`, in the header), a Cubase `.drm`
+  named after the engine and `SITE_NAME` (same file), a Studio One `.pitchlist`
+  (`files/daw/formats.rs`), an Ableton note-name rack (`files/daw/ableton.rs`, its Info
+  View text crediting the domain, as the remap rack's does) and a
   Logic Pro Step Sequencer template (`files/daw/logic.rs`: `.pattern`, an XML plist
   written with the `plist` crate: one row per played note, family by family, named after
   its drum and set to its note, every step off).
