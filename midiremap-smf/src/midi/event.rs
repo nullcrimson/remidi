@@ -4,7 +4,7 @@ use midly::{
     MidiMessage, TrackEventKind,
 };
 
-use super::channel::{Channel, ChannelIdx};
+use super::channel::Channel;
 
 /// How a file writes the release of a note: a note-off, or a note-on without velocity.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -79,12 +79,12 @@ pub fn hit(kind: &TrackEventKind) -> Option<(Channel, Note)> {
 
 /// The channel a MIDI file stores as `wire`, counted from zero.
 pub fn channel_from_wire(wire: u4) -> Channel {
-    Channel::from_idx(ChannelIdx::new(wire.as_int() + 1).expect("a 4-bit channel is 1..=16"))
+    Channel(wire)
 }
 
 /// The channel as a MIDI file stores it, counted from zero.
 pub fn channel_wire(channel: Channel) -> u4 {
-    u4::new(channel.offset())
+    channel.0
 }
 
 /// The note a MIDI file stores as `key`.
@@ -106,13 +106,6 @@ mod tests {
         assert_eq!(Some(channel_from_wire(u4::new(0))), Channel::new(1));
         assert_eq!(channel_from_wire(u4::new(9)), Channel::DRUMS);
         assert_eq!(Some(channel_from_wire(u4::new(15))), Channel::new(16));
-    }
-
-    #[test]
-    fn every_channel_reads_back_from_the_wire() {
-        for channel in ChannelIdx::all().map(Channel::from_idx) {
-            assert_eq!(channel_from_wire(channel_wire(channel)), channel);
-        }
     }
 
     #[test]

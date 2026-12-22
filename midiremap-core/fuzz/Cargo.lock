@@ -222,7 +222,6 @@ dependencies = [
 name = "midiremap-smf"
 version = "0.1.0"
 dependencies = [
- "midiremap-idx",
  "midiremap-note",
  "midly",
  "serde",

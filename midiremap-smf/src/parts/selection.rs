@@ -3,7 +3,7 @@ use std::{fmt, str::FromStr};
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 
 use super::part::Parts;
-use crate::midi::{Channel, ChannelIdx};
+use crate::midi::Channel;
 
 /// What a conversion rewrites: the channels a scope selects, or the parts a user picked.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,7 +55,7 @@ pub enum ChannelScope {
 }
 
 #[derive(thiserror::Error, Debug, PartialEq, Eq)]
-#[error("channel must be auto, all or 1-{max}, got {0:?}", max = ChannelIdx::MAX)]
+#[error("channel must be auto, all or 1-16, got {0:?}")]
 pub struct ChannelScopeError(String);
 
 impl FromStr for ChannelScope {

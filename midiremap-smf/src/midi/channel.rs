@@ -1,18 +1,16 @@
 use std::fmt;
 
-use midiremap_idx::Idx;
+use midly::num::u4;
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 
-pub(crate) type ChannelIdx = Idx<16>;
-
-/// A MIDI channel, numbered `1..=16` as people count them.
+/// A MIDI channel, held as a file stores it and numbered `1..=16` as people count them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(type = "number"))]
-pub struct Channel(ChannelIdx);
+pub struct Channel(pub(super) u4);
 
 impl Serialize for Channel {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        s.serialize_u8(self.0.get())
+        s.serialize_u8(self.number())
     }
 }
 
@@ -25,26 +23,20 @@ impl<'de> Deserialize<'de> for Channel {
 
 impl Channel {
     /// Channel 10, where General MIDI puts drums.
-    pub const DRUMS: Self = Self(ChannelIdx::new(10).expect("10 is a channel"));
+    pub const DRUMS: Self = Self(u4::new(9));
 
     pub fn new(n: u8) -> Option<Self> {
-        ChannelIdx::new(n).map(Self)
+        n.checked_sub(1).and_then(u4::try_from).map(Self)
     }
 
-    /// The channel at `idx`.
-    pub(crate) const fn from_idx(idx: ChannelIdx) -> Self {
-        Self(idx)
-    }
-
-    /// The channel's number counted from zero.
-    pub(crate) fn offset(self) -> u8 {
-        self.0.offset()
+    fn number(self) -> u8 {
+        self.0.as_int() + 1
     }
 }
 
 impl fmt::Display for Channel {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(f)
+        self.number().fmt(f)
     }
 }
 
@@ -65,7 +57,7 @@ impl ChannelFilter {
     }
 
     fn bit(channel: Channel) -> u16 {
-        1 << channel.0.offset()
+        1 << channel.0.as_int()
     }
 }
 

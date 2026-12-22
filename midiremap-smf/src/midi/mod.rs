@@ -4,7 +4,6 @@ mod event;
 mod meter;
 mod track;
 
-pub(crate) use self::channel::ChannelIdx;
 pub use self::{
     channel::{Channel, ChannelFilter},
     codec::{parse, write, CodecError, Damage},
