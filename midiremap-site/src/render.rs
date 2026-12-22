@@ -18,7 +18,7 @@ use crate::{
     },
     schema::{breadcrumb_schema, section_schema},
     texts::{NavItem, Texts},
-    tip::{TipAmount, TIP_AMOUNTS, TIP_HREF},
+    tip::{TipAmount, TIP_LINKS},
 };
 
 /// What stops the static pages from being rendered.
@@ -177,8 +177,8 @@ impl<'a> TipToast<'a> {
             ask: texts.get(Plain::TipAsk),
             close: texts.get(Plain::Close),
             other: texts.get(Plain::TipOther),
-            amounts: TIP_AMOUNTS,
-            other_href: TIP_HREF,
+            amounts: &TIP_LINKS.amounts,
+            other_href: &TIP_LINKS.other,
         }
     }
 }
@@ -282,7 +282,7 @@ impl<'a> Frame<'a> {
             nav: texts.links(NAV, current),
             footer: texts.links(FOOTER, None),
             tip: texts.get(Plain::TipLink),
-            tip_href: TIP_HREF,
+            tip_href: &TIP_LINKS.other,
             tip_toast: kind.asks_tip().then(|| TipToast::of(texts)),
             home: home(texts.locale),
             open_converter: texts.get(Plain::OpenConverter),
@@ -933,7 +933,10 @@ mod tests {
 
     #[test]
     fn every_footer_ends_with_a_tip_link_opening_in_a_new_tab() {
-        let tip = format!(r#"<a href="{TIP_HREF}" target="_blank" rel="noopener" "#);
+        let tip = format!(
+            r#"<a href="{}" target="_blank" rel="noopener" "#,
+            TIP_LINKS.other
+        );
         for (path, html) in rendered() {
             assert!(
                 footer_tip_link(html).is_some_and(|link| link.contains(&tip)),
@@ -1024,7 +1027,7 @@ mod tests {
 
     #[test]
     fn every_tip_cup_opens_the_tip_page_in_a_new_tab_counted_from_the_header() {
-        let href = format!(r#"href="{TIP_HREF}""#);
+        let href = format!(r#"href="{}""#, TIP_LINKS.other);
         for (path, html) in other_pages() {
             let cup = header_tip_cup(html).unwrap_or_default();
             assert!(cup.contains(&href), "{path}");
@@ -1097,10 +1100,11 @@ mod tests {
             .skip(1)
             .filter_map(|a| a.split('"').next())
             .collect();
-        let expected: Vec<&str> = TIP_AMOUNTS
+        let expected: Vec<&str> = TIP_LINKS
+            .amounts
             .iter()
-            .map(|a| a.href)
-            .chain([TIP_HREF])
+            .map(|a| a.href.as_str())
+            .chain([TIP_LINKS.other.as_str()])
             .collect();
         assert_eq!(hrefs, expected);
         assert_eq!(

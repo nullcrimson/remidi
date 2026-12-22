@@ -87,8 +87,27 @@ pub enum I18nError {
     UnknownSection { locale: &'static str, key: String },
 }
 
+/// A value for each locale, in the order of `Locale::ALL`.
+struct PerLocale<T>(Vec<T>);
+
+impl<T> PerLocale<T> {
+    fn try_new(value: impl FnMut(Locale) -> Result<T, I18nError>) -> Result<Self, I18nError> {
+        Locale::ALL
+            .iter()
+            .copied()
+            .map(value)
+            .collect::<Result<_, _>>()
+            .map(Self)
+    }
+
+    fn get(&self, locale: Locale) -> &T {
+        &self.0[locale as usize]
+    }
+}
+
 struct Translation {
-    plain: PlainTexts,
+    /// The texts without variables, in the order of `Plain::ALL`.
+    plain: Vec<String>,
     bundle: FluentBundle<FluentResource>,
 }
 
@@ -206,7 +225,10 @@ impl Messages {
         for &id in MessageId::ALL.iter().filter(|id| !id.vars().is_empty()) {
             format(&bundle, locale, id.id(), &placeholder_args(id.vars()))?;
         }
-        let plain = PlainTexts::try_new(|id| format(&bundle, locale, id.id(), &FluentArgs::new()))?;
+        let plain = Plain::ALL
+            .iter()
+            .map(|id| format(&bundle, locale, id.id(), &FluentArgs::new()))
+            .collect::<Result<_, _>>()?;
         Ok(Translation { plain, bundle })
     }
 
@@ -220,7 +242,7 @@ impl Messages {
     }
 
     pub fn get(&self, locale: Locale, id: Plain) -> &str {
-        self.0.get(locale).plain.get(id)
+        &self.0.get(locale).plain[id as usize]
     }
 
     /// `phrase` in `locale`.

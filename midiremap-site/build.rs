@@ -60,40 +60,6 @@ enum Target {
 }
 
 #[derive(Deserialize)]
-struct TipAmount {
-    euros: u32,
-    href: String,
-    #[serde(default)]
-    featured: bool,
-}
-
-#[derive(Deserialize)]
-struct Tip {
-    amounts: Vec<TipAmount>,
-    other: String,
-}
-
-fn tip_code(tip: &Tip) -> String {
-    let amounts: String = tip
-        .amounts
-        .iter()
-        .map(|a| {
-            format!(
-                "    TipAmount {{ euros: {}, href: {:?}, featured: {} }},\n",
-                a.euros, a.href, a.featured
-            )
-        })
-        .collect();
-    format!(
-        "/// A tip amount the tip ask offers: whole euros, its Stripe link, and whether it is the suggested one.\n\
-         pub struct TipAmount {{\n    pub euros: u32,\n    pub href: &'static str,\n    pub featured: bool,\n}}\n\
-         pub const TIP_AMOUNTS: &[TipAmount] = &[\n{amounts}];\n\
-         pub const TIP_HREF: &str = {:?};\n",
-        tip.other
-    )
-}
-
-#[derive(Deserialize)]
 struct Structure {
     routes: BTreeMap<String, String>,
     sections: Vec<Section>,
@@ -120,12 +86,11 @@ impl Structure {
     }
 }
 
-/// What the site's code is generated from: the locales, the site's structure, the tip link
-/// and English's message files.
+/// What the site's code is generated from: the locales, the site's structure and English's
+/// message files.
 struct Inputs {
     locales: Vec<LocaleEntry>,
     structure: Structure,
-    tip: Tip,
     english: Vec<(FtlFile, String)>,
 }
 
@@ -146,7 +111,6 @@ impl Inputs {
         }
         Self {
             structure: serde_json::from_str(&json("content/structure.json")).unwrap(),
-            tip: serde_json::from_str(&json("content/tip.json")).unwrap(),
             english: FtlFile::ALL
                 .into_iter()
                 .map(|file| (file, json(&format!("locales/en/{}.ftl", file.stem()))))
@@ -197,37 +161,18 @@ fn matcher<T>(name: &str, ret: &str, items: &[T], arm: impl Fn(&T) -> (String, S
     format!("    pub fn {name}(self) -> {ret} {{ match self {{ {arms} }} }}\n")
 }
 
-/// A `Copy` enum of `variants` with `methods`.
+/// A `Copy` enum of `variants` with `methods` and `ALL`, every variant in order.
 fn enum_type(name: &str, variants: &[String], methods: &[String]) -> String {
+    let all = list(variants.iter().map(|v| format!("Self::{v}")));
     format!(
-        "#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]\npub enum {name} {{ {} }}\nimpl {name} {{\n{}}}\n",
+        "#[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]\npub enum {name} {{ {} }}\nimpl {name} {{\n    pub const ALL: &'static [Self] = &[{all}];\n{}}}\n",
         variants.join(", "),
         methods.concat()
     )
 }
 
-/// An enum, as `enum_type` writes it, with `ALL`, every variant in order.
-fn listed_enum_type(name: &str, variants: &[String], methods: &[String]) -> String {
-    let all = list(variants.iter().map(|v| format!("Self::{v}")));
-    let all = format!("    pub const ALL: &'static [Self] = &[{all}];\n");
-    enum_type(
-        name,
-        variants,
-        &[std::slice::from_ref(&all), methods].concat(),
-    )
-}
-
 fn source(rel: &str) -> String {
     format!("include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/../{rel}\"))")
-}
-
-fn table(name: &str, generics: &str, key: &str, value: &str, keys: &[(String, String)]) -> String {
-    let fields = list(keys.iter().map(|(f, _)| format!("{f}: {value}")));
-    let build = list(keys.iter().map(|(f, v)| format!("{f}: f({key}::{v})?")));
-    let arms = list(keys.iter().map(|(f, v)| format!("{key}::{v} => &self.{f}")));
-    format!(
-        "struct {name}{generics} {{ {fields} }}\nimpl{generics} {name}{generics} {{\n    fn try_new(mut f: impl FnMut({key}) -> Result<{value}, I18nError>) -> Result<Self, I18nError> {{ Ok(Self {{ {build} }}) }}\n    fn get(&self, key: {key}) -> &{value} {{ match key {{ {arms} }} }}\n}}\n"
-    )
 }
 
 fn locale_code(locales: &[LocaleEntry]) -> String {
@@ -267,12 +212,7 @@ fn locale_code(locales: &[LocaleEntry]) -> String {
             )
         }),
     ];
-    let keys: Vec<(String, String)> = locales
-        .iter()
-        .map(|l| (l.code.to_snake_case(), l.code.to_upper_camel_case()))
-        .collect();
-    listed_enum_type("Locale", &variants, &methods)
-        + &table("PerLocale", "<T>", "Locale", "T", &keys)
+    enum_type("Locale", &variants, &methods)
 }
 
 fn section_code(sections: &[Section], plain: &[&str]) -> String {
@@ -306,7 +246,7 @@ fn section_code(sections: &[Section], plain: &[&str]) -> String {
             )
         }));
     }
-    listed_enum_type("SectionKey", &variants, &methods)
+    enum_type("SectionKey", &variants, &methods)
 }
 
 fn plain_texts(plain: &[&str]) -> String {
@@ -314,11 +254,7 @@ fn plain_texts(plain: &[&str]) -> String {
     let id = matcher("id", "&'static str", plain, |id| {
         (id.to_upper_camel_case(), format!("{id:?}"))
     });
-    let keys: Vec<(String, String)> = plain
-        .iter()
-        .map(|id| (id.to_snake_case(), id.to_upper_camel_case()))
-        .collect();
-    enum_type("Plain", &variants, &[id]) + &table("PlainTexts", "", "Plain", "String", &keys)
+    enum_type("Plain", &variants, &[id])
 }
 
 fn ftl_files() -> String {
@@ -328,7 +264,7 @@ fn ftl_files() -> String {
     });
     format!(
         "/// One of a locale's message files; each message lives in the file English gives it.\n{}impl ::std::fmt::Display for FtlFile {{\n    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {{\n        write!(f, \"{{}}.ftl\", self.stem())\n    }}\n}}\n",
-        listed_enum_type("FtlFile", &variants, &[stem])
+        enum_type("FtlFile", &variants, &[stem])
     )
 }
 
@@ -390,7 +326,7 @@ fn message_code(messages: &[Message], plain: &[&str]) -> String {
             )
         }),
     ];
-    listed_enum_type("MessageId", &variants, &methods)
+    enum_type("MessageId", &variants, &methods)
         + &ftl_files()
         + &plain_texts(plain)
         + &phrases(messages)
@@ -451,5 +387,4 @@ fn main() {
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
     fs::write(out_dir.join("i18n.rs"), i18n).unwrap();
     fs::write(out_dir.join("routes.rs"), routes_code(&inputs.structure)).unwrap();
-    fs::write(out_dir.join("tip.rs"), tip_code(&inputs.tip)).unwrap();
 }
