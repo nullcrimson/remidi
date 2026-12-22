@@ -25,6 +25,7 @@ const NOTES: &[Notes] = &[
     ("general_midi", "mixwave_duplantier", &[(46, 83)], "open 5, as its General MIDI preset plays it"),
     ("general_midi", "mixwave_duplantier2", &[(46, 46)], "edge open 3"),
     ("general_midi", "hertz2", &[(42, 42), (46, 27)], "the closed tip, not its choke"),
+    ("general_midi", "superior_drummer3", &[(51, 51)], "the ride, not cymbal 3's crash on 29"),
     ("general_midi", "bfd3", &[(50, 38), (48, 35), (47, 35), (45, 35), (43, 31), (41, 31)], "tom slots its default kit fills"),
     ("bogren_krimh", "ggd_halpern", &[(46, 54)], "open 2, as its General MIDI map plays it"),
     ("bogren_krimh", "ggd_halpern_ggd", &[(46, 52)], "open 2, as its General MIDI map plays it"),
