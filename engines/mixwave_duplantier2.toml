@@ -1,5 +1,6 @@
 id = "mixwave_duplantier2"
 name = "MixWave Gojira - Mario Duplantier II"
+short_name = "MixWave Duplantier II"
 vendor = "MixWave"
 notes = [
   { note = 19, canon = "tom.floor1.rim", primary = true },

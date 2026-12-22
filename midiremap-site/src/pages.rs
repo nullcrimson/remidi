@@ -50,7 +50,7 @@ fn pair_slug(src: &str, tgt: &str) -> String {
 }
 
 /// A pair as its pages name it: source → target.
-fn pair_title(src: &str, tgt: &str) -> String {
+pub fn pair_title(src: &str, tgt: &str) -> String {
     format!("{src} → {tgt}")
 }
 
@@ -58,6 +58,8 @@ pub struct EngineLink {
     pub id: String,
     pub slug: String,
     pub name: String,
+    /// The engine's full name, when its name is a shorter one.
+    pub full_name: Option<String>,
     pub vendor: Option<String>,
 }
 
@@ -67,6 +69,7 @@ impl EngineLink {
             id: map.id().to_owned(),
             slug: slug(map.id()),
             name: map.display_name().to_string(),
+            full_name: map.full_name().map(str::to_owned),
             vendor: map.vendor().map(str::to_owned),
         }
     }
@@ -99,13 +102,17 @@ impl EngineLink {
 
     /// Lower-case text the index filter matches against.
     pub fn search(&self) -> String {
-        self.vendor
-            .as_ref()
-            .map_or_else(
-                || self.name.clone(),
-                |vendor| format!("{} {vendor}", self.name),
-            )
-            .to_lowercase()
+        [
+            Some(&self.name),
+            self.full_name.as_ref(),
+            self.vendor.as_ref(),
+        ]
+        .into_iter()
+        .flatten()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
     }
 }
 

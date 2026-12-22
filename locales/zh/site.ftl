@@ -115,6 +115,7 @@ maps-daw-how = 如何在 Reaper、Cubase、Studio One、Ableton Live 或 Logic P
 maps-note-map-pdf = 音符映射表
 maps-note-map-pdf-label = { $engine } 音符映射表（PDF）
 drum-maps-title = Cubase、Reaper、Studio One、Ableton 和 Logic 鼓映射文件：{ $count } 款鼓音源
+drum-maps-title-short = DAW 鼓映射文件：{ $count } 款鼓音源
 drum-maps-description = { $count } 款鼓音源的免费 DAW 鼓映射文件：Cubase 鼓映射（.drm）、Reaper 音符名称（.txt）、Studio One 音高列表（.pitchlist）、Ableton Live 机架（.adg）和 Logic Pro 步进音序器模板（.pattern）。
 drum-maps-heading = DAW 鼓映射文件
 drum-maps-intro = { $count } 款鼓音源的免费鼓映射文件，取自与转换器相同的音符映射表。每个文件都为音源演奏的所有音符命名，钢琴卷帘上显示的就是鼓件名称而不是音符编号。文件使用 MIDI 音符编号，因此两种八度标记方式都适用。

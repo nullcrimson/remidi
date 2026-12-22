@@ -13,7 +13,7 @@ fn line(name: &str, url: &str, description: &str) -> String {
 }
 
 fn entry(meta: Meta) -> String {
-    line(&meta.name, &meta.canonical, &meta.description)
+    line(meta.name(), &meta.canonical, &meta.description)
 }
 
 /// `/llms.txt` (llmstxt.org): what Drumverter is and where its English pages are, for

@@ -1,6 +1,5 @@
 id = "guitar_pro"
 name = "Guitar Pro"
-short_name = "Guitar Pro"
 vendor = "Standards"
 hub = { standing = "major", column = "GP", order = 8 }
 notes = [

@@ -134,6 +134,7 @@ maps-daw-how = So laden Sie eine Drum-Map in Reaper, Cubase, Studio One, Ableton
 maps-note-map-pdf = Notenbelegung
 maps-note-map-pdf-label = Notenbelegung von { $engine } (PDF)
 drum-maps-title = Drum-Maps für Cubase, Reaper, Studio One, Ableton & Logic: { $count } Plugins
+drum-maps-title-short = DAW-Drum-Maps für { $count } Drum-Plugins
 drum-maps-description = Kostenlose DAW-Drum-Maps für { $count } Drum-Plugins: Cubase-Drum-Maps (.drm), Reaper-Notennamen (.txt), Studio-One-Pitch-Lists (.pitchlist), Ableton-Live-Racks (.adg) und Logic-Pro-Step-Sequencer-Vorlagen (.pattern).
 drum-maps-heading = DAW-Drum-Maps
 drum-maps-intro = Kostenlose Drum-Maps für { $count } Drum-Plugins, erstellt aus denselben Notenbelegungen, mit denen der Konverter arbeitet. Jede Datei benennt alle Noten, die das Plugin spielt, sodass die Pianorolle Drum-Namen statt Notennummern zeigt. Die Dateien verwenden MIDI-Notennummern und funktionieren daher mit beiden Oktav-Konventionen.

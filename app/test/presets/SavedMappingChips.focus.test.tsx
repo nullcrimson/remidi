@@ -8,8 +8,8 @@ import type { Engine } from '../../src/core/midiremap';
 import { engineId, presetName, typed } from '../typed';
 
 const engines = typed<Engine[]>([
-  { id: 'ggd_invasion', name: 'GGD Invasion', fullName: 'GGD Invasion' },
-  { id: 'ezdrummer', name: 'EZdrummer', fullName: 'EZdrummer' },
+  { id: 'ggd_invasion', name: 'GGD Invasion', fullName: null },
+  { id: 'ezdrummer', name: 'EZdrummer', fullName: null },
 ]);
 
 const preset = (id: string, name: string): SavedMapping => ({

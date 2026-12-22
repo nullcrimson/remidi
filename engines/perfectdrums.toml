@@ -1,5 +1,6 @@
 id = "perfectdrums"
 name = "Perfect Drums (Naughty Seal Audio)"
+short_name = "Perfect Drums"
 vendor = "Naughty Seal Audio"
 notes = [
   { note = 36, canon = "kick.main", primary = true },

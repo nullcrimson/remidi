@@ -1,5 +1,6 @@
 id = "ni_abbeyroad_60s_late"
 name = "Native Instruments Abbey Road 60s Drummer (Late 60s Kit)"
+short_name = "Abbey Road 60s (Late Kit)"
 vendor = "Native Instruments"
 notes = [
   { note = 22, canon = "crash.1.mute", primary = true },

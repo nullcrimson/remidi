@@ -9,6 +9,11 @@ impl NonBlank {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+
+    /// The text with `tag` in parentheses after it.
+    pub(crate) fn tagged(&self, tag: &str) -> Self {
+        Self(format!("{} ({tag})", self.0))
+    }
 }
 
 impl From<NonBlank> for String {

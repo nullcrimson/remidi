@@ -1,5 +1,6 @@
 id = "mdltone_ultimateheavy"
 name = "MDL Tone Ultimate Heavy Drums"
+short_name = "MDL Tone Ultimate Heavy"
 vendor = "MDL Tone"
 notes = [
   { note = 22, canon = "hat.closed.edge", primary = true },

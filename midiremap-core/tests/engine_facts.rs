@@ -2489,7 +2489,7 @@ fn guitar_pro_plays_a_vibraslap_on_58() {
 fn room_sound_ballou_is_named_for_volume_2() {
     let b = Catalog::builtin();
     let ballou = b.get("roomsound_ballou").unwrap();
-    assert!(ballou.name().ends_with("Vol. 2"), "{}", ballou.name());
+    assert!(ballou.full_name().unwrap().ends_with("Vol. 2"));
     assert!(
         ballou.display_name().ends_with("Vol. 2"),
         "{}",
@@ -2501,7 +2501,7 @@ fn room_sound_ballou_is_named_for_volume_2() {
 fn room_sound_ballou_vol1_is_named_for_volume_1() {
     let b = Catalog::builtin();
     let ballou = b.get("roomsound_ballou_vol1").unwrap();
-    assert!(ballou.name().ends_with("Vol. 1"), "{}", ballou.name());
+    assert!(ballou.full_name().unwrap().ends_with("Vol. 1"));
     assert!(
         ballou.display_name().ends_with("Vol. 1"),
         "{}",

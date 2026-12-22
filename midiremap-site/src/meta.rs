@@ -2,27 +2,46 @@ use midiremap_core::SITE_NAME;
 
 use crate::{
     i18n::{Phrase, Plain, SectionKey},
-    pages::{EnginePage, IndexPage, PairPage, PairSummary, Tally},
+    pages::{pair_title, EnginePage, IndexPage, PairPage, PairSummary, Tally},
     routes::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS},
     texts::Texts,
 };
 
 pub const DESCRIPTION_MAX: usize = 155;
+/// The most characters a page's title may have before search engines cut it.
+pub const TITLE_MAX: usize = 70;
+
 /// A page's name, search snippet and canonical address.
 pub struct Meta {
-    pub name: String,
+    name: String,
+    shorter_names: Vec<String>,
     pub description: String,
     pub canonical: String,
 }
 
 impl Meta {
-    /// The page's title: its name and the site's.
+    /// The page's name, as links to it read.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The page's title: its name and the site's, or, where that would run past
+    /// [`TITLE_MAX`], a shorter name, then a name without the site's.
     pub fn title(&self) -> String {
-        format!("{} | {SITE_NAME}", self.name)
+        let branded = |name: &String| format!("{name} | {SITE_NAME}");
+        let fallbacks: Vec<String> = self
+            .shorter_names
+            .iter()
+            .map(branded)
+            .chain(
+                std::iter::once(&self.name)
+                    .chain(&self.shorter_names)
+                    .cloned(),
+            )
+            .collect();
+        fit(&branded(&self.name), &fallbacks, &[], TITLE_MAX)
     }
 }
-
-const TITLE_NAME_MAX: usize = 40;
 
 pub fn fit(first: &str, fallbacks: &[String], rest: &[String], max: usize) -> String {
     let Some(mut out) = std::iter::once(first)
@@ -57,13 +76,9 @@ pub fn with_midi(name: &str) -> String {
 pub fn engine_meta(p: &EnginePage, texts: &Texts) -> Meta {
     let n = p.engine.name.as_str();
     let midi = with_midi(n);
-    let name = if n.chars().count() <= TITLE_NAME_MAX {
-        texts.say(Phrase::maps_engine_title(midi.as_str()))
-    } else {
-        texts.say(Phrase::maps_engine_title_long_name(n))
-    };
     Meta {
-        name,
+        name: texts.say(Phrase::maps_engine_title(midi.as_str())),
+        shorter_names: vec![texts.say(Phrase::maps_engine_title_long_name(n))],
         description: fit(
             &texts.say(Phrase::maps_engine_description(n, p.total)),
             &[texts.say(Phrase::maps_engine_description_short(n))],
@@ -77,9 +92,11 @@ pub fn engine_meta(p: &EnginePage, texts: &Texts) -> Meta {
     }
 }
 
+/// A conversion page's meta: the bare pair names it where the title phrase runs too long.
 fn conversion_meta(src: &str, tgt: &str, tally: Tally, path: SitePath, texts: &Texts) -> Meta {
     Meta {
         name: texts.say(Phrase::maps_pair_title(with_midi(src), tgt)),
+        shorter_names: vec![pair_title(src, tgt)],
         description: fit(
             &texts.say(Phrase::maps_pair_description(
                 tally.approximated(),
@@ -121,30 +138,35 @@ pub fn section_meta(k: SectionKey, texts: &Texts) -> Meta {
 pub fn content_meta(name: String, description: String, path: &LocalPath) -> Meta {
     Meta {
         name,
+        shorter_names: Vec::new(),
         description,
         canonical: path.url(),
     }
 }
 
-/// A listing page's meta: its title and description for `count` entries, at `path`.
+/// A listing page's meta: its title, shorter titles and description for `count` entries, at
+/// `path`.
 fn listing_meta(
     texts: &Texts,
     title: fn(usize) -> Phrase<'static>,
+    shorter_titles: &[fn(usize) -> Phrase<'static>],
     description: fn(usize) -> Phrase<'static>,
     count: usize,
     path: SitePath,
 ) -> Meta {
-    content_meta(
-        texts.say(title(count)),
-        fit(&texts.say(description(count)), &[], &[], DESCRIPTION_MAX),
-        &path.in_locale(texts.locale),
-    )
+    Meta {
+        name: texts.say(title(count)),
+        shorter_names: shorter_titles.iter().map(|t| texts.say(t(count))).collect(),
+        description: fit(&texts.say(description(count)), &[], &[], DESCRIPTION_MAX),
+        canonical: path.in_locale(texts.locale).url(),
+    }
 }
 
 pub fn index_meta(p: &IndexPage, texts: &Texts) -> Meta {
     listing_meta(
         texts,
         Phrase::maps_index_title,
+        &[],
         Phrase::maps_index_description,
         p.all.len(),
         NOTE_MAPS,
@@ -155,6 +177,7 @@ pub fn drum_maps_meta(p: &IndexPage, texts: &Texts) -> Meta {
     listing_meta(
         texts,
         Phrase::drum_maps_title,
+        &[Phrase::drum_maps_title_short],
         Phrase::drum_maps_description,
         p.all.len(),
         DRUM_MAPS,

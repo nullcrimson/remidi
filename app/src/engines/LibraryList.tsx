@@ -34,7 +34,7 @@ export function LibraryList({
   onToggleFavorite: (id: string) => void;
 }) {
   const t = useT();
-  const { q, setQ, filtered } = useFilter(engines, (e) => `${e.name} ${e.fullName}`);
+  const { q, setQ, filtered } = useFilter(engines, (e) => `${e.name} ${e.fullName ?? ''}`);
   const { show, hide, tooltip } = useTruncationTooltip();
   const listRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
@@ -128,7 +128,7 @@ export function LibraryList({
       >
         <span
           onMouseEnter={(ev) =>
-            show(ev.currentTarget, e.fullName, e.fullName !== e.name)}
+            show(ev.currentTarget, e.fullName ?? e.name, e.fullName !== null)}
           onMouseLeave={hide}
           className="
             min-w-0 flex-1 self-center truncate py-1.75 pl-3 text-ui/tight

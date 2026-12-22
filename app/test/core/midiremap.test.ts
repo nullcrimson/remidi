@@ -13,9 +13,11 @@ describe('midiremap wrapper', () => {
   });
 
   it('lists engines with their full names', () => {
-    const ids = core.engines().map((e) => e.id);
-    expect([...ids].sort()).toEqual(['ezdrummer', 'ggd_invasion']);
-    expect(core.engines().every((e) => e.name.length > 0 && e.fullName.length > 0)).toBe(true);
+    const named = Object.fromEntries(core.engines().map((e) => [e.id, [e.name, e.fullName]]));
+    expect(named).toEqual({
+      ezdrummer: ['EZdrummer', 'Toontrack EZdrummer 3'],
+      ggd_invasion: ['GGD Invasion', 'GetGood Drums Invasion'],
+    });
   });
 
   it('returns plan rows as the module gives them', () => {

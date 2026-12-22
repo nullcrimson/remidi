@@ -1,5 +1,6 @@
 id = "ggd_brutal"
 name = "GGD One Kit Wonder: Brutal (Default Mapping 'Invasion')"
+short_name = "GGD Brutal"
 vendor = "GetGood Drums"
 notes = [
   { note = 17, canon = "hat.cc", primary = true },

@@ -115,6 +115,7 @@ maps-daw-how = Reaper, Cubase, Studio One, Ableton Live, Logic Pro에서 드럼 
 maps-note-map-pdf = 노트 맵
 maps-note-map-pdf-label = { $engine } 노트 맵 (PDF)
 drum-maps-title = Cubase, Reaper, Studio One, Ableton, Logic용 드럼 맵: 드럼 음원 { $count }개
+drum-maps-title-short = DAW용 드럼 맵: 드럼 음원 { $count }개
 drum-maps-description = 드럼 음원 { $count }개의 무료 DAW용 드럼 맵: Cubase 드럼 맵(.drm), Reaper 노트 이름(.txt), Studio One 피치 리스트(.pitchlist), Ableton Live 랙(.adg), Logic Pro Step Sequencer 템플릿(.pattern).
 drum-maps-heading = DAW용 드럼 맵
 drum-maps-intro = 드럼 음원 { $count }개의 무료 드럼 맵입니다. 변환기와 같은 노트 맵으로 만들었습니다. 각 파일은 음원이 연주하는 모든 노트에 이름을 붙이므로 피아노 롤에 노트 번호 대신 드럼 이름이 표시됩니다. MIDI 노트 번호를 쓰므로 어느 옥타브 표기 방식에서도 작동합니다.

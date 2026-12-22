@@ -1,5 +1,6 @@
 id = "ggd_aggressiverock"
 name = "GGD One Kit Wonder: Aggressive Rock (Default Mapping 'Invasion')"
+short_name = "GGD Aggressive Rock"
 vendor = "GetGood Drums"
 notes = [
   { note = 17, canon = "hat.cc", primary = true },

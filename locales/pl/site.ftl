@@ -141,6 +141,12 @@ drum-maps-title =
         [few] Mapy perkusji do Cubase, Reapera, Studio One, Abletona i Logica: { $count } wtyczki
        *[many] Mapy perkusji do Cubase, Reapera, Studio One, Abletona i Logica: { $count } wtyczek
     }
+drum-maps-title-short =
+    { $count ->
+        [one] Mapy perkusji do DAW: { $count } wtyczka
+        [few] Mapy perkusji do DAW: { $count } wtyczki
+       *[many] Mapy perkusji do DAW: { $count } wtyczek
+    }
 drum-maps-description =
     { $count ->
         [one] Darmowe mapy perkusji dla { $count } wtyczki: drum mapy Cubase (.drm), nazwy nut Reapera (.txt), pitch listy Studio One (.pitchlist), racki Ableton Live (.adg) i szablony Step Sequencera Logic Pro (.pattern).

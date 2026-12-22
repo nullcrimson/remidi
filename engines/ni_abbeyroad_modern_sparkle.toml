@@ -1,5 +1,6 @@
 id = "ni_abbeyroad_modern_sparkle"
 name = "Native Instruments Abbey Road Modern Drummer (Sparkle Kit)"
+short_name = "Abbey Road Modern (Sparkle Kit)"
 vendor = "Native Instruments"
 open_hat_level = 4
 notes = [

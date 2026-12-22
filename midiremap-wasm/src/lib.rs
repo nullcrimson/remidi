@@ -366,7 +366,8 @@ pub fn note_naming() -> Result<Ts<NoteNamings>, WasmError> {
 pub struct Engine {
     id: EngineId,
     name: String,
-    full_name: String,
+    /// The full name, when `name` is a shorter one.
+    full_name: Option<String>,
 }
 
 fn engines(catalog: &Catalog) -> Vec<Engine> {
@@ -375,7 +376,7 @@ fn engines(catalog: &Catalog) -> Vec<Engine> {
         .map(|m| Engine {
             id: m.into(),
             name: m.display_name().to_owned(),
-            full_name: m.name().to_owned(),
+            full_name: m.full_name().map(str::to_owned),
         })
         .collect()
 }
@@ -476,14 +477,14 @@ mod tests {
             .iter()
             .find(|e| e.id.as_str() == "ezdrummer")
             .unwrap();
-        assert_eq!(ezd.full_name, "Toontrack EZdrummer 3");
+        assert_eq!(ezd.full_name.as_deref(), Some("Toontrack EZdrummer 3"));
     }
 
     #[test]
-    fn catalog_gives_an_engine_without_a_short_name_the_same_name_and_full_name() {
+    fn catalog_gives_an_engine_without_a_short_name_no_full_name() {
         let engines = engines(&Catalog::builtin());
         let hertz = engines.iter().find(|e| e.id.as_str() == "hertz").unwrap();
-        assert_eq!(hertz.name, hertz.full_name);
+        assert_eq!(hertz.full_name, None);
     }
 
     const FIXTURE: &str = include_str!("../../midiremap-core/tests/golden/my-kit.drumverter.json");

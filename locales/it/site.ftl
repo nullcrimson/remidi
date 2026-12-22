@@ -157,6 +157,7 @@ maps-daw-how = Come caricare una drum map in Reaper, Cubase, Studio One, Ableton
 maps-note-map-pdf = Mappa note
 maps-note-map-pdf-label = Mappa note di { $engine } (PDF)
 drum-maps-title = Drum map per Cubase, Reaper, Studio One, Ableton e Logic: { $count } plugin
+drum-maps-title-short = Drum map per DAW: { $count } plugin
 drum-maps-description = Drum map gratuite per { $count } plugin: drum map di Cubase (.drm), nomi delle note di Reaper (.txt), pitch list di Studio One (.pitchlist), rack di Ableton Live (.adg) e template dello Step Sequencer di Logic Pro (.pattern).
 drum-maps-heading = Drum map per la tua DAW
 drum-maps-intro = Drum map gratuite per { $count } plugin di batteria, ricavate dalle stesse mappe delle note che usa il convertitore. Ogni file dà un nome a tutte le note suonate dal plugin, così il piano roll mostra i nomi dei pezzi invece dei numeri di nota. I file usano i numeri di nota MIDI, quindi funzionano con entrambe le convenzioni di ottava.

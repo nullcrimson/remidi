@@ -31,7 +31,7 @@ describe('useRemapper session memory', () => {
     vi.mocked(stub.engine_catalog).mockReturnValue(typed<Engine[]>([
       { id: 'ggd_invasion', name: 'GGD Invasion', fullName: 'GetGood Drums Invasion' },
       { id: 'ezdrummer', name: 'EZdrummer', fullName: 'Toontrack EZdrummer 3' },
-      { id: 'general_midi', name: 'General MIDI', fullName: 'General MIDI' },
+      { id: 'general_midi', name: 'General MIDI', fullName: null },
     ]));
     vi.mocked(stub.engine_drums).mockReturnValue([]);
     vi.mocked(stub.engine_notes).mockReturnValue([]);

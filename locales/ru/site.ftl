@@ -153,6 +153,13 @@ drum-maps-title =
         [many] Драм-карты для Cubase, Reaper, Studio One, Ableton и Logic: { $count } плагинов
        *[other] Драм-карты для Cubase, Reaper, Studio One, Ableton и Logic: { $count } плагина
     }
+drum-maps-title-short =
+    { $count ->
+        [one] Драм-карты для DAW: { $count } плагин
+        [few] Драм-карты для DAW: { $count } плагина
+        [many] Драм-карты для DAW: { $count } плагинов
+       *[other] Драм-карты для DAW: { $count } плагина
+    }
 drum-maps-description =
     { $count ->
         [one] Бесплатные драм-карты для { $count } плагина ударных: drum maps для Cubase (.drm), имена нот для Reaper (.txt), pitch lists для Studio One (.pitchlist), рэки для Ableton Live (.adg) и шаблоны Step Sequencer для Logic Pro (.pattern).

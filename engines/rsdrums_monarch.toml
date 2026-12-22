@@ -1,5 +1,6 @@
 id = "rsdrums_monarch"
 name = "RS Drums - Monarch"
+short_name = "RS Drums Monarch"
 vendor = "RS Drums"
 notes = [
   # Source: the plugin's MIDI Map, preset "RS DRUMS" (owner's screenshots, 2026-11-10, C1 = 36). Read as the plugin's

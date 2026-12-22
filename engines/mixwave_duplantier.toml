@@ -1,5 +1,6 @@
 id = "mixwave_duplantier"
 name = "MixWave Gojira - Mario Duplantier"
+short_name = "MixWave Mario Duplantier"
 vendor = "MixWave"
 open_hat_level = 5
 notes = [

@@ -1,5 +1,6 @@
 id = "ggd_grooveplayer"
 name = "GGD Groove Player/MIDI Pack Format"
+short_name = "GGD Groove Player"
 vendor = "GetGood Drums"
 notes = [
   { note = 5, canon = "hat.open3" },

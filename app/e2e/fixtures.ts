@@ -108,7 +108,7 @@ export const kickAndChina = () => midFile('groove.mid', [
   { channel: DRUMS, key: 65, gap: 48 },
 ]);
 
-export const HALPERN = "GGD Invasion (Mapping 'Halpern')";
+export const HALPERN = 'GetGood Drums Invasion (Halpern)';
 
 /** The engine the advice suggests for the Toontrack groove read as anything but a Toontrack layout. */
 export const SUGGESTED = 'EZdrummer 3';

@@ -1,5 +1,6 @@
 id = "ggd_numetal"
 name = "GGD One Kit Wonder: Nu Metal (Default Mapping 'Invasion')"
+short_name = "GGD Nu Metal"
 vendor = "GetGood Drums"
 notes = [
   { note = 17, canon = "hat.cc", primary = true },

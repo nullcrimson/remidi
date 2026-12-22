@@ -1,5 +1,6 @@
 id = "mixwave_fang"
 name = "MixWave Turnstile Daniel Fang"
+short_name = "MixWave Daniel Fang"
 vendor = "MixWave"
 notes = [
   { note = 5, canon = "perc.timbale.high", primary = true },

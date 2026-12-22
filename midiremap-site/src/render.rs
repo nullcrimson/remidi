@@ -525,7 +525,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        meta::{fit, DESCRIPTION_MAX},
+        meta::{fit, DESCRIPTION_MAX, TITLE_MAX},
         pages::Counts,
         routes::pair_href,
     };
@@ -1692,6 +1692,19 @@ mod tests {
             assert!(
                 html.contains("<title>") && !html.contains("<title></title>"),
                 "{path}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_title_fits_search_results() {
+        for (path, html) in rendered() {
+            let titles = texts(html, "head > title");
+            assert_eq!(titles.len(), 1, "{path}");
+            assert!(
+                titles[0].chars().count() <= TITLE_MAX,
+                "{path}: {}",
+                titles[0]
             );
         }
     }

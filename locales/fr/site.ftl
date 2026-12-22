@@ -92,7 +92,7 @@ maps-pairs-to = Vers { $engine } depuis
 maps-core-heading = Les notes que vous utiliserez le plus
 maps-core-hint = La note principale de chaque élément, celle qu’écrit le convertisseur.
 maps-pair-heading = Convertir des fichiers { $sourceMidi } vers { $target }
-maps-pair-title = Convertir des fichiers { $sourceMidi } vers { $target }
+maps-pair-title = Convertir { $sourceMidi } vers { $target }
 maps-pair-description =
     Convertir du MIDI batterie { $source } vers { $target } : { $exact } { $exact ->
         [one] note exacte
@@ -172,6 +172,11 @@ drum-maps-title =
     { $count ->
         [one] Drum maps pour Cubase, Reaper, Studio One, Ableton et Logic : { $count } plugin
        *[other] Drum maps pour Cubase, Reaper, Studio One, Ableton et Logic : { $count } plugins
+    }
+drum-maps-title-short =
+    { $count ->
+        [one] Drum maps pour DAW : { $count } plugin
+       *[other] Drum maps pour DAW : { $count } plugins
     }
 drum-maps-description =
     { $count ->

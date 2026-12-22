@@ -1,5 +1,6 @@
 id = "beatbuddy"
 name = "BeatBuddy (by Singular Sound)"
+short_name = "BeatBuddy"
 vendor = "Singular Sound"
 notes = [
   { note = 36, canon = "kick.main", primary = true },

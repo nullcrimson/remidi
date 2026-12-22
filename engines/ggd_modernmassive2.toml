@@ -1,5 +1,6 @@
 id = "ggd_modernmassive2"
 name = "GGD Modern & Massive 2 (Default Mapping)"
+short_name = "GGD Modern & Massive 2"
 vendor = "GetGood Drums"
 notes = [
   { note = 36, canon = "kick.main", primary = true },

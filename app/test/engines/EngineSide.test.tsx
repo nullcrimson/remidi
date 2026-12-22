@@ -8,9 +8,9 @@ import type { Engine } from '../../src/core/midiremap';
 import { engineId, typed } from '../typed';
 
 const engines = typed<Engine[]>([
-  { id: 'addictive', name: 'Addictive Drums 2', fullName: 'Addictive Drums 2' },
-  { id: 'ggd_invasion', name: 'GGD Invasion', fullName: 'GGD Invasion' },
-  { id: 'ezdrummer', name: 'EZdrummer', fullName: 'EZdrummer' },
+  { id: 'addictive', name: 'Addictive Drums 2', fullName: null },
+  { id: 'ggd_invasion', name: 'GGD Invasion', fullName: null },
+  { id: 'ezdrummer', name: 'EZdrummer', fullName: null },
 ]);
 
 function Side({ value, onChange, onTaken }: { value: string | null; onChange: (id: string) => void; onTaken: (engine: Engine) => void }) {
@@ -91,8 +91,8 @@ describe('EngineSide', () => {
         engines={[
           ...engines,
           ...typed<Engine[]>([
-            { id: 'extra_one', name: 'Extra One', fullName: 'Extra One' },
-            { id: 'extra_two', name: 'Extra Two', fullName: 'Extra Two' },
+            { id: 'extra_one', name: 'Extra One', fullName: null },
+            { id: 'extra_two', name: 'Extra Two', fullName: null },
           ]),
         ]}
         next

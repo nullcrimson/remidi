@@ -32,9 +32,9 @@ impl Catalog {
 
     /// Later maps with the same id replace earlier ones; fails on an alias that is also an
     /// engine id or belongs to two engines, and on a variant of an engine that is missing or
-    /// is itself a variant.
+    /// is itself a variant. A variant of an engine with a short name is named after it.
     pub fn from_maps(maps: impl IntoIterator<Item = EngineMap>) -> Result<Self, MapError> {
-        let maps: BTreeMap<String, EngineMap> =
+        let mut maps: BTreeMap<String, EngineMap> =
             maps.into_iter().map(|m| (m.id().to_owned(), m)).collect();
         let mut aliases = HashMap::new();
         for (id, map) in &maps {
@@ -44,6 +44,7 @@ impl Catalog {
                 }
             }
         }
+        let mut base_short_names = Vec::new();
         for (id, map) in &maps {
             let Some(of) = map.variant().map(Variant::of) else {
                 continue;
@@ -55,6 +56,11 @@ impl Catalog {
             if base.variant().is_some() {
                 return Err(MapError::VariantOfVariant(id.clone()));
             }
+            base_short_names.push(base.short_name().cloned());
+        }
+        let variants = maps.values_mut().filter(|m| m.variant().is_some());
+        for (variant, base_short_name) in variants.zip(base_short_names) {
+            variant.name_after(base_short_name.as_ref());
         }
         Ok(Self { maps, aliases })
     }
@@ -156,7 +162,7 @@ mod tests {
         let json = r#"{"id":"ezdrummer","name":"Custom EZD","notes":[{"note":35,"canon":"kick.main","primary":true}]}"#;
         let p = Catalog::builtin().with_user_json(json).unwrap();
         let ezd = p.get("ezdrummer").unwrap();
-        assert_eq!(ezd.name(), "Custom EZD");
+        assert_eq!(ezd.display_name(), "Custom EZD");
         assert_eq!(ezd.encode(k("kick.main")), Some(n(35)));
     }
 
@@ -333,5 +339,49 @@ mod tests {
             ]),
             Err(MapError::VariantOfVariant(id)) if id == "base_gm_ggd"
         ));
+    }
+
+    fn short_named(id: &str, short_name: &str) -> EngineMap {
+        let mut json = engine_json(id, &[(36, "kick.main")]);
+        json["short_name"] = short_name.into();
+        EngineMap::from_json(&json.to_string()).unwrap()
+    }
+
+    #[test]
+    fn a_variant_is_named_after_its_bases_short_name() {
+        let c = Catalog::from_maps([short_named("base", "Base"), kit("base_gm", Some("base"))])
+            .unwrap();
+        let variant = c.get("base_gm").unwrap();
+        assert_eq!(variant.display_name(), "Base (base_gm)");
+        assert_eq!(variant.full_name(), Some("base_gm (Mapping 'base_gm')"));
+    }
+
+    #[test]
+    fn a_variant_of_a_base_without_a_short_name_keeps_its_name() {
+        let c = Catalog::from_maps([kit("base", None), kit("base_gm", Some("base"))]).unwrap();
+        let variant = c.get("base_gm").unwrap();
+        assert_eq!(variant.display_name(), "base_gm (Mapping 'base_gm')");
+        assert_eq!(variant.full_name(), None);
+    }
+
+    #[test]
+    fn a_variant_follows_a_base_that_loses_its_short_name() {
+        let named = Catalog::from_maps([short_named("base", "Base"), kit("base_gm", Some("base"))])
+            .unwrap();
+        let c = named
+            .with_user_json(&engine_json("base", &[(36, "kick.main")]).to_string())
+            .unwrap();
+        assert_eq!(c.get("base_gm").unwrap().full_name(), None);
+    }
+
+    #[test]
+    fn no_two_builtin_engines_share_a_display_name() {
+        let mut seen = std::collections::HashSet::new();
+        let shared: Vec<&str> = Catalog::shared()
+            .engines()
+            .map(EngineMap::display_name)
+            .filter(|name| !seen.insert(name.to_lowercase()))
+            .collect();
+        assert_eq!(shared, Vec::<&str>::new());
     }
 }

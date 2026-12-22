@@ -73,6 +73,16 @@ impl Variant {
     pub(crate) fn label(&self) -> &str {
         &self.label
     }
+
+    /// The quoted name in the label, such as `GM` in `Mapping 'GM'`, else the whole label.
+    pub(crate) fn tag(&self) -> &str {
+        self.label
+            .split_once('\'')
+            .and_then(|(_, rest)| rest.rsplit_once('\''))
+            .map(|(tag, _)| tag.trim())
+            .filter(|tag| !tag.is_empty())
+            .unwrap_or(&self.label)
+    }
 }
 
 /// An engine's id, as the catalog names it.
@@ -179,11 +189,6 @@ impl EngineMap {
         &self.id
     }
 
-    /// The engine's full name.
-    pub fn name(&self) -> &str {
-        &self.name
-    }
-
     /// The drum a source note plays.
     pub fn decode(&self, note: Note) -> Option<Canon> {
         self.to_canon.get(&note).copied()
@@ -202,10 +207,28 @@ impl EngineMap {
         self.from_canon.iter().map(|(&canon, &note)| (canon, note))
     }
 
+    /// The name the site and the app show: the short name, when the engine has one.
     pub fn display_name(&self) -> &str {
         self.short_name
             .as_ref()
             .map_or(&self.name, NonBlank::as_str)
+    }
+
+    /// The full name, when a short name stands in for it.
+    pub fn full_name(&self) -> Option<&str> {
+        self.short_name.as_ref().map(|_| self.name.as_str())
+    }
+
+    pub(crate) fn short_name(&self) -> Option<&NonBlank> {
+        self.short_name.as_ref()
+    }
+
+    /// Names a variant after its base's short name, when the base has one, and its own
+    /// tag: `GGD Aggressive Rock (GM)`.
+    pub(crate) fn name_after(&mut self, base_short_name: Option<&NonBlank>) {
+        if let Some(tag) = self.variant.as_ref().map(Variant::tag) {
+            self.short_name = base_short_name.map(|base| base.tagged(tag));
+        }
     }
 
     /// Who makes the engine, when the map says so.
@@ -282,6 +305,10 @@ pub enum MapError {
     VariantOfVariant(String),
     #[error("{0} is a variant, but its name ends on no label in parentheses")]
     UnlabelledVariant(String),
+    #[error("{0} is a variant, whose short name comes from its base's")]
+    VariantShortName(String),
+    #[error("engine {0} gives a short name that is its name")]
+    ShortNameIsName(String),
     #[error("engine {engine} names {open_hat} its open hi-hat, but plays no such hi-hat")]
     OpenHatLevelNotPlayed { engine: String, open_hat: Canon },
     #[error(
@@ -314,6 +341,14 @@ fn variant(raw: Option<RawVariant>, id: &str, name: &str) -> Result<Option<Varia
 
 fn build(raw: RawMap) -> Result<EngineMap, MapError> {
     let variant = variant(raw.variant, &raw.id, &raw.name)?;
+    if let Some(short_name) = &raw.short_name {
+        if variant.is_some() {
+            return Err(MapError::VariantShortName(raw.id));
+        }
+        if short_name.as_str() == raw.name {
+            return Err(MapError::ShortNameIsName(raw.id));
+        }
+    }
     let mut to_canon = HashMap::new();
     let mut from_canon: HashMap<Canon, Note> = HashMap::new();
     let mut primaries: HashSet<Canon> = HashSet::new();
@@ -487,7 +522,43 @@ mod tests {
     #[test]
     fn a_short_name_leaves_the_name_unchanged() {
         let m = with_short_name();
-        assert_eq!(m.name(), "Very Long Official Name");
+        assert_eq!(m.full_name(), Some("Very Long Official Name"));
+    }
+
+    #[test]
+    fn the_full_name_shows_when_a_short_name_stands_in() {
+        assert_eq!(
+            with_short_name().full_name(),
+            Some("Very Long Official Name")
+        );
+    }
+
+    #[test]
+    fn an_engine_without_a_short_name_has_no_separate_full_name() {
+        assert_eq!(from_toml(SAMPLE).unwrap().full_name(), None);
+    }
+
+    #[test]
+    fn a_short_name_that_is_the_name_is_an_error() {
+        let bad = r#"
+            id = "x"
+            name = "Kit"
+            short_name = "Kit"
+            notes = [ { note = 36, canon = "kick.main", primary = true } ]
+        "#;
+        assert!(matches!(from_toml(bad), Err(MapError::ShortNameIsName(id)) if id == "x"));
+    }
+
+    #[test]
+    fn a_variant_may_not_give_its_own_short_name() {
+        let bad = r#"
+            id = "x_gm"
+            name = "Kit (Mapping 'GM')"
+            short_name = "Kit GM"
+            variant = { of = "x" }
+            notes = [ { note = 36, canon = "kick.main", primary = true } ]
+        "#;
+        assert!(matches!(from_toml(bad), Err(MapError::VariantShortName(id)) if id == "x_gm"));
     }
 
     fn with_short_name() -> EngineMap {
@@ -751,6 +822,18 @@ mod tests {
     }
 
     #[test]
+    fn a_variants_tag_is_the_quoted_name_in_its_label() {
+        let m = variant_named("Kit (Mapping 'General MIDI')").unwrap();
+        assert_eq!(m.variant().map(Variant::tag), Some("General MIDI"));
+    }
+
+    #[test]
+    fn a_variant_with_nothing_quoted_is_tagged_by_its_whole_label() {
+        let m = variant_named("Kit (Alt Map)").unwrap();
+        assert_eq!(m.variant().map(Variant::tag), Some("Alt Map"));
+    }
+
+    #[test]
     fn a_variant_whose_name_ends_on_no_parentheses_is_an_error() {
         assert!(matches!(
             variant_named("Kit GM"),
@@ -788,7 +871,7 @@ mod tests {
             r#"{"id":"j","name":"J","notes":[{"note":36,"canon":"kick.main","primary":true}]}"#,
         )
         .unwrap();
-        assert_eq!((m.id(), m.name()), ("j", "J"));
+        assert_eq!((m.id(), m.display_name()), ("j", "J"));
     }
 
     #[test]

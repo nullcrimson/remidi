@@ -114,6 +114,6 @@ test('the drum maps page offers a GetGood Drums mapping variant’s files beside
   await expect(invasion.getByRole('link', { name: "Mapping 'GGD'", exact: true })).toHaveAttribute('href', '/engines/ggd-invasion-ggd/');
 
   const download = page.waitForEvent('download');
-  await press(invasion.getByRole('link', { name: "GGD Invasion (Mapping 'GGD') drum map for Reaper", exact: true }));
-  expect((await download).suggestedFilename()).toBe("GGD Invasion (Mapping 'GGD') (Drumverter).txt");
+  await press(invasion.getByRole('link', { name: 'GetGood Drums Invasion (GGD) drum map for Reaper', exact: true }));
+  expect((await download).suggestedFilename()).toBe('GetGood Drums Invasion (GGD) (Drumverter).txt');
 });

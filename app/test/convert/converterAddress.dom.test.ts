@@ -4,7 +4,7 @@ import { engineId } from '../typed';
 
 const INVASION = engineId('ggd_invasion');
 const EZDRUMMER = engineId('ezdrummer');
-const ENGINES = [INVASION, EZDRUMMER].map((id) => ({ id, name: id, fullName: id }));
+const ENGINES = [INVASION, EZDRUMMER].map((id) => ({ id, name: id, fullName: null }));
 
 const read = (address: string) => {
   const { search, hash } = new URL(address);

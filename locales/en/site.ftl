@@ -127,6 +127,7 @@ maps-daw-how = How to load a drum map in Reaper, Cubase, Studio One, Ableton Liv
 maps-note-map-pdf = Note map
 maps-note-map-pdf-label = { $engine } note map (PDF)
 drum-maps-title = Drum Maps for Cubase, Reaper, Studio One, Ableton & Logic: { $count } Engines
+drum-maps-title-short = DAW Drum Maps for { $count } Drum Engines
 drum-maps-description = Free DAW drum maps for { $count } drum engines: Cubase drum maps (.drm), Reaper note names (.txt), Studio One pitch lists (.pitchlist), Ableton Live racks (.adg) and Logic Pro Step Sequencer templates (.pattern).
 drum-maps-heading = DAW drum maps
 drum-maps-intro = Free drum maps for { $count } drum engines, made from the same note maps the converter uses. Each file names every note the engine plays, so your piano roll shows drum names instead of note numbers. The files use MIDI note numbers, so they work with either octave convention.

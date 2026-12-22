@@ -1,5 +1,6 @@
 id = "ni_drumlab"
 name = "Native Instruments Drumlab"
+short_name = "NI Drumlab"
 vendor = "Native Instruments"
 notes = [
   # Source: the Drum Lab manual, Options Page, Mapping Presets, "Default MIDI mapping" (p. 78, owner's copy).

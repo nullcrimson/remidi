@@ -1,5 +1,6 @@
 id = "rsdrums_sandnes"
 name = "RS Drums - Progressive Prodigy: Simen Sandnes Signature"
+short_name = "RS Drums Simen Sandnes"
 vendor = "RS Drums"
 notes = [
   { note = 24, canon = "kick.main", primary = true },

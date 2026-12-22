@@ -1,5 +1,6 @@
 id = "ggd_poppunk"
 name = "GGD One Kit Wonder: Pop Punk (Default Mapping 'Invasion')"
+short_name = "GGD Pop Punk"
 vendor = "GetGood Drums"
 notes = [
   { note = 17, canon = "hat.cc", primary = true },

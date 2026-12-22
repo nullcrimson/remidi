@@ -1,5 +1,6 @@
 id = "fotis_benardo"
 name = "Fotis Benardo Drums (Stigmatized Productions)"
+short_name = "Fotis Benardo Drums"
 vendor = "Stigmatized Productions"
 notes = [
   { note = 24, canon = "crash.1.mute", primary = true },

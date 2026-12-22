@@ -1,5 +1,6 @@
 id = "ggd_halpern"
 name = "GGD Matt Halpern (Default Mapping 'Halpern')"
+short_name = "GGD Matt Halpern"
 vendor = "GetGood Drums"
 open_hat_level = 2
 notes = [

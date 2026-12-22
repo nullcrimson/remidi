@@ -115,6 +115,7 @@ maps-daw-how = Reaper、Cubase、Studio One、Ableton Live、Logic Proでドラ�
 maps-note-map-pdf = ノートマップ
 maps-note-map-pdf-label = { $engine }のノートマップ（PDF）
 drum-maps-title = Cubase・Reaper・Studio One・Ableton・Logic用ドラムマップ：{ $count }種類のドラム音源
+drum-maps-title-short = DAW用ドラムマップ：{ $count }種類のドラム音源
 drum-maps-description = { $count }種類のドラム音源の無料DAW用ドラムマップ。Cubaseのドラムマップ（.drm）、Reaperのノートネーム（.txt）、Studio Oneのピッチリスト（.pitchlist）、Ableton Liveのラック（.adg）、Logic ProのStep Sequencerテンプレート（.pattern）。
 drum-maps-heading = DAW用ドラムマップ
 drum-maps-intro = { $count }種類のドラム音源の無料ドラムマップです。コンバーターと同じノートマップから作っています。各ファイルは音源が鳴らすすべてのノートに名前を付けるので、ピアノロールにノート番号ではなくドラム名が表示されます。MIDIノート番号を使うため、どちらのオクターブ表記でも使えます。
