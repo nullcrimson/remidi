@@ -55,14 +55,6 @@ function BlockView({ block }: { block: Block }) {
   if ('h' in block) {
     return <h3 className="mt-2 text-body font-semibold text-t2">{block.h}</h3>;
   }
-  if ('note' in block) {
-    return (
-      <p className="text-t5">
-        <span className="font-medium text-t2">{block.note.title}</span>
-        <span>{` ${block.note.body}`}</span>
-      </p>
-    );
-  }
   if ('converter-steps' in block) {
     return <ConverterSteps bodies={block['converter-steps']} />;
   }
