@@ -1,9 +1,6 @@
-use midiremap_kit::engine::Catalog;
+use midiremap_kit::{canon::k, engine::Catalog};
 use midiremap_mapping::{Mapping, MissingDrums};
 use midiremap_note::Note;
-use support::k;
-
-pub mod support;
 
 #[test]
 fn a_bfd3_crash_bell_plays_on_the_addictive_drums_ride_bell_its_own_ride_leaves_free() {

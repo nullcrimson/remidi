@@ -1,8 +1,5 @@
-use midiremap_kit::engine::Catalog;
+use midiremap_kit::{canon::k, engine::Catalog};
 use midiremap_mapping::{Mapping, MissingDrums, Overrides};
-use support::k;
-
-pub mod support;
 
 fn mapping<'a>(catalog: &'a Catalog, src: &str, tgt: &str, edits: &str) -> Mapping<'a> {
     let overrides: Overrides = serde_json::from_str(edits).unwrap();

@@ -1,8 +1,5 @@
-use midiremap_kit::engine::Catalog;
+use midiremap_kit::{canon::k, engine::Catalog};
 use midiremap_mapping::{resolve_on, Mapping, MissingDrums, Outcome, Overrides};
-use support::k;
-
-pub mod support;
 
 const NO_EDITS: &str = r#"{"edits":{},"srcEdits":{}}"#;
 
