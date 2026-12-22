@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lossProps } from '../../src/report/lossProps';
-import type { Report } from '../../src/core/midiremap';
+import type { Report } from '../../src/engine/midiremap';
 import { typed, type Loose } from '../typed';
 
 const report = (fields: Loose<Report>): Report => typed<Report>(fields);

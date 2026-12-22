@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { amountAnswer, askAfterDownload, rememberTip } from '../../src/tip/tipAsk';
-import { storedName } from '../../src/core/storage';
+import { storedName } from '../../src/browser/storage';
 import tip from '../../../content/tip.json';
-import { DAY, HOUR, instant } from '../../src/core/time';
+import { DAY, HOUR, instant } from '../../src/browser/time';
 
 const TIP_KEY = storedName('tip');
 

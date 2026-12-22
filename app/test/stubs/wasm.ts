@@ -1,8 +1,8 @@
 import type * as Wasm from '@wasm';
 import { vi } from 'vitest';
 import { presetName, typed } from '../typed';
-import { byCanon } from '../../src/core/canon';
-import { byNote } from '../../src/core/notes';
+import { byCanon } from '../../src/engine/canon';
+import { byNote } from '../../src/engine/notes';
 
 const init = vi.fn<() => Promise<unknown>>(async () => ({}));
 export default init;

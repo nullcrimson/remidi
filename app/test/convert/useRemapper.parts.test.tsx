@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { actionsOf } from './actions';
 import { RUNTIME } from '../runtime';
-import type { Conversion, PartSummary, VoicePlan } from '../../src/core/midiremap';
+import type { Conversion, PartSummary, VoicePlan } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
 import { engineId, typed } from '../typed';
 import { fakeUmami } from '../umami';

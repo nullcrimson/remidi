@@ -1,7 +1,7 @@
 import tip from '../../../content/tip.json';
 import { LOCALES } from '../generated/i18n';
 import { useLocale } from '../locale/localeContext';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { amountAnswer, answerTip, tipEuros, type TipAnswer } from './tipAsk';
 import { Toast } from '../ui/Toast';
 

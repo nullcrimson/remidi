@@ -1,6 +1,6 @@
-import { saveBlob } from '../core/download';
-import type { StoredEdits } from '../core/overrides';
-import type { EngineId, PresetName } from '../core/midiremap';
+import { saveBlob } from '../browser/download';
+import type { StoredEdits } from '../setup/overrides';
+import type { EngineId, PresetName } from '../engine/midiremap';
 
 const PRESET_FORMAT = 'drumverter-preset';
 const PRESET_VERSION = 1;

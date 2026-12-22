@@ -1,16 +1,16 @@
 import { useCallback } from 'react';
-import { wasmUnavailable } from '../core/errors';
-import type { LoadedFile } from '../core/files';
+import { wasmUnavailable } from '../engine/errors';
+import type { LoadedFile } from '../setup/files';
 import type { OnFiles } from './takeFiles';
-import type { LoadMidiremap } from '../core/midiremap';
-import type { NoticeLine } from '../core/notice';
+import type { LoadMidiremap } from '../engine/midiremap';
+import type { NoticeLine } from '../ui/notice';
 import type { Locale, Message } from '../generated/i18n';
 import { listed } from '../locale/list';
 import { useLocale } from '../locale/localeContext';
 import { importPresets, type ImportResult } from '../presets/presetImport';
 import type { FocusTarget } from './focusTarget';
 import type { SavedMappings } from '../presets/useSavedMappings';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 
 /** The notice for files the browser could not read, listing them in the words of `locale`. */
 function unreadableNotice(names: string[], locale: Locale): Message {

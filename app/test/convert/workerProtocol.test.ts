@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { answerRequest, transferred, type AdviceRequest, type BatchRequest } from '../../src/convert/workerProtocol';
-import { moduleLoader, type Part } from '../../src/core/midiremap';
+import { moduleLoader, type Part } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
 import { advisedOf, engineId, enginePair } from '../typed';
 

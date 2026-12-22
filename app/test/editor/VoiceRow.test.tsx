@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PickerShell } from '../../src/editor/PickerShell';
 import { VoiceRow } from '../../src/editor/VoiceRow';
-import type { VoicePlan } from '../../src/core/midiremap';
+import type { VoicePlan } from '../../src/engine/midiremap';
 import { typed, type Loose } from '../typed';
 
 const base = {

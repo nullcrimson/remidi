@@ -6,12 +6,12 @@ import App from '../src/App';
 import { RUNTIME } from './runtime';
 import { failWrites } from './eventSteps';
 import { recordDownloads } from './downloads';
-import { WasmCallError } from '../src/core/errors';
+import { WasmCallError } from '../src/engine/errors';
 import { MAPPINGS_CAP } from '../src/presets/mappings';
-import type { LoadedPreset, CanonEntry } from '../src/core/midiremap';
+import type { LoadedPreset, CanonEntry } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { presetName, typed } from './typed';
-import { storedName } from '../src/core/storage';
+import { storedName } from '../src/browser/storage';
 
 const MAPPINGS_KEY = storedName('mappings');
 

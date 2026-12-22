@@ -1,9 +1,9 @@
 /** @file Read by hand: `valibot` costs 1.8 kB for one preset's shape, and entries that do not parse are set aside here, not refused. */
 
-import { parseEngineId } from '../core/enginePair';
-import type { EngineId, PresetName } from '../core/midiremap';
-import { parseEdits, parseSrcEdits, type StoredEdits } from '../core/overrides';
-import { readStoredStrict, writeStored } from '../core/storage';
+import { parseEngineId } from '../engine/enginePair';
+import type { EngineId, PresetName } from '../engine/midiremap';
+import { parseEdits, parseSrcEdits, type StoredEdits } from '../setup/overrides';
+import { readStoredStrict, writeStored } from '../browser/storage';
 
 function brand(text: string): PresetName {
   return text as PresetName;

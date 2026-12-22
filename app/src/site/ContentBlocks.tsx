@@ -1,5 +1,5 @@
-import { contactLink } from '../core/contact';
-import { track } from '../core/stats';
+import { contactLink } from './contact';
+import { track } from '../stats/stats';
 import { CONVERTER_STEPS, type Block, type ConverterStep, type Inline } from '../locale/docs';
 import { localHref } from './site';
 import type { SitePath } from '../generated/i18n';

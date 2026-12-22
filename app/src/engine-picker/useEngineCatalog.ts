@@ -1,8 +1,8 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { errorDetail, toAppError, wasmUnavailable, type AppError } from '../core/errors';
-import { errorLine } from '../core/crash';
-import { track } from '../core/stats';
-import type { Engine, LoadMidiremap, Midiremap } from '../core/midiremap';
+import { errorDetail, toAppError, wasmUnavailable, type AppError } from '../engine/errors';
+import { errorLine } from '../stats/crash';
+import { track } from '../stats/stats';
+import type { Engine, LoadMidiremap, Midiremap } from '../engine/midiremap';
 
 /** The converter module while it loads, once loaded with its engine list, or why it could not load. */
 export type Catalog

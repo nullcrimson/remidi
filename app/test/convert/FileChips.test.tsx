@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { FailedFile } from '../../src/convert/batch';
 import { FileChips } from '../../src/convert/FileChips';
-import type { AppError } from '../../src/core/errors';
-import type { LoadedFile } from '../../src/core/files';
+import type { AppError } from '../../src/engine/errors';
+import type { LoadedFile } from '../../src/setup/files';
 
 const file = (name: string): LoadedFile => ({ bytes: new Uint8Array(1), name });
 

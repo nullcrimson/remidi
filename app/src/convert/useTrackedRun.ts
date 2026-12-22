@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
-import { eventChannel } from '../core/channel';
-import { kindCounts } from '../core/errors';
-import type { LoadedFile } from '../core/files';
-import type { EngineId } from '../core/midiremap';
-import { editCount } from '../core/overrides';
-import { track } from '../core/stats';
+import { eventChannel } from '../setup/channel';
+import { kindCounts } from '../engine/errors';
+import type { LoadedFile } from '../setup/files';
+import type { EngineId } from '../engine/midiremap';
+import { editCount } from '../setup/overrides';
+import { track } from '../stats/stats';
 import { convertedProps } from '../report/lossProps';
 import { offeredAdvice, suggestedEngine } from './sourceOffer';
 import type { Converter } from './converter';

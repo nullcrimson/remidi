@@ -1,8 +1,8 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useFileIntake } from '../../src/convert/useFileIntake';
-import { moduleLoader, type LoadMidiremap, type Midiremap } from '../../src/core/midiremap';
-import type { NoticeLine } from '../../src/core/notice';
+import { moduleLoader, type LoadMidiremap, type Midiremap } from '../../src/engine/midiremap';
+import type { NoticeLine } from '../../src/ui/notice';
 
 const PRESET = {
   name: 'kit.drumverter.json',

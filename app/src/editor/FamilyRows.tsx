@@ -2,9 +2,9 @@ import type { Translate } from '../locale/i18n';
 import { useT } from '../locale/localeContext';
 import { Fragment } from 'react';
 import type { Editor } from './useEditor';
-import type { Canon, Drum, Family, OctaveBase, VoicePlan } from '../core/midiremap';
-import { drumLabels, type DrumLabels } from '../core/drums';
-import { noteName } from '../core/notes';
+import type { Canon, Drum, Family, OctaveBase, VoicePlan } from '../engine/midiremap';
+import { drumLabels, type DrumLabels } from '../engine/drums';
+import { noteName } from '../engine/notes';
 import { MonoLabel } from '../ui/MonoLabel';
 import { NotePicker } from './NotePicker';
 import { SourceNotePicker } from './SourceNotePicker';
@@ -12,7 +12,7 @@ import { ROW_GRID } from './rowGrid';
 import { pickOf } from './editorState';
 import { focusRowTarget } from './rowJump';
 import { VoiceRow, type RowResult } from './VoiceRow';
-import { isPlayed, leadNote, playedNote, playingDrum, playingText } from '../core/outcome';
+import { isPlayed, leadNote, playedNote, playingDrum, playingText } from '../engine/outcome';
 
 type RowActions = Pick<
   Editor,

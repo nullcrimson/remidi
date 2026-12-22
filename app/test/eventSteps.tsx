@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import App from '../src/App';
-import { storedName, type StorageKey } from '../src/core/storage';
+import { storedName, type StorageKey } from '../src/browser/storage';
 import { RUNTIME } from './runtime';
 
 export interface StoredPreset {

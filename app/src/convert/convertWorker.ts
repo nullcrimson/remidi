@@ -1,5 +1,5 @@
 import { answerRequest, transferred, type WorkerRequest } from './workerProtocol';
-import { moduleLoader } from '../core/midiremap';
+import { moduleLoader } from '../engine/midiremap';
 
 const load = moduleLoader();
 

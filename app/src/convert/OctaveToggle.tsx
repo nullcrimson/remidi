@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import { octaveName } from '../core/notes';
-import type { OctaveBase } from '../core/midiremap';
+import { octaveName } from '../engine/notes';
+import type { OctaveBase } from '../engine/midiremap';
 import { ChipRadioGroup } from '../ui/ChipRadioGroup';
 import { SettingRow } from './SettingRow';
 

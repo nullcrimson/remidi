@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { vocabularyOf } from '../core/canon';
-import type { EnginePair } from '../core/enginePair';
-import { toAppError, type AppError } from '../core/errors';
-import type { Drum, Family, Midiremap, CanonEntry } from '../core/midiremap';
+import { vocabularyOf } from '../engine/canon';
+import type { EnginePair } from '../engine/enginePair';
+import { toAppError, type AppError } from '../engine/errors';
+import type { Drum, Family, Midiremap, CanonEntry } from '../engine/midiremap';
 
 type Looked<T> = { data: T; error: null } | { data: null; error: AppError };
 

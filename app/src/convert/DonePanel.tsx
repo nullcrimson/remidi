@@ -1,9 +1,9 @@
 import { useT } from '../locale/localeContext';
 import { useEffect, useRef } from 'react';
-import { saveBlob } from '../core/download';
-import { engineCode } from '../core/engineCode';
-import type { EngineNames, EnginePair } from '../core/enginePair';
-import type { Note, Unrecognized } from '../core/midiremap';
+import { saveBlob } from '../browser/download';
+import { engineCode } from '../engine/engineCode';
+import type { EngineNames, EnginePair } from '../engine/enginePair';
+import type { Note, Unrecognized } from '../engine/midiremap';
 import { reportLink, type ReportContext } from '../report/reportLink';
 import type { FailedFile } from './batch';
 import { ErrorText } from '../ui/ErrorText';
@@ -13,7 +13,7 @@ import type { Converted } from './useConverter';
 import { zipFiles } from './zip';
 import { Button } from '../ui/Button';
 import { noteDownload } from '../tip/tipNote';
-import type { UpdateCheck } from '../core/update';
+import type { UpdateCheck } from '../browser/update';
 import { tag } from '../ui/styles';
 import { DoneBadge, type DoneTone } from './DoneBadge';
 import { fileStatus, outcomeTags } from './doneSummary';
@@ -24,7 +24,7 @@ import { PartOffers } from './PartOffers';
 import { WaitingFiles } from './WaitingFiles';
 import type { Offer } from './partQuestions';
 import { TextButton } from '../ui/TextButton';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 
 const CARD_TONE: Record<DoneTone, string> = { accent: 'border-accent/20 bg-accent/6', danger: 'border-danger/30 bg-danger/6' };
 

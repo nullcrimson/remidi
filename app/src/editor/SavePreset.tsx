@@ -1,9 +1,9 @@
 import { useT } from '../locale/localeContext';
 import { useState } from 'react';
-import type { PresetName } from '../core/midiremap';
+import type { PresetName } from '../engine/midiremap';
 import { MAPPINGS_CAP, parsePresetName, type SavedMapping } from '../presets/mappings';
-import { engineCode } from '../core/engineCode';
-import type { EnginePair } from '../core/enginePair';
+import { engineCode } from '../engine/engineCode';
+import type { EnginePair } from '../engine/enginePair';
 import { Button } from '../ui/Button';
 import { IconButton } from '../ui/IconButton';
 import { TextField } from '../ui/TextField';

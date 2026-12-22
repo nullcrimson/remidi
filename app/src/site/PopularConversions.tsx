@@ -2,7 +2,7 @@ import { POPULAR } from '../generated/i18n';
 import { localePath } from '../locale/locale';
 import { useLocale } from '../locale/localeContext';
 import { pairPath } from './site';
-import type { Engine } from '../core/midiremap';
+import type { Engine } from '../engine/midiremap';
 
 const HEADING_ID = 'popular-conversions';
 

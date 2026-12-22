@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { engineName } from '../core/enginePair';
-import type { EngineId } from '../core/midiremap';
-import { track } from '../core/stats';
+import { engineName } from '../engine/enginePair';
+import type { EngineId } from '../engine/midiremap';
+import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
 import type { FocusRef } from '../ui/useFocusIntent';

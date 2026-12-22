@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { RUNTIME } from '../runtime';
-import type { Engine, CanonEntry } from '../../src/core/midiremap';
+import type { Engine, CanonEntry } from '../../src/engine/midiremap';
 import { loadSession, saveSession, type Session } from '../../src/convert/session';
 import * as stub from '../stubs/wasm';
 import { engineId, typed } from '../typed';

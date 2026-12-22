@@ -1,4 +1,4 @@
-import type { Engine, EngineId } from '../core/midiremap';
+import type { Engine, EngineId } from '../engine/midiremap';
 import type { Locale } from '../generated/i18n';
 import { converterPath } from '../locale/locale';
 

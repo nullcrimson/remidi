@@ -1,5 +1,5 @@
-import { OCTAVE_INDICES, octaveTabLabel } from '../core/notes';
-import type { OctaveBase } from '../core/midiremap';
+import { OCTAVE_INDICES, octaveTabLabel } from '../engine/notes';
+import type { OctaveBase } from '../engine/midiremap';
 import { chip } from '../ui/styles';
 
 export function OctaveTabs({

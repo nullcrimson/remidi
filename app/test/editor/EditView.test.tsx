@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { EditView } from '../../src/editor/EditView';
 import type { Notice, Pick as EditorPick } from '../../src/editor/editorState';
 import type { Editor } from '../../src/editor/useEditor';
-import { vocabularyOf } from '../../src/core/canon';
+import { vocabularyOf } from '../../src/engine/canon';
 import type { SavedMapping } from '../../src/presets/mappings';
-import type { Canon, Drum, CanonEntry, VoicePlan } from '../../src/core/midiremap';
-import type { Edits } from '../../src/core/overrides';
+import type { Canon, Drum, CanonEntry, VoicePlan } from '../../src/engine/midiremap';
+import type { Edits } from '../../src/setup/overrides';
 import { family_order } from '../stubs/wasm';
 import { enginePair, presetName, typed } from '../typed';
 

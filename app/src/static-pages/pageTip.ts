@@ -1,5 +1,5 @@
 import { knownMark } from './pageMark';
-import { send } from '../core/umami';
+import { send } from '../stats/umami';
 import { returnFocus } from '../ui/focusReturn';
 import { amountAnswer, answerTip, askAfterDownload, rememberTip, tipEuros, type TipAnswer } from '../tip/tipAsk';
 

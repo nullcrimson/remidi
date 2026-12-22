@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTACT_EMAIL, ISSUES_URL } from '../../src/core/contact';
+import { CONTACT_EMAIL, ISSUES_URL } from '../../src/site/contact';
 import { FOOTER, NAV, POPULAR, SECTION_KEYS } from '../../src/generated/i18n';
 import { sectionBlocks } from '../../src/locale/docs';
 import { ENGLISH } from '../../src/locale/i18n';

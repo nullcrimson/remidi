@@ -1,6 +1,6 @@
-import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
-import { pairOf, type EnginePair } from '../core/enginePair';
-import { sourceOf, type SelectionEvent, type SourceSwitch, type Src } from '../core/selection';
+import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import { pairOf, type EnginePair } from '../engine/enginePair';
+import { sourceOf, type SelectionEvent, type SourceSwitch, type Src } from '../setup/selection';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import type { Session } from './session';

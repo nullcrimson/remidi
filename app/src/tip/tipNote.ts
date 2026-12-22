@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { track } from '../core/stats';
-import type { UpdateCheck } from '../core/update';
+import { track } from '../stats/stats';
+import type { UpdateCheck } from '../browser/update';
 import { focusedElement } from '../ui/focusReturn';
 import { askAfterDownload } from './tipAsk';
 

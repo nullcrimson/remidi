@@ -1,4 +1,4 @@
-import { readStored, writeStored } from '../core/storage';
+import { readStored, writeStored } from '../browser/storage';
 import { asLocale } from '../locale/localeCode';
 import type { Locale } from '../generated/localeCodes';
 

@@ -3,7 +3,7 @@ import type { Editor } from '../editor/useEditor';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Remapper } from './useRemapper';
 import type { EditFilter } from '../editor/editFilter';
-import { namesOf } from '../core/enginePair';
+import { namesOf } from '../engine/enginePair';
 import { planBreakdown } from './planBreakdown';
 import { PlanErrorNotice } from '../editor/PlanErrorNotice';
 import { SummaryRow } from './SummaryRow';

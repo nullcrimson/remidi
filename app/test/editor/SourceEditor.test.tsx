@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SourceEditor } from '../../src/editor/SourceEditor';
 import type { Assigning } from '../../src/editor/assigning';
-import type { Drum, CanonEntry, Note } from '../../src/core/midiremap';
-import type { SrcEdits } from '../../src/core/overrides';
+import type { Drum, CanonEntry, Note } from '../../src/engine/midiremap';
+import type { SrcEdits } from '../../src/setup/overrides';
 import { family_order } from '../stubs/wasm';
 import { typed } from '../typed';
 

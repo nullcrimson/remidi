@@ -1,5 +1,5 @@
-import type { Overrides } from '../core/midiremap';
-import type { StatEvents } from '../core/umami';
+import type { Overrides } from '../engine/midiremap';
+import type { StatEvents } from '../stats/umami';
 
 /** Which of the two ways to pick a target note a pick was made on. */
 export type PickVia = 'keyboard' | 'list';

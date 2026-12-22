@@ -1,5 +1,5 @@
-import type { Advised, EngineId, SourceAdvice } from '../core/midiremap';
-import type { SrcEdits } from '../core/overrides';
+import type { Advised, EngineId, SourceAdvice } from '../engine/midiremap';
+import type { SrcEdits } from '../setup/overrides';
 
 /** What the screen offers for the `source` that misses hits: another engine, or the `target` named as the file's layout. */
 export type Offered

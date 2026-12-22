@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
 import { groupByFamily } from './families';
-import type { Canon, Family, CanonEntry } from '../core/midiremap';
+import type { Canon, Family, CanonEntry } from '../engine/midiremap';
 import { ListRow } from './ListRow';
 import { MonoLabel } from '../ui/MonoLabel';
 import { PickerHeader } from './PickerHeader';

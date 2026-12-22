@@ -1,10 +1,10 @@
 import type { Message } from '../generated/i18n';
 import type { SavedMapping } from '../presets/mappings';
-import type { Canon, Drum, Note, OctaveBase, Overrides, VoicePlan } from '../core/midiremap';
-import { noteName } from '../core/notes';
-import type { Vocabulary } from '../core/canon';
-import { knownEdits, sameEdits } from '../core/overrides';
-import { playedNote } from '../core/outcome';
+import type { Canon, Drum, Note, OctaveBase, Overrides, VoicePlan } from '../engine/midiremap';
+import { noteName } from '../engine/notes';
+import type { Vocabulary } from '../engine/canon';
+import { knownEdits, sameEdits } from '../setup/overrides';
+import { playedNote } from '../engine/outcome';
 
 /** How the current edits relate to the preset that is open, if any. */
 export type PresetMatch

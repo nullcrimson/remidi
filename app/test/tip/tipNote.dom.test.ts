@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { builtEntry } from '../../src/core/build';
-import { readStored, writeStored } from '../../src/core/storage';
-import { NO_UPDATES, type UpdateCheck } from '../../src/core/update';
+import { builtEntry } from '../../src/browser/build';
+import { readStored, writeStored } from '../../src/browser/storage';
+import { NO_UPDATES, type UpdateCheck } from '../../src/browser/update';
 import { closeTipAsk, noteDownload, useTipAsked } from '../../src/tip/tipNote';
 import { fakeUmami } from '../umami';
 

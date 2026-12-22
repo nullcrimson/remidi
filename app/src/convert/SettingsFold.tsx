@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useT } from '../locale/localeContext';
-import { channelLabel } from '../core/channel';
-import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
-import { MISSING_LABEL } from '../core/missing';
-import { octaveName } from '../core/notes';
-import { UNRECOGNIZED_LABEL } from '../core/unrecognized';
+import { channelLabel } from '../setup/channel';
+import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import { MISSING_LABEL } from '../setup/missing';
+import { octaveName } from '../engine/notes';
+import { UNRECOGNIZED_LABEL } from '../setup/unrecognized';
 
 /**
  * The conversion settings folded under one line that names the value of each, so the

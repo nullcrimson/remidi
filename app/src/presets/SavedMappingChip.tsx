@@ -1,12 +1,12 @@
 import { useT } from '../locale/localeContext';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { PresetName } from '../core/midiremap';
+import type { PresetName } from '../engine/midiremap';
 import type { SavedMapping } from './mappings';
 import { ChipMenu, type ChipMenuItem } from './ChipMenu';
 import { ChipRename } from './ChipRename';
-import { engineCode } from '../core/engineCode';
-import { track } from '../core/stats';
+import { engineCode } from '../engine/engineCode';
+import { track } from '../stats/stats';
 
 const CHIP_BOX = 'flex items-stretch overflow-hidden rounded-panel border border-hairline bg-field';
 

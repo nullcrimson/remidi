@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { editLines, previewLines } from '../../src/editor/editSummary';
-import type { Canon, Note, VoicePlan } from '../../src/core/midiremap';
+import type { Canon, Note, VoicePlan } from '../../src/engine/midiremap';
 import { typed } from '../typed';
 import { ENGLISH } from '../../src/locale/i18n';
 import type { Message } from '../../src/generated/i18n';

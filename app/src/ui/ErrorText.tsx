@@ -1,4 +1,4 @@
-import type { AppError } from '../core/errors';
+import type { AppError } from '../engine/errors';
 import { errorParts } from './errorTitle';
 import { useT } from '../locale/localeContext';
 

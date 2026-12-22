@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { Converter } from './converter';
 import type { BatchResult, FailedFile } from './batch';
-import type { EnginePair } from '../core/enginePair';
-import { toAppError, type AppError } from '../core/errors';
-import type { ChannelScope, Part } from '../core/midiremap';
+import type { EnginePair } from '../engine/enginePair';
+import { toAppError, type AppError } from '../engine/errors';
+import type { ChannelScope, Part } from '../engine/midiremap';
 import { keyFor, type ConvertSetup } from './convertSetup';
 import { mergedFiles } from './mergedFiles';
-import { asksForParts, pickedParts, type PickedParts } from '../core/part';
-import type { SelectionEvent } from '../core/selection';
-import { withoutMidExtension, type FileResult, type LoadedFile } from '../core/files';
+import { asksForParts, pickedParts, type PickedParts } from '../setup/part';
+import type { SelectionEvent } from '../setup/selection';
+import { withoutMidExtension, type FileResult, type LoadedFile } from '../setup/files';
 
 export type Conv
   = | { kind: 'idle' }

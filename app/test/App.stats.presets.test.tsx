@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import * as stub from './stubs/wasm';
 import { presetName } from './typed';
-import { WasmCallError } from '../src/core/errors';
+import { WasmCallError } from '../src/engine/errors';
 import { failWrites, MY_KIT, openEditor, pickEngines, startApp, storePresets } from './eventSteps';
 import { recordDownloads } from './downloads';
 import { fakeUmami } from './umami';

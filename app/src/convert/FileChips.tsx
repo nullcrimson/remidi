@@ -1,9 +1,9 @@
 import type { ReactElement } from 'react';
 import { useT } from '../locale/localeContext';
 import type { FailedFile } from './batch';
-import { errorReason } from '../core/errors';
-import type { LoadedFile } from '../core/files';
-import { track } from '../core/stats';
+import { errorReason } from '../engine/errors';
+import type { LoadedFile } from '../setup/files';
+import { track } from '../stats/stats';
 import { errorTitle } from '../ui/errorTitle';
 import { FilePicker } from './FilePicker';
 import { IconButton } from '../ui/IconButton';

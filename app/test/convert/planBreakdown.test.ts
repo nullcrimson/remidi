@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Drum, VoicePlan } from '../../src/core/midiremap';
+import type { Drum, VoicePlan } from '../../src/engine/midiremap';
 import { matchedOf, planBreakdown, totalOf } from '../../src/convert/planBreakdown';
 import { typed, type Loose } from '../typed';
 

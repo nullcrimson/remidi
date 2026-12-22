@@ -5,7 +5,7 @@ import App from '../src/App';
 import { RUNTIME } from './runtime';
 import * as stub from './stubs/wasm';
 import { typed } from './typed';
-import type { VoicePlan } from '../src/core/midiremap';
+import type { VoicePlan } from '../src/engine/midiremap';
 import { pickFrom, pickTo } from './eventSteps';
 
 describe('App convert view', () => {

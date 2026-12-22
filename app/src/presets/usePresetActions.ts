@@ -1,11 +1,11 @@
-import type { EnginePair } from '../core/enginePair';
+import type { EnginePair } from '../engine/enginePair';
 import { uniqueName, type SavedMapping } from './mappings';
-import type { Overrides, PresetName } from '../core/midiremap';
-import { editCount } from '../core/overrides';
-import type { NoticeLine } from '../core/notice';
+import type { Overrides, PresetName } from '../engine/midiremap';
+import { editCount } from '../setup/overrides';
+import type { NoticeLine } from '../ui/notice';
 import { skippedNotice } from './presetImport';
 import type { SavedMappings } from './useSavedMappings';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 
 /** What the preset actions read from and change on the screen. */
 export interface PresetSetup extends Overrides {

@@ -3,17 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DonePanel } from '../../src/convert/DonePanel';
 import { ConverterTip } from '../../src/tip/ConverterTip';
-import { NO_UPDATES } from '../../src/core/update';
+import { NO_UPDATES } from '../../src/browser/update';
 
 import { recordDownloads } from '../downloads';
 import type { FailedFile } from '../../src/convert/batch';
 import type { Converted } from '../../src/convert/useConverter';
-import type { FileResult } from '../../src/core/files';
-import type { Unrecognized } from '../../src/core/midiremap';
+import type { FileResult } from '../../src/setup/files';
+import type { Unrecognized } from '../../src/engine/midiremap';
 import type { ReportGroups, ReportView } from '../../src/report/report';
 import { reportLink, type ReportContext } from '../../src/report/reportLink';
 import { engineId, enginePair, type Loose, typed } from '../typed';
-import { storedName } from '../../src/core/storage';
+import { storedName } from '../../src/browser/storage';
 
 const TIP_KEY = storedName('tip');
 

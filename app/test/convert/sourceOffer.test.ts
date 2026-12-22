@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { offeredAdvice, suggestedEngine } from '../../src/convert/sourceOffer';
-import type { Advised } from '../../src/core/midiremap';
+import type { Advised } from '../../src/engine/midiremap';
 import { advisedOf, engineId } from '../typed';
 
 const ADVISED = advisedOf('sd3', 'ezd', { kind: 'suggest', missing: 3, hits: 10, engine: 'mm', recognized: 10, ask: null });

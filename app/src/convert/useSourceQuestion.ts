@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
-import type { LoadedFile } from '../core/files';
-import type { ChannelScope, EngineId } from '../core/midiremap';
+import type { LoadedFile } from '../setup/files';
+import type { ChannelScope, EngineId } from '../engine/midiremap';
 import type { Offered } from './sourceOffer';
 import type { Picks } from './useConverter';
 

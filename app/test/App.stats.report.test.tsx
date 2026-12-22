@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { Conversion, Converted, VoicePlan } from '../src/core/midiremap';
+import type { Conversion, Converted, VoicePlan } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { addMidi, convert, pickEngines, startApp } from './eventSteps';
 import { typed, type Loose } from './typed';

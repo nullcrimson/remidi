@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { toAppError } from '../core/errors';
-import type { FileResult, LoadedFile } from '../core/files';
+import { toAppError } from '../engine/errors';
+import type { FileResult, LoadedFile } from '../setup/files';
 import type {
   AutoQuestion,
   ChannelScope,
@@ -11,8 +11,8 @@ import type {
   Part,
   PartSummary,
   Unrecognized,
-} from '../core/midiremap';
-import { asksForParts, samePart, type PickedParts } from '../core/part';
+} from '../engine/midiremap';
+import { asksForParts, samePart, type PickedParts } from '../setup/part';
 import type { FailedFile } from './batch';
 import type { Picks } from './useConverter';
 

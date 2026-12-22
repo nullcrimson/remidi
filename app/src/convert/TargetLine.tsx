@@ -1,4 +1,4 @@
-import type { EngineNames } from '../core/enginePair';
+import type { EngineNames } from '../engine/enginePair';
 import { useT } from '../locale/localeContext';
 import { Rich } from '../ui/Rich';
 import { TextButton } from '../ui/TextButton';

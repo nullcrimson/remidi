@@ -1,22 +1,29 @@
 import type { Linter } from 'eslint';
+import globals from 'globals';
 
 /** The folders of `src` each folder may import, besides itself and `generated`. */
 const ALLOWED_IMPORTS: Record<string, readonly string[]> = {
-  core: [],
-  locale: ['core'],
-  ui: ['core', 'locale'],
-  site: ['core', 'locale', 'ui'],
-  tip: ['core', 'locale', 'ui'],
-  'engine-picker': ['core', 'locale', 'ui'],
-  presets: ['core', 'locale', 'ui'],
-  report: ['core', 'locale', 'ui'],
-  editor: ['core', 'locale', 'presets', 'ui'],
-  'static-pages': ['core', 'locale', 'tip', 'ui'],
-  convert: ['core', 'editor', 'engine-picker', 'locale', 'presets', 'report', 'tip', 'ui'],
+  engine: ['wasm'],
+  setup: ['engine'],
+  browser: [],
+  stats: [],
+  locale: ['browser'],
+  ui: ['engine', 'locale'],
+  site: ['browser', 'engine', 'locale', 'stats', 'ui'],
+  tip: ['browser', 'locale', 'stats', 'ui'],
+  'static-pages': ['browser', 'locale', 'stats', 'tip', 'ui'],
+  'engine-picker': ['browser', 'engine', 'locale', 'stats', 'ui'],
+  presets: ['browser', 'engine', 'locale', 'setup', 'stats', 'ui'],
+  report: ['engine', 'locale', 'setup', 'site', 'stats', 'ui'],
+  editor: ['engine', 'locale', 'presets', 'setup', 'stats', 'ui'],
+  convert: ['browser', 'editor', 'engine', 'engine-picker', 'locale', 'presets', 'report', 'setup', 'site', 'stats', 'tip', 'ui'],
 };
 
+/** The application: values and pure functions, which no screen and no browser is part of. */
+const APPLICATION = ['engine', 'setup'];
+
 /** The files that send events: the app's one sender and the scripts of the static pages. */
-const EVENT_SENDERS = ['src/core/stats.ts', 'src/static-pages/**/*.ts'];
+const EVENT_SENDERS = ['src/stats/stats.ts', 'src/static-pages/**/*.ts'];
 
 interface Pattern {
   regex: string;
@@ -24,9 +31,9 @@ interface Pattern {
   allowTypeImports?: boolean;
 }
 
-const WASM: Pattern = { regex: '^@wasm$|/wasm/', message: 'Only src/core loads the wasm module.' };
-const EVENTS: Pattern = { regex: '/umami$', allowTypeImports: true, message: 'Send events through src/core/stats.ts.' };
-const SIDE_EFFECTS: Pattern = { regex: '/core/(stats|umami|storage)$', message: 'src/ui sends no events and stores nothing.' };
+const WASM: Pattern = { regex: '^@wasm$|/wasm/', message: 'Only src/engine loads the wasm module.' };
+const EVENTS: Pattern = { regex: '/umami$', allowTypeImports: true, message: 'Send events through src/stats/stats.ts.' };
+const REACT: Pattern = { regex: '^react(-dom)?(/|$)', message: 'src/engine and src/setup are the application, which no screen is part of.' };
 
 /** Refuses every folder but `allowed`; what lies outside `src` is only the repo's texts. */
 const foldersOtherThan = (allowed: readonly string[]): Pattern => ({
@@ -40,9 +47,9 @@ const block = (files: string[], patterns: Pattern[]): Linter.Config => ({
 });
 
 const folderPatterns = (folder: string): Pattern[] => [
-  foldersOtherThan([...ALLOWED_IMPORTS[folder], 'generated', ...(folder === 'core' ? ['wasm'] : [])]),
-  ...(folder === 'core' ? [] : [WASM]),
-  ...(folder === 'ui' ? [SIDE_EFFECTS] : []),
+  foldersOtherThan([...ALLOWED_IMPORTS[folder], 'generated']),
+  ...(folder === 'engine' ? [] : [WASM]),
+  ...(APPLICATION.includes(folder) ? [REACT] : []),
 ];
 
 /**
@@ -58,23 +65,27 @@ export const importRules: Linter.Config[] = [
 
 const STORAGE = {
   selector: 'MemberExpression[property.name=/^(localStorage|sessionStorage|indexedDB)$/]',
-  message: 'Browser storage is reached only through src/core/storage.ts.',
+  message: 'Browser storage is reached only through src/browser/storage.ts.',
 };
 const LOADS = ['ImportExpression', 'TSImportType'].map((selector) => ({
   selector,
-  message: 'Only src/core/midiremap.ts loads a module while the app runs.',
+  message: 'Only src/engine/midiremap.ts loads a module while the app runs.',
 }));
 
-/** What only one file may do: reach the browser's storage, and load a module with `import()`. */
+const STORAGE_NAMES = ['localStorage', 'sessionStorage', 'indexedDB'].map((name) => ({ name, message: STORAGE.message }));
+const BROWSER_NAMES = Object.keys(globals.browser).map((name) => ({ name, message: 'src/engine and src/setup are the application, which names nothing of the browser.' }));
+
+/** What only one file may do: reach the browser's storage, and load a module with `import()`. The application names nothing of the browser at all. */
 export const oneHomeRules: Linter.Config[] = [
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/core/storage.ts'],
+    ignores: ['src/browser/storage.ts'],
     rules: {
-      'no-restricted-globals': ['error', ...['localStorage', 'sessionStorage', 'indexedDB'].map((name) => ({ name, message: STORAGE.message }))],
+      'no-restricted-globals': ['error', ...STORAGE_NAMES],
     },
   },
+  { files: APPLICATION.map((folder) => `src/${folder}/**/*.{ts,tsx}`), rules: { 'no-restricted-globals': ['error', ...BROWSER_NAMES] } },
   { files: ['src/**/*.{ts,tsx}'], rules: { 'no-restricted-syntax': ['error', STORAGE, ...LOADS] } },
-  { files: ['src/core/storage.ts'], rules: { 'no-restricted-syntax': ['error', ...LOADS] } },
-  { files: ['src/core/midiremap.ts'], rules: { 'no-restricted-syntax': ['error', STORAGE] } },
+  { files: ['src/browser/storage.ts'], rules: { 'no-restricted-syntax': ['error', ...LOADS] } },
+  { files: ['src/engine/midiremap.ts'], rules: { 'no-restricted-syntax': ['error', STORAGE] } },
 ];

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import type * as TypeScript from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { HANDOFF_PAGES } from '../src/core/sharePage';
+import { HANDOFF_PAGES } from '../src/browser/sharePage';
 
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 
@@ -35,7 +35,7 @@ function valuesOf(type: TypeScript.TypeNode, name: string): string[] {
 }
 
 function eventTypes(): Map<string, TypeScript.TypeNode> {
-  const path = join(HERE, '..', 'src', 'core', 'umami.ts');
+  const path = join(HERE, '..', 'src', 'stats', 'umami.ts');
   const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
   const events = new Map<string, TypeScript.TypeNode>();
   source.forEachChild((node) => {

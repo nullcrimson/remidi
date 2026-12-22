@@ -3,7 +3,7 @@ import type { Offered } from '../../src/convert/sourceOffer';
 import { sourceStage, sourceSurface } from '../../src/convert/sourceSurface';
 import type { Conv } from '../../src/convert/useConverter';
 import type { QuestionState } from '../../src/convert/useSourceQuestion';
-import type { FileResult } from '../../src/core/files';
+import type { FileResult } from '../../src/setup/files';
 import { enginePair, typed } from '../typed';
 
 const OFFERED = typed<Offered>({ kind: 'suggest', missing: 3, hits: 10, engine: 'ggd_mm', recognized: 10, ask: 'kick', source: 'ggd_invasion' });

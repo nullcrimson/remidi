@@ -2,9 +2,9 @@
 
 import type { BatchResult } from './batch';
 import { answerHere, type Answer, type WorkerReply, type WorkerRequest } from './workerProtocol';
-import type { EnginePair } from '../core/enginePair';
-import type { LoadedFile } from '../core/files';
-import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../core/midiremap';
+import type { EnginePair } from '../engine/enginePair';
+import type { LoadedFile } from '../setup/files';
+import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../engine/midiremap';
 
 /** Converts a batch of files, and advises on their source, off the main thread where it can. */
 export interface Converter {

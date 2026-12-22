@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { RUNTIME } from './runtime';
 import { recordDownloads } from './downloads';
-import type { Conversion, CanonEntry, VoicePlan } from '../src/core/midiremap';
+import type { Conversion, CanonEntry, VoicePlan } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { typed } from './typed';
 import { pickFrom, pickTo } from './eventSteps';

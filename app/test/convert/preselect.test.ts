@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { preselection } from '../../src/convert/preselect';
-import type { Engine } from '../../src/core/midiremap';
+import type { Engine } from '../../src/engine/midiremap';
 import { typed } from '../typed';
 
 const ENGINES = typed<Engine[]>([

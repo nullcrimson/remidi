@@ -1,6 +1,6 @@
-import { readStored, writeStored } from '../core/storage';
-import { DAY, days, instant, now as clockNow, since, type Instant, type Millis } from '../core/time';
-import type { StatEvents } from '../core/umami';
+import { readStored, writeStored } from '../browser/storage';
+import { DAY, days, instant, now as clockNow, since, type Instant, type Millis } from '../browser/time';
+import type { StatEvents } from '../stats/umami';
 
 /** A tip ask's answer as the events name it: an amount, or `closed`. */
 export type TipAnswer = '3' | '5' | '10' | 'other' | 'closed';

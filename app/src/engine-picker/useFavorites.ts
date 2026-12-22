@@ -1,6 +1,6 @@
-import { track } from '../core/stats';
-import { writeStored } from '../core/storage';
-import { useStored, type StoredForm } from '../core/useStored';
+import { track } from '../stats/stats';
+import { writeStored } from '../browser/storage';
+import { useStored, type StoredForm } from '../browser/useStored';
 
 type FavoritesScope = 'from' | 'to';
 

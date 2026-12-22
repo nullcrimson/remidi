@@ -1,10 +1,10 @@
-import { CHANNELS } from '../core/channel';
-import { parseEngineId } from '../core/enginePair';
-import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
-import { MISSING_OPTIONS } from '../core/missing';
-import { UNRECOGNIZED_OPTIONS } from '../core/unrecognized';
-import { readStored, removeStored, writeStored } from '../core/storage';
-import { parseEdits, parseSrcEdits, type StoredEdits } from '../core/overrides';
+import { CHANNELS } from '../setup/channel';
+import { parseEngineId } from '../engine/enginePair';
+import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import { MISSING_OPTIONS } from '../setup/missing';
+import { UNRECOGNIZED_OPTIONS } from '../setup/unrecognized';
+import { readStored, removeStored, writeStored } from '../browser/storage';
+import { parseEdits, parseSrcEdits, type StoredEdits } from '../setup/overrides';
 
 const SESSION_VERSION = 1;
 

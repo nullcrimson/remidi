@@ -1,4 +1,4 @@
-import { extensionOf, MID_EXTENSIONS, type LoadedFile, type PresetText } from '../core/files';
+import { extensionOf, MID_EXTENSIONS, type LoadedFile, type PresetText } from '../setup/files';
 
 const PRESET_EXTENSIONS = ['.json'];
 

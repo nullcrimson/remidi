@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { actionsOf } from './actions';
 import { RUNTIME } from '../runtime';
-import type { Conversion, VoicePlan } from '../../src/core/midiremap';
+import type { Conversion, VoicePlan } from '../../src/engine/midiremap';
 import init, * as stub from '../stubs/wasm';
 import { canon, engineId, note, typed } from '../typed';
 import { shownTgtPick } from '../picks';

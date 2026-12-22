@@ -4,7 +4,7 @@ import { useConverter } from '../../src/convert/useConverter';
 import type { BatchResult } from '../../src/convert/batch';
 import type { Converter } from '../../src/convert/converter';
 import { keyFor, type ConvertSetup } from '../../src/convert/convertSetup';
-import type { Part } from '../../src/core/midiremap';
+import type { Part } from '../../src/engine/midiremap';
 import { enginePair, typed } from '../typed';
 
 const OV = { edits: {}, srcEdits: {} };

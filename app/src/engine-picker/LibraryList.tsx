@@ -3,8 +3,8 @@
 import { useT } from '../locale/localeContext';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { FocusRef } from '../ui/useFocusIntent';
-import type { Engine, EngineId } from '../core/midiremap';
-import { track } from '../core/stats';
+import type { Engine, EngineId } from '../engine/midiremap';
+import { track } from '../stats/stats';
 import { reveal } from '../ui/reveal';
 import { useFilter } from '../ui/useFilter';
 import { useTruncationTooltip } from '../ui/useTruncationTooltip';

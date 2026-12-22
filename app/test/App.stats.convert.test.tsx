@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WasmCallError } from '../src/core/errors';
+import { WasmCallError } from '../src/engine/errors';
 import * as stub from './stubs/wasm';
-import type { Conversion } from '../src/core/midiremap';
+import type { Conversion } from '../src/engine/midiremap';
 import { addMidi, convert, MY_KIT, pickEngines, startApp, store, storePresets } from './eventSteps';
 import { recordDownloads } from './downloads';
 import { typed } from './typed';

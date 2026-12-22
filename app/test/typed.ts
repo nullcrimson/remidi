@@ -1,5 +1,5 @@
-import type { EnginePair } from '../src/core/enginePair';
-import type { Advised, Canon, EngineId, Note, PresetName, SourceAdvice } from '../src/core/midiremap';
+import type { EnginePair } from '../src/engine/enginePair';
+import type { Advised, Canon, EngineId, Note, PresetName, SourceAdvice } from '../src/engine/midiremap';
 import { parsePresetName } from '../src/presets/mappings';
 
 /** `T` with every `Note` written as a plain number, and every `Canon` and `EngineId` as a plain string. */

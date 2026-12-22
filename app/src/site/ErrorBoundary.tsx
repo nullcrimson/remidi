@@ -3,10 +3,10 @@ import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { ProseLink } from '../ui/ProseLink';
 import { TextButton } from '../ui/TextButton';
-import { ISSUES_URL } from '../core/contact';
-import { crashReport } from '../core/crash';
-import { clearStored } from '../core/storage';
-import { track } from '../core/stats';
+import { ISSUES_URL } from './contact';
+import { crashReport } from '../stats/crash';
+import { clearStored } from '../browser/storage';
+import { track } from '../stats/stats';
 
 function Fallback({ message, onReload }: { message: string; onReload: () => void }) {
   const t = useT();

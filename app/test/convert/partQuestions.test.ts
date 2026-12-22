@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { sameTracks } from '../../src/convert/partQuestions';
-import type { PartSummary } from '../../src/core/midiremap';
+import type { PartSummary } from '../../src/engine/midiremap';
 import { typed } from '../typed';
 
 const summary = (track: number, channel: number, trackName: string | null) =>

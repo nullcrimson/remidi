@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { sectionBlocks } from '../locale/docs';
 import { href, targetLabel, targetName } from './site';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { FOOTER, SECTION_KEYS, SECTION_MESSAGES, type SectionKey } from '../generated/i18n';
 import { useLocale } from '../locale/localeContext';
 import { plainClick } from './plainClick';

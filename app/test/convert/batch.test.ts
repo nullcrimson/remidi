@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runBatch } from '../../src/convert/batch';
-import { WasmCallError } from '../../src/core/errors';
-import type { Conversion, Loss, Midiremap, Overrides } from '../../src/core/midiremap';
+import { WasmCallError } from '../../src/engine/errors';
+import type { Conversion, Loss, Midiremap, Overrides } from '../../src/engine/midiremap';
 import { loss_is_heavy as lossIsHeavy } from '../stubs/wasm';
 import { enginePair, typed } from '../typed';
 

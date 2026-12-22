@@ -1,8 +1,8 @@
-import { toAppError, type AppError } from '../core/errors';
-import type { EnginePair } from '../core/enginePair';
-import type { LoadedFile } from '../core/files';
-import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../core/midiremap';
-import { selectionOf } from '../core/part';
+import { toAppError, type AppError } from '../engine/errors';
+import type { EnginePair } from '../engine/enginePair';
+import type { LoadedFile } from '../setup/files';
+import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../engine/midiremap';
+import { selectionOf } from '../setup/part';
 import { runBatch, type BatchResult } from './batch';
 
 /** A batch as the converter hands it to its worker. */

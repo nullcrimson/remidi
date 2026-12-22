@@ -1,5 +1,5 @@
 import type { Remapper } from './useRemapper';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import type { CloseHow } from '../editor/editorTally';

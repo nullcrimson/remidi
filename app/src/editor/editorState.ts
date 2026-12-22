@@ -1,7 +1,7 @@
-import type { Canon, Note, Overrides } from '../core/midiremap';
-import { byNote } from '../core/notes';
-import type { Edits, KnownEdits, SrcEdits } from '../core/overrides';
-import { changesPair, type SelectionEvent } from '../core/selection';
+import type { Canon, Note, Overrides } from '../engine/midiremap';
+import { byNote } from '../engine/notes';
+import type { Edits, KnownEdits, SrcEdits } from '../setup/overrides';
+import { changesPair, type SelectionEvent } from '../setup/selection';
 
 /** The picker open on a drum's target note; `defaultNote` is the note the core plays it on without an edit. */
 export interface TgtPick {

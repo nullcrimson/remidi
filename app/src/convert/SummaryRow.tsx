@@ -1,4 +1,4 @@
-import type { EngineNames } from '../core/enginePair';
+import type { EngineNames } from '../engine/enginePair';
 import { useT } from '../locale/localeContext';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { EditFilter } from '../editor/editFilter';

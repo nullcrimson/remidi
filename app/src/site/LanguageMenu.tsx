@@ -1,7 +1,7 @@
 import { useRef, type MouseEvent } from 'react';
 import { LOCALE_CODES, LOCALES, type Locale } from '../generated/i18n';
 import { converterPath } from '../locale/locale';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { plainClick } from './plainClick';
 import { useLocale } from '../locale/localeContext';
 import { GlobeIcon } from './GlobeIcon';

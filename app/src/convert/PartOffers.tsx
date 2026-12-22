@@ -1,4 +1,4 @@
-import { partLabel } from '../core/part';
+import { partLabel } from '../setup/part';
 import { useT } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
 import type { Offer } from './partQuestions';

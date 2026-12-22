@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { engineId, presetName, typed } from '../typed';
 import { parseMappings, parsePresetName, quarantine, readStore, serializeMappings, sortByRecent, uniqueName, type SavedMapping } from '../../src/presets/mappings';
-import { readStored, storedName } from '../../src/core/storage';
+import { readStored, storedName } from '../../src/browser/storage';
 
 const sample = typed<SavedMapping>({
   id: 'a1',

@@ -1,6 +1,6 @@
-import type { EnginePair } from '../core/enginePair';
-import type { ChannelScope, MissingDrums, Overrides, Unrecognized } from '../core/midiremap';
-import { viaKind, type Left, type SourceSwitch, type SrcViaKind } from '../core/selection';
+import type { EnginePair } from '../engine/enginePair';
+import type { ChannelScope, MissingDrums, Overrides, Unrecognized } from '../engine/midiremap';
+import { viaKind, type Left, type SourceSwitch, type SrcViaKind } from '../setup/selection';
 import { overridesAfter } from '../editor/editorState';
 import { switchedSelection, type ChosenSelection } from './selectionState';
 

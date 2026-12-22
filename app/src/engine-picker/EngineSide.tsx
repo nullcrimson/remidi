@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useT } from '../locale/localeContext';
-import { track } from '../core/stats';
-import type { Engine, EngineId } from '../core/midiremap';
+import { track } from '../stats/stats';
+import type { Engine, EngineId } from '../engine/midiremap';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { pillState, type RowState } from '../ui/styles';
 import { Modal } from '../ui/Modal';

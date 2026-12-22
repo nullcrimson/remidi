@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdviceRequest, Answer, BatchRequest, WorkerRequest } from '../../src/convert/workerProtocol';
 import { createConverter } from '../../src/convert/converter';
-import type { AppError } from '../../src/core/errors';
-import { moduleLoader, type LoadMidiremap, type Report } from '../../src/core/midiremap';
+import type { AppError } from '../../src/engine/errors';
+import { moduleLoader, type LoadMidiremap, type Report } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
 import { advisedOf, engineId, enginePair, typed } from '../typed';
 

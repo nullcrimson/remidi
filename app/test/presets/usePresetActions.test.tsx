@@ -4,7 +4,7 @@ import { usePresetActions, type PresetSetup } from '../../src/presets/usePresetA
 import type { SavedMappings } from '../../src/presets/useSavedMappings';
 import type { SavedMapping } from '../../src/presets/mappings';
 import { ENGLISH } from '../../src/locale/i18n';
-import type { NoticeLine } from '../../src/core/notice';
+import type { NoticeLine } from '../../src/ui/notice';
 import { enginePair, presetName, typed } from '../typed';
 
 const { t } = ENGLISH;

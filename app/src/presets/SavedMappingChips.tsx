@@ -1,8 +1,8 @@
 import { useT } from '../locale/localeContext';
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
-import type { Engine } from '../core/midiremap';
-import type { PresetName } from '../core/midiremap';
+import type { Engine } from '../engine/midiremap';
+import type { PresetName } from '../engine/midiremap';
 import type { SavedMapping } from './mappings';
 import { MonoLabel } from '../ui/MonoLabel';
 import { SavedMappingChip } from './SavedMappingChip';

@@ -1,9 +1,9 @@
-import type { Vocabulary } from '../core/canon';
-import type { LoadedFile } from '../core/files';
-import type { EngineId } from '../core/midiremap';
-import { knownEdits } from '../core/overrides';
-import type { Left, SelectionEvent, SourceSwitch } from '../core/selection';
-import { track } from '../core/stats';
+import type { Vocabulary } from '../engine/canon';
+import type { LoadedFile } from '../setup/files';
+import type { EngineId } from '../engine/midiremap';
+import { knownEdits } from '../setup/overrides';
+import type { Left, SelectionEvent, SourceSwitch } from '../setup/selection';
+import { track } from '../stats/stats';
 import { leftBy, setupAfter, type Asked, type ConvertSetup } from './convertSetup';
 import type { Offer } from './partQuestions';
 import type { ChosenSelection } from './selectionState';

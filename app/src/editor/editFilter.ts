@@ -1,5 +1,5 @@
-import type { VoicePlan } from '../core/midiremap';
-import { isPlayed } from '../core/outcome';
+import type { VoicePlan } from '../engine/midiremap';
+import { isPlayed } from '../engine/outcome';
 
 /** Which rows the editor lists. */
 export type EditFilter = 'all' | 'changed' | 'issues';

@@ -1,7 +1,7 @@
 import type { FocusRef } from '../ui/useFocusIntent';
-import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
-import { track } from '../core/stats';
-import type { PlayedOn } from '../core/outcome';
+import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import { track } from '../stats/stats';
+import type { PlayedOn } from '../engine/outcome';
 import { ChannelSelect } from './ChannelSelect';
 import { MissingDrumsSetting } from './MissingDrumsSetting';
 import { OctaveToggle } from './OctaveToggle';

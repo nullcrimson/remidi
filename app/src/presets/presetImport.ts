@@ -1,9 +1,9 @@
 import type { Message } from '../generated/i18n';
-import { toAppError } from '../core/errors';
-import type { PresetText } from '../core/files';
+import { toAppError } from '../engine/errors';
+import type { PresetText } from '../setup/files';
 import { MAPPINGS_CAP, uniqueName, type SavedMapping } from './mappings';
-import type { LoadedPreset } from '../core/midiremap';
-import type { NoticeLine } from '../core/notice';
+import type { LoadedPreset } from '../engine/midiremap';
+import type { NoticeLine } from '../ui/notice';
 import type { PresetContent } from './presetFile';
 
 const atCap = (file: string): NoticeLine => ({ message: { id: 'import-at-cap', args: { file, cap: MAPPINGS_CAP } } });

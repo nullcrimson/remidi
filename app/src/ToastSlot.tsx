@@ -1,11 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { track } from './core/stats';
-import { readStoredStrict } from './core/storage';
-import type { Outdated, UpdateCheck } from './core/update';
+import { track } from './stats/stats';
+import { readStoredStrict } from './browser/storage';
+import type { Outdated, UpdateCheck } from './browser/update';
 import { UpdateNotice } from './site/UpdateNotice';
 import { ConverterTip } from './tip/ConverterTip';
 import { useTipAsked } from './tip/tipNote';
-import type { ToastClose } from './core/toastClose';
+import type { ToastClose } from './ui/toastClose';
 import { focusedElement, returnFocus } from './ui/focusReturn';
 
 function reloadPage(): void {

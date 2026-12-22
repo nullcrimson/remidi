@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { storedName, type StorageKey } from '../src/core/storage';
+import { storedName, type StorageKey } from '../src/browser/storage';
 import { addFiles, DRUMS, expect, midFile, openPair, test } from './fixtures';
 import { engineSide, openSettings, saved } from './steps';
 

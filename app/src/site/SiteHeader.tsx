@@ -1,5 +1,5 @@
 import { href, targetLabel, targetName } from './site';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { LOCALES, NAV } from '../generated/i18n';
 import { useLocale } from '../locale/localeContext';
 import { LanguageMenu } from './LanguageMenu';

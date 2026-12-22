@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import type { EnginePair } from '../core/enginePair';
-import type { PresetName } from '../core/midiremap';
+import type { EnginePair } from '../engine/enginePair';
+import type { PresetName } from '../engine/midiremap';
 import type { SavedMapping } from '../presets/mappings';
 import { UnsavedNotice } from '../presets/UnsavedNotice';
 import { Button } from '../ui/Button';

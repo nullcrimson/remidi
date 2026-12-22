@@ -2,7 +2,7 @@ import type { Editor } from '../editor/useEditor';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Remapper } from './useRemapper';
 import type { EditFilter } from '../editor/editFilter';
-import { missingHint, swapList } from '../core/missing';
+import { missingHint, swapList } from '../setup/missing';
 import { useT } from '../locale/localeContext';
 import { ConvertSettings } from './ConvertSettings';
 import { SettingsFold } from './SettingsFold';

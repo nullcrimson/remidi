@@ -1,16 +1,16 @@
-import { engineName, type EnginePair } from '../core/enginePair';
-import type { Midiremap, MissingDrums, Overrides, PresetName, RackFile, Unrecognized } from '../core/midiremap';
-import type { Notice, NoticeLine } from '../core/notice';
-import { editCount, knownEdits, type KnownEdits } from '../core/overrides';
+import { engineName, type EnginePair } from '../engine/enginePair';
+import type { Midiremap, MissingDrums, Overrides, PresetName, RackFile, Unrecognized } from '../engine/midiremap';
+import type { Notice, NoticeLine } from '../ui/notice';
+import { editCount, knownEdits, type KnownEdits } from '../setup/overrides';
 import type { SavedMapping } from '../presets/mappings';
 import type { Remapper } from './useRemapper';
-import { saveBlob } from '../core/download';
-import { toAppError } from '../core/errors';
-import { packed } from '../core/packing';
-import { track } from '../core/stats';
+import { saveBlob } from '../browser/download';
+import { toAppError } from '../engine/errors';
+import { packed } from './packing';
+import { track } from '../stats/stats';
 import { skippedNotice } from '../presets/presetImport';
 import { noteDownload } from '../tip/tipNote';
-import type { UpdateCheck } from '../core/update';
+import type { UpdateCheck } from '../browser/update';
 
 interface RackSettings {
   pair: EnginePair;

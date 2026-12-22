@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { engineCode } from '../core/engineCode';
-import type { LoadedFile } from '../core/files';
-import type { Midiremap } from '../core/midiremap';
-import { track } from '../core/stats';
+import { engineCode } from '../engine/engineCode';
+import type { LoadedFile } from '../setup/files';
+import type { Midiremap } from '../engine/midiremap';
+import { track } from '../stats/stats';
 import { useFileIntake, type IntakeSetup } from './useFileIntake';
 
 /**

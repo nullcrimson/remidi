@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Converter } from './converter';
-import type { LoadedFile } from '../core/files';
-import type { Advised, ChannelScope, EngineId } from '../core/midiremap';
+import type { LoadedFile } from '../setup/files';
+import type { Advised, ChannelScope, EngineId } from '../engine/midiremap';
 
 interface Requested {
   files: LoadedFile[];

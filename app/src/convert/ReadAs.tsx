@@ -1,4 +1,4 @@
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
 

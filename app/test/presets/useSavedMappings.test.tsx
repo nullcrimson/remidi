@@ -2,9 +2,9 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSavedMappings } from '../../src/presets/useSavedMappings';
 import { MAPPINGS_CAP, parseMappings } from '../../src/presets/mappings';
-import type { StoredEdits } from '../../src/core/overrides';
+import type { StoredEdits } from '../../src/setup/overrides';
 import { engineId, presetName, typed } from '../typed';
-import { storedName } from '../../src/core/storage';
+import { storedName } from '../../src/browser/storage';
 
 const MAPPINGS_KEY = storedName('mappings');
 const QUARANTINE_KEY = storedName('quarantine');

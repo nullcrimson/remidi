@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { storedName } from '../../src/core/storage';
+import { storedName } from '../../src/browser/storage';
 import { runTipScript } from '../../src/static-pages/pageTip';
 import { fakeUmami } from '../umami';
 

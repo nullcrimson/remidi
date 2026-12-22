@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { Unrecognized } from '../../src/core/midiremap';
+import type { Unrecognized } from '../../src/engine/midiremap';
 import { ReportModal } from '../../src/report/ReportModal';
 import type { ReportView } from '../../src/report/report';
 import { typed } from '../typed';

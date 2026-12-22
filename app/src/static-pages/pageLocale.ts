@@ -3,7 +3,7 @@ import { readChoice, writeChoice } from '../locale/languageChoice';
 import { asLocale } from '../locale/localeCode';
 import { readOffer, writeOffer } from './localeOffer';
 import type { Locale } from '../generated/localeCodes';
-import { send } from '../core/umami';
+import { send } from '../stats/umami';
 
 const afterLoad = (run: () => void) => window.addEventListener('load', run, { once: true });
 

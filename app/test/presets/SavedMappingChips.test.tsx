@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SavedMappingChips } from '../../src/presets/SavedMappingChips';
 import type { SavedMapping } from '../../src/presets/mappings';
-import type { Engine } from '../../src/core/midiremap';
+import type { Engine } from '../../src/engine/midiremap';
 import { engineId, presetName, typed } from '../typed';
 
 const engines = typed<Engine[]>([

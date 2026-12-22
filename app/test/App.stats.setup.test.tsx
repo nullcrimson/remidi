@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { Engine } from '../src/core/midiremap';
+import type { Engine } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { addMidi, convert, openPicker, openSettings, pickEngines, pickFrom, pickTo, startApp } from './eventSteps';
 import { advises } from './sourceAdviceSteps';

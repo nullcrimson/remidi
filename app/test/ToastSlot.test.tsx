@@ -1,9 +1,9 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { builtEntry, type Unreadable } from '../src/core/build';
-import { writeStored } from '../src/core/storage';
-import { NO_UPDATES, type Applied, type Outdated, type UpdateCheck } from '../src/core/update';
+import { builtEntry, type Unreadable } from '../src/browser/build';
+import { writeStored } from '../src/browser/storage';
+import { NO_UPDATES, type Applied, type Outdated, type UpdateCheck } from '../src/browser/update';
 import { closeTipAsk, noteDownload } from '../src/tip/tipNote';
 import { ToastSlot } from '../src/ToastSlot';
 import { fakeUmami } from './umami';

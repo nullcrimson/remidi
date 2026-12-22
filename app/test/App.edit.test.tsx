@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { RUNTIME } from './runtime';
-import type { CanonEntry, VoicePlan } from '../src/core/midiremap';
+import type { CanonEntry, VoicePlan } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { typed } from './typed';
-import { storedName } from '../src/core/storage';
+import { storedName } from '../src/browser/storage';
 import { pickFrom, pickTo } from './eventSteps';
 
 const MAPPINGS_KEY = storedName('mappings');

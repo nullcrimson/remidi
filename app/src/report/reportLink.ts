@@ -1,5 +1,5 @@
-import type { EngineId, MissingDrums, Unrecognized } from '../core/midiremap';
-import { wholeItems } from '../core/stats';
+import type { EngineId, MissingDrums, Unrecognized } from '../engine/midiremap';
+import { wholeItems } from '../stats/stats';
 import type { Locale } from '../generated/i18n';
 
 const FORM = 'https://tally.so/r/J95eYd';

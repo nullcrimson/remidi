@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { knownEdits } from '../../src/core/overrides';
+import { knownEdits } from '../../src/setup/overrides';
 import { EMPTY_SESSION } from '../../src/convert/session';
 import { selectionOf, selectionReducer } from '../../src/convert/selectionState';
 import { engineId } from '../typed';

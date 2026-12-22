@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import type { Unrecognized } from '../core/midiremap';
-import { UNRECOGNIZED_OPTIONS, unrecognizedHint } from '../core/unrecognized';
+import type { Unrecognized } from '../engine/midiremap';
+import { UNRECOGNIZED_OPTIONS, unrecognizedHint } from '../setup/unrecognized';
 import { ChipRadioGroup } from '../ui/ChipRadioGroup';
 import { SettingRow } from './SettingRow';
 

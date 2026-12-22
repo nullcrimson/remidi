@@ -1,4 +1,4 @@
-import { readStored, writeStored } from '../core/storage';
+import { readStored, writeStored } from '../browser/storage';
 
 /** The language code the visitor last picked, as stored: not checked against any locale table. */
 export function readChoice(): string | null {

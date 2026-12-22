@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { actionsOf } from './actions';
 import { RUNTIME } from '../runtime';
-import type { Report } from '../../src/core/midiremap';
+import type { Report } from '../../src/engine/midiremap';
 import { loadSession } from '../../src/convert/session';
 import * as stub from '../stubs/wasm';
 import { engineId, typed } from '../typed';
-import { storedName } from '../../src/core/storage';
+import { storedName } from '../../src/browser/storage';
 
 const MISSING_KEY = storedName('missing');
 

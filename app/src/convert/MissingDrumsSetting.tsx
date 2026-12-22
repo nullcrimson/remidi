@@ -1,7 +1,7 @@
 import { useT } from '../locale/localeContext';
-import type { MissingDrums } from '../core/midiremap';
-import { MISSING_OPTIONS } from '../core/missing';
-import type { PlayedOn } from '../core/outcome';
+import type { MissingDrums } from '../engine/midiremap';
+import { MISSING_OPTIONS } from '../setup/missing';
+import type { PlayedOn } from '../engine/outcome';
 import { ChipRadioGroup } from '../ui/ChipRadioGroup';
 import { InfoPopover } from './InfoPopover';
 import { SettingRow } from './SettingRow';

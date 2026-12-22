@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useT } from '../locale/localeContext';
-import type { NoticeLine } from '../core/notice';
+import type { NoticeLine } from './notice';
 import { ErrorText } from './ErrorText';
 import { Rich } from './Rich';
 import { TextButton } from './TextButton';

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { NotePicker } from '../../src/editor/NotePicker';
-import type { Drum } from '../../src/core/midiremap';
+import type { Drum } from '../../src/engine/midiremap';
 import { family_order } from '../stubs/wasm';
 import { note, typed } from '../typed';
 

@@ -1,11 +1,11 @@
-import type { Canon, Note, Report } from '../core/midiremap';
-import type { FileResult } from '../core/files';
-import type { EnginePair } from '../core/enginePair';
-import { listProp } from '../core/stats';
-import { share, shareBucket, type ShareBucket } from '../core/share';
-import type { StatEvents } from '../core/umami';
-import { byCanon } from '../core/canon';
-import { ascending, byNote } from '../core/notes';
+import type { Canon, Note, Report } from '../engine/midiremap';
+import type { FileResult } from '../setup/files';
+import type { EnginePair } from '../engine/enginePair';
+import { listProp } from '../stats/stats';
+import { share, shareBucket, type ShareBucket } from '../stats/share';
+import type { StatEvents } from '../stats/umami';
+import { byCanon } from '../engine/canon';
+import { ascending, byNote } from '../engine/notes';
 import { lossTotals, type ReportTotals } from './report';
 
 /**

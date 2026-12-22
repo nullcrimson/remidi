@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { WasmCallError } from '../src/core/errors';
+import { WasmCallError } from '../src/engine/errors';
 import * as stub from './stubs/wasm';
 import { MY_KIT, addMidi, convert, openEditor, openSettings, pickEngines, startApp, storePresets } from './eventSteps';
 import { fakeUmami } from './umami';

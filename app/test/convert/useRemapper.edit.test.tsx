@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useRemapper } from '../../src/convert/useRemapper';
 import { RUNTIME } from '../runtime';
-import type { Drum, VoicePlan } from '../../src/core/midiremap';
+import type { Drum, VoicePlan } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
 import { canon, engineId, note, typed } from '../typed';
 import { shownTgtPick } from '../picks';

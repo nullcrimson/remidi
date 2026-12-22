@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { Drum, Family, Note, OctaveBase } from '../core/midiremap';
-import { noteName } from '../core/notes';
+import type { Drum, Family, Note, OctaveBase } from '../engine/midiremap';
+import { noteName } from '../engine/notes';
 import { reveal } from '../ui/reveal';
 import { useTruncationTooltip } from '../ui/useTruncationTooltip';
 import { groupByFamily } from './families';

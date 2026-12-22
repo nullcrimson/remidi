@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
-import type { EngineId } from '../core/midiremap';
-import { track } from '../core/stats';
+import type { EngineId } from '../engine/midiremap';
+import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 import { Button } from '../ui/Button';
 import { WarnIcon } from '../ui/WarnIcon';

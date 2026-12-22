@@ -1,7 +1,7 @@
 import { createConverter, type Converter } from './converter';
-import { pageBuild } from '../core/build';
-import { moduleLoader, type LoadMidiremap } from '../core/midiremap';
-import { browserTab, updateCheck, type UpdateCheck } from '../core/update';
+import { pageBuild } from '../browser/build';
+import { moduleLoader, type LoadMidiremap } from '../engine/midiremap';
+import { browserTab, updateCheck, type UpdateCheck } from '../browser/update';
 
 /** What the app is handed from outside React: the converter module, the batch converter and the watch for a newer build. */
 export interface Runtime {

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LibraryList } from '../../src/engine-picker/LibraryList';
 import { loadTranslator } from '../../src/locale/i18n';
 import { LocaleContext } from '../../src/locale/localeContext';
-import type { Engine } from '../../src/core/midiremap';
+import type { Engine } from '../../src/engine/midiremap';
 import { engineId, typed } from '../typed';
 
 const engines = typed<Engine[]>([

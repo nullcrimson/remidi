@@ -1,9 +1,9 @@
-import type { EngineNames } from '../core/enginePair';
-import type { Canon, Note, Unrecognized } from '../core/midiremap';
+import type { EngineNames } from '../engine/enginePair';
+import type { Canon, Note, Unrecognized } from '../engine/midiremap';
 import type { MessageId } from '../generated/i18n';
 import type { Translate } from '../locale/i18n';
 import { useT } from '../locale/localeContext';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { Modal } from '../ui/Modal';
 import { MonoLabel } from '../ui/MonoLabel';
 import type { LabelTone } from '../ui/styles';

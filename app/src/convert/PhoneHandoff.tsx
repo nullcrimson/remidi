@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { EngineId } from '../core/midiremap';
-import { SHARED_HOW, sharePage, type Shared } from '../core/sharePage';
-import { track } from '../core/stats';
+import type { EngineId } from '../engine/midiremap';
+import { SHARED_HOW, sharePage, type Shared } from '../browser/sharePage';
+import { track } from '../stats/stats';
 import { useLocale } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
 import { converterAddress } from './preselect';

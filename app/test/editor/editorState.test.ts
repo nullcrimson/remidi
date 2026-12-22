@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { editorReducer, EDITOR_START, type EditorState, type Pick } from '../../src/editor/editorState';
-import { knownEdits } from '../../src/core/overrides';
-import type { SelectionEvent } from '../../src/core/selection';
+import { knownEdits } from '../../src/setup/overrides';
+import type { SelectionEvent } from '../../src/setup/selection';
 import { canon, engineId, note, typed } from '../typed';
 
 const edited = typed<EditorState>({

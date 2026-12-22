@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { vocabularyOf } from '../core/canon';
-import type { ChannelScope, Engine, EngineId, Midiremap, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
-import { pairOf } from '../core/enginePair';
-import { track } from '../core/stats';
-import { knownEdits, type StoredEdits } from '../core/overrides';
+import { vocabularyOf } from '../engine/canon';
+import type { ChannelScope, Engine, EngineId, Midiremap, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import { pairOf } from '../engine/enginePair';
+import { track } from '../stats/stats';
+import { knownEdits, type StoredEdits } from '../setup/overrides';
 import { preselection } from './preselect';
 import type { Runtime } from './runtime';
-import { sourceOf, suggestedFrom, type SelectionEvent } from '../core/selection';
+import { sourceOf, suggestedFrom, type SelectionEvent } from '../setup/selection';
 import { loadSession, saveSession } from './session';
 import { chosenOf, selectionOf, selectionReducer } from './selectionState';
 import { IDLE, useConverter, withPicks, type Conv } from './useConverter';

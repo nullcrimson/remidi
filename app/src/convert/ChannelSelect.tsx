@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import { CHANNELS, channelHint } from '../core/channel';
-import type { ChannelScope } from '../core/midiremap';
+import { CHANNELS, channelHint } from '../setup/channel';
+import type { ChannelScope } from '../engine/midiremap';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { SettingSelect } from './SettingSelect';
 

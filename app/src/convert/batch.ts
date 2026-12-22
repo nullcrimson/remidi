@@ -1,8 +1,8 @@
-import { toAppError, type AppError } from '../core/errors';
-import type { EnginePair } from '../core/enginePair';
-import type { LoadedFile } from '../core/files';
-import type { ChannelScope, Damage, Midiremap, MissingDrums, Overrides, Part, PartSummary, Report, Unrecognized } from '../core/midiremap';
-import { selectionOf } from '../core/part';
+import { toAppError, type AppError } from '../engine/errors';
+import type { EnginePair } from '../engine/enginePair';
+import type { LoadedFile } from '../setup/files';
+import type { ChannelScope, Damage, Midiremap, MissingDrums, Overrides, Part, PartSummary, Report, Unrecognized } from '../engine/midiremap';
+import { selectionOf } from '../setup/part';
 
 interface ConvertedFile {
   input: LoadedFile;

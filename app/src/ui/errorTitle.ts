@@ -1,4 +1,4 @@
-import { errorDetail, errorMessage, type AppError } from '../core/errors';
+import { errorDetail, errorMessage, type AppError } from '../engine/errors';
 import type { Translate } from '../locale/i18n';
 
 /** An error's translated message, and its untranslated detail when it has one. */

@@ -1,5 +1,5 @@
 import type { Message } from '../generated/i18n';
-import type { EngineId } from '../core/midiremap';
+import type { EngineId } from '../engine/midiremap';
 import type { Offered } from './sourceOffer';
 
 /** Whether a count is the whole, as the messages choose their words by. */

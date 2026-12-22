@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { engineName } from '../core/enginePair';
-import type { Canon, Engine, Part, PartSummary, Plays } from '../core/midiremap';
+import { engineName } from '../engine/enginePair';
+import type { Canon, Engine, Part, PartSummary, Plays } from '../engine/midiremap';
 import type { Translate } from '../locale/i18n';
 import { useT } from '../locale/localeContext';
 import { Checkbox } from '../ui/Checkbox';
 import { TextButton } from '../ui/TextButton';
-import { canonLabels } from '../core/canon';
-import { partLabel, samePart } from '../core/part';
+import { canonLabels } from '../engine/canon';
+import { partLabel, samePart } from '../setup/part';
 import { sameTracks, type PartQuestion } from './partQuestions';
 import type { Remapper } from './useRemapper';
 import type { Picks } from './useConverter';

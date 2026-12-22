@@ -1,7 +1,7 @@
 import { useT } from '../locale/localeContext';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import type { FocusRef } from '../ui/useFocusIntent';
-import type { Engine, EngineId } from '../core/midiremap';
+import type { Engine, EngineId } from '../engine/midiremap';
 import type { Message } from '../generated/i18n';
 import { IconButton } from '../ui/IconButton';
 import { EngineSide, type EngineSideName } from './EngineSide';

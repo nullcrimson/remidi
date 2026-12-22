@@ -1,6 +1,6 @@
-import type { Drum, OctaveBase, VoicePlan } from '../core/midiremap';
-import { swapList } from '../core/missing';
-import { isPlayed, leadNote, movesToOtherDrum, playedNote, playedOn, type PlayedOn } from '../core/outcome';
+import type { Drum, OctaveBase, VoicePlan } from '../engine/midiremap';
+import { swapList } from '../setup/missing';
+import { isPlayed, leadNote, movesToOtherDrum, playedNote, playedOn, type PlayedOn } from '../engine/outcome';
 
 /** Every drum of the plan in exactly one group: what the conversion does to it. */
 export interface PlanBreakdown {

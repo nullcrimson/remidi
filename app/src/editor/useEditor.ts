@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react';
 import { closingProps, EMPTY_TALLY, tallyReducer, type CloseHow, type PickVia } from './editorTally';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { EDITOR_START, editorReducer, type Pick, type SrcPick, type TgtPick } from './editorState';
-import { toAppError, type AppError } from '../core/errors';
-import type { Canon, Midiremap, MissingDrums, Note, VoicePlan } from '../core/midiremap';
-import type { EnginePair } from '../core/enginePair';
-import { byCanon } from '../core/canon';
-import { byNote, octaveIndexOf } from '../core/notes';
-import type { KnownEdits } from '../core/overrides';
-import type { SelectionEvent } from '../core/selection';
+import { toAppError, type AppError } from '../engine/errors';
+import type { Canon, Midiremap, MissingDrums, Note, VoicePlan } from '../engine/midiremap';
+import type { EnginePair } from '../engine/enginePair';
+import { byCanon } from '../engine/canon';
+import { byNote, octaveIndexOf } from '../engine/notes';
+import type { KnownEdits } from '../setup/overrides';
+import type { SelectionEvent } from '../setup/selection';
 import { useEngineData } from './useEngineData';
-import { leadNote, playedNote } from '../core/outcome';
+import { leadNote, playedNote } from '../engine/outcome';
 
 const DEFAULT_PICK_OCTAVE = 2;
 

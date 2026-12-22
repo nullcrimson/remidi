@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildReport, entryText } from '../../src/report/report';
-import type { FileResult } from '../../src/core/files';
-import type { CanonEntry, Drum } from '../../src/core/midiremap';
+import type { FileResult } from '../../src/setup/files';
+import type { CanonEntry, Drum } from '../../src/engine/midiremap';
 import { typed, type Loose } from '../typed';
 
 const canons = typed<CanonEntry[]>([

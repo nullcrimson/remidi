@@ -1,5 +1,5 @@
-import { CONTACT_EMAIL, ISSUES_URL } from '../core/contact';
-import { track } from '../core/stats';
+import { CONTACT_EMAIL, ISSUES_URL } from '../site/contact';
+import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 import { ProseLink } from '../ui/ProseLink';
 import { Rich } from '../ui/Rich';

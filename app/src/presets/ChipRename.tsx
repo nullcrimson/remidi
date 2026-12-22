@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PresetName } from '../core/midiremap';
+import type { PresetName } from '../engine/midiremap';
 import { useT } from '../locale/localeContext';
 import { IconButton } from '../ui/IconButton';
 import { TextField } from '../ui/TextField';

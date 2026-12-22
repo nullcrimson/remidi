@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import type { FileResult } from '../core/files';
-import type { CanonEntry, Drum, MissingDrums, OctaveBase, VoicePlan } from '../core/midiremap';
-import { swappedCanons } from '../core/missing';
+import type { FileResult } from '../setup/files';
+import type { CanonEntry, Drum, MissingDrums, OctaveBase, VoicePlan } from '../engine/midiremap';
+import { swappedCanons } from '../setup/missing';
 import { buildReport } from './report';
 
 /**

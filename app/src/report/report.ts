@@ -1,8 +1,8 @@
-import type { FileResult } from '../core/files';
-import type { Canon, CanonEntry, Drum, Note, OctaveBase, Report, UnmappedFate } from '../core/midiremap';
-import { drumLabels, standInText } from '../core/drums';
-import { byCanon, canonLabels } from '../core/canon';
-import { byNote, noteName } from '../core/notes';
+import type { FileResult } from '../setup/files';
+import type { Canon, CanonEntry, Drum, Note, OctaveBase, Report, UnmappedFate } from '../engine/midiremap';
+import { drumLabels, standInText } from '../engine/drums';
+import { byCanon, canonLabels } from '../engine/canon';
+import { byNote, noteName } from '../engine/notes';
 
 /** A drum the target lacks and that was left out. */
 interface DroppedEntry {

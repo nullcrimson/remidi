@@ -2,7 +2,7 @@ import { useRef, type ReactElement } from 'react';
 import { listed } from '../locale/list';
 import { useLocale, useT } from '../locale/localeContext';
 import type { FailedFile } from './batch';
-import type { LoadedFile } from '../core/files';
+import type { LoadedFile } from '../setup/files';
 import { ACCEPT_EXTENSIONS, takeFiles, type OnFiles } from './takeFiles';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { FileChips } from './FileChips';

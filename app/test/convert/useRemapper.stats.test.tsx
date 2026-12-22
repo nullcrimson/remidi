@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Converter } from '../../src/convert/converter';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { actionsOf } from './actions';
-import { WasmCallError } from '../../src/core/errors';
+import { WasmCallError } from '../../src/engine/errors';
 import { RUNTIME } from '../runtime';
 import { fakeUmami } from '../umami';
 import { advisedOf, engineId } from '../typed';

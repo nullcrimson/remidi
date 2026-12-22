@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { closingProps, EMPTY_TALLY, tallyReducer } from '../../src/editor/editorTally';
 import { typed } from '../typed';
-import type { Overrides } from '../../src/core/midiremap';
+import type { Overrides } from '../../src/engine/midiremap';
 
 const NO_EDITS: Overrides = { edits: {}, srcEdits: {} };
 

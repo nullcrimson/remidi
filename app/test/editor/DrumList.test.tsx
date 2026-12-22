@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DrumList } from '../../src/editor/DrumList';
-import type { Drum } from '../../src/core/midiremap';
+import type { Drum } from '../../src/engine/midiremap';
 import { family_order } from '../stubs/wasm';
 import { note, typed } from '../typed';
 

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { builtEntry } from '../../src/core/build';
-import type { Outdated } from '../../src/core/update';
+import { builtEntry } from '../../src/browser/build';
+import type { Outdated } from '../../src/browser/update';
 import { UpdateNotice } from '../../src/site/UpdateNotice';
 
 const NEWER: Outdated = { latest: builtEntry('/assets/index-newer.js'), failed: false, age: 'hour' };

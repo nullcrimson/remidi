@@ -1,5 +1,5 @@
 import tip from '../../../content/tip.json';
-import { track } from '../core/stats';
+import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 
 const PLACES = {

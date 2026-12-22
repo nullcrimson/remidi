@@ -1,5 +1,5 @@
-import type { Note } from '../core/midiremap';
-import { ascending } from '../core/notes';
+import type { Note } from '../engine/midiremap';
+import { ascending } from '../engine/notes';
 
 /**
  * The source notes the editor opens Advanced on: one note with its picker open, or a list of

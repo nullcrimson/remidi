@@ -1,5 +1,5 @@
-import type { FileResult } from '../core/files';
-import type { Damage } from '../core/midiremap';
+import type { FileResult } from '../setup/files';
+import type { Damage } from '../engine/midiremap';
 import type { Translate } from '../locale/i18n';
 import { useT } from '../locale/localeContext';
 

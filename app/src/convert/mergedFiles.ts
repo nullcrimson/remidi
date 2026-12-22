@@ -1,4 +1,4 @@
-import type { LoadedFile } from '../core/files';
+import type { LoadedFile } from '../setup/files';
 
 /** A file list after an add: the files, the listed names a new file took over, and every name added. */
 interface Merged {

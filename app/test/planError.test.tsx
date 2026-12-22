@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { useRemapper } from '../src/convert/useRemapper';
 import { RUNTIME } from './runtime';
-import type { StoredEdits } from '../src/core/overrides';
-import type { Overrides, CanonEntry, VoicePlan } from '../src/core/midiremap';
+import type { StoredEdits } from '../src/setup/overrides';
+import type { Overrides, CanonEntry, VoicePlan } from '../src/engine/midiremap';
 import * as stub from './stubs/wasm';
 import { engineId, typed } from './typed';
-import { storedName } from '../src/core/storage';
+import { storedName } from '../src/browser/storage';
 
 const MAPPINGS_KEY = storedName('mappings');
 

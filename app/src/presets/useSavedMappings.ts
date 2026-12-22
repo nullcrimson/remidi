@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PresetName } from '../core/midiremap';
-import type { StoredEdits } from '../core/overrides';
-import { track } from '../core/stats';
-import { readStoredStrict, writeStored } from '../core/storage';
-import { useStored, type StoredForm } from '../core/useStored';
+import type { PresetName } from '../engine/midiremap';
+import type { StoredEdits } from '../setup/overrides';
+import { track } from '../stats/stats';
+import { readStoredStrict, writeStored } from '../browser/storage';
+import { useStored, type StoredForm } from '../browser/useStored';
 import {
   MAPPINGS_CAP,
   parseMappings,

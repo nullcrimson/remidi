@@ -1,5 +1,5 @@
 import { useT } from '../locale/localeContext';
-import type { AppError } from '../core/errors';
+import type { AppError } from '../engine/errors';
 import { ErrorText } from '../ui/ErrorText';
 import { Rich } from '../ui/Rich';
 import { TextButton } from '../ui/TextButton';

@@ -9,7 +9,7 @@ import { builtFile } from './scripts/devStatic.ts';
 import { localeChunkName } from './scripts/localeChunk.ts';
 import { chunkAddress, entryChunk, siteManifest, STATS_SCRIPT, statsAttrs, type AnalyticsScript } from './scripts/siteManifest.ts';
 import { steadyFonts } from './scripts/steadyFonts.ts';
-import { builtEntry, VERSION_FILE, versionFile } from './src/core/build.ts';
+import { builtEntry, VERSION_FILE, versionFile } from './src/browser/build.ts';
 import { LOCALES } from './src/generated/i18n.ts';
 
 const BEACON = 'https://static.cloudflareinsights.com';

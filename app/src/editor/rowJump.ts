@@ -1,4 +1,4 @@
-import type { Canon } from '../core/midiremap';
+import type { Canon } from '../engine/midiremap';
 import { centerAndFocus } from '../ui/reveal';
 
 function flash(row: HTMLElement): void {
