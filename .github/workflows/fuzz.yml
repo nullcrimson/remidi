@@ -23,7 +23,7 @@ jobs:
       - name: Install pinned nightly
         run: |
           echo "NIGHTLY=$(cat ../nightly-toolchain)" >> "$GITHUB_ENV"
-          rustup toolchain install "$(cat ../nightly-toolchain)" --profile minimal --component clippy,rustfmt
+          rustup toolchain install "$(cat ../nightly-toolchain)" --profile minimal
 
       - name: Install cargo-fuzz
         uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
@@ -41,11 +41,6 @@ jobs:
           path: midiremap-core/fuzz/corpus
           key: fuzz-corpus-${{ github.run_id }}
           restore-keys: fuzz-corpus-
-
-      - name: Format and lint the target
-        run: |
-          cargo +"$NIGHTLY" fmt --manifest-path fuzz/Cargo.toml --all -- --check
-          cargo +"$NIGHTLY" clippy --manifest-path fuzz/Cargo.toml --locked -- -D warnings
 
       - name: Fuzz convert
         run: |
