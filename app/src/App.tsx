@@ -4,9 +4,9 @@ import { SourceAdviceNotice } from './convert/SourceAdviceNotice';
 import { useNoticePlace } from './convert/source/noticePlace';
 import { EditView } from './editor/EditView';
 import { EngineColumns } from './engine-picker/EngineColumns';
+import type { Catalog } from './engine-picker/useEngineCatalog';
 import { usePickingSide } from './engine-picker/usePickingSide';
 import { FileStep } from './convert/FileStep';
-import { Intro } from './convert/Intro';
 import { Card, Page } from './site/PageFrame';
 import { PopularConversions } from './site/PopularConversions';
 import { PlanSettings } from './convert/PlanSettings';
@@ -15,6 +15,7 @@ import { ConvertStepEnd } from './convert/ConvertStepEnd';
 import { ReportModal } from './report/ReportModal';
 import { SavedMappingChips } from './presets/SavedMappingChips';
 import { UnsavedNotice } from './presets/UnsavedNotice';
+import { ErrorText } from './ui/ErrorText';
 import { StatusNotice } from './ui/StatusNotice';
 import { Step } from './convert/Step';
 import { stepStates } from './convert/stepState';
@@ -33,13 +34,20 @@ import { useSampleFile } from './convert/useSampleFile';
 import { useSavedMappings } from './presets/useSavedMappings';
 import { namesOf, samePair } from './engine/enginePair';
 import { downloadPreset } from './presets/presetFile';
-import { CatalogStatus } from './convert/CatalogStatus';
 import { useT } from './locale/localeContext';
 import type { Notice, NoticeLine } from './ui/notice';
 import { rackDownloads } from './convert/rack';
 import { ToastSlot } from './ToastSlot';
 import type { FocusTarget } from './convert/focusTarget';
 import type { Runtime } from './convert/run/runtime';
+
+/** The line in place of the steps while the engine catalog loads, or why it failed; nothing once it is ready. */
+function CatalogStatus({ catalog }: { catalog: Catalog }) {
+  const t = useT();
+  if (catalog.status === 'loading') return <p className="text-ui text-t3">{t({ id: 'app-loading' })}</p>;
+  if (catalog.status === 'error') return <p className="text-ui text-danger"><ErrorText error={catalog.error} /></p>;
+  return null;
+}
 
 export default function App({ runtime }: { runtime: Runtime }) {
   const t = useT();
@@ -205,7 +213,9 @@ export default function App({ runtime }: { runtime: Runtime }) {
           sm:p-[34px_34px_30px]
         "
         >
-          <Intro />
+          <p className="text-ui/relaxed text-t4">
+            {t({ id: 'app-intro' })}
+          </p>
 
           <CatalogStatus catalog={remapper.catalog} />
 

@@ -7,9 +7,36 @@ import { ACCEPT_EXTENSIONS, takeFiles, type OnFiles } from './takeFiles';
 import type { FocusRef } from '../../ui/useFocusIntent';
 import { FileChips } from './FileChips';
 import { FilePicker } from './FilePicker';
-import { PlayIcon } from './PlayIcon';
-import { UploadIcon } from './UploadIcon';
 import { TextButton } from '../../ui/TextButton';
+
+function PlayIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+      <path d="M4 2.5v11l9-5.5z" />
+    </svg>
+  );
+}
+
+function UploadIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="30"
+      height="30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="text-accent"
+    >
+      <path d="M12 15V4" />
+      <path d="m7 9 5-5 5 5" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </svg>
+  );
+}
 
 /** Where the file step's layers sit on a phone: both in one grid cell, so the empty card holds the step's height. */
 const ONE_CELL = 'max-sm:col-start-1 max-sm:row-start-1';

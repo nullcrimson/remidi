@@ -7,7 +7,6 @@ import { track } from '../../stats/stats';
 import { errorTitle } from '../../ui/errorTitle';
 import { FilePicker } from './FilePicker';
 import { IconButton } from '../../ui/IconButton';
-import { MidBadge } from './MidBadge';
 import { TextButton } from '../../ui/TextButton';
 
 const CHIP_TONE = {
@@ -60,7 +59,7 @@ export function FileChips({
               ${CHIP_TONE[state]}
             `}
           >
-            <MidBadge />
+            <span className="font-mono text-label font-semibold text-accent">{t({ id: 'mid-badge' })}</span>
             <span className="h-3.5 w-px shrink-0 bg-white/12" />
             <span className="min-w-0 truncate text-ui text-t1">{f.name}</span>
             {failure !== undefined && (
