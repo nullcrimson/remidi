@@ -5,13 +5,13 @@ use midiremap_kit::{
         rules::{rules, DrumKind},
         Canon,
     },
-    engine::EngineMap,
+    engine::{Catalog, EngineMap},
 };
 use midiremap_note::Note;
 use rayon::prelude::*;
 
 use super::{all_pairs, assert_none, lands_by_match};
-use crate::{Mapping, MissingDrums};
+use crate::{Mapping, MissingDrums, Outcome};
 
 fn first_agreed(tgt: &EngineMap, canon: Canon) -> Option<Note> {
     rules(canon)
@@ -97,4 +97,21 @@ fn every_builtin_pair_plays_the_agreed_stand_in_or_drops() {
         &failures,
         &format!("of {checked} break the agreed fallbacks"),
     );
+}
+
+#[test]
+fn every_engine_on_itself_plays_each_note_on_its_own_drum() {
+    let moved: Vec<String> = Catalog::shared()
+        .engines()
+        .flat_map(|engine| {
+            let mapping = Mapping::new(engine, engine, &Default::default(), MissingDrums::Nearest);
+            engine
+                .source_notes()
+                .iter()
+                .filter(|drum| !matches!(mapping.get(drum.note), Some(Outcome::Direct(_))))
+                .map(|drum| format!("{} {}", engine.id(), drum.note.get()))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_none(&moved, "notes leave their own drum");
 }
