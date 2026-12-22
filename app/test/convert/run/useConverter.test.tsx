@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { resultsOf, useConverter } from '../../../src/convert/run/useConverter';
+import { failuresOf, resultsOf, useConverter } from '../../../src/convert/run/useConverter';
 import type { BatchResult } from '../../../src/convert/run/batch';
 import type { Converter } from '../../../src/convert/run/converter';
 import { keyFor, type ConvertSetup } from '../../../src/convert/selection/convertSetup';
@@ -61,16 +61,28 @@ describe('useConverter', () => {
   const ended = async (batch: BatchResult) => {
     const { result } = renderHook(() => useConverter({ convert: vi.fn().mockResolvedValue(batch) }, KEY));
     act(() => result.current.addFiles([FILE]));
+    let out: unknown;
     await act(async () => {
-      await result.current.convert(SETUP);
+      out = await result.current.convert(SETUP);
     });
-    return { conv: result.current.conv };
+    return { conv: result.current.conv, out };
   };
   const okOf = (name: string) => ({ input: { name, bytes: FILE.bytes }, bytes: new Uint8Array([1]), report: REPORT, damage: [], picked: [], offers: [] });
 
   it('gives two files that differ only in their extension names of their own', async () => {
     const { conv } = await ended({ ok: ['beat.mid', 'beat.midi', 'fill.mid', 'beat.MID'].map(okOf), failed: [], asked: [], heavy: false });
     expect(resultsOf(conv).map((r) => r.name)).toEqual(['beat-ezdrummer.mid', 'beat-ezdrummer-2.mid', 'fill-ezdrummer.mid', 'beat-ezdrummer-3.mid']);
+  });
+
+  it('shows no file that waits for its drum parts as failed beside a converted one, and still reports it', async () => {
+    const { conv, out } = await ended({ ok: [okOf('a.mid')], failed: [], asked: ['band.mid'], heavy: false });
+    expect(failuresOf(conv)).toEqual([]);
+    expect(out).toMatchObject({ failed: [{ name: 'band.mid', error: { kind: 'needsParts' } }] });
+  });
+
+  it('says why when the only file waits for its drum parts', async () => {
+    const { conv } = await ended({ ok: [], failed: [], asked: ['band.mid'], heavy: false });
+    expect(conv).toMatchObject({ kind: 'error', error: { kind: 'needsParts' }, failures: [{ name: 'band.mid' }] });
   });
 
   it('converts the files it is handed, added in the same event', async () => {

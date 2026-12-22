@@ -228,7 +228,8 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
       }));
       const asked: FailedFile[] = batch.asked.map((name) => ({ name, error: { kind: 'needsParts' } }));
       const bad = [...batch.failed, ...asked];
-      if (ok.length > 0 || bad.length === 0) dispatch({ type: 'CONVERT_DONE', key, pair, results: ok, failures: bad, heavy: batch.heavy });
+      // The card names a file that waits for its parts itself, with the way to its question.
+      if (ok.length > 0 || bad.length === 0) dispatch({ type: 'CONVERT_DONE', key, pair, results: ok, failures: batch.failed, heavy: batch.heavy });
       else dispatch({ type: 'CONVERT_ERROR', key, failures: bad, error: bad[0].error });
       return { kind: 'done', ok, failed: bad };
     },
