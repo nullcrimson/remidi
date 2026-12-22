@@ -33,7 +33,7 @@ export type SwitchEvent = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' |
  */
 export type EditEvent
   = | { type: 'setTarget'; canon: Canon; note: Note; defaultNote: Note | null }
-    | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null }
+    | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null; defaultNotes: Note[] }
     | { type: 'assign'; note: Note; canon: Canon }
     | { type: 'unassign'; note: Note }
     | { type: 'resetDrum'; canon: Canon; defaultNotes: Note[] }
@@ -63,11 +63,10 @@ function withoutCanon(srcEdits: SrcEdits, canon: Canon): SrcEdits {
   return Object.fromEntries(byNote(srcEdits).filter(([, c]) => c !== canon));
 }
 
-function withSource(srcEdits: SrcEdits, canon: Canon, note: Note, prevNote: Note | null): SrcEdits {
+function withSource(srcEdits: SrcEdits, canon: Canon, note: Note, prevNote: Note | null, defaultNotes: Note[]): SrcEdits {
   const next = withoutCanon(srcEdits, canon);
   if (prevNote !== null && prevNote !== note && srcEdits[prevNote] !== canon) next[prevNote] = null;
-  next[note] = canon;
-  return next;
+  return defaultNotes.includes(note) ? without(next, note) : { ...next, [note]: canon };
 }
 
 /** The setup after a change: another pair clears the edits and the open preset, a restored one brings its own. */
@@ -98,7 +97,7 @@ export function step(setup: Setup, event: SetupEvent): Setup {
     case 'setTarget':
       return { ...setup, edits: withTarget(setup.edits, event.canon, event.note, event.defaultNote) };
     case 'setSource':
-      return { ...setup, srcEdits: withSource(setup.srcEdits, event.canon, event.note, event.prevNote) };
+      return { ...setup, srcEdits: withSource(setup.srcEdits, event.canon, event.note, event.prevNote, event.defaultNotes) };
     case 'assign':
       return { ...setup, srcEdits: { ...setup.srcEdits, [event.note]: event.canon } };
     case 'unassign':

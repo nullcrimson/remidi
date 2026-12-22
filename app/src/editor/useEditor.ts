@@ -46,6 +46,10 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
   }, [failedKind, pair?.src, pair?.tgt]);
 
   const setPickOct = useCallback((pick: Pick, octIndex: number) => show({ ...pick, octIndex }), [show]);
+  const defaultNotesOf = useCallback(
+    (canon: Canon) => sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
+    [sourceNotes],
+  );
   const chooseNote = useCallback(
     ({ canon }: Pick, note: Note) => {
       const row = rows.find((r) => r.canon === canon);
@@ -58,10 +62,10 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
       const row = rows.find((r) => r.canon === canon);
       if (!row) return;
       const owner = rows.find((r) => r.canon !== canon && r.srcNotes.includes(note));
-      change({ type: 'setSource', canon, note, prevNote: leadNote(row) });
+      change({ type: 'setSource', canon, note, prevNote: leadNote(row), defaultNotes: defaultNotesOf(canon) });
       if (owner) show({ kind: 'notice', canon, note, from: owner.label });
     },
-    [rows, change, show],
+    [rows, change, show, defaultNotesOf],
   );
   const setSrcCanon = useCallback((note: Note, canon: Canon) => change({ type: 'assign', note, canon }), [change]);
   const clearSrcCanon = useCallback((note: Note) => change({ type: 'unassign', note }), [change]);
@@ -118,10 +122,10 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
       change({
         type: 'resetDrum',
         canon,
-        defaultNotes: sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
+        defaultNotes: defaultNotesOf(canon),
       });
     },
-    [sourceNotes, change],
+    [defaultNotesOf, change],
   );
   const beginSession = useCallback(() => count({ type: 'open' }), []);
   const countPick = useCallback((via: PickVia) => count({ type: 'pick', via }), []);
