@@ -24,8 +24,8 @@ export type SelectionEvent
     | { type: 'setMissing'; missing: MissingDrums }
     | { type: 'setUnrecognized'; unrecognized: Unrecognized };
 
-/** A change of source the screen converts from at once: a suggestion taken, the pair swapped, or a pair it left restored. */
-export type SourceSwitch = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' | 'loadMapping' }>;
+/** A change the screen converts from at once: a suggestion taken, the pair swapped, a pair it left restored, or missing drums left out. */
+export type SwitchEvent = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' | 'loadMapping' | 'setMissing' }>;
 
 /**
  * A change of the note edits. `defaultNote` is the note the target plays the drum on without an

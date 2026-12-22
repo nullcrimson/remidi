@@ -2,7 +2,7 @@ import type { Vocabulary } from '../engine/canon';
 import type { LoadedFile } from '../setup/files';
 import type { EngineId } from '../engine/midiremap';
 import { knownEdits } from '../setup/overrides';
-import { step, type SelectionEvent, type Setup, type SourceSwitch } from '../setup/setup';
+import { step, type SelectionEvent, type Setup, type SwitchEvent } from '../setup/setup';
 import type { Left } from '../setup/source';
 import { track } from '../stats/stats';
 import { convertSetupOf, leftBy, type Asked, type ConvertSetup } from './selection/convertSetup';
@@ -27,7 +27,7 @@ export function convertActions({ setup, current, run, ready, emit, answered, mar
   vocabulary: Vocabulary;
   alsoPick: (offer: Offer) => LoadedFile[];
 }) {
-  const switchTo = (event: SourceSwitch, asked: Asked) => {
+  const switchTo = (event: SwitchEvent, asked: Asked) => {
     const next = convertSetupOf(step(setup, event), asked);
     if (next === null) throw new Error(`${event.type} left an engine unchosen`);
     emit(event);
@@ -46,10 +46,7 @@ export function convertActions({ setup, current, run, ready, emit, answered, mar
       track('parts-offer-taken', { parts: offer.parts.length });
       return run(current, alsoPick(offer));
     },
-    dropMissingAndConvert: () => {
-      emit({ type: 'setMissing', missing: 'drop' });
-      return run({ ...current, missing: 'drop' });
-    },
+    dropMissingAndConvert: () => switchTo({ type: 'setMissing', missing: 'drop' }, 'none'),
     convertFrom: (id: EngineId, asked: Asked) => switchTo({ type: 'chooseSrc', id, via: suggested }, asked),
     swapAndConvert: () => switchTo({ type: 'swap', via: suggested }, 'none'),
     goBack: (back: Left) => {

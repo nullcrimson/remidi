@@ -1,9 +1,12 @@
 import { knownMark } from './pageMark';
-import { HANDOFF_PAGES, SHARED_HOW, sharePage, type HandoffPage, type Shared } from '../browser/sharePage';
+import { SHARED_HOW, sharePage, type Shared } from '../browser/sharePage';
 import { send } from '../stats/umami';
 
+/** The pages that offer to send themselves on, as `page-shared` names them: the converter and the static pages with downloads. */
+export const HANDOFF_PAGES = ['converter', 'engine', 'drum-maps', 'pair'] as const;
+
 /** The page a `[data-handoff]` box names, one `page-shared` knows. */
-const handoffPage = (kind: string | undefined): HandoffPage => knownMark(HANDOFF_PAGES, 'data-handoff', kind, 'page page-shared knows');
+const handoffPage = (kind: string | undefined) => knownMark(HANDOFF_PAGES, 'data-handoff', kind, 'page page-shared knows');
 
 /**
  * Wires the phone line of each `[data-handoff]` box of a static page: its `[data-share]`

@@ -1,6 +1,6 @@
-import { engineName } from '../engine/enginePair';
+import { engineName, type EnginePair } from '../engine/enginePair';
 import type { Midiremap, Overrides, PairSetup, PresetName, RackFile } from '../engine/midiremap';
-import type { Notice, NoticeLine } from '../ui/notice';
+import type { NoticeLine } from '../ui/notice';
 import { editCount, knownEdits, type KnownEdits } from '../setup/overrides';
 import type { SavedMapping } from '../presets/mappings';
 import type { Remapper } from './useRemapper';
@@ -9,6 +9,9 @@ import { toAppError } from '../engine/errors';
 import { packed } from './packing';
 import { track } from '../stats/stats';
 import { skippedNotice } from '../presets/presetImport';
+
+/** The status notice and where it shows: above the saved mappings, or under the summary row of `pair`. */
+export type Notice = { lines: NoticeLine[]; at: 'engines' } | { lines: NoticeLine[]; at: 'summary'; pair: EnginePair };
 
 interface RackSettings extends Omit<PairSetup, 'overrides'> {
   targetName: string;

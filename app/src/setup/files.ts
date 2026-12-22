@@ -13,12 +13,6 @@ export function withoutMidExtension(name: string): string {
   return ext === undefined ? name : name.slice(0, -ext.length);
 }
 
-/** A preset file's name and text, read for import. */
-export interface PresetText {
-  name: string;
-  text: string;
-}
-
 export interface LoadedFile {
   bytes: Uint8Array;
   name: string;
@@ -26,15 +20,18 @@ export interface LoadedFile {
   parts?: PickedParts;
 }
 
-export interface FileResult {
-  name: string;
-  url: string;
-  bytes: Uint8Array;
-  report: Report;
-  damage: Damage[];
+export interface ConvertedFile {
   /** The file it was converted from. */
   input: LoadedFile;
+  bytes: Uint8Array<ArrayBuffer>;
+  report: Report;
+  damage: Damage[];
   picked: Part[];
   /** Parts left as they are beside channel-10 drums in their track, offered to convert too. */
   offers: PartSummary[];
+}
+
+/** A converted file under the name it is saved as. */
+export interface FileResult extends ConvertedFile {
+  name: string;
 }

@@ -1,14 +1,8 @@
 /** How sending a page on went: through the share sheet, copied, closed by the visitor, or neither way worked. */
 export type Shared = 'shared' | 'copied' | 'cancelled' | 'failed';
 
-/** The pages that offer to send themselves on, as `page-shared` names them: the converter and the static pages with downloads. */
-export const HANDOFF_PAGES = ['converter', 'engine', 'drum-maps', 'pair'] as const;
-
-/** A page that offers to send itself on. */
-export type HandoffPage = (typeof HANDOFF_PAGES)[number];
-
 /** How `page-shared` says the page went on: shared, copied, or its address shown to copy by hand. */
-export type SharedHow = 'share' | 'copy' | 'shown';
+type SharedHow = 'share' | 'copy' | 'shown';
 
 /** The `how` of `page-shared` for each outcome; a cancel sends nothing. */
 export const SHARED_HOW = {

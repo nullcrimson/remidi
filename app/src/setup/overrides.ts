@@ -68,7 +68,7 @@ function sameRecord(a: Record<string, unknown>, b: Record<string, unknown>): boo
 }
 
 /** How many note edits `edits` holds, target and source together. */
-export function editCount({ edits, srcEdits }: Overrides): number {
+export function editCount({ edits, srcEdits }: StoredEdits): number {
   return Object.keys(edits).length + Object.keys(srcEdits).length;
 }
 

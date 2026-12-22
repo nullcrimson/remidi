@@ -1,4 +1,4 @@
-import type { ToastClose } from '../ui/toastClose';
+import type { ToastClose } from '../ui/Toast';
 import type { Outdated } from '../browser/update';
 import { useT } from '../locale/localeContext';
 import { Button } from '../ui/Button';

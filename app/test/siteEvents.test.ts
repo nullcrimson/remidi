@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import type * as TypeScript from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { HANDOFF_PAGES } from '../src/browser/sharePage';
+import { HANDOFF_PAGES } from '../src/static-pages/pageHandoff';
 
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 

@@ -1,10 +1,15 @@
 import type { Message } from '../generated/i18n';
 import { toAppError } from '../engine/errors';
-import type { PresetText } from '../setup/files';
 import { MAPPINGS_CAP, uniqueName, type SavedMapping } from './mappings';
 import type { LoadedPreset } from '../engine/midiremap';
 import type { NoticeLine } from '../ui/notice';
 import type { PresetContent } from './presetFile';
+
+/** A preset file's name and text, read for import. */
+export interface PresetText {
+  name: string;
+  text: string;
+}
 
 const atCap = (file: string): NoticeLine => ({ message: { id: 'import-at-cap', args: { file, cap: MAPPINGS_CAP } } });
 

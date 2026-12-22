@@ -10,7 +10,7 @@ import type { SelectionEvent } from '../setup/setup';
 import { sourceOf, suggestedFrom } from '../setup/source';
 import { loadSession, saveSession } from './selection/session';
 import { screenOf, step } from './selection/screen';
-import { IDLE, useConverter, withPicks, type Conv } from './run/useConverter';
+import { IDLE, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
 import { convertSetupOf, keyFor, leftBy } from './selection/convertSetup';
 import { convertActions, type ConvertActions } from './convertActions';
 import { usePartQuestions, type Offer } from './parts/partQuestions';
@@ -157,7 +157,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     if (current === null) return null;
     const alsoPick = (offer: Offer) => {
       setParts(offer.file, offer.withOffers);
-      return withPicks(queued, { ...picks, [offer.file]: offer.withOffers }, channel);
+      return withPicks(queued, withPick(picks, offer.file, offer.withOffers), channel);
     };
     return convertActions({ setup, current, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
   }, [setup, current, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);

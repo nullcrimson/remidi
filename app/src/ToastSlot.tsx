@@ -5,7 +5,7 @@ import type { Outdated, UpdateCheck } from './browser/update';
 import { UpdateNotice } from './site/UpdateNotice';
 import { ConverterTip } from './tip/ConverterTip';
 import { useTipAsked } from './tip/tipNote';
-import type { ToastClose } from './ui/toastClose';
+import type { ToastClose } from './ui/Toast';
 import { focusedElement, returnFocus } from './ui/focusReturn';
 
 function reloadPage(): void {
