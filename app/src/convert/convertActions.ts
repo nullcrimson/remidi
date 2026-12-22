@@ -4,9 +4,9 @@ import type { EngineId } from '../engine/midiremap';
 import { knownEdits } from '../setup/overrides';
 import type { Left, SelectionEvent, SourceSwitch } from '../setup/selection';
 import { track } from '../stats/stats';
-import { leftBy, setupAfter, type Asked, type ConvertSetup } from './convertSetup';
-import type { Offer } from './partQuestions';
-import type { ChosenSelection } from './selectionState';
+import { leftBy, setupAfter, type Asked, type ConvertSetup } from './selection/convertSetup';
+import type { Offer } from './parts/partQuestions';
+import type { ChosenSelection } from './selection/selectionState';
 import type { TrackedRun } from './useTrackedRun';
 
 /**

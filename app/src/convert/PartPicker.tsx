@@ -7,9 +7,9 @@ import { Checkbox } from '../ui/Checkbox';
 import { TextButton } from '../ui/TextButton';
 import { canonLabels } from '../engine/canon';
 import { partLabel, samePart } from '../setup/part';
-import { sameTracks, type PartQuestion } from './partQuestions';
+import { sameTracks, type PartQuestion } from './parts/partQuestions';
 import type { Remapper } from './useRemapper';
-import type { Picks } from './useConverter';
+import type { Picks } from './run/useConverter';
 
 const SHOWN_DRUMS = 3;
 

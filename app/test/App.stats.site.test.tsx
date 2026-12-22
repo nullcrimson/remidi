@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { ErrorBoundary } from '../src/site/ErrorBoundary';
-import type { Runtime } from '../src/convert/runtime';
+import type { Runtime } from '../src/convert/run/runtime';
 import { addMidi, convert, pickEngines, startApp, store } from './eventSteps';
 import { recordDownloads } from './downloads';
 import { RUNTIME } from './runtime';

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import type { Midiremap, VoicePlan } from '../src/engine/midiremap';
-import type { Runtime } from '../src/convert/runtime';
+import type { Runtime } from '../src/convert/run/runtime';
 import { RUNTIME } from './runtime';
 import * as stub from './stubs/wasm';
 import { typed } from './typed';

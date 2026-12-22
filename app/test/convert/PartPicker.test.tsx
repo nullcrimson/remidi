@@ -2,11 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PartPicker, type PartPickerSource } from '../../src/convert/PartPicker';
-import { PartOffers } from '../../src/convert/PartOffers';
+import { PartOffers } from '../../src/convert/done/PartOffers';
 import type { PartSummary, QuestionReason } from '../../src/engine/midiremap';
 import type { PickedParts } from '../../src/setup/part';
-import type { Picks } from '../../src/convert/useConverter';
-import type { PartQuestion } from '../../src/convert/partQuestions';
+import type { Picks } from '../../src/convert/run/useConverter';
+import type { PartQuestion } from '../../src/convert/parts/partQuestions';
 import { typed } from '../typed';
 
 const KIT = typed<PartSummary>({

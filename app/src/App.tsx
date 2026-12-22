@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactElement } from 'react';
-import { CardDropzone } from './convert/CardDropzone';
+import { CardDropzone } from './convert/files/CardDropzone';
 import { SourceAdviceNotice } from './convert/SourceAdviceNotice';
-import { useNoticePlace } from './convert/noticePlace';
+import { useNoticePlace } from './convert/source/noticePlace';
 import { EditView } from './editor/EditView';
 import { EngineColumns } from './engine-picker/EngineColumns';
 import { usePickingSide } from './engine-picker/usePickingSide';
@@ -18,8 +18,8 @@ import { UnsavedNotice } from './presets/UnsavedNotice';
 import { StatusNotice } from './ui/StatusNotice';
 import { Step } from './convert/Step';
 import { stepStates } from './convert/stepState';
-import { sourceStage, sourceSurface } from './convert/sourceSurface';
-import { isConverted } from './convert/useConverter';
+import { sourceStage, sourceSurface } from './convert/source/sourceSurface';
+import { isConverted } from './convert/run/useConverter';
 import { CONVERTER_STEPS } from './locale/docs';
 import { useConversionReport } from './report/useConversionReport';
 import { useEditedSummary } from './editor/useEditedSummary';
@@ -39,7 +39,7 @@ import type { Notice, NoticeLine } from './ui/notice';
 import { rackDownloads } from './convert/rack';
 import { ToastSlot } from './ToastSlot';
 import type { FocusTarget } from './convert/focusTarget';
-import type { Runtime } from './convert/runtime';
+import type { Runtime } from './convert/run/runtime';
 
 export default function App({ runtime }: { runtime: Runtime }) {
   const t = useT();

@@ -7,9 +7,9 @@ import { share, shareBucket } from '../stats/share';
 import { buildTag } from '../browser/build';
 import type { UpdateCheck } from '../browser/update';
 import { track } from '../stats/stats';
-import { suggestedEngine } from './sourceOffer';
-import { SourceQuestion } from './SourceQuestion';
-import type { WayBack } from './ReadAs';
+import { suggestedEngine } from './source/sourceOffer';
+import { SourceQuestion } from './source/SourceQuestion';
+import type { WayBack } from './done/ReadAs';
 import type { ReportView } from '../report/report';
 import { lossLists } from '../report/lossProps';
 import type { ReportContext } from '../report/reportLink';
@@ -19,13 +19,13 @@ import { Rich } from '../ui/Rich';
 import { convertReadiness } from './blocker';
 import { ConvertButton } from './ConvertButton';
 import type { ConvertActions } from './convertActions';
-import { DonePanel } from './DonePanel';
-import { showPartQuestion } from './partQuestionJump';
-import { waitingFiles } from './partQuestions';
-import type { SourceSurface } from './sourceSurface';
-import type { SourceFixes } from './UnrecognizedNotes';
+import { DonePanel } from './done/DonePanel';
+import { showPartQuestion } from './parts/partQuestionJump';
+import { waitingFiles } from './parts/partQuestions';
+import type { SourceSurface } from './source/sourceSurface';
+import type { SourceFixes } from './done/UnrecognizedNotes';
 import type { Remapper } from './useRemapper';
-import { isConverted, type Converted } from './useConverter';
+import { isConverted, type Converted } from './run/useConverter';
 
 /** What the done card offers for the source, each converting at once: from the suggested engine, or the other way round when the target is named. */
 function doneFixes(remapper: Remapper, actions: ConvertActions, nameOf: (id: EngineId) => string): SourceFixes | null {

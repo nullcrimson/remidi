@@ -4,7 +4,7 @@ import { useRemapper } from '../../src/convert/useRemapper';
 import { actionsOf } from './actions';
 import { RUNTIME } from '../runtime';
 import type { Report } from '../../src/engine/midiremap';
-import { loadSession } from '../../src/convert/session';
+import { loadSession } from '../../src/convert/selection/session';
 import * as stub from '../stubs/wasm';
 import { engineId, typed } from '../typed';
 import { storedName } from '../../src/browser/storage';

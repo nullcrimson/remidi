@@ -1,5 +1,5 @@
 import { useT } from '../locale/localeContext';
-import type { Conv } from './useConverter';
+import type { Conv } from './run/useConverter';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Blocker } from './blocker';
 import { Button } from '../ui/Button';

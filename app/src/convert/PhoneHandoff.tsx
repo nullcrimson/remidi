@@ -4,7 +4,7 @@ import { SHARED_HOW, sharePage, type Shared } from '../browser/sharePage';
 import { track } from '../stats/stats';
 import { useLocale } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
-import { converterAddress } from './preselect';
+import { converterAddress } from './selection/preselect';
 
 /**
  * On a phone only (a coarse pointer below `sm:`): a line that sends this converter, with the

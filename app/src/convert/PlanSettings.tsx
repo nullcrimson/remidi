@@ -4,8 +4,8 @@ import type { Remapper } from './useRemapper';
 import type { EditFilter } from '../editor/editFilter';
 import { missingHint, swapList } from '../setup/missing';
 import { useT } from '../locale/localeContext';
-import { ConvertSettings } from './ConvertSettings';
-import { SettingsFold } from './SettingsFold';
+import { ConvertSettings } from './settings/ConvertSettings';
+import { SettingsFold } from './settings/SettingsFold';
 
 /** The conversion settings, folded under the line that names their values. */
 export function PlanSettings({

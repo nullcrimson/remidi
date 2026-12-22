@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadSession, saveSession } from '../src/convert/session';
+import { loadSession, saveSession } from '../src/convert/selection/session';
 import { buildOf } from '../src/browser/build';
 import { instant } from '../src/browser/time';
 import { browserTab, updateCheck } from '../src/browser/update';

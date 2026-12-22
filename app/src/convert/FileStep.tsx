@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
-import type { OnFiles } from './takeFiles';
+import type { OnFiles } from './files/takeFiles';
 import type { FocusRef } from '../ui/useFocusIntent';
-import { FileIntake } from './FileIntake';
+import { FileIntake } from './files/FileIntake';
 import { PartPicker } from './PartPicker';
 import { PhoneHandoff } from './PhoneHandoff';
 import type { Remapper } from './useRemapper';

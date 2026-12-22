@@ -5,8 +5,8 @@ import { track } from '../stats/stats';
 import { useT } from '../locale/localeContext';
 import { TextButton } from '../ui/TextButton';
 import type { FocusRef } from '../ui/useFocusIntent';
-import type { SourceSurface } from './sourceSurface';
-import { knows, misses } from './sourceWords';
+import type { SourceSurface } from './source/sourceSurface';
+import { knows, misses } from './source/sourceWords';
 import type { Remapper } from './useRemapper';
 
 /**

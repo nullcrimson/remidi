@@ -6,7 +6,7 @@ import { LocaleProvider } from './locale/LocaleProvider';
 import { startAddress, startLocale, startTranslator } from './locale/startLocale';
 import { track } from './stats/stats';
 import { errorLine } from './stats/crash';
-import { browserRuntime } from './convert/runtime';
+import { browserRuntime } from './convert/run/runtime';
 import { applyDocument, pathLocale, storedLocale } from './locale/locale';
 import './index.css';
 

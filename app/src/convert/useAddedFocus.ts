@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { FocusTarget } from './focusTarget';
-import type { NoticePlace } from './noticePlace';
-import type { SourceSurface } from './sourceSurface';
+import type { NoticePlace } from './source/noticePlace';
+import type { SourceSurface } from './source/sourceSurface';
 
 /**
  * Where focus goes after files are added: as asked, except that while the source notice shows

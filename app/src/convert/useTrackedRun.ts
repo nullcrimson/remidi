@@ -6,10 +6,10 @@ import type { EngineId } from '../engine/midiremap';
 import { editCount } from '../setup/overrides';
 import { track } from '../stats/stats';
 import { convertedProps } from '../report/lossProps';
-import { offeredAdvice, suggestedEngine } from './sourceOffer';
-import type { Converter } from './converter';
-import type { ConvertSetup } from './convertSetup';
-import type { useConverter } from './useConverter';
+import { offeredAdvice, suggestedEngine } from './source/sourceOffer';
+import type { Converter } from './run/converter';
+import type { ConvertSetup } from './selection/convertSetup';
+import type { useConverter } from './run/useConverter';
 
 /** The engine the advice for `setup` over `files` suggests, as `converted` sends it. */
 async function suggestionOf(converter: Converter, files: LoadedFile[], { pair, channel, overrides }: ConvertSetup): Promise<EngineId | '' | 'advice-failed'> {
