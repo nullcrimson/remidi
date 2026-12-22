@@ -177,7 +177,7 @@ fn a_level_guitar_pro_does_not_play_lands_by_its_side_of_the_main() {
     let m = mapping(&catalog, "guitar_pro", "ggd_bennygreb", NO_EDITS);
     assert_eq!(
         m.resolve_canon(k("hat.open2")).note().map(|n| n.get()),
-        Some(48)
+        Some(50)
     );
 }
 

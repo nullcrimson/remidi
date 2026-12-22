@@ -29,15 +29,15 @@ fn guitar_pro_closed_hat_plays_on_the_benny_greb_closed_hat() {
 }
 
 #[test]
-fn guitar_pro_first_open_hat_plays_on_the_benny_greb_first_open_hat() {
+fn guitar_pro_open_hat_plays_on_the_benny_greb_open_2_as_its_general_midi_preset_plays_it() {
     let played = guitar_pro_to_benny_greb();
-    assert_eq!(played("hat.open1"), Some(46));
+    assert_eq!(played("hat.open1"), Some(48));
 }
 
 #[test]
-fn guitar_pro_second_open_hat_plays_on_the_benny_greb_second_open_hat() {
+fn a_hat_more_open_than_guitar_pros_plays_on_the_benny_greb_open_3() {
     let played = guitar_pro_to_benny_greb();
-    assert_eq!(played("hat.open2"), Some(48));
+    assert_eq!(played("hat.open2"), Some(50));
 }
 
 #[test]
