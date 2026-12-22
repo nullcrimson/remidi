@@ -18,7 +18,8 @@ use krilla::{
     surface::Surface,
     Data, Document,
 };
-use midiremap_core::{OctaveBase, SITE_DOMAIN, SITE_NAME};
+use midiremap_daw::{SITE_DOMAIN, SITE_NAME};
+use midiremap_note::OctaveBase;
 
 use self::{
     face::{Face, Faces},

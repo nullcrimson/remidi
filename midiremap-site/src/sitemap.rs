@@ -44,7 +44,7 @@ pub fn robots() -> String {
 mod tests {
     use std::{collections::HashSet, sync::LazyLock};
 
-    use midiremap_core::Catalog;
+    use midiremap_kit::engine::Catalog;
 
     use super::*;
     use crate::{

@@ -1,6 +1,9 @@
 use midiremap_core::{
-    note_hits, source_advice, Canon, Catalog, ChannelScope, EngineMap, Lacks, Named, NoteHits,
-    SourceAdvice,
+    note_hits, source_advice, ChannelScope, Lacks, Named, NoteHits, SourceAdvice,
+};
+use midiremap_kit::{
+    canon::Canon,
+    engine::{Catalog, EngineMap},
 };
 use midiremap_testkit::played;
 use support::{k, n};

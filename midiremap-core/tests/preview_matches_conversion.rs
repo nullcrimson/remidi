@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use midiremap_core::{convert, Catalog, ChannelScope, EngineMap, Mapping, MissingDrums, Overrides};
+use midiremap_core::{convert, ChannelScope};
+use midiremap_kit::engine::{Catalog, EngineMap};
+use midiremap_mapping::{Mapping, MissingDrums, Overrides};
 use midiremap_testkit::{every_note, every_note_keys};
 use rayon::prelude::*;
 

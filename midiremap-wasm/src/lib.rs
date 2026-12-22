@@ -1,12 +1,18 @@
 use std::{collections::BTreeMap, error::Error};
 
 use midiremap_core::{
-    auto_question as core_auto_question, convert, note_hits, parse_preset, rack_file,
+    auto_question as core_auto_question, convert, note_hits, parse_preset,
     sample_file as core_sample_file, source_advice as core_source_advice, Advised, AutoQuestion,
-    Canon, CanonEntry, Catalog, Conversion, ConvertError, Drum, EngineId, EngineMap, Family, Known,
-    LoadedPreset, Loss, Mapping, MissingDrums, Note, NoteHits, OctaveBase, Overrides, PresetError,
-    PresetName, RackFile, Selection, Unrecognized, VoicePlan,
+    Conversion, ConvertError, Known, LoadedPreset, Loss, NoteHits, PresetError, PresetName,
+    Selection,
 };
+use midiremap_daw::{rack_file, RackFile};
+use midiremap_kit::{
+    canon::{Canon, CanonEntry, Family},
+    engine::{Catalog, Drum, EngineId, EngineMap},
+};
+use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized, VoicePlan};
+use midiremap_note::{Note, OctaveBase};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_bytes::ByteBuf;
 use tsify::{Ts, Tsify};

@@ -1,6 +1,7 @@
 use std::{borrow::Borrow, collections::BTreeSet};
 
-use midiremap_core::{Canon, Outcome};
+use midiremap_kit::canon::Canon;
+use midiremap_mapping::Outcome;
 
 use crate::{
     converter_step::ConverterStep,

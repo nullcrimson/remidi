@@ -1,17 +1,22 @@
 //! The files other programs read. No crate writes an Ableton rack, a Cubase drum map, a Studio One
 //! pitch list or a Reaper note-name list; the bytes go through `quick-xml` and `plist`.
 
+#![warn(unreachable_pub)]
+
 mod ableton;
+mod credit;
 mod file;
 mod formats;
 mod logic;
 mod packing;
+mod xml;
 
 use midiremap_kit::engine::EngineMap;
 use strum::VariantArray;
 
 pub use self::{
     ableton::{rack_file, RackFile},
+    credit::{SITE_DOMAIN, SITE_NAME},
     file::FileStem,
     packing::Packing,
 };
@@ -104,8 +109,8 @@ impl Daw {
     /// names, a Cubase drum map, a Studio One pitch list, an Ableton Live names rack or a Logic Pro
     /// Step Sequencer template, before [`Daw::packing`] packs it. The file credits the site
     /// where the format has a place for it: Reaper's header and the Ableton rack's Info text
-    /// carry [`SITE_DOMAIN`](crate::files::SITE_DOMAIN), a Cubase map's name
-    /// [`SITE_NAME`](crate::files::SITE_NAME).
+    /// carry [`SITE_DOMAIN`], a Cubase map's name
+    /// [`SITE_NAME`].
     pub fn drum_map(self, map: &EngineMap) -> String {
         (self.format().write)(map)
     }

@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use midiremap_core::{Canon, Catalog};
+use midiremap_kit::{canon::Canon, engine::Catalog};
 
 const CANON_KEYS: &str = include_str!("golden/canon_keys.txt");
 const ENGINE_IDS: &str = include_str!("golden/engine_ids.txt");

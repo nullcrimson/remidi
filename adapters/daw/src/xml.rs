@@ -1,4 +1,4 @@
-//! The one XML writer: every XML file the core writes goes through it.
+//! The one XML writer: every XML file here goes through it.
 
 use std::io;
 

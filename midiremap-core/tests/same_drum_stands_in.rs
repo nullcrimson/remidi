@@ -1,4 +1,6 @@
-use midiremap_core::{Catalog, Mapping, MissingDrums, Note};
+use midiremap_kit::engine::Catalog;
+use midiremap_mapping::{Mapping, MissingDrums};
+use midiremap_note::Note;
 use support::k;
 
 pub mod support;

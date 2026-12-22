@@ -6,7 +6,7 @@ use midiremap_note::Note;
 use plist::{Dictionary, Value};
 use uuid::Uuid;
 
-use crate::files::SITE_DOMAIN;
+use crate::credit::SITE_DOMAIN;
 
 /// The steps of each row, all off: a template holds rows, not a groove.
 const STEPS: usize = 16;

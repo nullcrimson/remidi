@@ -11,6 +11,8 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 midiremap-core = { path = ".." }
+midiremap-kit = { path = "../../midiremap-kit" }
+midiremap-mapping = { path = "../../midiremap-mapping" }
 midiremap-testkit = { path = "../../midiremap-testkit" }
 midly = { version = "0.5", default-features = false, features = ["alloc", "std"] }
 

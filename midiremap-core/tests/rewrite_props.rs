@@ -1,9 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use midiremap_core::{
-    convert, AskReason, Canon, Catalog, Channel, ChannelScope, Conversion, Converted, Mapping,
-    MissingDrums, Note, Outcome, Overrides, Part, Report, UnmappedFate, Unrecognized,
+    convert, AskReason, Channel, ChannelScope, Conversion, Converted, Part, Report, UnmappedFate,
 };
+use midiremap_kit::{canon::Canon, engine::Catalog};
+use midiremap_mapping::{Mapping, MissingDrums, Outcome, Overrides, Unrecognized};
+use midiremap_note::Note;
 use midiremap_testkit::{cc, choke, event, hits, off, on, silent_on, smf, DRUMS};
 use midly::{
     num::{u14, u24, u28, u7},

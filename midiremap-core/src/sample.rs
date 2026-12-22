@@ -128,7 +128,7 @@ mod tests {
         let catalog = Catalog::builtin();
         assert_eq!(
             sample_file(catalog.get("ggd_invasion").unwrap()),
-            include_bytes!("../../tests/golden/ggd_invasion-sample.mid")
+            include_bytes!("../tests/golden/ggd_invasion-sample.mid")
         );
     }
 

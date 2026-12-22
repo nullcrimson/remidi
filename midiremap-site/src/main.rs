@@ -26,7 +26,8 @@ use std::{
 };
 
 use clap::Parser;
-use midiremap_core::{Catalog, SITE_NAME};
+use midiremap_daw::SITE_NAME;
+use midiremap_kit::engine::Catalog;
 
 use crate::{
     i18n::{Docs, I18nError, Locale, Messages},

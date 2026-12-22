@@ -1,6 +1,8 @@
 use std::collections::HashSet;
 
-use midiremap_core::{resolve_on, sample_file, Canon, EngineMap, MissingDrums};
+use midiremap_core::sample_file;
+use midiremap_kit::{canon::Canon, engine::EngineMap};
+use midiremap_mapping::{resolve_on, MissingDrums};
 use midiremap_testkit::{drums, on};
 
 /// The rounds a groove plays: the first plays every note, the others only the core notes.

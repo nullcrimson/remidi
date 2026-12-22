@@ -1,6 +1,6 @@
 use std::sync::LazyLock;
 
-use midiremap_core::Catalog;
+use midiremap_kit::engine::Catalog;
 
 use crate::{
     i18n::{Docs, Messages},

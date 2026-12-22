@@ -1,7 +1,8 @@
 use expect_test::expect_file;
-use midiremap_core::{
-    convert, Catalog, ChannelScope, Converted, Mapping, MissingDrums, Note, Overrides,
-};
+use midiremap_core::{convert, ChannelScope, Converted};
+use midiremap_kit::engine::Catalog;
+use midiremap_mapping::{Mapping, MissingDrums, Overrides};
+use midiremap_note::Note;
 use midiremap_testkit::{event, hit_keys, off, on, smf, DRUMS, PPQ};
 use midly::{
     num::{u24, u28},

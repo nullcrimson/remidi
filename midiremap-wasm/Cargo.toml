@@ -10,6 +10,10 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 midiremap-core = { path = "../midiremap-core", features = ["ts"] }
+midiremap-daw = { path = "../adapters/daw", features = ["ts"] }
+midiremap-kit = { path = "../midiremap-kit", features = ["ts"] }
+midiremap-mapping = { path = "../midiremap-mapping", features = ["ts"] }
+midiremap-note = { path = "../midiremap-note", features = ["ts"] }
 wasm-bindgen = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

@@ -3,10 +3,13 @@ use std::{
     collections::{BTreeMap, BTreeSet, HashSet},
 };
 
-use midiremap_core::{
-    rack_file, Canon, Catalog, Daw, Drum, EngineMap, Family, FileStem, Mapping, MissingDrums, Note,
-    OctaveBase, Outcome, Overrides, RackFile,
+use midiremap_daw::{rack_file, Daw, FileStem, RackFile};
+use midiremap_kit::{
+    canon::{Canon, Family},
+    engine::{Catalog, Drum, EngineMap},
 };
+use midiremap_mapping::{Mapping, MissingDrums, Outcome, Overrides};
+use midiremap_note::{Note, OctaveBase};
 
 use crate::{
     i18n::SectionKey,

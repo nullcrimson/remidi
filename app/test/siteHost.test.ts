@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CREDIT = readFileSync(join(HERE, '..', '..', 'midiremap-core', 'src', 'files', 'credit.rs'), 'utf8');
+const CREDIT = readFileSync(join(HERE, '..', '..', 'adapters', 'daw', 'src', 'credit.rs'), 'utf8');
 const VITE_CONFIG = readFileSync(join(HERE, '..', 'vite.config.ts'), 'utf8');
 
 it('counts visits on the host the site generator links its pages to', () => {

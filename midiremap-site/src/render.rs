@@ -1,5 +1,6 @@
 use askama::Template;
-use midiremap_core::{Daw, OctaveBase};
+use midiremap_daw::Daw;
+use midiremap_note::OctaveBase;
 
 use crate::{
     content::{Block, Closing, ContentPage},
@@ -524,7 +525,7 @@ mod tests {
     };
 
     use expect_test::expect_file;
-    use midiremap_core::Catalog;
+    use midiremap_kit::engine::Catalog;
     use scraper::{ElementRef, Html, Selector};
 
     use super::*;

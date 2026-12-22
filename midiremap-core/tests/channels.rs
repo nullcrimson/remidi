@@ -1,7 +1,9 @@
 use midiremap_core::{
-    convert, AskReason, Catalog, Channel, ChannelScope, CodecError, Conversion, ConvertError,
-    Converted, Mapping, MissingDrums, Overrides, Part, PartSet, Parts, Selection, Unrecognized,
+    convert, AskReason, Channel, ChannelScope, CodecError, Conversion, ConvertError, Converted,
+    Part, PartSet, Parts, Selection,
 };
+use midiremap_kit::engine::Catalog;
+use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
 use midiremap_testkit::{cc, choke, events, off, on, silent_on, tracks, Ev, DRUMS};
 use midly::num::u28;
 

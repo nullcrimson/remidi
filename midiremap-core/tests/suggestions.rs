@@ -7,9 +7,11 @@ use std::{
 
 use expect_test::expect_file;
 use midiremap_core::{
-    convert, note_hits, source_advice, Catalog, ChannelScope, EngineMap, Lacks, Loss, Mapping,
-    MissingDrums, Note, NoteHits, Overrides, SourceAdvice,
+    convert, note_hits, source_advice, ChannelScope, Lacks, Loss, NoteHits, SourceAdvice,
 };
+use midiremap_kit::engine::{Catalog, EngineMap};
+use midiremap_mapping::{Mapping, MissingDrums, Overrides};
+use midiremap_note::Note;
 use midiremap_testkit::{events, hit_keys, Ev};
 use support::grooves::Corpus;
 

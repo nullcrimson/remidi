@@ -1,7 +1,11 @@
 use std::{collections::BTreeSet, sync::LazyLock};
 
 use expect_test::expect_file;
-use midiremap_core::{Catalog, Daw, EngineMap, Family};
+use midiremap_daw::Daw;
+use midiremap_kit::{
+    canon::Family,
+    engine::{Catalog, EngineMap},
+};
 use plist::{Dictionary, Value};
 use roxmltree::{Document, Node};
 

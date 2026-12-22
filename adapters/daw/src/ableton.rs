@@ -5,9 +5,10 @@ use midiremap_mapping::{Destination, Kept, Mapping};
 use midiremap_note::Note;
 use serde::Serialize;
 
-use super::{file::FileStem, packing::Packing};
 use crate::{
-    files::SITE_DOMAIN,
+    credit::SITE_DOMAIN,
+    file::FileStem,
+    packing::Packing,
     xml::{self, nest, Indent, Xml},
 };
 

@@ -6,7 +6,7 @@ import { expect, test } from './fixtures';
 import { press } from './steps';
 
 const golden = (extension: string) =>
-  readFile(fileURLToPath(new URL(`../../midiremap-core/tests/golden/ggd_invasion.${extension}`, import.meta.url)), 'utf8');
+  readFile(fileURLToPath(new URL(`../../adapters/daw/tests/golden/ggd_invasion.${extension}`, import.meta.url)), 'utf8');
 
 async function downloadOf(page: Page, name: string): Promise<Download> {
   const download = page.waitForEvent('download');

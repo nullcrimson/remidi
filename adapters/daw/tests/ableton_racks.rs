@@ -4,15 +4,15 @@ use std::{
 };
 
 use expect_test::expect_file;
-use midiremap_core::{
-    convert, rack_file, Catalog, ChannelScope, Daw, FileStem, Mapping, MissingDrums, Note,
-    Overrides, Packing, Unrecognized,
-};
+use midiremap_core::{convert, ChannelScope, Conversion};
+use midiremap_daw::{rack_file, Daw, FileStem, Packing};
+use midiremap_kit::engine::Catalog;
+use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
+use midiremap_note::Note;
 use midiremap_testkit::{every_note, every_note_keys};
 use rayon::prelude::*;
 use roxmltree::{Document, Node};
 
-pub mod support;
 mod xml_path;
 
 const ENGINES: [&str; 5] = [
@@ -128,12 +128,10 @@ fn rack_xml(mapping: &Mapping) -> String {
 }
 
 fn converted(mapping: &Mapping) -> BTreeMap<u8, u8> {
-    every_note_keys(
-        &convert(&every_note(), mapping, ChannelScope::Auto)
-            .map(support::done)
-            .unwrap()
-            .bytes,
-    )
+    match convert(&every_note(), mapping, ChannelScope::Auto).unwrap() {
+        Conversion::Done(converted) => every_note_keys(&converted.bytes),
+        Conversion::Ask { .. } => panic!("the conversion asked which parts are the drums"),
+    }
 }
 
 const PARTNERS: [&str; 2] = ["general_midi", "ggd_invasion"];

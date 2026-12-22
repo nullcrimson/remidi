@@ -1,4 +1,4 @@
-use midiremap_core::SITE_NAME;
+use midiremap_daw::SITE_NAME;
 use serde_json::{json, Value};
 
 use crate::{

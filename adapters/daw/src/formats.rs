@@ -4,7 +4,7 @@ use midiremap_kit::engine::EngineMap;
 use midiremap_note::Note;
 
 use crate::{
-    files::{credited, SITE_DOMAIN},
+    credit::{credited, SITE_DOMAIN},
     xml::{self, element, empty, nest, Indent, Xml},
 };
 

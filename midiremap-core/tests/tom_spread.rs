@@ -1,4 +1,5 @@
-use midiremap_core::{resolve_on, Catalog, Mapping, MissingDrums, Outcome, Overrides};
+use midiremap_kit::engine::Catalog;
+use midiremap_mapping::{resolve_on, Mapping, MissingDrums, Outcome, Overrides};
 use support::k;
 
 pub mod support;

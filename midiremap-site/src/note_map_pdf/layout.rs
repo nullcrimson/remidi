@@ -1,4 +1,4 @@
-use midiremap_core::Family;
+use midiremap_kit::canon::Family;
 
 use crate::pages::{EngineRow, FamilyGroup};
 

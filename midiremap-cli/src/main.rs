@@ -6,10 +6,11 @@ use std::{
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
 use midiremap_core::{
-    convert, parse_preset, part_summaries, AskReason, Catalog, ChannelScope, Conversion, Damage,
-    EngineId, EngineMap, Mapping, MissingDrums, Overrides, Part, PartSummary, Parts, Position,
-    Selection, Unrecognized,
+    convert, parse_preset, part_summaries, AskReason, ChannelScope, Conversion, Damage, Part,
+    PartSummary, Parts, Position, Selection,
 };
+use midiremap_kit::engine::{Catalog, EngineId, EngineMap};
+use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
 
 #[derive(Parser)]
 #[command(
