@@ -23,9 +23,9 @@ impl<'de> Deserialize<'de> for Channel {
 
 impl Channel {
     /// Channel 10, where General MIDI puts drums.
-    pub const DRUMS: Self = Self(u4::new(9));
+    pub(crate) const DRUMS: Self = Self(u4::new(9));
 
-    pub fn new(n: u8) -> Option<Self> {
+    pub(crate) fn new(n: u8) -> Option<Self> {
         n.checked_sub(1).and_then(u4::try_from).map(Self)
     }
 

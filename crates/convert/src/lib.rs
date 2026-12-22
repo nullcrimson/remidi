@@ -34,7 +34,7 @@ pub use self::{
     midi::{Bar, Channel, CodecError, Damage, Position, Tick, TrackNo},
     parts::{
         AskReason, ChannelScope, ChannelScopeError, ConvertError, Known, NoParts, Part, PartError,
-        PartSet, Parts, Selection,
+        Parts, Selection,
     },
     preset::{parse_preset, LoadedPreset, PresetError, PresetName, SavedPreset, SkippedEdit},
     sample::sample_file,

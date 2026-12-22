@@ -139,11 +139,11 @@ mod tests {
             .engines()
             .filter_map(|engine| {
                 let sample = sample_file(engine);
-                let read = note_hits(&sample, ChannelScope::Auto).unwrap();
+                let read = note_hits(&sample, &ChannelScope::Auto.into()).unwrap();
                 let advised = source_advice(&catalog, &read, engine, None);
                 let played = hits(&sample);
-                (played != HITS_PER_GROOVE || advised.advice() != &SourceAdvice::Fits)
-                    .then(|| format!("{}: {:?} of {played} hits", engine.id(), advised.advice()))
+                (played != HITS_PER_GROOVE || advised.advice != SourceAdvice::Fits)
+                    .then(|| format!("{}: {:?} of {played} hits", engine.id(), advised.advice))
             })
             .collect();
         assert!(unrecognized.is_empty(), "{unrecognized:?}");

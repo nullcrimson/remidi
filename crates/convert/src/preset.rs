@@ -119,8 +119,8 @@ pub fn parse_preset(json: &str, catalog: &Catalog) -> Result<LoadedPreset, Prese
     }
     let engine = |id: NonBlank, unknown: fn(String) -> PresetError| {
         catalog
-            .canonical_id(id.as_str())
-            .map(EngineId::new)
+            .get(id.as_str())
+            .map(EngineId::from)
             .ok_or_else(|| unknown(id.into()))
     };
     let src = engine(raw.src, PresetError::UnknownSource)?;
@@ -133,7 +133,7 @@ pub fn parse_preset(json: &str, catalog: &Catalog) -> Result<LoadedPreset, Prese
             name: raw.name,
             src,
             tgt,
-            overrides: Overrides::new(edits, src_edits),
+            overrides: Overrides { edits, src_edits },
         },
         skipped,
     })
@@ -246,11 +246,11 @@ mod tests {
             ("My kit", "ggd_invasion", "ezdrummer")
         );
         assert_eq!(
-            p.overrides.target(),
+            &p.overrides.edits,
             &BTreeMap::from([(k("kick.main"), n(35)), (k("china.1.hit"), n(52))])
         );
         assert_eq!(
-            p.overrides.source(),
+            &p.overrides.src_edits,
             &BTreeMap::from([(n(24), Some(k("snare1.hit"))), (n(60), None)])
         );
     }
@@ -318,7 +318,7 @@ mod tests {
     fn keeps_only_the_target_edits_it_can_read() {
         let loaded = load_with_unreadable_edits();
         assert_eq!(
-            loaded.preset.overrides.target(),
+            &loaded.preset.overrides.edits,
             &BTreeMap::from([(k("kick.main"), n(35))])
         );
     }
@@ -327,7 +327,7 @@ mod tests {
     fn keeps_only_the_source_edits_it_can_read() {
         let loaded = load_with_unreadable_edits();
         assert_eq!(
-            loaded.preset.overrides.source(),
+            &loaded.preset.overrides.src_edits,
             &BTreeMap::from([(n(24), Some(k("snare1.hit")))])
         );
     }
@@ -365,9 +365,6 @@ mod tests {
         let p = parse_preset(&with(r#"{"ride.1.bow":51}"#, "{}"), Catalog::shared())
             .unwrap()
             .preset;
-        assert_eq!(
-            p.overrides.target(),
-            &BTreeMap::from([(k("ride.1"), n(51))])
-        );
+        assert_eq!(&p.overrides.edits, &BTreeMap::from([(k("ride.1"), n(51))]));
     }
 }

@@ -95,11 +95,6 @@ impl Catalog {
             .or_else(|| self.aliases.get(id).and_then(|real| self.maps.get(real)))
     }
 
-    /// The current id for an id or a former id.
-    pub fn canonical_id(&self, id: &str) -> Option<&str> {
-        self.get(id).map(EngineMap::id)
-    }
-
     /// Every engine id, sorted.
     pub fn ids(&self) -> impl Iterator<Item = &str> {
         self.maps.keys().map(String::as_str)
@@ -211,24 +206,6 @@ mod tests {
     fn an_alias_resolves_to_its_engine() {
         let p = catalog_with_an_alias();
         assert_eq!(p.get("legacy_kit").map(EngineMap::id), Some("custom"));
-    }
-
-    #[test]
-    fn canonical_id_resolves_an_alias() {
-        let p = catalog_with_an_alias();
-        assert_eq!(p.canonical_id("legacy_kit"), Some("custom"));
-    }
-
-    #[test]
-    fn canonical_id_keeps_an_engine_id() {
-        let p = catalog_with_an_alias();
-        assert_eq!(p.canonical_id("custom"), Some("custom"));
-    }
-
-    #[test]
-    fn canonical_id_of_an_unknown_name_is_none() {
-        let p = catalog_with_an_alias();
-        assert_eq!(p.canonical_id("nope"), None);
     }
 
     #[test]

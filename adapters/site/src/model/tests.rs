@@ -519,7 +519,7 @@ fn written(note: Note, mapping: &Mapping) -> Option<u8> {
     let out = convert(
         &drums(&[(10, on(note.get())), (10, off(note.get()))]),
         mapping,
-        ChannelScope::Auto,
+        &ChannelScope::Auto.into(),
     )
     .unwrap();
     let Conversion::Done(out) = out else {

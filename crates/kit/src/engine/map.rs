@@ -96,10 +96,6 @@ impl Variant {
 pub struct EngineId(String);
 
 impl EngineId {
-    pub fn new(id: &str) -> Self {
-        Self(id.to_owned())
-    }
-
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -107,7 +103,7 @@ impl EngineId {
 
 impl From<&EngineMap> for EngineId {
     fn from(engine: &EngineMap) -> Self {
-        Self::new(engine.id())
+        Self(engine.id().to_owned())
     }
 }
 
@@ -243,7 +239,7 @@ impl EngineMap {
     }
 
     /// What makes the engine one of the site's hubs, when its file declares one.
-    pub fn hub(&self) -> Option<&Hub> {
+    pub(crate) fn hub(&self) -> Option<&Hub> {
         self.hub.as_ref()
     }
 
@@ -433,8 +429,8 @@ fn hat_ladder(
         })
 }
 
-#[cfg(any(test, feature = "testing"))]
-pub fn from_toml(s: &str) -> Result<EngineMap, MapError> {
+#[cfg(test)]
+fn from_toml(s: &str) -> Result<EngineMap, MapError> {
     let value: serde_json::Value = toml::from_str(s).expect("test map is valid TOML");
     build(serde_json::from_value(value).map_err(MapError::Parse)?)
 }

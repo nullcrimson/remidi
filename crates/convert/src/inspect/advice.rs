@@ -58,19 +58,9 @@ pub struct Named {
     tsify(missing_as_null, hashmap_as_object)
 )]
 pub struct Advised {
-    source: EngineId,
-    target: Option<EngineId>,
-    advice: SourceAdvice,
-}
-
-impl Advised {
-    pub fn advice(&self) -> &SourceAdvice {
-        &self.advice
-    }
-
-    pub fn target(&self) -> Option<&EngineId> {
-        self.target.as_ref()
-    }
+    pub source: EngineId,
+    pub target: Option<EngineId>,
+    pub advice: SourceAdvice,
 }
 
 /// What to tell a visitor converting `hits` from `src` to `tgt`: [`SourceAdvice::Fits`] when
@@ -151,7 +141,7 @@ mod tests {
     }
 
     fn hits_of(keys: &[(u8, usize)]) -> NoteHits {
-        note_hits(&played(keys), ChannelScope::Auto).unwrap()
+        note_hits(&played(keys), &ChannelScope::Auto.into()).unwrap()
     }
 
     fn advise(engines: Vec<EngineMap>, hits: &NoteHits, src: &str, tgt: Option<&str>) -> Advised {
@@ -183,7 +173,7 @@ mod tests {
     ) -> Option<Lacks> {
         let hits = hits_of(&[(36, kicks), (38, snares), (42, hats)]);
         let advised = advise(vec![engine("a", own), candidate], &hits, "a", None);
-        match advised.advice() {
+        match &advised.advice {
             SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. } => named.ask,
             SourceAdvice::Fits | SourceAdvice::Unknown => {
                 panic!("a source missing hits beside a full kit is told of an engine")
@@ -194,13 +184,13 @@ mod tests {
     #[test]
     fn a_source_that_recognizes_every_hit_fits() {
         let advised = advise(vec![kit("a"), kit("b")], &groove(), "a", Some("b"));
-        assert_eq!(advised.advice(), &SourceAdvice::Fits);
+        assert_eq!(advised.advice, SourceAdvice::Fits);
     }
 
     #[test]
     fn a_source_fits_a_file_without_hits() {
         let advised = advise(vec![kit("a")], &NoteHits::default(), "a", None);
-        assert_eq!(advised.advice(), &SourceAdvice::Fits);
+        assert_eq!(advised.advice, SourceAdvice::Fits);
     }
 
     #[test]
@@ -212,7 +202,7 @@ mod tests {
             "a",
             None,
         );
-        assert_eq!(advised.advice(), &SourceAdvice::Unknown);
+        assert_eq!(advised.advice, SourceAdvice::Unknown);
     }
 
     #[test]
@@ -225,9 +215,9 @@ mod tests {
             None,
         );
         assert_eq!(
-            advised.advice(),
-            &SourceAdvice::Suggest {
-                engine: EngineId::new("b"),
+            advised.advice,
+            SourceAdvice::Suggest {
+                engine: EngineId::from(&kit("b")),
                 named: Named {
                     missing: 10,
                     hits: 16,
@@ -243,8 +233,8 @@ mod tests {
         let partial = engine("a", &[(36, KICK)]);
         let advised = advise(vec![partial, kit("b"), kit("t")], &groove(), "a", Some("t"));
         assert_eq!(
-            advised.advice(),
-            &SourceAdvice::LooksLikeTarget(Named {
+            advised.advice,
+            SourceAdvice::LooksLikeTarget(Named {
                 missing: 10,
                 hits: 16,
                 recognized: 16,
@@ -261,14 +251,14 @@ mod tests {
     fn suggests_no_engine_below_sixteen_hits() {
         let partial = engine("a", &[(36, KICK)]);
         let advised = advise(vec![partial, kit("b")], &few(), "a", None);
-        assert_eq!(advised.advice(), &SourceAdvice::Unknown);
+        assert_eq!(advised.advice, SourceAdvice::Unknown);
     }
 
     #[test]
     fn names_no_target_below_sixteen_hits() {
         let partial = engine("a", &[(36, KICK)]);
         let advised = advise(vec![partial, kit("t")], &few(), "a", Some("t"));
-        assert_eq!(advised.advice(), &SourceAdvice::Unknown);
+        assert_eq!(advised.advice, SourceAdvice::Unknown);
     }
 
     #[test]
@@ -277,8 +267,8 @@ mod tests {
         assert_eq!(
             advised,
             Advised {
-                source: EngineId::new("a"),
-                target: Some(EngineId::new("b")),
+                source: EngineId::from(&kit("a")),
+                target: Some(EngineId::from(&kit("b"))),
                 advice: SourceAdvice::Fits,
             }
         );
@@ -333,8 +323,8 @@ mod tests {
             Some("t"),
         );
         assert_eq!(
-            advised.advice(),
-            &SourceAdvice::LooksLikeTarget(Named {
+            advised.advice,
+            SourceAdvice::LooksLikeTarget(Named {
                 missing: 16,
                 hits: 24,
                 recognized: 24,

@@ -1,3 +1,5 @@
+//! A MIDI note number, its names in both octave conventions, and its form as a JSON key.
+
 #![warn(unreachable_pub)]
 
 use std::{collections::BTreeMap, fmt, str::FromStr};

@@ -173,7 +173,7 @@ mod tests {
     fn groove() -> NoteHits {
         note_hits(
             &played(&[(36, 2), (38, 1), (42, 1), (50, 1)]),
-            ChannelScope::Auto,
+            &ChannelScope::Auto.into(),
         )
         .unwrap()
     }
@@ -341,21 +341,21 @@ mod tests {
             &[(0, 1, on(26))],
         ]);
         let catalog = Catalog::builtin();
-        let hits = note_hits(&midi, ChannelScope::Auto).unwrap();
+        let hits = note_hits(&midi, &ChannelScope::Auto.into()).unwrap();
         let src = catalog.get("ggd_invasion").unwrap();
         let tgt = catalog.get("ezdrummer").unwrap();
         let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-        let report = convert(&midi, &mapping, ChannelScope::Auto)
+        let report = convert(&midi, &mapping, &ChannelScope::Auto.into())
             .map(crate::convert::tests::done)
             .unwrap()
             .report;
         let missed = Fit::of(&hits.played(), src)
             .missed()
             .expect("the file has hits");
-        let unmapped: u32 = report.unmapped_source().map(|(_, u)| u.hits).sum();
+        let unmapped: u32 = report.unmapped_source.values().map(|u| u.hits).sum();
         assert_eq!(
             (missed.whole(), missed.part()),
-            (report.loss().read(), unmapped)
+            (report.loss.read(), unmapped)
         );
     }
 }

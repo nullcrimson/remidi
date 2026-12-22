@@ -45,7 +45,7 @@ impl Tick {
 
     /// The moment `delta` ticks later, the last tick a `u32` holds at most.
     #[must_use]
-    pub fn after(self, delta: u28) -> Self {
+    pub(crate) fn after(self, delta: u28) -> Self {
         Self(self.0.saturating_add(delta.as_int()))
     }
 

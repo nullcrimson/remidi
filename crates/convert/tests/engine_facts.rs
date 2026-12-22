@@ -19,16 +19,14 @@ fn every_builtin_names_its_vendor() {
 }
 
 fn hits_of(keys: &[(u8, usize)]) -> NoteHits {
-    note_hits(&played(keys), ChannelScope::Auto).unwrap()
+    note_hits(&played(keys), &ChannelScope::Auto.into()).unwrap()
 }
 
 /// The advice for `hits` read as `src` and converted to `tgt`, over the built-in engines.
 fn advice(hits: &NoteHits, src: &str, tgt: &str) -> SourceAdvice {
     let catalog = Catalog::builtin();
     let source = catalog.get(src).unwrap();
-    source_advice(&catalog, hits, source, catalog.get(tgt))
-        .advice()
-        .clone()
+    source_advice(&catalog, hits, source, catalog.get(tgt)).advice
 }
 
 /// The notes of the file a visitor converted from GGD Invasion (Halpern) though it was written

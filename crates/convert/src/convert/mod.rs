@@ -61,13 +61,12 @@ pub enum Conversion {
 pub fn convert(
     midi: &[u8],
     mapping: &Mapping,
-    selection: impl Into<Selection>,
+    selection: &Selection,
 ) -> Result<Conversion, ConvertError> {
     let (smf, damage) = midi::parse(midi)?.into_parts();
     let index = PartIndex::of(&smf);
     let source = Some(mapping.source());
-    let (filters, picked, offers) = match choose(&index, &selection.into(), Known::Mapping(mapping))
-    {
+    let (filters, picked, offers) = match choose(&index, selection, Known::Mapping(mapping)) {
         Err(missing) => return Err(ConvertError::NoSuchPart(missing)),
         Ok(Choice::Ask { why }) => {
             return Ok(Conversion::Ask {
@@ -96,6 +95,8 @@ pub fn convert(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use std::collections::BTreeMap;
+
     use midiremap_kit::{canon::k, engine::Catalog};
     use midiremap_mapping::{MissingDrums, Overrides, Unrecognized};
     use midiremap_note::n;
@@ -129,7 +130,7 @@ pub(crate) mod tests {
         convert(
             mid,
             &Mapping::new(src, tgt, &Overrides::default(), missing),
-            ChannelScope::Auto,
+            &ChannelScope::Auto.into(),
         )
         .map(done)
         .unwrap()
@@ -143,7 +144,7 @@ pub(crate) mod tests {
         convert(
             mid,
             &Mapping::new(src, tgt, &overrides, MissingDrums::Nearest),
-            ChannelScope::Auto,
+            &ChannelScope::Auto.into(),
         )
         .map(done)
         .unwrap()
@@ -168,19 +169,19 @@ pub(crate) mod tests {
     fn drop_reports_the_swapped_china_as_dropped() {
         let out = drop_a_swapped_china();
         let china = k("china.1.hit");
-        assert_eq!(out.report.dropped().collect::<Vec<_>>(), [(china, 1)]);
+        assert_eq!(out.report.dropped, BTreeMap::from([(china, 1)]));
     }
 
     #[test]
     fn drop_uses_no_fallback_for_a_swapped_china() {
         let out = drop_a_swapped_china();
-        assert!(out.report.fallback_used().next().is_none());
+        assert!(out.report.fallback_used.is_empty());
     }
 
     #[test]
     fn drop_counts_only_the_kept_note_as_converted() {
         let out = drop_a_swapped_china();
-        assert_eq!(out.report.converted(), 1);
+        assert_eq!(out.report.converted, 1);
     }
 
     #[test]
@@ -209,7 +210,7 @@ pub(crate) mod tests {
             MissingDrums::Nearest,
         )
         .with_unrecognized(Unrecognized::Keep);
-        convert(mid, &mapping, ChannelScope::Auto)
+        convert(mid, &mapping, &ChannelScope::Auto.into())
             .map(done)
             .unwrap()
     }
@@ -227,7 +228,7 @@ pub(crate) mod tests {
             events(&out.bytes, 0),
             [(0, DRUMS, hit(24, 100)), (12, DRUMS, off(24))]
         );
-        assert_eq!((out.report.converted(), out.report.merged()), (2, 1));
+        assert_eq!((out.report.converted, out.report.merged), (2, 1));
     }
 
     #[test]
@@ -250,7 +251,7 @@ pub(crate) mod tests {
                 (5, DRUMS, off(36)),
             ]
         );
-        assert_eq!(out.report.merged(), 1);
+        assert_eq!(out.report.merged, 1);
     }
 
     #[test]
@@ -261,9 +262,9 @@ pub(crate) mod tests {
             events(&out.bytes, 0),
             [(0, DRUMS, on(24)), (10, DRUMS, off(24))]
         );
-        let unrecognized: u32 = out.report.unmapped_source().map(|(_, u)| u.hits).sum();
+        let unrecognized: u32 = out.report.unmapped_source.values().map(|u| u.hits).sum();
         assert_eq!(
-            (out.report.converted(), unrecognized, out.report.merged()),
+            (out.report.converted, unrecognized, out.report.merged),
             (1, 1, 1)
         );
     }
@@ -382,7 +383,7 @@ pub(crate) mod tests {
             &Overrides::default(),
             MissingDrums::Nearest,
         );
-        let out = convert(&drums(&[(0, off(24))]), &mapping, ChannelScope::All)
+        let out = convert(&drums(&[(0, off(24))]), &mapping, &ChannelScope::All.into())
             .map(done)
             .unwrap();
         assert_eq!(events(&out.bytes, 0), [(0, DRUMS, off(36))]);
@@ -406,15 +407,15 @@ pub(crate) mod tests {
     fn china1_fallback_is_reported() {
         let out = convert_china_one();
         assert_eq!(
-            out.report.fallback_used().collect::<Vec<_>>(),
-            [(
+            out.report.fallback_used,
+            BTreeMap::from([(
                 k("china.1.hit"),
-                &FallbackTally {
+                FallbackTally {
                     stand_in: k("crash.1.hit"),
                     note: n(86),
                     count: 1
                 }
-            )]
+            )])
         );
     }
 
@@ -436,8 +437,8 @@ pub(crate) mod tests {
     fn unmapped_note_is_reported() {
         let out = convert_unmapped_note();
         assert_eq!(
-            out.report.unmapped_source().collect::<Vec<_>>(),
-            [(n(99), unmapped(1, UnmappedFate::Removed))]
+            out.report.unmapped_source,
+            BTreeMap::from([(n(99), unmapped(1, UnmappedFate::Removed))])
         );
     }
 
@@ -454,7 +455,7 @@ pub(crate) mod tests {
             MissingDrums::Nearest,
         )
         .with_unrecognized(unrecognized);
-        convert(mid, &mapping, ChannelScope::Auto)
+        convert(mid, &mapping, &ChannelScope::Auto.into())
             .map(done)
             .unwrap()
     }
@@ -513,11 +514,11 @@ pub(crate) mod tests {
     fn a_kept_note_on_a_target_drum_is_reported_onto_that_drum() {
         let out = convert_unrecognized(&kick_and_unrecognized(), Unrecognized::Keep);
         assert_eq!(
-            out.report.unmapped_source().collect::<Vec<_>>(),
-            [(
+            out.report.unmapped_source,
+            BTreeMap::from([(
                 n(99),
                 unmapped(1, UnmappedFate::KeptOnto(k("crash.4.mute")))
-            )]
+            )])
         );
     }
 
@@ -526,8 +527,8 @@ pub(crate) mod tests {
         let mid = drums(&[(0, on(5)), (48, off(5))]);
         let out = convert_unrecognized(&mid, Unrecognized::Keep);
         assert_eq!(
-            out.report.unmapped_source().collect::<Vec<_>>(),
-            [(n(5), unmapped(1, UnmappedFate::KeptFree))]
+            out.report.unmapped_source,
+            BTreeMap::from([(n(5), unmapped(1, UnmappedFate::KeptFree))])
         );
     }
 
@@ -587,7 +588,7 @@ pub(crate) mod tests {
     fn src_override_takes_the_rescued_note_off_the_unmapped_list() {
         let mid = drums(&[(0, on(99)), (48, off(99))]);
         let out = convert_edited(&mid, r#"{"edits":{},"srcEdits":{"99":"kick.main"}}"#);
-        assert!(out.report.unmapped_source().next().is_none());
+        assert!(out.report.unmapped_source.is_empty());
     }
 
     #[test]

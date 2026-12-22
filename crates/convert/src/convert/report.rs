@@ -63,66 +63,26 @@ pub struct Unmapped {
     tsify(missing_as_null, hashmap_as_object)
 )]
 pub struct Report {
+    /// Hits on source notes the source engine does not map, with what became of them.
     #[serde(serialize_with = "Note::text_keys")]
     #[cfg_attr(feature = "ts", tsify(type = "Record<Note, Unmapped>"))]
-    unmapped_source: BTreeMap<Note, Unmapped>,
-    fallback_used: BTreeMap<Canon, FallbackTally>,
-    dropped: BTreeMap<Canon, u32>,
-    untouched: u32,
-    converted: u32,
-    merged: u32,
-    #[serde(flatten)]
-    loss: Loss,
-}
-
-impl Report {
-    /// Hits on source notes the source engine does not map, with what became of them, by
-    /// note, ascending.
-    pub fn unmapped_source(&self) -> impl Iterator<Item = (Note, Unmapped)> + '_ {
-        self.unmapped_source
-            .iter()
-            .map(|(&note, &unmapped)| (note, unmapped))
-    }
-
-    /// Hits played on a stand-in because the target lacks the drum, by drum, in drum order.
-    pub fn fallback_used(&self) -> impl Iterator<Item = (Canon, &FallbackTally)> {
-        self.fallback_used
-            .iter()
-            .map(|(&canon, tally)| (canon, tally))
-    }
-
-    /// Hits left out because nothing on the target may play them, by drum, in drum order.
-    pub fn dropped(&self) -> impl Iterator<Item = (Canon, u32)> + '_ {
-        self.dropped.iter().map(|(&canon, &count)| (canon, count))
-    }
-
+    pub unmapped_source: BTreeMap<Note, Unmapped>,
+    /// Hits played on a stand-in because the target lacks the drum.
+    pub fallback_used: BTreeMap<Canon, FallbackTally>,
+    /// Hits left out because nothing on the target may play them.
+    pub dropped: BTreeMap<Canon, u32>,
     /// Note hits left as they were because the channel scope did not select them.
-    pub fn untouched(&self) -> u32 {
-        self.untouched
-    }
-
+    pub untouched: u32,
     /// Note hits the output plays, directly or on a substitute: each written on its own
     /// note-on, or merged into another hit's note-on of the same tick on its key.
-    pub fn converted(&self) -> u32 {
-        self.converted
-    }
-
+    pub converted: u32,
     /// Hits not written because they sound inside another hit's note-on of the same tick on
     /// their key, converted or kept alike: the output holds `converted + kept unrecognized +
     /// untouched - merged` note-ons.
-    pub fn merged(&self) -> u32 {
-        self.merged
-    }
-
+    pub merged: u32,
     /// The hits the channel scope selected, and those of them the output does not play.
-    pub fn loss(&self) -> Loss {
-        self.loss
-    }
-
-    /// Every note hit the conversion saw: read or untouched.
-    pub fn hits(&self) -> u32 {
-        self.loss.read() + self.untouched
-    }
+    #[serde(flatten)]
+    pub loss: Loss,
 }
 
 /// A loss is heavy when at least one in this many of the hits read is left out of the file.
@@ -334,14 +294,14 @@ mod tests {
     fn report_tallies_an_unmapped_note() {
         let r = tallied_report();
         assert_eq!(
-            r.unmapped_source().collect::<Vec<_>>(),
-            [(
+            r.unmapped_source,
+            BTreeMap::from([(
                 n(99),
                 Unmapped {
                     hits: 1,
                     fate: UnmappedFate::Removed
                 }
-            )]
+            )])
         );
     }
 
@@ -349,15 +309,15 @@ mod tests {
     fn report_tallies_a_fallback() {
         let r = tallied_report();
         assert_eq!(
-            r.fallback_used().collect::<Vec<_>>(),
-            [(
+            r.fallback_used,
+            BTreeMap::from([(
                 open3(),
-                &FallbackTally {
+                FallbackTally {
                     stand_in: k("hat.closed"),
                     note: n(60),
                     count: 1
                 }
-            )]
+            )])
         );
     }
 
@@ -374,33 +334,26 @@ mod tests {
     #[test]
     fn report_tallies_a_dropped_drum() {
         let r = tallied_report();
-        assert_eq!(r.dropped().collect::<Vec<_>>(), [(snare(), 1)]);
+        assert_eq!(r.dropped, BTreeMap::from([(snare(), 1)]));
     }
 
     #[test]
     fn report_counts_direct_and_fallback_hits_as_converted() {
         let r = tallied_report();
-        assert_eq!(r.converted(), 2);
+        assert_eq!(r.converted, 2);
     }
 
     #[test]
     fn recorded_hits_are_not_untouched() {
         let r = tallied_report();
-        assert_eq!(r.untouched(), 0);
+        assert_eq!(r.untouched, 0);
     }
 
     #[test]
     fn report_counts_an_untouched_event() {
         let mut r = tally();
         r.record_untouched();
-        assert_eq!(r.closed(removed).untouched(), 1);
-    }
-
-    #[test]
-    fn report_hits_count_every_recorded_event() {
-        let mut r = tally();
-        r.record_untouched();
-        assert_eq!(r.closed(removed).hits(), 5);
+        assert_eq!(r.closed(removed).untouched, 1);
     }
 
     #[test]
@@ -408,12 +361,12 @@ mod tests {
         let mut r = tally();
         r.record_untouched();
         let r = r.closed(removed);
-        assert_eq!((r.loss().read(), r.hits() - r.untouched()), (4, 4));
+        assert_eq!((r.loss.read(), r.untouched), (4, 1));
     }
 
     #[test]
     fn lost_is_the_dropped_and_the_removed() {
-        assert_eq!(tallied_report().loss().lost(), 2);
+        assert_eq!(tallied_report().loss.lost(), 2);
     }
 
     fn loss(lost: u32, read: u32) -> Loss {
@@ -459,7 +412,7 @@ mod tests {
         let mut r = Tally::default();
         r.record_unmapped(n(99));
         let r = r.closed(|_| UnmappedFate::KeptFree);
-        assert_eq!(r.loss(), loss(0, 1));
+        assert_eq!(r.loss, loss(0, 1));
     }
 
     #[test]

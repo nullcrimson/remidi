@@ -185,12 +185,12 @@ fn the_preview_shows_the_source_open_hat_on_the_targets_main_open_hat() {
     let rows = mapping("general_midi", "ezdrummer", NO_EDITS, Nearest).preview();
     let open: Vec<(String, Vec<u8>, Option<u8>)> = rows
         .iter()
-        .filter(|r| r.entry().canon().rung().is_some())
+        .filter(|r| r.entry.canon().rung().is_some())
         .map(|r| {
             (
-                r.entry().canon().to_string(),
+                r.entry.canon().to_string(),
                 r.src_notes.iter().map(|n| n.get()).collect(),
-                r.outcome().note().map(|n| n.get()),
+                r.outcome.note().map(|n| n.get()),
             )
         })
         .collect();

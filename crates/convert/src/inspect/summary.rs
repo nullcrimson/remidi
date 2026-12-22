@@ -1,29 +1,11 @@
-use midiremap_kit::{canon::Canon, engine::EngineMap};
+use midiremap_kit::engine::EngineMap;
 use serde::Serialize;
 
-use super::hits::NoteHits;
+use super::hits::{NoteHits, Plays};
 use crate::{
     midi::{self, CodecError},
-    parts::{choose, AskReason, ChannelScope, Choice, Known, Part, PartIndex, Selection},
+    parts::{auto, AskReason, Choice, Known, Part, PartIndex},
 };
-
-/// One drum a part plays as a source layout, and how many hits it gets.
-#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
-#[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
-pub struct PlayedDrum {
-    pub canon: Canon,
-    pub hits: u32,
-}
-
-/// What a part's hits play as a source layout.
-#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
-#[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
-pub struct Plays {
-    /// The drums its notes decode to, most hits first.
-    pub drums: Vec<PlayedDrum>,
-    /// Hits on notes the layout does not know.
-    pub unknown: u32,
-}
 
 /// One part of a file as a user picks drum parts by: its track's name, its hits, and what
 /// they play as the source once a source is known.
@@ -51,13 +33,12 @@ pub struct AutoQuestion {
 /// without asking.
 pub fn auto_question(midi: &[u8], known: Known) -> Result<Option<AutoQuestion>, CodecError> {
     let index = PartIndex::of(midi::parse(midi)?.smf());
-    let auto = Selection::from(ChannelScope::Auto);
-    Ok(match choose(&index, &auto, known) {
-        Ok(Choice::Ask { why }) => Some(AutoQuestion {
+    Ok(match auto(&index, known) {
+        Choice::Ask { why } => Some(AutoQuestion {
             parts: summaries(&index, known.source(), |_| true),
             why,
         }),
-        Ok(Choice::Convert { .. }) | Err(_) => None,
+        Choice::Convert { .. } => None,
     })
 }
 

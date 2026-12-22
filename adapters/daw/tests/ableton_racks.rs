@@ -5,7 +5,7 @@ use std::{
 
 use expect_test::expect_file;
 use midiremap_convert::{convert, ChannelScope, Conversion};
-use midiremap_daw::{rack_file, Daw, FileStem, Packing};
+use midiremap_daw::{rack_file, Daw, Packing};
 use midiremap_kit::engine::Catalog;
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
 use midiremap_note::Note;
@@ -128,7 +128,7 @@ fn rack_xml(mapping: &Mapping) -> String {
 }
 
 fn converted(mapping: &Mapping) -> BTreeMap<u8, u8> {
-    match convert(&every_note(), mapping, ChannelScope::Auto).unwrap() {
+    match convert(&every_note(), mapping, &ChannelScope::Auto.into()).unwrap() {
         Conversion::Done(converted) => every_note_keys(&converted.bytes),
         Conversion::Ask { .. } => panic!("the conversion asked which parts are the drums"),
     }
@@ -369,17 +369,6 @@ fn a_preset_name_that_cleans_to_nothing_falls_back_to_the_pair() {
         Some("..."),
     );
     assert_eq!(file.file_name, "GetGood Drums Invasion to EZdrummer 3.adg");
-}
-
-#[test]
-fn every_engine_pair_has_a_file_stem() {
-    let unnamed: Vec<String> = CATALOG
-        .engines()
-        .flat_map(|src| CATALOG.engines().map(move |tgt| (src, tgt)))
-        .map(|(src, tgt)| format!("{} to {}", src.display_name(), tgt.display_name()))
-        .filter(|stem| FileStem::parse(stem).is_none())
-        .collect();
-    assert!(unnamed.is_empty(), "{unnamed:?}");
 }
 
 #[test]

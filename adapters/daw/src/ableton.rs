@@ -204,8 +204,8 @@ fn target(w: &mut Xml, tag: &str, ids: &mut Ids) -> io::Result<()> {
 
 fn range(w: &mut Xml, tag: &str, min: impl ToString, max: impl ToString) -> io::Result<()> {
     nest(w, tag, |w| {
-        value(w, "Min", min.to_string())?;
-        value(w, "Max", max.to_string())
+        value(w, "Min", min)?;
+        value(w, "Max", max)
     })
 }
 

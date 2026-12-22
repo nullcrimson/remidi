@@ -1,3 +1,14 @@
+//! One engine pair: where every note of the source and every drum lands on the target, under the
+//! visitor's settings and edits.
+//!
+//! The modules use each other in one order, lowest first, held by review:
+//!
+//! - `settings`, `outcome` and `overrides` use no other module;
+//! - `chain` uses `settings` and `outcome`: the stand-ins a drum may walk to;
+//! - `route` uses `chain` and `settings`;
+//! - `drums` uses `route` and what it uses;
+//! - [`Mapping`], here, uses all of them, and `preview` uses it.
+
 #![warn(unreachable_pub)]
 
 mod chain;
@@ -73,14 +84,14 @@ impl<'a> Mapping<'a> {
         missing: MissingDrums,
     ) -> Self {
         let routes = Routes::new(src, tgt, missing);
-        let drums = DrumTable::compile(&routes, tgt, overrides.target(), missing);
+        let drums = DrumTable::compile(&routes, tgt, &overrides.edits, missing);
         let decode = decoding(src, overrides);
         Self {
             source: src,
             target: tgt,
             missing,
             routes,
-            edited: overrides.source().keys().copied().collect(),
+            edited: overrides.src_edits.keys().copied().collect(),
             notes: Note::ALL.map(|note| decode.get(&note).map(|&canon| drums.get(canon))),
             drums,
             on_target: Note::ALL.map(|note| drum_on(tgt, overrides, note)),
@@ -194,7 +205,7 @@ impl<'a> Mapping<'a> {
 
 fn drum_on(tgt: &EngineMap, overrides: &Overrides, note: Note) -> Option<Canon> {
     overrides
-        .target()
+        .edits
         .iter()
         .find_map(|(&canon, &edited)| (edited == note).then_some(canon))
         .or_else(|| tgt.decode(note))
@@ -202,7 +213,7 @@ fn drum_on(tgt: &EngineMap, overrides: &Overrides, note: Note) -> Option<Canon> 
 
 fn decoding(src: &EngineMap, overrides: &Overrides) -> Decoding {
     let mut decode: Decoding = src.decodings().collect();
-    for (&note, &canon) in overrides.source() {
+    for (&note, &canon) in &overrides.src_edits {
         match canon {
             Some(canon) => decode.insert(note, canon),
             None => decode.remove(&note),
@@ -217,33 +228,25 @@ mod tests {
 
     use midiremap_kit::{
         canon::{k, Rung},
-        engine::{from_toml, Catalog},
+        engine::Catalog,
     };
     use midiremap_note::n;
+    use midiremap_testkit::engine_json;
 
     use super::*;
 
-    const SRC: &str = r#"
-        id = "src"
-        name = "Src"
-        notes = [
-          { note = 10, canon = "snare1.hit", primary = true },
-          { note = 11, canon = "hat.open3", primary = true },
-          { note = 12, canon = "kick.main", primary = true },
-        ]
-    "#;
-    const TGT: &str = r#"
-        id = "tgt"
-        name = "Tgt"
-        notes = [
-          { note = 50, canon = "kick.main", primary = true },
-          { note = 60, canon = "hat.closed", primary = true },
-          { note = 61, canon = "hat.open1", primary = true },
-        ]
-    "#;
-
-    static SRC_MAP: LazyLock<EngineMap> = LazyLock::new(|| from_toml(SRC).unwrap());
-    static TGT_MAP: LazyLock<EngineMap> = LazyLock::new(|| from_toml(TGT).unwrap());
+    static SRC_MAP: LazyLock<EngineMap> = LazyLock::new(|| {
+        engine(
+            "src",
+            &[(10, "snare1.hit"), (11, "hat.open3"), (12, "kick.main")],
+        )
+    });
+    static TGT_MAP: LazyLock<EngineMap> = LazyLock::new(|| {
+        engine(
+            "tgt",
+            &[(50, "kick.main"), (60, "hat.closed"), (61, "hat.open1")],
+        )
+    });
     static KIT: LazyLock<EngineMap> =
         LazyLock::new(|| target(&[(36, "kick.main"), (38, "snare1.hit")]));
 
@@ -256,20 +259,12 @@ mod tests {
         )
     }
 
+    fn engine(id: &str, notes: &[(u8, &str)]) -> EngineMap {
+        EngineMap::from_json(&engine_json(id, notes).to_string()).unwrap()
+    }
+
     fn target(notes: &[(u8, &str)]) -> EngineMap {
-        let rows: Vec<String> = notes
-            .iter()
-            .map(|(note, canon)| {
-                format!(r#"{{ note = {note}, canon = "{canon}", primary = true }}"#)
-            })
-            .collect();
-        from_toml(&format!(
-            "id = \"t\"
-name = \"T\"
-notes = [ {} ]",
-            rows.join(", ")
-        ))
-        .unwrap()
+        engine("t", notes)
     }
 
     fn openings(map: &EngineMap) -> Vec<Canon> {

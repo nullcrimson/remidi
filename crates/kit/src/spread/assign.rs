@@ -48,12 +48,9 @@ pub struct Places<P>(Vec<P>);
 
 impl<P: Ord> Places<P> {
     pub(crate) fn of(places: impl IntoIterator<Item = P>) -> Self {
-        let mut sorted = Vec::new();
-        for place in places {
-            if let Err(at) = sorted.binary_search(&place) {
-                sorted.insert(at, place);
-            }
-        }
+        let mut sorted: Vec<P> = places.into_iter().collect();
+        sorted.sort_unstable();
+        sorted.dedup();
         Self(sorted)
     }
 }

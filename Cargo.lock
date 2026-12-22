@@ -1102,6 +1102,7 @@ dependencies = [
  "expect-test",
  "midiremap-kit",
  "midiremap-note",
+ "midiremap-testkit",
  "rayon",
  "serde",
  "serde_json",

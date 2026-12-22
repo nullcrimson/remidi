@@ -10,7 +10,7 @@ pub struct FileStem(String);
 
 impl FileStem {
     /// `text` as a file stem; `None` when nothing is left of it.
-    pub fn parse(text: &str) -> Option<FileStem> {
+    pub(crate) fn parse(text: &str) -> Option<FileStem> {
         let cleaned: String = text
             .chars()
             .map(|c| match c {

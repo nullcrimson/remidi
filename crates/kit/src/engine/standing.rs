@@ -49,7 +49,7 @@ impl Hub {
     }
 
     /// The hub's place among the hubs, lowest first.
-    pub fn order(&self) -> u8 {
+    pub(crate) fn order(&self) -> u8 {
         self.order
     }
 }

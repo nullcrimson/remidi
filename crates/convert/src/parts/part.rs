@@ -13,7 +13,7 @@ pub struct Part {
 }
 
 /// The parts of a file a conversion rewrites.
-pub type PartSet = BTreeSet<Part>;
+pub(crate) type PartSet = BTreeSet<Part>;
 
 #[derive(thiserror::Error, Debug, PartialEq, Eq)]
 #[error("a part is track:channel, both counted from 1, got {0:?}")]
@@ -57,7 +57,7 @@ pub struct NoParts;
 
 impl Parts {
     /// `parts`, when it holds one or more.
-    pub fn new(parts: PartSet) -> Option<Self> {
+    pub(crate) fn new(parts: PartSet) -> Option<Self> {
         (!parts.is_empty()).then_some(Self(parts))
     }
 

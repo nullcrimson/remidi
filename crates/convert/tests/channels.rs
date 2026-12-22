@@ -1,6 +1,6 @@
 use midiremap_convert::{
-    convert, AskReason, Channel, ChannelScope, CodecError, Conversion, ConvertError, Converted,
-    Part, PartSet, Parts, Selection,
+    convert, AskReason, ChannelScope, CodecError, Conversion, ConvertError, Converted, Part, Parts,
+    Selection,
 };
 use midiremap_kit::engine::{Catalog, EngineId};
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
@@ -17,7 +17,7 @@ fn ggd_to_ezd(midi: &[u8], selection: impl Into<Selection>) -> Result<Converted,
     convert(
         midi,
         &Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest),
-        selection,
+        &selection.into(),
     )
     .map(support::done)
 }
@@ -28,7 +28,7 @@ fn ggd_to_ezd_auto(midi: &[u8]) -> Conversion {
     convert(
         midi,
         &Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest),
-        ChannelScope::Auto,
+        &ChannelScope::Auto.into(),
     )
     .unwrap()
 }
@@ -73,7 +73,7 @@ fn auto_leaves_tracks_without_channel_10_hits_untouched() {
 fn auto_reports_no_unmapped_notes_for_untouched_tracks() {
     let midi = drum_track_beside_a_bass_track();
     let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
-    assert!(out.report.unmapped_source().next().is_none());
+    assert!(out.report.unmapped_source.is_empty());
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn auto_converts_channel_10_and_offers_the_other_channel_of_its_track() {
         vec![(0, DRUMS, on(36)), (0, BASS, on(24)), (0, BASS, choke(24))]
     );
     assert_eq!(listed(out.offers.iter().map(|o| &o.part)), ["1:1"]);
-    assert_eq!(out.report.untouched(), 1);
+    assert_eq!(out.report.untouched, 1);
 }
 
 #[test]
@@ -98,7 +98,7 @@ fn a_mjod_shaped_track_converts_channel_10_and_offers_channel_1() {
         (10, BASS, on(24)),
     ]]);
     let auto = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
-    assert_eq!((auto.report.converted(), auto.report.untouched()), (3, 2));
+    assert_eq!((auto.report.converted, auto.report.untouched), (3, 2));
     assert_eq!(listed(&auto.picked), ["1:10"]);
     assert_eq!(listed(auto.offers.iter().map(|o| &o.part)), ["1:1"]);
 }
@@ -197,7 +197,7 @@ fn choke_on_a_removed_note_is_not_reported_as_unmapped() {
     ]]);
     let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
     assert!(
-        out.report.unmapped_source().next().is_none(),
+        out.report.unmapped_source.is_empty(),
         "aftertouch is not a hit"
     );
 }
@@ -225,22 +225,6 @@ fn channel_scope_parses_auto() {
 #[test]
 fn channel_scope_parses_all() {
     assert_eq!("all".parse::<ChannelScope>().unwrap(), ChannelScope::All);
-}
-
-#[test]
-fn channel_scope_parses_the_drum_channel() {
-    assert_eq!(
-        "10".parse::<ChannelScope>().unwrap(),
-        ChannelScope::Only(Channel::DRUMS)
-    );
-}
-
-#[test]
-fn channel_scope_parses_the_last_channel() {
-    assert_eq!(
-        "16".parse::<ChannelScope>().unwrap(),
-        ChannelScope::Only(Channel::new(16).unwrap())
-    );
 }
 
 #[test]
@@ -282,7 +266,7 @@ fn untouched_counts_hits_in_skipped_tracks() {
         ggd_to_ezd(&midi, ChannelScope::Auto)
             .unwrap()
             .report
-            .untouched(),
+            .untouched,
         2
     );
 }
@@ -296,14 +280,14 @@ fn untouched_counts_hits_on_rejected_channels() {
         (0, BASS, on(24)),
     ]]);
     let out = ggd_to_ezd(&midi, "1".parse::<ChannelScope>().unwrap()).unwrap();
-    assert_eq!(out.report.untouched(), 1);
+    assert_eq!(out.report.untouched, 1);
 }
 
 #[test]
 fn nothing_is_untouched_when_every_channel_is_converted() {
     let midi = tracks(&[&[(0, DRUMS, on(24))], &[(0, BASS, on(24))]]);
     let out = ggd_to_ezd(&midi, ChannelScope::All).unwrap();
-    assert_eq!(out.report.untouched(), 0);
+    assert_eq!(out.report.untouched, 0);
 }
 
 #[test]
@@ -323,7 +307,7 @@ fn converted_counts_hits_written_to_the_output_under_auto() {
         (0, BASS, on(24)),
     ]]);
     let report = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap().report;
-    assert_eq!((report.converted(), report.untouched()), (1, 1));
+    assert_eq!((report.converted, report.untouched), (1, 1));
 }
 
 #[test]
@@ -338,19 +322,14 @@ fn converted_counts_nothing_when_the_named_channel_has_no_hits() {
         ggd_to_ezd(&midi, "2".parse::<ChannelScope>().unwrap())
             .unwrap()
             .report
-            .converted(),
+            .converted,
         0
     );
 }
 
 fn parts(items: &[&str]) -> Parts {
-    Parts::new(
-        items
-            .iter()
-            .map(|p| p.parse::<Part>().unwrap())
-            .collect::<PartSet>(),
-    )
-    .unwrap()
+    let parts: Vec<Part> = items.iter().map(|p| p.parse().unwrap()).collect();
+    Parts::try_from(parts).unwrap()
 }
 
 fn ggd_to_ezd_parts(midi: &[u8], picked: &[&str]) -> Result<Converted, ConvertError> {
@@ -413,7 +392,7 @@ fn auto_between(midi: &[u8], src: &str, tgt: &str, unrecognized: Unrecognized) -
         MissingDrums::Nearest,
     )
     .with_unrecognized(unrecognized);
-    convert(midi, &mapping, ChannelScope::Auto).unwrap()
+    convert(midi, &mapping, &ChannelScope::Auto.into()).unwrap()
 }
 
 /// A General MIDI kit on channel 1, and one tambourine on channel 10 in a track of its own.
@@ -455,7 +434,7 @@ fn auto_converts_channel_10_beside_a_kit_when_the_target_plays_it() {
         "ezdrummer",
         Unrecognized::Remove,
     ));
-    assert_eq!((out.report.converted(), out.report.untouched()), (1, 40));
+    assert_eq!((out.report.converted, out.report.untouched), (1, 40));
     assert_eq!(listed(&out.picked), ["2:10"]);
 }
 
@@ -472,9 +451,9 @@ fn auto_converts_a_kit_read_with_a_source_that_knows_none_of_its_notes() {
             "ggd_invasion",
             unrecognized,
         ));
-        let unknown: u32 = out.report.unmapped_source().map(|(_, u)| u.hits).sum();
+        let unknown: u32 = out.report.unmapped_source.values().map(|u| u.hits).sum();
         assert_eq!(
-            (listed(&out.picked), unknown, out.report.untouched()),
+            (listed(&out.picked), unknown, out.report.untouched),
             (vec!["1:10".to_owned()], 3, 2),
             "{unrecognized}"
         );

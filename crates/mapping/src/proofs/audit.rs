@@ -207,7 +207,10 @@ fn edits_not_followed(src: &EngineMap, tgt: &EngineMap) -> Vec<String> {
     let edited = Mapping::new(
         src,
         tgt,
-        &Overrides::new(edits.clone(), BTreeMap::new()),
+        &Overrides {
+            edits: edits.clone(),
+            ..Overrides::default()
+        },
         MissingDrums::Nearest,
     );
     moved

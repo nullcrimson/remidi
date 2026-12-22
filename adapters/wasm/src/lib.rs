@@ -1,10 +1,11 @@
+//! The converter as a browser module: each export reads its arguments, calls one function of the
+//! crates and hands back a typed value, or throws a [`WasmError`].
+
 use std::{collections::BTreeMap, error::Error};
 
 use midiremap_convert::{
-    auto_question as core_auto_question, convert, note_hits, parse_preset,
-    sample_file as core_sample_file, source_advice as core_source_advice, Advised, AutoQuestion,
-    Conversion, ConvertError, Known, LoadedPreset, Loss, NoteHits, PresetError, PresetName,
-    Selection,
+    convert, note_hits, parse_preset, Advised, AutoQuestion, Conversion, ConvertError, Known,
+    LoadedPreset, Loss, NoteHits, PresetError, PresetName, Selection,
 };
 use midiremap_daw::{rack_file, RackFile};
 use midiremap_kit::{
@@ -82,11 +83,13 @@ impl From<tsify::Error> for WasmError {
     }
 }
 
-fn engine<'a>(catalog: &'a Catalog, id: &str, role: Role) -> Result<&'a EngineMap, WasmError> {
-    catalog.get(id).ok_or_else(|| WasmError::UnknownEngine {
-        role,
-        id: id.to_owned(),
-    })
+fn engine(id: &str, role: Role) -> Result<&'static EngineMap, WasmError> {
+    Catalog::shared()
+        .get(id)
+        .ok_or_else(|| WasmError::UnknownEngine {
+            role,
+            id: id.to_owned(),
+        })
 }
 
 fn overrides_of(value: &Ts<Overrides>) -> Result<Overrides, WasmError> {
@@ -135,15 +138,8 @@ impl Settings {
 }
 
 /// The engines `src_id` and `tgt_id` name.
-fn pair<'c>(
-    catalog: &'c Catalog,
-    src_id: &str,
-    tgt_id: &str,
-) -> Result<(&'c EngineMap, &'c EngineMap), WasmError> {
-    Ok((
-        engine(catalog, src_id, Role::Source)?,
-        engine(catalog, tgt_id, Role::Target)?,
-    ))
+fn pair(src_id: &str, tgt_id: &str) -> Result<(&'static EngineMap, &'static EngineMap), WasmError> {
+    Ok((engine(src_id, Role::Source)?, engine(tgt_id, Role::Target)?))
 }
 
 #[wasm_bindgen]
@@ -158,8 +154,8 @@ pub fn remap(
 ) -> Result<Ts<Conversion>, WasmError> {
     let settings = Settings::read(&overrides, &missing, &unrecognized)?;
     let selection = selection.to_rust()?;
-    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
-    Ok(convert(mid, &settings.mapping(src, tgt), selection)?.into_ts()?)
+    let (src, tgt) = pair(src_id, tgt_id)?;
+    Ok(convert(mid, &settings.mapping(src, tgt), &selection)?.into_ts()?)
 }
 
 /// The question converting `mid` under `auto` would ask, its parts played as `src_id`'s layout
@@ -174,14 +170,9 @@ pub fn auto_question(
     missing: Ts<MissingDrums>,
     unrecognized: Ts<Unrecognized>,
 ) -> Result<Option<Ts<AutoQuestion>>, WasmError> {
-    let catalog = Catalog::shared();
     let settings = Settings::read(&overrides, &missing, &unrecognized)?;
-    let source = src_id
-        .map(|id| engine(catalog, &id, Role::Source))
-        .transpose()?;
-    let target = tgt_id
-        .map(|id| engine(catalog, &id, Role::Target))
-        .transpose()?;
+    let source = src_id.map(|id| engine(&id, Role::Source)).transpose()?;
+    let target = tgt_id.map(|id| engine(&id, Role::Target)).transpose()?;
     let paired = source
         .zip(target)
         .map(|(src, tgt)| settings.mapping(src, tgt));
@@ -190,9 +181,8 @@ pub fn auto_question(
         (None, Some(source)) => Known::Source(source),
         (None, None) => Known::Nothing,
     };
-    let question =
-        core_auto_question(mid, known).map_err(|e| WasmError::BadMidi { detail: chain(&e) })?;
-    question
+    midiremap_convert::auto_question(mid, known)
+        .map_err(ConvertError::from)?
         .map(|q| q.into_ts().map_err(WasmError::from))
         .transpose()
 }
@@ -215,7 +205,7 @@ pub fn remap_rack(
         .map_err(|e| WasmError::BadPreset {
             detail: e.to_string(),
         })?;
-    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
+    let (src, tgt) = pair(src_id, tgt_id)?;
     let name = preset.as_ref().map(PresetName::as_str);
     Ok(rack_file(&settings.mapping(src, tgt), name).into_ts()?)
 }
@@ -229,12 +219,12 @@ pub fn plan(
     missing: Ts<MissingDrums>,
 ) -> Result<Vec<Ts<VoicePlan>>, WasmError> {
     let (overrides, missing) = (overrides_of(&overrides)?, missing_of(&missing)?);
-    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
+    let (src, tgt) = pair(src_id, tgt_id)?;
     to_js_all(&Mapping::new(src, tgt, &overrides, missing).preview())
 }
 
-fn preset_view(json: &str, catalog: &Catalog) -> Result<LoadedPreset, WasmError> {
-    parse_preset(json, catalog).map_err(|e| match e {
+fn preset_view(json: &str) -> Result<LoadedPreset, WasmError> {
+    parse_preset(json, Catalog::shared()).map_err(|e| match e {
         PresetError::UnknownSource(id) => WasmError::UnknownEngine {
             role: Role::Source,
             id,
@@ -253,11 +243,11 @@ fn preset_view(json: &str, catalog: &Catalog) -> Result<LoadedPreset, WasmError>
 /// listed in `skipped`.
 #[wasm_bindgen]
 pub fn parse_preset_file(json: &str) -> Result<Ts<LoadedPreset>, WasmError> {
-    Ok(preset_view(json, Catalog::shared())?.into_ts()?)
+    Ok(preset_view(json)?.into_ts()?)
 }
 
-fn drums_of(catalog: &Catalog, id: &str, role: Role) -> Result<Vec<Drum>, WasmError> {
-    let map = engine(catalog, id, role)?;
+fn drums_of(id: &str, role: Role) -> Result<Vec<Drum>, WasmError> {
+    let map = engine(id, role)?;
     Ok(match role {
         Role::Source => map.source_notes(),
         Role::Target => map.drums(),
@@ -266,12 +256,12 @@ fn drums_of(catalog: &Catalog, id: &str, role: Role) -> Result<Vec<Drum>, WasmEr
 
 #[wasm_bindgen]
 pub fn engine_drums(tgt_id: &str) -> Result<Vec<Ts<Drum>>, WasmError> {
-    to_js_all(&drums_of(Catalog::shared(), tgt_id, Role::Target)?)
+    to_js_all(&drums_of(tgt_id, Role::Target)?)
 }
 
 #[wasm_bindgen]
 pub fn engine_notes(src_id: &str) -> Result<Vec<Ts<Drum>>, WasmError> {
-    to_js_all(&drums_of(Catalog::shared(), src_id, Role::Source)?)
+    to_js_all(&drums_of(src_id, Role::Source)?)
 }
 
 #[wasm_bindgen]
@@ -334,8 +324,8 @@ pub struct Engine {
     full_name: Option<String>,
 }
 
-fn engines(catalog: &Catalog) -> Vec<Engine> {
-    catalog
+fn engines() -> Vec<Engine> {
+    Catalog::shared()
         .engines()
         .map(|m| Engine {
             id: m.into(),
@@ -347,7 +337,7 @@ fn engines(catalog: &Catalog) -> Vec<Engine> {
 
 #[wasm_bindgen]
 pub fn engine_catalog() -> Result<Vec<Ts<Engine>>, WasmError> {
-    to_js_all(&engines(Catalog::shared()))
+    to_js_all(&engines())
 }
 
 /// A file the source advice reads, and what converting it would rewrite.
@@ -364,20 +354,22 @@ pub struct AdviceFile {
 pub struct AdviceFiles(Vec<AdviceFile>);
 
 fn advice_of(
-    catalog: &Catalog,
     files: &[AdviceFile],
     src_id: &str,
     tgt_id: Option<&str>,
 ) -> Result<Advised, WasmError> {
-    let source = engine(catalog, src_id, Role::Source)?;
-    let target = tgt_id
-        .map(|id| engine(catalog, id, Role::Target))
-        .transpose()?;
+    let source = engine(src_id, Role::Source)?;
+    let target = tgt_id.map(|id| engine(id, Role::Target)).transpose()?;
     let hits: NoteHits = files
         .iter()
-        .filter_map(|file| note_hits(&file.bytes, file.selection.clone()).ok())
+        .filter_map(|file| note_hits(&file.bytes, &file.selection).ok())
         .sum();
-    Ok(core_source_advice(catalog, &hits, source, target))
+    Ok(midiremap_convert::source_advice(
+        Catalog::shared(),
+        &hits,
+        source,
+        target,
+    ))
 }
 
 /// What to tell a visitor converting the hits of all `files` that converting each with its
@@ -390,7 +382,7 @@ pub fn source_advice(
     tgt_id: Option<String>,
 ) -> Result<Ts<Advised>, WasmError> {
     let AdviceFiles(files) = files.to_rust()?;
-    Ok(advice_of(Catalog::shared(), &files, src_id, tgt_id.as_deref())?.into_ts()?)
+    Ok(advice_of(&files, src_id, tgt_id.as_deref())?.into_ts()?)
 }
 
 /// The losses of the files of one batch.
@@ -406,15 +398,12 @@ pub fn loss_is_heavy(losses: Ts<Losses>) -> Result<bool, WasmError> {
     Ok(losses.into_iter().sum::<Loss>().is_heavy())
 }
 
-fn sample_of(catalog: &Catalog, engine_id: &str) -> Result<Vec<u8>, WasmError> {
-    Ok(core_sample_file(engine(catalog, engine_id, Role::Source)?))
-}
-
 /// A two-bar groove of kick, snare, closed hi-hat and crash on the notes `engine` plays them
 /// on, for trying the converter without a file of one's own.
 #[wasm_bindgen]
-pub fn sample_file(engine: &str) -> Result<Vec<u8>, WasmError> {
-    sample_of(Catalog::shared(), engine)
+pub fn sample_file(engine_id: &str) -> Result<Vec<u8>, WasmError> {
+    let engine = engine(engine_id, Role::Source)?;
+    Ok(midiremap_convert::sample_file(engine))
 }
 
 #[cfg(test)]
@@ -426,7 +415,7 @@ mod tests {
 
     #[test]
     fn catalog_names_engines_by_display_name() {
-        let engines = engines(&Catalog::builtin());
+        let engines = engines();
         let ezd = engines
             .iter()
             .find(|e| e.id.as_str() == "ezdrummer")
@@ -436,7 +425,7 @@ mod tests {
 
     #[test]
     fn catalog_keeps_the_full_name() {
-        let engines = engines(&Catalog::builtin());
+        let engines = engines();
         let ezd = engines
             .iter()
             .find(|e| e.id.as_str() == "ezdrummer")
@@ -446,7 +435,7 @@ mod tests {
 
     #[test]
     fn catalog_gives_an_engine_without_a_short_name_no_full_name() {
-        let engines = engines(&Catalog::builtin());
+        let engines = engines();
         let hertz = engines.iter().find(|e| e.id.as_str() == "hertz").unwrap();
         assert_eq!(hertz.full_name, None);
     }
@@ -457,7 +446,7 @@ mod tests {
     #[test]
     fn a_pair_with_an_unknown_target_names_its_role_and_id() {
         assert_eq!(
-            pair(&Catalog::builtin(), "ggd_invasion", "gone").unwrap_err(),
+            pair("ggd_invasion", "gone").unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Target,
                 id: "gone".to_owned(),
@@ -467,10 +456,9 @@ mod tests {
 
     #[test]
     fn preset_view_names_an_unknown_target_engine() {
-        let catalog = Catalog::builtin();
         let unknown = FIXTURE.replace("ezdrummer", "gone_engine");
         assert_eq!(
-            preset_view(&unknown, &catalog).unwrap_err(),
+            preset_view(&unknown).unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Target,
                 id: "gone_engine".to_owned(),
@@ -481,7 +469,7 @@ mod tests {
     #[test]
     fn a_pair_with_an_unknown_source_names_its_role_and_id() {
         assert_eq!(
-            pair(&Catalog::builtin(), "nope", "ezdrummer").unwrap_err(),
+            pair("nope", "ezdrummer").unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Source,
                 id: "nope".to_owned(),
@@ -491,9 +479,8 @@ mod tests {
 
     #[test]
     fn an_unknown_target_engine_error_names_its_role_and_id() {
-        let catalog = Catalog::builtin();
         assert_eq!(
-            drums_of(&catalog, "gone", Role::Target).err().unwrap(),
+            drums_of("gone", Role::Target).err().unwrap(),
             WasmError::UnknownEngine {
                 role: Role::Target,
                 id: "gone".to_owned(),
@@ -546,10 +533,9 @@ mod tests {
 
     #[test]
     fn a_bad_midi_files_detail_carries_its_cause() {
-        let catalog = Catalog::builtin();
-        let (src, tgt) = pair(&catalog, "ggd_invasion", "ezdrummer").unwrap();
+        let (src, tgt) = pair("ggd_invasion", "ezdrummer").unwrap();
         let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-        let midi: WasmError = convert(b"garbage", &mapping, Selection::default())
+        let midi: WasmError = convert(b"garbage", &mapping, &Selection::default())
             .err()
             .unwrap()
             .into();
@@ -562,8 +548,7 @@ mod tests {
     }
 
     fn converted_unrecognized(unrecognized: Unrecognized) -> Converted {
-        let catalog = Catalog::builtin();
-        let (src, tgt) = pair(&catalog, "ggd_invasion", "ezdrummer").unwrap();
+        let (src, tgt) = pair("ggd_invasion", "ezdrummer").unwrap();
         let settings = Settings {
             overrides: Overrides::default(),
             missing: MissingDrums::Nearest,
@@ -572,7 +557,7 @@ mod tests {
         let conversion = convert(
             &drums(&[(0, on(99))]),
             &settings.mapping(src, tgt),
-            Selection::default(),
+            &Selection::default(),
         )
         .unwrap();
         match conversion {
@@ -596,7 +581,7 @@ mod tests {
     #[test]
     fn a_kept_unrecognized_note_is_still_reported() {
         let out = converted_unrecognized(Unrecognized::Keep);
-        assert_eq!(out.report.unmapped_source().count(), 1);
+        assert_eq!(out.report.unmapped_source.len(), 1);
     }
 
     #[test]
@@ -610,8 +595,7 @@ mod tests {
 
     #[test]
     fn a_bad_preset_files_detail_carries_its_cause() {
-        let catalog = Catalog::builtin();
-        let WasmError::BadPreset { detail } = preset_view("{", &catalog).unwrap_err() else {
+        let WasmError::BadPreset { detail } = preset_view("{").unwrap_err() else {
             panic!("not BadPreset");
         };
         assert!(
@@ -628,17 +612,11 @@ mod tests {
                 selection: Selection::default(),
             })
             .collect();
-        advice_of(
-            &Catalog::builtin(),
-            &files,
-            "ggd_invasion",
-            Some("ezdrummer"),
-        )
-        .unwrap()
+        advice_of(&files, "ggd_invasion", Some("ezdrummer")).unwrap()
     }
 
     fn missed(advised: &Advised) -> Option<(u32, u32)> {
-        match advised.advice() {
+        match &advised.advice {
             SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. } => {
                 Some((named.missing, named.hits))
             }
@@ -649,7 +627,7 @@ mod tests {
     #[test]
     fn source_advice_for_an_unknown_target_names_it_as_the_target() {
         assert_eq!(
-            advice_of(&Catalog::builtin(), &[], "ggd_invasion", Some("gone")).unwrap_err(),
+            advice_of(&[], "ggd_invasion", Some("gone")).unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Target,
                 id: "gone".to_owned(),
@@ -660,7 +638,7 @@ mod tests {
     #[test]
     fn source_advice_for_an_unknown_source_names_it_as_the_source() {
         assert_eq!(
-            advice_of(&Catalog::builtin(), &[], "gone", None).unwrap_err(),
+            advice_of(&[], "gone", None).unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Source,
                 id: "gone".to_owned(),
@@ -684,7 +662,7 @@ mod tests {
     #[test]
     fn a_sample_for_an_unknown_engine_names_it_as_the_source() {
         assert_eq!(
-            sample_of(&Catalog::builtin(), "gone").unwrap_err(),
+            sample_file("gone").unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Source,
                 id: "gone".to_owned(),

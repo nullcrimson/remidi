@@ -27,8 +27,10 @@ const IDS_PER_LINE: usize = 8;
 /// hits it read and lost.
 fn converted(file: &[u8], src: &EngineMap, tgt: &EngineMap) -> (Vec<u8>, Loss) {
     let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-    let done = support::done(convert(file, &mapping, ChannelScope::Auto).expect("a groove parses"));
-    (done.bytes, done.report.loss())
+    let done = support::done(
+        convert(file, &mapping, &ChannelScope::Auto.into()).expect("a groove parses"),
+    );
+    (done.bytes, done.report.loss)
 }
 
 /// Whether `a` and `b` read every note in `notes` as the same family.
@@ -273,7 +275,7 @@ struct Truth<'c> {
 impl<'c> Truth<'c> {
     fn of(corpus: Corpus, engine: &'c EngineMap) -> Self {
         let file = corpus.groove(engine);
-        let hits = note_hits(&file, ChannelScope::Auto).expect("a groove parses");
+        let hits = note_hits(&file, &ChannelScope::Auto.into()).expect("a groove parses");
         let mut notes: Vec<Note> = hit_keys(&file).into_iter().filter_map(Note::new).collect();
         let played = notes.len();
         notes.sort_unstable();
@@ -303,7 +305,7 @@ impl<'c> Truth<'c> {
             return (self.kept.clone(), false);
         }
         let advised = source_advice(catalog, &self.hits, self.engine, Some(tgt));
-        if advised.advice() != &SourceAdvice::Fits {
+        if advised.advice != SourceAdvice::Fits {
             broken.push(format!("P1: {} read as its own source", self.engine.id()));
         }
         let (bytes, loss) = converted(&self.file, self.engine, tgt);
@@ -335,13 +337,13 @@ fn judge<'c>(
 ) -> Judged<'c> {
     let advised = source_advice(catalog, &truth.hits, src, Some(tgt));
     if matches!(
-        advised.advice(),
+        &advised.advice,
         SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. }
             if named.recognized + named.missing <= named.hits
     ) {
         broken.push(format!("P2: {} for {}", src.id(), truth.engine.id()));
     }
-    match advised.advice() {
+    match &advised.advice {
         SourceAdvice::Fits => Judged::Fits,
         SourceAdvice::Unknown => Judged::Unknown,
         SourceAdvice::LooksLikeTarget(named) => Judged::Target {

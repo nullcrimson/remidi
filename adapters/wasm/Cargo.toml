@@ -16,10 +16,10 @@ midiremap-mapping = { path = "../../crates/mapping", features = ["ts"] }
 midiremap-note = { path = "../../crates/note", features = ["ts"] }
 wasm-bindgen = "0.2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
 tsify = { version = "0.5.8", default-features = false, features = ["js"] }
 serde_bytes = "0.11"
 console_error_panic_hook = "0.1.7"
 
 [dev-dependencies]
+serde_json = "1"
 midiremap-testkit = { path = "../../dev/testkit" }

@@ -2,12 +2,30 @@ use std::{cmp::Reverse, collections::BTreeMap, iter::Sum, ops::AddAssign};
 
 use midiremap_kit::{canon::Canon, engine::EngineMap};
 use midiremap_note::Note;
+use serde::Serialize;
 
-use super::summary::{PlayedDrum, Plays};
 use crate::{
     midi,
-    parts::{hit_notes, ConvertError, PartIndex, Selection},
+    parts::{choose, Choice, ConvertError, Known, PartIndex, Selection},
 };
+
+/// One drum a part plays as a source layout, and how many hits it gets.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
+pub struct PlayedDrum {
+    pub canon: Canon,
+    pub hits: u32,
+}
+
+/// What a part's hits play as a source layout.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
+pub struct Plays {
+    /// The drums its notes decode to, most hits first.
+    pub drums: Vec<PlayedDrum>,
+    /// Hits on notes the layout does not know.
+    pub unknown: u32,
+}
 
 /// How many hits each note has among the note-ons a conversion reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,13 +104,14 @@ impl Sum for NoteHits {
     }
 }
 
-/// The hits on each note among the note-ons a conversion with `selection` rewrites in
-/// `midi`, every note judged played since no mapping is known while a source is fitted; none
-/// when it would ask which parts are the drums.
-pub fn note_hits(midi: &[u8], selection: impl Into<Selection>) -> Result<NoteHits, ConvertError> {
+/// The hits on each note among the note-ons a conversion with `selection` rewrites in `midi`;
+/// none when it would ask which parts are the drums.
+pub fn note_hits(midi: &[u8], selection: &Selection) -> Result<NoteHits, ConvertError> {
     let index = PartIndex::of(midi::parse(midi)?.smf());
-    let notes = hit_notes(&index, &selection.into()).map_err(ConvertError::NoSuchPart)?;
-    Ok(notes.into_iter().collect())
+    match choose(&index, selection, Known::Nothing).map_err(ConvertError::NoSuchPart)? {
+        Choice::Convert { picked, .. } => Ok(index.notes_in(&picked).collect()),
+        Choice::Ask { .. } => Ok(NoteHits::default()),
+    }
 }
 
 #[cfg(test)]
@@ -104,7 +123,7 @@ mod tests {
     use crate::{midi::Channel, parts::ChannelScope};
 
     fn hits_of(midi: &[u8], scope: ChannelScope) -> Vec<(u8, u32)> {
-        let hits = note_hits(midi, scope).unwrap();
+        let hits = note_hits(midi, &scope.into()).unwrap();
         Note::ALL
             .into_iter()
             .filter(|&note| hits.get(note) > 0)
@@ -153,13 +172,17 @@ mod tests {
 
     #[test]
     fn note_hits_of_a_file_that_does_not_parse_is_an_error() {
-        assert!(note_hits(b"garbage", ChannelScope::Auto).is_err());
+        assert!(note_hits(b"garbage", &ChannelScope::Auto.into()).is_err());
     }
 
     #[test]
     fn note_hits_add_up_note_by_note() {
-        let a = note_hits(&drums(&[(0, on(36)), (0, on(38))]), ChannelScope::Auto).unwrap();
-        let b = note_hits(&drums(&[(0, on(36))]), ChannelScope::Auto).unwrap();
+        let a = note_hits(
+            &drums(&[(0, on(36)), (0, on(38))]),
+            &ChannelScope::Auto.into(),
+        )
+        .unwrap();
+        let b = note_hits(&drums(&[(0, on(36))]), &ChannelScope::Auto.into()).unwrap();
         let sum: NoteHits = [a, b].into_iter().sum();
         assert_eq!((sum.get(n(36)), sum.get(n(38)), sum.total()), (2, 1, 3));
     }

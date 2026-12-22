@@ -41,9 +41,9 @@ fuzz_target!(|data: &[u8]| {
     };
     let (missing, scope) = setting(*byte);
     let mapping = Mapping::new(engine(*src), engine(*tgt), &Overrides::default(), missing);
-    let Ok(Conversion::Done(out)) = convert(midi, &mapping, scope) else {
+    let Ok(Conversion::Done(out)) = convert(midi, &mapping, &scope.into()) else {
         return;
     };
     Smf::parse(&out.bytes).expect("a converted file parses");
-    assert_eq!(out.report.hits(), hits(midi));
+    assert_eq!(out.report.loss.read() + out.report.untouched, hits(midi));
 });

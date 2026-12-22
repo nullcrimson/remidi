@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use midiremap_convert::{
-    convert, AskReason, Channel, ChannelScope, Conversion, Converted, Part, Report, UnmappedFate,
+    convert, AskReason, ChannelScope, Conversion, Converted, Part, Report, UnmappedFate,
 };
 use midiremap_kit::{canon::Canon, engine::Catalog};
 use midiremap_mapping::{Mapping, MissingDrums, Outcome, Overrides, Unrecognized};
@@ -204,7 +204,7 @@ fn scope() -> impl Strategy<Value = ChannelScope> {
     prop_oneof![
         Just(ChannelScope::Auto),
         Just(ChannelScope::All),
-        (1u8..=16).prop_map(|c| ChannelScope::Only(Channel::new(c).unwrap())),
+        (1u8..=16).prop_map(|c| c.to_string().parse().unwrap()),
     ]
 }
 
@@ -386,10 +386,15 @@ fn balanced(track: &[(u64, TrackEventKind)]) -> bool {
 
 /// The conversion of `midi`, or `None` when `Auto` asks which parts are the drums.
 fn converted(midi: &[u8], mapping: &Mapping, scope: ChannelScope) -> Option<Converted> {
-    match convert(midi, mapping, scope).unwrap() {
+    match convert(midi, mapping, &scope.into()).unwrap() {
         Conversion::Done(converted) => Some(converted),
         Conversion::Ask { .. } => None,
     }
+}
+
+/// Every note hit a conversion saw: read or untouched.
+fn seen(report: &Report) -> u32 {
+    report.loss.read() + report.untouched
 }
 
 type Counts = (
@@ -405,16 +410,22 @@ type Counts = (
 fn counts(report: &Report) -> Counts {
     (
         report
-            .unmapped_source()
-            .map(|(note, unmapped)| (note, unmapped.hits))
+            .unmapped_source
+            .iter()
+            .map(|(&note, unmapped)| (note, unmapped.hits))
             .collect(),
         report
-            .fallback_used()
-            .map(|(canon, t)| (canon, t.stand_in, t.note, t.count))
+            .fallback_used
+            .iter()
+            .map(|(&canon, t)| (canon, t.stand_in, t.note, t.count))
             .collect(),
-        report.dropped().collect(),
-        report.untouched(),
-        report.converted(),
+        report
+            .dropped
+            .iter()
+            .map(|(&canon, &count)| (canon, count))
+            .collect(),
+        report.untouched,
+        report.converted,
     )
 }
 
@@ -515,7 +526,7 @@ proptest! {
         let drums: BTreeSet<String> = all.iter().filter(|p| p.ends_with(":10")).cloned().collect();
         let mapping = pair.mapping();
         let unplayed = channel_ten_unplayed(&midi, &mapping).filter(|_| drums.len() < all.len());
-        match convert(&midi, &mapping, ChannelScope::Auto).unwrap() {
+        match convert(&midi, &mapping, &ChannelScope::Auto.into()).unwrap() {
             Conversion::Done(out) => {
                 let picked = names(&out.picked);
                 if drums.is_empty() {
@@ -526,7 +537,7 @@ proptest! {
                     prop_assert_eq!(&picked, &drums);
                 }
                 let outside: u32 = present.iter().filter(|(p, _)| !picked.contains(*p)).map(|(_, n)| n).sum();
-                prop_assert_eq!(out.report.untouched(), outside);
+                prop_assert_eq!(out.report.untouched, outside);
             }
             Conversion::Ask { parts, why, .. } => {
                 match why {
@@ -557,10 +568,10 @@ proptest! {
     fn every_hit_is_counted_once(midi in file(), pair in pair(), scope in scope()) {
         let Some(out) = converted(&midi, &pair.mapping(), scope) else { return Ok(()) };
         let report = out.report;
-        prop_assert_eq!(report.hits(), hits(&midi));
-        let dropped = report.dropped().map(|(_, count)| count).sum::<u32>();
-        let unmapped = report.unmapped_source().map(|(_, u)| u.hits).sum::<u32>();
-        prop_assert_eq!(report.loss().read(), report.converted() + dropped + unmapped);
+        prop_assert_eq!(seen(&report), hits(&midi));
+        let dropped = report.dropped.values().sum::<u32>();
+        let unmapped = report.unmapped_source.values().map(|u| u.hits).sum::<u32>();
+        prop_assert_eq!(report.loss.read(), report.converted + dropped + unmapped);
     }
 
     #[test]
@@ -572,14 +583,14 @@ proptest! {
         let whole = converted(&midi, &pair.mapping(), ChannelScope::All).unwrap();
         prop_assert!(whole.damage.is_empty(), "{:?}", whole.damage);
         let short = &midi[..cut.index(midi.len())];
-        if let Ok(Conversion::Done(read)) = convert(short, &pair.mapping(), ChannelScope::All) {
+        if let Ok(Conversion::Done(read)) = convert(short, &pair.mapping(), &ChannelScope::All.into()) {
             prop_assert!(
-                !read.damage.is_empty() || read.report.hits() == whole.report.hits(),
+                !read.damage.is_empty() || seen(&read.report) == seen(&whole.report),
                 "cut to {} of {} bytes: {} of {} hits, no damage",
                 short.len(),
                 midi.len(),
-                read.report.hits(),
-                whole.report.hits()
+                seen(&read.report),
+                seen(&whole.report)
             );
         }
     }
@@ -604,7 +615,7 @@ proptest! {
         unrecognized in prop_oneof![Just(Unrecognized::Keep), Just(Unrecognized::Remove)],
     ) {
         let Some(out) = converted(&midi, &pair.mapping_with(unrecognized), scope) else { return Ok(()) };
-        for (note, unmapped) in out.report.unmapped_source() {
+        for (note, unmapped) in &out.report.unmapped_source {
             prop_assert_eq!(
                 unmapped.fate == UnmappedFate::Removed,
                 unrecognized == Unrecognized::Remove,
@@ -620,8 +631,8 @@ proptest! {
         scope in scope(),
     ) {
         let Some(out) = converted(&midi, &pair.mapping_with(Unrecognized::Keep), scope) else { return Ok(()) };
-        let unrecognized: u32 = out.report.unmapped_source().map(|(_, u)| u.hits).sum();
-        let written = out.report.converted() + unrecognized + out.report.untouched() - out.report.merged();
+        let unrecognized: u32 = out.report.unmapped_source.values().map(|u| u.hits).sum();
+        let written = out.report.converted + unrecognized + out.report.untouched - out.report.merged;
         prop_assert_eq!(hits(&out.bytes), written);
     }
 }

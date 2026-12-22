@@ -143,7 +143,7 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
     let conversion = convert(
         &mid,
         &Mapping::new(src, tgt, &overrides, a.missing).with_unrecognized(a.unrecognized),
-        selection,
+        &selection,
     )
     .context("remap failed")?;
     let out = match conversion {

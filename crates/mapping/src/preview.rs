@@ -15,25 +15,15 @@ use super::{Mapping, Outcome};
     tsify(missing_as_null, hashmap_as_object)
 )]
 pub struct VoicePlan {
+    /// The drum, as people read it.
     #[serde(flatten)]
-    entry: CanonEntry,
+    pub entry: CanonEntry,
     /// Source notes that play this drum: overridden notes, then the engine's primary note,
     /// then the rest, each group ascending. Empty when no source note plays it.
     pub src_notes: Vec<Note>,
     /// Target note without target overrides.
-    pub(crate) default_tgt_note: Option<Note>,
-    outcome: Outcome,
-}
-
-impl VoicePlan {
-    /// The drum, as people read it.
-    pub fn entry(&self) -> &CanonEntry {
-        &self.entry
-    }
-
-    pub fn outcome(&self) -> Outcome {
-        self.outcome
-    }
+    pub default_tgt_note: Option<Note>,
+    pub outcome: Outcome,
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
@@ -87,12 +77,17 @@ impl Mapping<'_> {
 mod tests {
     use midiremap_kit::{
         canon::k,
-        engine::{from_toml, Catalog},
+        engine::{Catalog, EngineMap},
     };
     use midiremap_note::n;
+    use midiremap_testkit::engine_json;
 
     use super::*;
     use crate::{Landing, MissingDrums, Overrides, StandIn};
+
+    fn engine(id: &str, notes: &[(u8, &str)]) -> EngineMap {
+        EngineMap::from_json(&engine_json(id, notes).to_string()).unwrap()
+    }
 
     const NO_EDITS: &str = r#"{"edits":{},"srcEdits":{}}"#;
 
@@ -276,18 +271,12 @@ mod tests {
 
     #[test]
     fn src_notes_order_overrides_then_primary_then_rest() {
-        let src = from_toml(
-            r#"
-                id = "s"
-                name = "S"
-                notes = [
-                  { note = 12, canon = "kick.main" },
-                  { note = 10, canon = "kick.main", primary = true },
-                  { note = 5, canon = "kick.main" },
-                ]
-            "#,
-        )
-        .unwrap();
+        let mut json = engine_json(
+            "s",
+            &[(12, "kick.main"), (10, "kick.main"), (5, "kick.main")],
+        );
+        json["notes"][1]["primary"] = true.into();
+        let src = EngineMap::from_json(&json.to_string()).unwrap();
         let ov: Overrides =
             serde_json::from_str(r#"{"edits":{},"srcEdits":{"30":"kick.main"}}"#).unwrap();
         let rows = Mapping::new(&src, &src, &ov, MissingDrums::Nearest).preview();
@@ -299,25 +288,8 @@ mod tests {
 
     #[test]
     fn src_override_introduces_row_absent_from_engine() {
-        let src = from_toml(
-            r#"
-                id = "s"
-                name = "S"
-                notes = [ { note = 24, canon = "kick.main", primary = true } ]
-            "#,
-        )
-        .unwrap();
-        let tgt = from_toml(
-            r#"
-                id = "t"
-                name = "T"
-                notes = [
-                  { note = 36, canon = "kick.main", primary = true },
-                  { note = 38, canon = "snare1.hit", primary = true },
-                ]
-            "#,
-        )
-        .unwrap();
+        let src = engine("s", &[(24, "kick.main")]);
+        let tgt = engine("t", &[(36, "kick.main"), (38, "snare1.hit")]);
         let ov: Overrides =
             serde_json::from_str(r#"{"edits":{},"srcEdits":{"60":"snare1.hit"}}"#).unwrap();
         let rows = Mapping::new(&src, &tgt, &ov, MissingDrums::Nearest).preview();

@@ -1,4 +1,4 @@
-//! The one XML writer: every XML file here goes through it.
+//! The XML writer of the Cubase, Studio One and Ableton files; Logic's goes through `plist`.
 
 use std::io;
 

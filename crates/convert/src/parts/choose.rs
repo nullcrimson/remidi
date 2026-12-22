@@ -2,7 +2,6 @@ use std::collections::BTreeSet;
 
 use midiremap_kit::engine::{EngineId, EngineMap};
 use midiremap_mapping::{Mapping, Outcome};
-use midiremap_note::Note;
 use serde::Serialize;
 
 use super::{
@@ -110,50 +109,54 @@ fn unplayed(index: &PartIndex, drums: &PartSet, mapping: &Mapping) -> Option<Ask
     })
 }
 
+/// What `Auto` rewrites in `index`'s file: every channel-10 part when it has one, offering the
+/// other parts of their tracks; else its one part with hits; else it asks. It also asks when
+/// channel 10 has hits on notes the source knows, the conversion plays none of them, and other
+/// parts have hits: the drums are likely elsewhere. Only a `known` mapping can tell that.
+pub(crate) fn auto(index: &PartIndex, known: Known) -> Choice {
+    let (drums, others): (PartSet, PartSet) = index
+        .parts()
+        .into_iter()
+        .partition(|p| p.channel == Channel::DRUMS);
+    if drums.is_empty() && others.len() > 1 {
+        return Choice::Ask {
+            why: AskReason::NoChannelTen,
+        };
+    }
+    if let (Known::Mapping(mapping), false) = (known, others.is_empty()) {
+        if let Some(why) = unplayed(index, &drums, mapping) {
+            return Choice::Ask { why };
+        }
+    }
+    let drum_tracks: BTreeSet<TrackNo> = drums.iter().map(|p| p.track).collect();
+    let (offers, alone): (PartSet, PartSet) = others
+        .into_iter()
+        .partition(|p| drum_tracks.contains(&p.track));
+    let picked = if drums.is_empty() { alone } else { drums };
+    Choice::Convert {
+        filters: TrackFilters::of(index, &picked),
+        picked,
+        offers,
+    }
+}
+
 /// What `selection` rewrites in `index`'s file, or the picked part the file has no hit in.
-/// `Auto` takes every channel-10 part when the file has one, offering the other parts of their
-/// tracks; else its one part with hits; else it asks. It also asks when channel 10 has hits on
-/// notes the source knows, the conversion plays none of them, and other parts have hits: the
-/// drums are likely elsewhere. Only a `known` mapping can tell that.
 pub(crate) fn choose(
     index: &PartIndex,
     selection: &Selection,
     known: Known,
 ) -> Result<Choice, Part> {
     let present = index.parts();
-    let (filters, offers) = match selection {
+    let filters = match selection {
+        Selection::Scope(ChannelScope::Auto) => return Ok(auto(index, known)),
+        Selection::Scope(ChannelScope::All) => TrackFilters::uniform(index, ChannelFilter::ALL),
+        Selection::Scope(ChannelScope::Only(channel)) => {
+            TrackFilters::uniform(index, ChannelFilter::NONE.with(*channel))
+        }
         Selection::Parts(parts) => match parts.iter().find(|p| !present.contains(p)) {
             Some(&missing) => return Err(missing),
-            None => (TrackFilters::of(index, parts.iter()), PartSet::new()),
+            None => TrackFilters::of(index, parts.iter()),
         },
-        Selection::Scope(ChannelScope::All) => (
-            TrackFilters::uniform(index, ChannelFilter::ALL),
-            PartSet::new(),
-        ),
-        Selection::Scope(ChannelScope::Only(channel)) => (
-            TrackFilters::uniform(index, ChannelFilter::NONE.with(*channel)),
-            PartSet::new(),
-        ),
-        Selection::Scope(ChannelScope::Auto) => {
-            let (drums, others): (PartSet, PartSet) =
-                present.iter().partition(|p| p.channel == Channel::DRUMS);
-            if drums.is_empty() && others.len() > 1 {
-                return Ok(Choice::Ask {
-                    why: AskReason::NoChannelTen,
-                });
-            }
-            if let (Known::Mapping(mapping), false) = (known, others.is_empty()) {
-                if let Some(why) = unplayed(index, &drums, mapping) {
-                    return Ok(Choice::Ask { why });
-                }
-            }
-            let drum_tracks: BTreeSet<TrackNo> = drums.iter().map(|p| p.track).collect();
-            let (offers, alone): (PartSet, PartSet) = others
-                .into_iter()
-                .partition(|p| drum_tracks.contains(&p.track));
-            let picked = if drums.is_empty() { alone } else { drums };
-            (TrackFilters::of(index, &picked), offers)
-        }
     };
     let picked = present
         .into_iter()
@@ -162,18 +165,8 @@ pub(crate) fn choose(
     Ok(Choice::Convert {
         filters,
         picked,
-        offers,
+        offers: PartSet::new(),
     })
-}
-
-/// The note of every hit of `index`'s file that a conversion with `selection` rewrites; none
-/// when it would ask, for any reason: no mapping is known while a source is being fitted. The notes come part by part, in part order, not in file order: the
-/// only reader, `note_hits`, counts them per note, which no order changes.
-pub(crate) fn hit_notes(index: &PartIndex, selection: &Selection) -> Result<Vec<Note>, Part> {
-    let Choice::Convert { picked, .. } = choose(index, selection, Known::Nothing)? else {
-        return Ok(Vec::new());
-    };
-    Ok(index.notes_in(&picked).collect())
 }
 
 #[cfg(test)]
