@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { wasmUnavailable } from '../core/errors';
-import type { LoadedFile, OnFiles } from '../core/files';
+import type { LoadedFile } from '../core/files';
+import type { OnFiles } from './takeFiles';
 import type { LoadMidiremap } from '../core/midiremap';
 import type { NoticeLine } from '../core/notice';
 import type { Locale, Message } from '../generated/i18n';

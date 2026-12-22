@@ -5,7 +5,7 @@ export type FocusRef = (el: HTMLElement | null) => void;
 
 /**
  * Moves focus after the render an action causes, so the target may be an element that
- * render creates. The caller names its targets as `T`. `ref(target)` registers the element; `request(target)` focuses it once
+ * render creates. `ref(target)` registers the element; `request(target)` focuses it once
  * the change is on screen, after any dialog that closed in the same render has handed
  * focus back to its opener.
  */

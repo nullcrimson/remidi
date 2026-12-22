@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { OnFiles } from '../core/files';
+import type { OnFiles } from './takeFiles';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { FileIntake } from './FileIntake';
 import { PartPicker } from './PartPicker';

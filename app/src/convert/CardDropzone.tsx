@@ -2,7 +2,7 @@
 
 import { useT } from '../locale/localeContext';
 import { useEffect, useRef, useState } from 'react';
-import { takeFiles, type OnFiles } from '../core/files';
+import { takeFiles, type OnFiles } from './takeFiles';
 import type { ElementChildren } from '../ui/elementChildren';
 
 export function CardDropzone({

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { FileIntake } from '../../src/convert/FileIntake';
-import type { OnFiles } from '../../src/core/files';
+import type { OnFiles } from '../../src/convert/takeFiles';
 
 /** No file waits for its drum parts, was skipped or replaced another. */
 const ALL_ADDED = { waiting: new Set<string>(), skipped: [], replaced: [] };
