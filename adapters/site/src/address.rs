@@ -38,6 +38,11 @@ impl SitePath {
         LocalPath(format!("{prefix}{}", self.0))
     }
 
+    /// The file a download at this address is served from, relative to the site root.
+    pub fn download(&self) -> &str {
+        self.0.trim_start_matches('/')
+    }
+
     /// The full URL of the page's English address: `https://drumverter.com/engines/`.
     pub fn english_url(&self) -> String {
         self.in_locale(Locale::En).url()

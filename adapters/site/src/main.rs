@@ -86,11 +86,9 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
             &html::localize_shell(&index_html, l, &messages, &docs, &site.popular)?,
         )?;
     }
-    for (path, file) in site.files() {
-        write(out_dir.join(path.to_string().trim_start_matches('/')), file)?;
-    }
-    for (path, file) in note_map_pdf::note_map_files(&site)? {
-        write(out_dir.join(path.to_string().trim_start_matches('/')), file)?;
+    let note_maps = note_map_pdf::note_map_files(&site)?;
+    for (path, file) in site.files().chain(&note_maps) {
+        write(out_dir.join(path.download()), file)?;
     }
     write(out_dir.join("filter.js"), FILTER_JS)?;
     write(out_dir.join("sitemap.xml"), sitemap::sitemap(&site, &docs)?)?;
