@@ -6,7 +6,6 @@ import type { NoticeLine } from '../core/notice';
 import { skippedNotice } from './presetImport';
 import type { SavedMappings } from './useSavedMappings';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 
 /** What the preset actions read from and change on the screen. */
 export interface PresetSetup extends Overrides {
@@ -33,7 +32,7 @@ export function usePresetActions(
     track('preset-loaded');
     apply(m);
   };
-  const reportSaved = (how: StatEvents['preset-saved']['how'], stored: boolean) =>
+  const reportSaved = (how: 'new' | 'update', stored: boolean) =>
     track('preset-saved', { how, stored, edits: editCount(setup) });
   return {
     open: (id: string | null) => saved.mappings.find((m) => m.id === id),

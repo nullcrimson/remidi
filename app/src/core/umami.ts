@@ -1,30 +1,27 @@
 import type { Locale, RouteName, SectionKey } from '../generated/i18n';
-import type { AppError } from './errors';
-import type { EngineId, MissingDrums, Unrecognized } from './midiremap';
-import type { SrcViaKind } from './selection';
-import type { ShareBucket } from './share';
-import type { HandoffPage, SharedHow } from './sharePage';
-import type { Unreadable } from './build';
-import type { ToastClose } from './toastClose';
-import type { Applied, PageAge } from './update';
 
-/** The kinds of error the events name: the app's own. */
-type ErrorKind = AppError['kind'];
+/**
+ * @file What the events carry is a contract with the counts already kept, so every value is
+ * written out here and no type of the app is: renaming a word in the app cannot change what is sent.
+ */
 
-/** The engine the advice suggested, as the events send it: its id, empty for none, or `advice-failed` when the advice failed. */
-export type SuggestedProp = EngineId | '' | 'advice-failed';
+type ErrorKind
+  = | 'unknownEngine'
+    | 'badOverrides'
+    | 'badMissing'
+    | 'badMidi'
+    | 'noSuchPart'
+    | 'badPreset'
+    | 'internal'
+    | 'wasmUnavailable'
+    | 'needsParts';
 
-/** Where a suggested source is taken: under the engine pickers, or on the done card. */
-type SuggestionPlace = 'engines' | 'done';
+type SourceVia = 'link' | 'restored' | 'picked' | 'suggested';
 
-/** Where a tip is asked or answered: in the converter, or on a static page. */
-export type TipSite = 'converter' | 'static';
+/** A share of the hits read. */
+type ShareBucket = 'none' | 'under10' | 'under25' | 'under33' | 'under50' | 'over50';
 
-/** The downloads after which the converter asks for a tip. */
-export type ConverterDownload = 'converted' | 'rack';
-
-/** The downloads after which a static page asks for a tip. */
-export type PageDownload = 'drum-map' | 'note-map' | 'rack';
+type PageAge = 'minute' | 'hour' | 'day' | 'older';
 
 /** What each event carries, by name: the one list of what the app and the static pages send. */
 export interface StatEvents {
@@ -33,7 +30,7 @@ export interface StatEvents {
   'drum-map-downloaded': { engine: string; daw: 'reaper' | 'cubase' | 'studio-one' | 'ableton' | 'logic'; page: 'engine' | 'drum-maps' };
   'note-map-downloaded': { engine: string; page: 'engine' | 'drum-maps' };
   'rack-downloaded': { where: 'summary' | 'preset'; edited: boolean } | { where: 'pair' };
-  'page-shared': { page: HandoffPage; how: SharedHow };
+  'page-shared': { page: 'converter' | 'engine' | 'drum-maps' | 'pair'; how: 'share' | 'copy' | 'shown' };
   'language-offered': { to: Locale };
   'language-offer-answered': { to: Locale; answer: 'accepted' | 'dismissed' | 'ignored' };
   'engine-picked': { side: 'from' | 'to'; id: string; via: 'list' | 'filter' | 'favorite' };
@@ -43,8 +40,8 @@ export interface StatEvents {
   'setting-changed':
     | { setting: 'octave'; value: 'c1' | 'c2' }
     | { setting: 'channel'; value: 'auto' | 'all' | 'one' }
-    | { setting: 'missing'; value: MissingDrums }
-    | { setting: 'unrecognized'; value: Unrecognized };
+    | { setting: 'missing'; value: 'nearest' | 'drop' }
+    | { setting: 'unrecognized'; value: 'remove' | 'keep' };
   'midi-added': { files: number; via: 'picker' | 'drop' | 'sample'; unreadable: number };
   'parts-asked': { parts: number };
   'parts-offer-taken': { parts: number };
@@ -60,7 +57,7 @@ export interface StatEvents {
     channel: 'auto' | 'all' | 'one' | 'parts';
     offered: number;
     untouched: number;
-    missing: MissingDrums;
+    missing: 'nearest' | 'drop';
     edited: boolean;
     preset: boolean;
     dropped: number;
@@ -69,10 +66,11 @@ export interface StatEvents {
     unrecognizedNotes: string;
     droppedDrums: string;
     approximatedDrums: string;
-    closer: SuggestedProp;
+    /** The engine the advice suggested: its id, empty for none, or `advice-failed`. */
+    closer: string;
     missed: ShareBucket;
     lost: ShareBucket;
-    via: SrcViaKind;
+    via: SourceVia;
     asked: 'none' | 'anyway' | 'switched';
   };
   'convert-failed': { from: string; to: string; kind: ErrorKind };
@@ -88,11 +86,11 @@ export interface StatEvents {
   'missing-dropped': { where: 'done' | 'report' };
   'done-wrong-source': undefined;
   'done-assign-unrecognized': undefined;
-  'source-suggestion-used': { engine: string; where: SuggestionPlace };
+  'source-suggestion-used': { engine: string; where: 'engines' | 'done' };
   'source-reverted': undefined;
-  'source-asked': { missed: ShareBucket; engine: string; via: SrcViaKind };
+  'source-asked': { missed: ShareBucket; engine: string; via: SourceVia };
   'source-answered': { answer: 'switched' | 'picked' | 'anyway' | 'dismissed' };
-  'mapping-reported': { from: string; to: string; missed: ShareBucket; lost: ShareBucket; closer: SuggestedProp };
+  'mapping-reported': { from: string; to: string; missed: ShareBucket; lost: ShareBucket; closer: string };
   'editor-closed': {
     how: 'done' | 'back' | 'history';
     targets: number;
@@ -112,16 +110,16 @@ export interface StatEvents {
   'section-opened': { section: SectionKey };
   'nav-used': { target: RouteName | SectionKey; where: 'header' | 'footer' };
   'contact-used': { link: 'issues' | 'email' };
-  'tip-asked': { site: 'converter'; after: ConverterDownload } | { site: 'static'; after: PageDownload };
-  'tip-answered': { answer: '3' | '5' | '10' | 'other' | 'closed'; where: 'toast' | 'footer' | 'header'; site: TipSite };
+  'tip-asked': { site: 'converter'; after: 'converted' | 'rack' } | { site: 'static'; after: 'drum-map' | 'note-map' | 'rack' };
+  'tip-answered': { answer: '3' | '5' | '10' | 'other' | 'closed'; where: 'toast' | 'footer' | 'header'; site: 'converter' | 'static' };
   'load-failed': { kind: ErrorKind | 'locale'; detail: string };
   crashed: { error: string; thrown: string; components: string };
   'storage-cleared': undefined;
   'update-shown': { age: PageAge; failed: boolean; files: boolean };
   'update-reloaded': { age: PageAge; failed: boolean; files: boolean; noted: boolean };
-  'update-dismissed': { how: ToastClose; failed: boolean; files: boolean };
-  'update-applied': Applied;
-  'update-check-failed': { why: Unreadable };
+  'update-dismissed': { how: 'button' | 'escape'; failed: boolean; files: boolean };
+  'update-applied': { from: string | null; result: 'landed' | 'same' | 'other' } | { result: 'unreadable' };
+  'update-check-failed': { why: 'network' | 'status' | 'format' };
 }
 
 /** Every event name. */

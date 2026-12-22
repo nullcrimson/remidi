@@ -2,9 +2,9 @@ import { useCallback } from 'react';
 import { eventChannel } from '../core/channel';
 import { kindCounts } from '../core/errors';
 import type { LoadedFile } from '../core/files';
+import type { EngineId } from '../core/midiremap';
 import { editCount } from '../core/overrides';
 import { track } from '../core/stats';
-import type { SuggestedProp } from '../core/umami';
 import { convertedProps } from '../report/lossProps';
 import { offeredAdvice, suggestedEngine } from './sourceOffer';
 import type { Converter } from './converter';
@@ -12,7 +12,7 @@ import type { ConvertSetup } from './convertSetup';
 import type { useConverter } from './useConverter';
 
 /** The engine the advice for `setup` over `files` suggests, as `converted` sends it. */
-async function suggestionOf(converter: Converter, files: LoadedFile[], { pair, channel, overrides }: ConvertSetup): Promise<SuggestedProp> {
+async function suggestionOf(converter: Converter, files: LoadedFile[], { pair, channel, overrides }: ConvertSetup): Promise<EngineId | '' | 'advice-failed'> {
   try {
     const advised = await converter.advice(files, channel, pair.src, pair.tgt);
     return suggestedEngine(offeredAdvice(advised, pair.src, pair.tgt, overrides.srcEdits)) ?? '';

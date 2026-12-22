@@ -1,7 +1,6 @@
 import type { Editor } from '../editor/useEditor';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Remapper } from './useRemapper';
-import type { StatEvents } from '../core/umami';
 import type { EditFilter } from '../editor/editFilter';
 import { missingHint, swapList } from '../core/missing';
 import { useT } from '../locale/localeContext';
@@ -22,7 +21,7 @@ export function PlanSettings({
   open: boolean;
   onToggle: (open: boolean) => void;
   channelRef: FocusRef;
-  onOpenEditor: (from: Extract<StatEvents['editor-opened']['from'], 'missing'>, show: EditFilter) => void;
+  onOpenEditor: (from: 'missing', show: EditFilter) => void;
 }) {
   const t = useT();
   return (

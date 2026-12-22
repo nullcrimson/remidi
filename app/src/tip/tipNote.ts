@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import { track } from '../core/stats';
-import type { ConverterDownload } from '../core/umami';
 import type { UpdateCheck } from '../core/update';
 import { focusedElement } from '../ui/focusReturn';
 import { askAfterDownload } from './tipAsk';
@@ -29,7 +28,7 @@ function subscribe(listener: () => void): () => void {
  * `updates` knows a newer build, the update notice has the slot: the download is neither
  * counted nor asked after.
  */
-export function noteDownload(after: ConverterDownload, updates: UpdateCheck): void {
+export function noteDownload(after: 'converted' | 'rack', updates: UpdateCheck): void {
   if (updates.outdated() !== null || !askAfterDownload()) return;
   track('tip-asked', { site: 'converter', after });
   publish({ opener: focusedElement() });

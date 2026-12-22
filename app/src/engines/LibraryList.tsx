@@ -5,7 +5,6 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Engine, EngineId } from '../core/midiremap';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 import { reveal } from '../ui/reveal';
 import { useFilter } from '../ui/useFilter';
 import { useTruncationTooltip } from '../ui/useTruncationTooltip';
@@ -26,7 +25,7 @@ export function LibraryList({
   filterRef,
 }: {
   filterRef?: FocusRef;
-  side: StatEvents['engine-picked']['side'];
+  side: 'from' | 'to';
   label: string;
   value: EngineId | null;
   engines: Engine[];

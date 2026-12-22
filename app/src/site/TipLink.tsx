@@ -1,12 +1,11 @@
 import tip from '../../../content/tip.json';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 import { useT } from '../locale/localeContext';
 
 const PLACES = {
   footer: { className: 'prose-link tip-link', icon: false },
   header: { className: 'tip-head', icon: true },
-} as const satisfies Record<Exclude<StatEvents['tip-answered']['where'], 'toast'>, { className: string; icon: boolean }>;
+} as const satisfies Record<'footer' | 'header', { className: string; icon: boolean }>;
 
 /**
  * The converter's link to the any-amount tip page, in a new tab, counted as a tip answered

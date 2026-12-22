@@ -10,7 +10,6 @@ import { importPresets, type ImportResult } from '../presets/presetImport';
 import type { FocusTarget } from '../ui/useFocusIntent';
 import type { SavedMappings } from '../presets/useSavedMappings';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 
 /** The notice for files the browser could not read, listing them in the words of `locale`. */
 function unreadableNotice(names: string[], locale: Locale): Message {
@@ -43,7 +42,7 @@ export function useFileIntake({
   notify,
   focus,
   via,
-}: IntakeSetup & { via: StatEvents['midi-added']['via'] }): OnFiles {
+}: IntakeSetup & { via: 'picker' | 'drop' | 'sample' }): OnFiles {
   const { mappings, add } = saved;
   const { locale } = useLocale().translator;
   return useCallback<OnFiles>(

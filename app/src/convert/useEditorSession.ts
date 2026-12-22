@@ -1,13 +1,13 @@
 import type { Remapper } from './useRemapper';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import type { CloseHow } from '../editor/editorTally';
 import { useEditorHistory } from '../editor/useEditorHistory';
 import type { FocusTarget } from '../ui/useFocusIntent';
 
-type EditorSource = StatEvents['editor-opened']['from'];
+/** Where the editor is opened from. */
+type EditorSource = 'summary' | 'missing' | 'report' | 'done' | 'preset' | 'history';
 
 /**
  * Opening and closing the note editor as one session: the event of each, the session's tally,

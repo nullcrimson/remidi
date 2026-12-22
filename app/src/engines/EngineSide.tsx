@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { useT } from '../locale/localeContext';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 import type { Engine, EngineId } from '../core/midiremap';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { pillState, type RowState } from '../ui/styles';
@@ -11,7 +10,7 @@ import { LibraryList } from './LibraryList';
 import { useFavorites } from './useFavorites';
 
 /** Which side of the conversion an engine is chosen for. */
-export type EngineSideName = StatEvents['engine-picked']['side'];
+export type EngineSideName = 'from' | 'to';
 
 /**
  * One side of the conversion: its card, its favourites to pick in one press,

@@ -2,7 +2,6 @@ import type { useEditedSummary } from '../editor/useEditedSummary';
 import type { Editor } from '../editor/useEditor';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Remapper } from './useRemapper';
-import type { StatEvents } from '../core/umami';
 import type { EditFilter } from '../editor/editFilter';
 import { namesOf } from '../core/enginePair';
 import { planBreakdown } from './planBreakdown';
@@ -23,7 +22,7 @@ export function PlanSummary({
   editor: Editor;
   edited: ReturnType<typeof useEditedSummary>;
   editRef: FocusRef;
-  onOpenEditor: (from: Extract<StatEvents['editor-opened']['from'], 'summary'>, show?: EditFilter) => void;
+  onOpenEditor: (from: 'summary', show?: EditFilter) => void;
   onRack: () => void;
   muted: boolean;
 }) {

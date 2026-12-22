@@ -1,12 +1,11 @@
 import type { EnginePair } from '../core/enginePair';
 import type { ChannelScope, MissingDrums, Overrides, Unrecognized } from '../core/midiremap';
 import { viaKind, type Left, type SourceSwitch, type SrcViaKind } from '../core/selection';
-import type { StatEvents } from '../core/umami';
 import { overridesAfter } from '../editor/editorState';
 import { switchedSelection, type ChosenSelection } from './selectionState';
 
 /** What the question before converting led to: not asked, converted anyway, or switched to a suggestion or the other way. */
-export type Asked = StatEvents['converted']['asked'];
+export type Asked = 'none' | 'anyway' | 'switched';
 
 /**
  * Everything one conversion runs from and reports: the pair, its edits and settings, the open

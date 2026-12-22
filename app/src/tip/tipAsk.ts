@@ -1,9 +1,12 @@
 import { readStored, writeStored } from '../core/storage';
 import { DAY, days, instant, now as clockNow, since, type Instant, type Millis } from '../core/time';
-import type { StatEvents, TipSite } from '../core/umami';
+import type { StatEvents } from '../core/umami';
 
 /** A tip ask's answer as the events name it: an amount, or `closed`. */
-export type TipAnswer = StatEvents['tip-answered']['answer'];
+export type TipAnswer = '3' | '5' | '10' | 'other' | 'closed';
+
+/** Where a tip is asked or answered: in the converter, or on a static page. */
+type TipSite = 'converter' | 'static';
 
 /** What a tip amount is called in the events. */
 type TipAmount = Exclude<TipAnswer, 'closed'>;

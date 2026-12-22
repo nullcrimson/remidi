@@ -1,6 +1,5 @@
 import type { EngineId, MissingDrums, Unrecognized } from '../core/midiremap';
 import { wholeItems } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 import type { Locale } from '../generated/i18n';
 
 const FORM = 'https://tally.so/r/J95eYd';
@@ -26,7 +25,7 @@ export interface ReportContext {
   suggested: EngineId | null;
   missing: MissingDrums;
   keep: Unrecognized;
-  channel: StatEvents['converted']['channel'];
+  channel: 'auto' | 'all' | 'one' | 'parts';
 }
 
 const KEY = 'v';

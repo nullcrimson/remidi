@@ -7,7 +7,6 @@ import { ChipMenu, type ChipMenuItem } from './ChipMenu';
 import { ChipRename } from './ChipRename';
 import { engineCode } from '../core/engineCode';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 
 const CHIP_BOX = 'flex items-stretch overflow-hidden rounded-panel border border-hairline bg-field';
 
@@ -54,7 +53,7 @@ export function SavedMappingChip({
     mainRef.current?.focus();
   };
 
-  const managed = (action: StatEvents['preset-managed']['action'], run: ChipMenuItem['run']): ChipMenuItem['run'] => (focusButton) => {
+  const managed = (action: 'rename' | 'duplicate' | 'export' | 'delete', run: ChipMenuItem['run']): ChipMenuItem['run'] => (focusButton) => {
     track('preset-managed', { action });
     run(focusButton);
   };

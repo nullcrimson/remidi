@@ -25,7 +25,6 @@ import { WaitingFiles } from './WaitingFiles';
 import type { Offer } from './partQuestions';
 import { TextButton } from '../ui/TextButton';
 import { track } from '../core/stats';
-import type { StatEvents } from '../core/umami';
 
 const CARD_TONE: Record<DoneTone, string> = { accent: 'border-accent/20 bg-accent/6', danger: 'border-danger/30 bg-danger/6' };
 
@@ -77,7 +76,7 @@ export function DonePanel({
   const t = useT();
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => headingRef.current?.focus(), []);
-  const markSaved = (how: StatEvents['downloaded']['how']) => {
+  const markSaved = (how: 'single' | 'file' | 'zip') => {
     track('downloaded', { files: how === 'zip' ? results.length : 1, how });
     noteDownload('converted', updates);
   };

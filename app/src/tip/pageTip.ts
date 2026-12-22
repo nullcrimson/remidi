@@ -1,9 +1,10 @@
 import { knownMark } from '../core/pageMark';
-import { send, type PageDownload } from '../core/umami';
+import { send } from '../core/umami';
 import { returnFocus } from '../ui/focusReturn';
 import { amountAnswer, answerTip, askAfterDownload, rememberTip, tipEuros, type TipAnswer } from './tipAsk';
 
-const PAGE_DOWNLOADS: readonly PageDownload[] = ['drum-map', 'note-map', 'rack'];
+/** The downloads after which a static page asks for a tip. */
+const PAGE_DOWNLOADS = ['drum-map', 'note-map', 'rack'] as const;
 
 /** The element of the tip ask that `selector` names; a tip ask without it is a fault of the page, thrown so it is seen. */
 function part<E extends Element>(toast: HTMLElement, selector: string): E {

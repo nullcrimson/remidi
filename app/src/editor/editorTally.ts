@@ -5,7 +5,7 @@ import type { StatEvents } from '../core/umami';
 export type PickVia = 'keyboard' | 'list';
 
 /** How an editing session closed. */
-export type CloseHow = StatEvents['editor-closed']['how'];
+export type CloseHow = 'done' | 'back' | 'history';
 
 /** What one editing session of the note editor has done so far, and the edits it opened with. */
 interface Tally {
