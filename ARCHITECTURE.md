@@ -48,7 +48,7 @@ Twelve crates, a web app, and embedded engine presets:
 | `midiremap-cli` | Offline `convert` / `list` binary. | core, `clap`, `anyhow` |
 | `midiremap-wasm` | Browser bindings for the web app. | core (feature `ts`), `wasm-bindgen`, `tsify`, `serde`, `serde_bytes`, `console_error_panic_hook` |
 | `app/` | Vite + React + TypeScript converter UI over the WASM bindings. | Vite, React, Tailwind, Vitest |
-| `midiremap-site` | Static SEO pages (engine note maps, pair tables, drum maps, FAQ / guide / legal pages) in the app's style. | core (feature `gzip`), `askama`, `fluent-bundle`, `fluent-syntax`, `clap`, `serde`, `serde_json`, `thiserror` (`fluent-syntax`, `heck`, `serde` in `build.rs`) |
+| `midiremap-site` | Static SEO pages (engine note maps, pair tables, drum maps, FAQ / guide / legal pages) in the app's style. | core, `askama`, `fluent-bundle`, `fluent-syntax`, `clap`, `serde`, `serde_json`, `thiserror` (`fluent-syntax`, `heck`, `serde` in `build.rs`) |
 | `midiremap-testkit` | Test-only: builds and reads small SMFs (channels `1..=16`) and engine maps for the other crates' tests; a key, channel or delta out of range panics. | `midly`, `serde_json` |
 | `xtask` | `cargo xtask gate`: every check, scheduled over the steps' needs. | `clap`, `anyhow`, `serde_json`, `strum` |
 | `engines/*.toml` | Preset note↔canon maps; kit's `build.rs` converts them to one embedded JSON table. | — |
@@ -718,8 +718,7 @@ whether those notes are written.
   `empty`, `text`), which the site's sitemap uses too. The tests read the files back with
   `roxmltree`. `FileStem` (`files/daw/file.rs`) cleans a name into a file name every system
   accepts. `Packing { Text | Gzip }` (`files/daw/packing.rs`) says how a file is stored;
-  `Packing::pack` is behind the feature `gzip`, which the site enables (the app packs with
-  `fflate`), so the core writes text only by default.
+  `Packing::pack` packs it for the site; the app packs with `fflate`.
 
 ## Engine preset format
 

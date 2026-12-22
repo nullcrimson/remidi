@@ -1,3 +1,6 @@
+use std::io::Write;
+
+use flate2::{write::GzEncoder, Compression};
 use serde::Serialize;
 
 /// How a file's text is stored on disk: as it is, or gzip-compressed.
@@ -11,12 +14,7 @@ pub enum Packing {
 
 impl Packing {
     /// `text` as the bytes of a file that stores it this way.
-    #[cfg(feature = "gzip")]
     pub fn pack(self, text: String) -> Vec<u8> {
-        use std::io::Write;
-
-        use flate2::{write::GzEncoder, Compression};
-
         match self {
             Self::Text => text.into_bytes(),
             Self::Gzip => {

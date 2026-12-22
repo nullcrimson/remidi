@@ -10,7 +10,7 @@ midiremap-kit = { path = "../midiremap-kit" }
 midiremap-mapping = { path = "../midiremap-mapping" }
 midiremap-note = { path = "../midiremap-note" }
 midiremap-smf = { path = "../midiremap-smf" }
-flate2 = { version = "1", optional = true }
+flate2 = "1"
 midly = { version = "0.5", default-features = false, features = ["alloc", "std"] }
 plist = { version = "1.10", default-features = false }
 quick-xml = "0.42"
@@ -24,7 +24,6 @@ tsify = { version = "0.5.8", default-features = false, features = ["js"], option
 wasm-bindgen = { version = "0.2", optional = true }
 
 [features]
-gzip = ["dep:flate2"]
 ts = [
     "dep:tsify",
     "dep:wasm-bindgen",
