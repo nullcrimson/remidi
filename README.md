@@ -59,7 +59,6 @@ for translators and for developers.
 | `midiremap-wasm` | Browser bindings used by the app |
 | `midiremap-site` | Static pages: per-engine note maps, pair tables, drum-map files and pair racks, FAQ and guide |
 | `midiremap-testkit` | Test helpers that build and read small MIDI files |
-| `midiremap-layers` | Test-only check that the site's modules use each other along its layer table |
 | `xtask` | `cargo xtask gate`: every check of the repo in one run |
 | `app/` | Vite + React + TypeScript converter UI |
 | `engines/*.toml` | One note map per engine, embedded at build time |

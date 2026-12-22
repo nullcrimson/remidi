@@ -390,7 +390,6 @@ mod tests {
                 "midiremap-core",
                 "midiremap-idx",
                 "midiremap-kit",
-                "midiremap-layers",
                 "midiremap-mapping",
                 "midiremap-note",
                 "midiremap-site",

@@ -50,7 +50,6 @@ Twelve crates, a web app, and embedded engine presets:
 | `app/` | Vite + React + TypeScript converter UI over the WASM bindings. | Vite, React, Tailwind, Vitest |
 | `midiremap-site` | Static SEO pages (engine note maps, pair tables, drum maps, FAQ / guide / legal pages) in the app's style. | core (feature `gzip`), `askama`, `fluent-bundle`, `fluent-syntax`, `clap`, `serde`, `serde_json`, `thiserror` (`fluent-syntax`, `heck`, `serde` in `build.rs`) |
 | `midiremap-testkit` | Test-only: builds and reads small SMFs (channels `1..=16`) and engine maps for the other crates' tests; a key, channel or delta out of range panics. | `midly`, `serde_json` |
-| `midiremap-layers` | Test-only: reads which module of a crate uses which (on `syn`) and lists every use outside a table of allowed uses; the site checks itself with it. | `syn`, `proc-macro2`, `walkdir` |
 | `xtask` | `cargo xtask gate`: every check, scheduled over the steps' needs. | `cargo_metadata`, `clap`, `anyhow`, `blake3`, `walkdir`, `serde`, `strum` |
 | `engines/*.toml` | Preset note↔canon maps; kit's `build.rs` converts them to one embedded JSON table. | — |
 

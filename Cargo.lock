@@ -1125,15 +1125,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "midiremap-layers"
-version = "0.1.0"
-dependencies = [
- "proc-macro2",
- "syn 3.0.10",
- "walkdir",
-]
-
-[[package]]
 name = "midiremap-mapping"
 version = "0.1.0"
 dependencies = [
@@ -1175,7 +1166,6 @@ dependencies = [
  "heck",
  "krilla",
  "midiremap-core",
- "midiremap-layers",
  "midiremap-testkit",
  "pdf-extract",
  "roxmltree",
