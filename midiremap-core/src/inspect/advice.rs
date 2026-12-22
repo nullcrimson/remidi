@@ -2,18 +2,18 @@ use midiremap_kit::engine::{Catalog, EngineId, EngineMap};
 use serde::Serialize;
 
 use super::{
-    fit::{first_above, Lacks, SourceFit},
+    fit::{first_above, Fit, Lacks},
     hits::NoteHits,
 };
-use crate::share::{Fraction, Share};
+use crate::share::Share;
 
 /// The fewest hits read that the advice names an engine for, and so that Convert asks about:
 /// one-note probes and edge-case files miss all or nothing, and an engine guessed from a few
 /// notes is one the visitor may never have heard of.
 const NAMED_MIN_HITS: u32 = 16;
 
-/// The share of the hits read that a source must miss before Convert asks about it.
-const ASK_MISSED: Fraction = Fraction::new(1, 3).expect("three is not zero");
+/// Convert asks about a source that misses at least one in this many of the hits read.
+const ASK_MISSED_ONE_IN: u32 = 3;
 
 /// What to tell a visitor about the chosen source.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
@@ -86,7 +86,7 @@ pub fn source_advice(
     src: &EngineMap,
     tgt: Option<&EngineMap>,
 ) -> Advised {
-    let own = SourceFit::of(hits, src);
+    let own = Fit::of(&hits.played(), src);
     let advice = match own.missed().filter(|missed| missed.part() > 0) {
         None => SourceAdvice::Fits,
         Some(missed) => missed_advice(catalog, hits, &own, missed, tgt),
@@ -102,7 +102,7 @@ pub fn source_advice(
 fn missed_advice(
     catalog: &Catalog,
     hits: &NoteHits,
-    own: &SourceFit,
+    own: &Fit,
     missed: Share,
     tgt: Option<&EngineMap>,
 ) -> SourceAdvice {
@@ -118,11 +118,11 @@ fn missed_advice(
         recognized: best.recognized(),
         ask: asks(own, &best, missed),
     };
-    if tgt.map(EngineId::from).as_ref() == Some(best.engine()) {
+    if tgt.is_some_and(|tgt| tgt.id() == best.engine().id()) {
         SourceAdvice::LooksLikeTarget(named)
     } else {
         SourceAdvice::Suggest {
-            engine: best.engine().clone(),
+            engine: best.engine().into(),
             named,
         }
     }
@@ -130,8 +130,8 @@ fn missed_advice(
 
 /// What `own` lacks when Convert asks first: the source misses a third or more of the hits and
 /// reads no kick or no snare, and the `candidate` reads both.
-fn asks(own: &SourceFit, candidate: &SourceFit, missed: Share) -> Option<Lacks> {
-    let asked = missed.reaches(ASK_MISSED) && candidate.lacks().is_none();
+fn asks(own: &Fit, candidate: &Fit, missed: Share) -> Option<Lacks> {
+    let asked = missed.reaches_one_in(ASK_MISSED_ONE_IN) && candidate.lacks().is_none();
     asked.then(|| own.lacks()).flatten()
 }
 

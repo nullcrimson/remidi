@@ -1,22 +1,5 @@
 use std::{num::NonZeroU32, ops::Add};
 
-/// A ratio of two counts, `num` over a nonzero `den`, such as a third.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Fraction {
-    num: u32,
-    den: NonZeroU32,
-}
-
-impl Fraction {
-    /// `num` over `den`; `None` for a zero `den`.
-    pub(crate) const fn new(num: u32, den: u32) -> Option<Self> {
-        match NonZeroU32::new(den) {
-            Some(den) => Some(Self { num, den }),
-            None => None,
-        }
-    }
-}
-
 /// A part of a non-empty whole, such as the hits a source misses of those read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Share {
@@ -47,10 +30,9 @@ impl Share {
         self.whole.get()
     }
 
-    /// Whether the share is at least `threshold`, compared without division.
-    pub(crate) fn reaches(self, threshold: Fraction) -> bool {
-        u64::from(self.part) * u64::from(threshold.den.get())
-            >= u64::from(threshold.num) * u64::from(self.whole.get())
+    /// Whether the share is at least one in `n`, compared without division.
+    pub(crate) fn reaches_one_in(self, n: u32) -> bool {
+        u64::from(self.part) * u64::from(n) >= u64::from(self.whole.get())
     }
 }
 
@@ -70,8 +52,6 @@ impl Add for Share {
 mod tests {
     use super::*;
 
-    const THIRD: Fraction = Fraction::new(1, 3).expect("three is not zero");
-
     #[test]
     fn a_share_of_an_empty_whole_is_none() {
         assert_eq!(Share::of(0, 0), None);
@@ -80,11 +60,6 @@ mod tests {
     #[test]
     fn a_part_larger_than_its_whole_is_no_share() {
         assert_eq!(Share::of(4, 3), None);
-    }
-
-    #[test]
-    fn a_fraction_of_nothing_is_none() {
-        assert_eq!(Fraction::new(1, 0), None);
     }
 
     #[test]
@@ -104,7 +79,7 @@ mod tests {
     }
 
     fn reaches_a_third(part: u32, whole: u32) -> bool {
-        Share::of(part, whole).unwrap().reaches(THIRD)
+        Share::of(part, whole).unwrap().reaches_one_in(3)
     }
 
     #[test]
@@ -119,6 +94,6 @@ mod tests {
 
     #[test]
     fn reaching_holds_for_the_largest_counts() {
-        assert!(Share::of(u32::MAX, u32::MAX).unwrap().reaches(THIRD));
+        assert!(Share::of(u32::MAX, u32::MAX).unwrap().reaches_one_in(3));
     }
 }

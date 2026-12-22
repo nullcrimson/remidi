@@ -5,7 +5,7 @@ use midiremap_mapping::{Kept, Outcome};
 use midiremap_note::Note;
 use serde::{Deserialize, Serialize};
 
-use crate::share::{Fraction, Share};
+use crate::share::Share;
 
 /// How a drum the target lacks was played: on which stand-in drum, on which note, how often.
 #[derive(Serialize, Debug, PartialEq, Eq)]
@@ -125,8 +125,8 @@ impl Report {
     }
 }
 
-/// The share of the hits read that, left out of the file, makes a heavy loss.
-const HEAVY_LOSS: Fraction = Fraction::new(1, 4).expect("four is not zero");
+/// A loss is heavy when at least one in this many of the hits read is left out of the file.
+const HEAVY_LOSS_ONE_IN: u32 = 4;
 
 /// The note hits one or more conversions read, and the share of them they lost: none when
 /// nothing was read.
@@ -195,7 +195,8 @@ impl Loss {
     /// Whether the loss is heavy: a quarter of the hits read or more. Nothing read loses
     /// nothing.
     pub fn is_heavy(self) -> bool {
-        self.0.is_some_and(|share| share.reaches(HEAVY_LOSS))
+        self.0
+            .is_some_and(|share| share.reaches_one_in(HEAVY_LOSS_ONE_IN))
     }
 }
 

@@ -2,7 +2,7 @@ use std::cmp::Reverse;
 
 use midiremap_kit::{
     canon::Family,
-    engine::{Catalog, EngineId, EngineMap, Standing},
+    engine::{Catalog, EngineMap, Standing},
 };
 use midiremap_note::Note;
 use serde::Serialize;
@@ -32,42 +32,6 @@ impl Lacks {
     }
 }
 
-/// How many of the hits one engine's layout recognizes, the share of them it misses, and
-/// whether it reads no kick hit or no snare hit among them.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct SourceFit {
-    engine: EngineId,
-    recognized: u32,
-    missed: Option<Share>,
-    lacks: Option<Lacks>,
-}
-
-impl SourceFit {
-    /// The fit of `engine` to `hits`.
-    pub(super) fn of(hits: &NoteHits, engine: &EngineMap) -> Self {
-        Fitted::of(&hits.played(), engine).fit()
-    }
-
-    pub(super) fn engine(&self) -> &EngineId {
-        &self.engine
-    }
-
-    /// The hits on notes the engine's map decodes: the ones converting from it keeps.
-    pub(super) fn recognized(&self) -> u32 {
-        self.recognized
-    }
-
-    /// The share of the hits on notes the engine's map does not decode: `None` without hits.
-    pub(super) fn missed(&self) -> Option<Share> {
-        self.missed
-    }
-
-    /// What of the kick and the snare the engine reads no hit of: `None` when it reads both.
-    pub(super) fn lacks(&self) -> Option<Lacks> {
-        self.lacks
-    }
-}
-
 /// Where an engine ranks, lowest first: by recognized hits, standing, core hits, the target's
 /// vendor, the target itself and id.
 type Rank<'e> = (
@@ -81,7 +45,7 @@ type Rank<'e> = (
 
 /// One engine's reading of the played notes: the hits it recognizes and those it misses,
 /// those it reads as one of the core families, and those it reads as a kick and as a snare.
-struct Fitted<'e> {
+pub(super) struct Fit<'e> {
     engine: &'e EngineMap,
     recognized: u32,
     missed: u32,
@@ -90,8 +54,8 @@ struct Fitted<'e> {
     snare: u32,
 }
 
-impl<'e> Fitted<'e> {
-    fn of(played: &[(Note, u32)], engine: &'e EngineMap) -> Self {
+impl<'e> Fit<'e> {
+    pub(super) fn of(played: &[(Note, u32)], engine: &'e EngineMap) -> Self {
         played
             .iter()
             .map(|&(note, hits)| (engine.decode(note).map(|canon| canon.family()), hits))
@@ -143,13 +107,23 @@ impl<'e> Fitted<'e> {
         )
     }
 
-    fn fit(&self) -> SourceFit {
-        SourceFit {
-            engine: self.engine.into(),
-            recognized: self.recognized,
-            missed: Share::split(self.missed, self.recognized),
-            lacks: Lacks::of(self.kick, self.snare),
-        }
+    pub(super) fn engine(&self) -> &'e EngineMap {
+        self.engine
+    }
+
+    /// The hits on notes the engine's map decodes: the ones converting from it keeps.
+    pub(super) fn recognized(&self) -> u32 {
+        self.recognized
+    }
+
+    /// The share of the hits on notes the engine's map does not decode: `None` without hits.
+    pub(super) fn missed(&self) -> Option<Share> {
+        Share::split(self.missed, self.recognized)
+    }
+
+    /// What of the kick and the snare the engine reads no hit of: `None` when it reads both.
+    pub(super) fn lacks(&self) -> Option<Lacks> {
+        Lacks::of(self.kick, self.snare)
     }
 }
 
@@ -157,20 +131,18 @@ impl<'e> Fitted<'e> {
 /// `recognized`: the most recognized hits, then the better [`Standing`], then the most kick,
 /// snare and hi-hat hits, then the engines of `target`'s vendor (no preference without a target
 /// or a vendor), then the target itself, then by id. The target is ranked like any engine.
-pub(super) fn first_above(
-    catalog: &Catalog,
+pub(super) fn first_above<'e>(
+    catalog: &'e Catalog,
     hits: &NoteHits,
     recognized: u32,
     target: Option<&EngineMap>,
-) -> Option<SourceFit> {
+) -> Option<Fit<'e>> {
     let played = hits.played();
     catalog
         .engines()
-        .map(|engine| Fitted::of(&played, engine))
-        .filter(|fitted| fitted.recognized > recognized)
-        .min_by_key(|fitted| fitted.rank(target))
-        .as_ref()
-        .map(Fitted::fit)
+        .map(|engine| Fit::of(&played, engine))
+        .filter(|fit| fit.recognized > recognized)
+        .min_by_key(|fit| fit.rank(target))
 }
 
 #[cfg(test)]
@@ -213,8 +185,7 @@ mod tests {
         target: Option<&EngineMap>,
     ) -> Option<String> {
         let catalog = Catalog::from_maps(engines).unwrap();
-        first_above(&catalog, &groove(), recognized, target)
-            .map(|fit| fit.engine().as_str().to_owned())
+        first_above(&catalog, &groove(), recognized, target).map(|fit| fit.engine().id().to_owned())
     }
 
     fn first(engines: Vec<EngineMap>, target: Option<&EngineMap>) -> String {
@@ -347,7 +318,7 @@ mod tests {
 
     #[test]
     fn a_fit_says_what_of_the_kick_and_the_snare_it_reads_none_of() {
-        let lacks = |notes: &[(u8, &str)]| SourceFit::of(&groove(), &plain("e", notes)).lacks();
+        let lacks = |notes: &[(u8, &str)]| Fit::of(&groove().played(), &plain("e", notes)).lacks();
         assert_eq!(
             [
                 lacks(&[(36, KICK), (38, SNARE)]),
@@ -379,7 +350,7 @@ mod tests {
             .map(crate::convert::tests::done)
             .unwrap()
             .report;
-        let missed = SourceFit::of(&hits, src)
+        let missed = Fit::of(&hits.played(), src)
             .missed()
             .expect("the file has hits");
         let unmapped: u32 = report.unmapped_source().map(|(_, u)| u.hits).sum();
