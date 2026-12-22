@@ -23,7 +23,7 @@ fn first_agreed(tgt: &EngineMap, canon: Canon) -> Option<Note> {
 /// A pair of engines, its mappings under both settings, the drums the source plays that the
 /// target lacks, and the toms among them the spread moves under `Nearest`, which `toms.rs`
 /// judges there. An open main hi-hat that lands on another opening of the target's is a
-/// matched opening under both settings, which `main_open_hat.rs` judges, and is left out.
+/// matched opening under both settings, which `open_hats.rs` judges, and is left out.
 struct Pair<'a> {
     tgt: &'a EngineMap,
     near: Mapping<'a>,

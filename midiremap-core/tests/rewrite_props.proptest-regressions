@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 245e0e8e9434384d038fb2c483ab4946a31b241046a1d4becc3915d82659cb74 # shrinks to midi = [77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, 0, 0, 0, 18, 0, 144, 73, 100, 0, 74, 100, 0, 128, 74, 0, 1, 73, 0, 0, 255, 47, 0], pair = Pair { src: "ggd_numetal", tgt: "ggd_metal_gm", missing: Nearest, unrecognized: Remove }, scope = Auto
+cc aa3b79055bafbca9859f1e5aeafd4349705f0907f9cc7037c5ef717b6fc66603 # shrinks to midi = [77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, 0, 0, 0, 19, 0, 144, 61, 100, 1, 51, 100, 0, 128, 51, 0, 132, 82, 61, 0, 0, 255, 47, 0], pair = Pair { src: "odeholm_alt", tgt: "roland_td1", missing: Nearest, unrecognized: Keep }, scope = Auto
+cc 0f0522c3d373713fdcfef139813d694f03b2bef35c88005bfb09f209d2b6b3f4 # shrinks to midi = [77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, 0, 0, 0, 20, 0, 153, 30, 100, 0, 137, 30, 0, 0, 153, 30, 100, 0, 137, 30, 0, 0, 255, 47, 0], pair = Pair { src: "addictive_drums2", tgt: "addictive_drums2", missing: Nearest, unrecognized: Keep }, scope = Auto

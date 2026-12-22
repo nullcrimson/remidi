@@ -1022,7 +1022,6 @@ dependencies = [
  "serde_json",
  "strum",
  "thiserror",
- "toml",
  "tsify",
  "uuid",
  "wasm-bindgen",
@@ -1033,7 +1032,6 @@ name = "midiremap-idx"
 version = "0.1.0"
 dependencies = [
  "serde",
- "serde_json",
  "thiserror",
 ]
 

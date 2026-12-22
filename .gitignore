@@ -4,7 +4,6 @@
 /app/src/wasm
 /app/src/generated
 /tmp
-/mockups
 /CLAUDE.md
 /.claude
 *.mid
@@ -13,5 +12,3 @@
 *.tsbuildinfo
 /app/playwright-report
 /app/test-results
-
-*.proptest-regressions
