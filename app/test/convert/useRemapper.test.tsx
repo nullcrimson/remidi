@@ -46,6 +46,11 @@ async function converted(): Promise<Screen> {
 
 beforeEach(() => localStorage.clear());
 
+it('lists the engines by display name', async () => {
+  const screen = await opened();
+  expect(screen.current.engines.map((e) => e.name)).toEqual(['EZdrummer', 'GGD Invasion']);
+});
+
 const shown = (screen: Screen) => screen.current.conversion.conv.kind;
 
 function playKickOn(screen: Screen, key: Note): void {

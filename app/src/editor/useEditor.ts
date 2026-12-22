@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { closingProps, EMPTY_TALLY, tallyReducer, type CloseHow, type PickVia } from './editorTally';
 import { track } from '../stats/stats';
 import type { EditorEvent, Overlay, Pick, SrcPick, TgtPick } from './overlay';
@@ -120,16 +120,11 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
     },
     [sourceNotes, change],
   );
-  const [sessions, setSessions] = useState(0);
-  const openSession = useEffectEvent(() => count({ type: 'open', edits: { edits, srcEdits } }));
-  useEffect(() => {
-    if (sessions > 0) openSession();
-  }, [sessions]);
-  const beginSession = useCallback(() => setSessions((n) => n + 1), []);
+  const beginSession = useCallback(() => count({ type: 'open' }), []);
   const countPick = useCallback((via: PickVia) => count({ type: 'pick', via }), []);
   const countFilter = useCallback(() => count({ type: 'filter' }), []);
   const endSession = useCallback(
-    (how: CloseHow) => track('editor-closed', closingProps(how, { edits, srcEdits }, tally)),
+    (how: CloseHow, opening: Overrides) => track('editor-closed', closingProps(how, opening, { edits, srcEdits }, tally)),
     [edits, srcEdits, tally],
   );
   return {

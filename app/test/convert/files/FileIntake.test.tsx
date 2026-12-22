@@ -5,7 +5,7 @@ import { FileIntake } from '../../../src/convert/files/FileIntake';
 import type { OnFiles } from '../../../src/convert/files/takeFiles';
 
 /** No file waits for its drum parts, was skipped or replaced another. */
-const ALL_ADDED = { waiting: new Set<string>(), skipped: [], replaced: [] };
+const ALL_ADDED = { waiting: new Set<string>(), skipped: [], replaced: [], pickerRef: () => {}, handoff: <p>Send this page</p> };
 
 describe('FileIntake', () => {
   it('shows the prompt when empty', () => {

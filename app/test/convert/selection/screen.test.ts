@@ -3,7 +3,7 @@ import { screenOf, step, type Screen } from '../../../src/convert/selection/scre
 import { EMPTY_SESSION } from '../../../src/convert/selection/session';
 import type { Overlay } from '../../../src/editor/overlay';
 import { knownEdits } from '../../../src/setup/overrides';
-import { engineId, note, typed } from '../../typed';
+import { canon, engineId, note, typed } from '../../typed';
 
 const restored = screenOf({ ...EMPTY_SESSION, src: engineId('ggd_invasion'), tgt: engineId('ezdrummer') });
 const picker = typed<Overlay>({ kind: 'tgt', canon: 'kick.main', octIndex: 3, defaultNote: 36 });
@@ -41,5 +41,14 @@ describe('the screen', () => {
     const swapped = step(editing, { of: 'setup', event: { type: 'swap', via: 'picked' } });
     expect(swapped.view).toMatchObject({ kind: 'edit', pair: { src: 'ezdrummer', tgt: 'ggd_invasion' } });
     expect(step(editing, { of: 'setup', event: { type: 'preselect', src: null, tgt: null } }).view.kind).toBe('convert');
+  });
+
+  it('opens a preset for editing with the preset’s own edits as the ones it started from', () => {
+    const kick = canon('kick.main');
+    const known = knownEdits({ edits: { 'kick.main': note(40) }, srcEdits: {} }, new Map([['kick.main', kick]]));
+    const loaded = step(restored, { of: 'setup', event: { type: 'loadMapping', src: engineId('a'), tgt: engineId('b'), presetId: 'p1', known } });
+    const editing = step(loaded, { of: 'view', event: { type: 'openEditor', show: 'all', assigning: null } });
+    const edited = step(editing, { of: 'setup', event: { type: 'setTarget', canon: kick, note: note(41), defaultNote: null } });
+    expect(edited.view).toMatchObject({ kind: 'edit', opening: { edits: { 'kick.main': 40 }, srcEdits: {} } });
   });
 });

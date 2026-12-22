@@ -24,7 +24,7 @@ export function SavedMappingChips({
   engines: Engine[];
   atCap: boolean;
   /** Where focus goes when the last chip is deleted. */
-  onFocusFallback?: () => void;
+  onFocusFallback: () => void;
   onLoad: (m: SavedMapping) => void;
   onEdit: (m: SavedMapping) => void;
   onRename: (id: string, name: PresetName) => void;
@@ -41,7 +41,7 @@ export function SavedMappingChips({
     const chips = listRef.current?.querySelectorAll<HTMLElement>('[data-chip-main]') ?? [];
     const next = chips[Math.min(at, chips.length - 1)];
     if (next) next.focus();
-    else onFocusFallback?.();
+    else onFocusFallback();
   };
   if (mappings.length === 0) return null;
   const known = (id: string) => engines.some((e) => e.id === id);

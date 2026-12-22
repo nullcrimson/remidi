@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { vocabularyOf } from '../engine/canon';
-import type { ChannelScope, Engine, EngineId, Midiremap, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
+import type { ChannelScope, Engine, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
 import { pairOf } from '../engine/enginePair';
 import { track } from '../stats/stats';
 import { knownEdits, type StoredEdits } from '../setup/overrides';
 import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
 import type { SelectionEvent } from '../setup/setup';
-import { sourceOf, suggestedFrom } from '../setup/source';
-import { loadSession, saveSession } from './selection/session';
+import { suggestedFrom } from '../setup/source';
+import { loadSession, restored, saveSession } from './selection/session';
 import { screenOf, step } from './selection/screen';
-import { IDLE, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
+import { IDLE, resultsOf, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
 import { convertSetupOf, keyFor, leftBy } from './selection/convertSetup';
 import { convertActions, type ConvertActions } from './convertActions';
 import { usePartQuestions, type Offer } from './parts/partQuestions';
@@ -46,9 +46,10 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const { setup, oct, view, overlay } = screen;
   const { src: source, tgt, channel, missing, unrecognized, presetId, edits, srcEdits } = setup;
   const src = source?.id ?? null;
-  const restore = useRef<(list: Engine[], core: Midiremap) => void>(() => {});
-  const onCatalogReady = useCallback((list: Engine[], core: Midiremap) => restore.current(list, core), []);
-  const catalog = useEngineCatalog(load, onCatalogReady);
+  const catalog = useEngineCatalog(load, (list, loaded) => {
+    const link = preselection(window.location, list);
+    for (const event of restored(session, link, list, vocabularyOf(loaded.canonCatalog()))) dispatch({ of: 'setup', event });
+  });
   const pair = useMemo(() => pairOf(src, tgt), [src, tgt]);
   const core = catalog.status === 'ready' ? catalog.core : null;
   const overrides = useMemo(() => ({ edits, srcEdits }), [edits, srcEdits]);
@@ -64,7 +65,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     () => ({ src, tgt, overrides, missing, unrecognized }),
     [src, tgt, overrides, missing, unrecognized],
   );
-  const questions = usePartQuestions(core, converter.files, questionSetup, channel, converter.picks, converter.results);
+  const questions = usePartQuestions(core, converter.files, questionSetup, channel, converter.picks, resultsOf(converter.conv));
   const askedReported = useRef(new Set<string>());
   useEffect(() => {
     for (const q of questions.asked) {
@@ -99,27 +100,6 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     (id: string | null) => dispatch({ of: 'setup', event: { type: 'setPreset', presetId: id } }),
     [],
   );
-
-  useEffect(() => {
-    restore.current = (list, loaded) => {
-      const known = new Set(list.map((e) => e.id));
-      const picked = preselection(window.location, list);
-      const keep = (id: EngineId | null) => (id !== null && known.has(id) ? id : null);
-      let nextSrc = picked?.src ?? keep(session.src);
-      let nextTgt = picked?.tgt ?? keep(session.tgt);
-      if (nextSrc === nextTgt) {
-        if (picked?.src) nextTgt = null;
-        else nextSrc = null;
-      }
-      if (nextSrc !== session.src || nextTgt !== session.tgt) {
-        emit({ type: 'preselect', src: sourceOf(nextSrc, picked?.src ? 'link' : 'restored'), tgt: nextTgt });
-        return;
-      }
-      if (picked?.src) dispatch({ of: 'setup', event: { type: 'sourceFromLink' } });
-      const kept = knownEdits(session, vocabularyOf(loaded.canonCatalog()));
-      dispatch({ of: 'setup', event: { type: 'restoreEdits', known: kept } });
-    };
-  }, [session, emit]);
 
   // In an effect, so that only a state that rendered is stored: a reload must not bring back one that crashed the page.
   useEffect(() => {
@@ -165,6 +145,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
 
   return {
     catalog,
+    core,
     engines: catalog.status === 'ready' ? catalog.engines : NO_ENGINES,
     src,
     tgt,
@@ -186,8 +167,6 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     skipped: converter.skipped,
     replaced: converter.replaced,
     view,
-    results: converter.results,
-    failures: converter.failures,
     editor,
     chooseSrc,
     chooseSuggested,

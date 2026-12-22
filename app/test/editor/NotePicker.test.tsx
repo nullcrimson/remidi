@@ -20,6 +20,7 @@ function renderPicker(overrides: Partial<ComponentProps<typeof NotePicker>> = {}
       families={family_order()}
       onSetOct={() => {}}
       onPickNote={() => {}}
+      onPickVia={() => {}}
       onClose={() => {}}
       {...overrides}
     />,

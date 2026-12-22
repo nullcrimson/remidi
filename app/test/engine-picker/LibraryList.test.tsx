@@ -12,7 +12,7 @@ const engines = typed<Engine[]>([
   { id: 'ggd_invasion', name: 'GGD Invasion', fullName: null },
   { id: 'ezdrummer', name: 'EZdrummer', fullName: null },
 ]);
-const noFav = { favorites: new Set<string>(), onToggleFavorite: () => {} };
+const DEFAULTS = { favorites: new Set<string>(), onToggleFavorite: () => {}, filterRef: () => {}, disabledId: null };
 
 const combobox = () => screen.getByRole('combobox', { name: 'Filter FROM engines' });
 const active = () => {
@@ -22,7 +22,7 @@ const active = () => {
 
 describe('LibraryList', () => {
   it('is one combobox over a listbox of options', () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     const box = combobox();
     const list = screen.getByRole('listbox', { name: 'FROM engines' });
     expect(box).toHaveAttribute('aria-controls', list.id);
@@ -36,27 +36,27 @@ describe('LibraryList', () => {
   });
 
   it('starts on the chosen engine', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.click(combobox());
     expect(active()).toBe('GGD Invasion');
   });
 
   it('moves down with the arrow key', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.click(combobox());
     await userEvent.keyboard('{ArrowDown}');
     expect(active()).toBe('EZdrummer');
   });
 
   it('stops at the last engine', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.click(combobox());
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     expect(active()).toBe('EZdrummer');
   });
 
   it('moves up with the arrow key', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.click(combobox());
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{ArrowUp}{ArrowUp}');
@@ -65,7 +65,7 @@ describe('LibraryList', () => {
 
   it('picks the active engine with Enter', async () => {
     const onChange = vi.fn();
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} />);
     await userEvent.click(combobox());
     await userEvent.keyboard('{ArrowUp}');
     await userEvent.keyboard('{Enter}');
@@ -77,13 +77,13 @@ describe('LibraryList', () => {
       const onChange = vi.fn();
       render(
         <LibraryList
+          {...DEFAULTS}
           side="from"
           label="FROM"
           value={engineId('addictive')}
           disabledId={engineId('ggd_invasion')}
           engines={engines}
           onChange={onChange}
-          {...noFav}
         />,
       );
       return onChange;
@@ -110,7 +110,7 @@ describe('LibraryList', () => {
   });
 
   it('makes the first match active while typing', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.type(combobox(), 'ez');
     expect(screen.queryByRole('option', { name: 'GGD Invasion' })).toBeNull();
     expect(active()).toBe('EZdrummer');
@@ -118,20 +118,20 @@ describe('LibraryList', () => {
 
   it('picks the first match with Enter', async () => {
     const onChange = vi.fn();
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} />);
     await userEvent.type(combobox(), 'ez');
     await userEvent.keyboard('{Enter}');
     expect(onChange).toHaveBeenCalledWith('ezdrummer');
   });
 
   it('filters case-insensitively', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.type(combobox(), 'INV');
     expect(screen.getAllByRole('option').map((o) => o.getAttribute('aria-label'))).toEqual(['GGD Invasion']);
   });
 
   it('says when nothing matches', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.type(combobox(), 'INVzzz');
     expect(screen.getByText('no matches')).toBeInTheDocument();
     expect(screen.queryAllByRole('option')).toHaveLength(0);
@@ -139,7 +139,7 @@ describe('LibraryList', () => {
   });
 
   it('clears the filter on Escape while keeping focus', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.type(combobox(), 'inv');
     await userEvent.keyboard('{Escape}');
     expect(combobox()).toHaveValue('');
@@ -148,7 +148,7 @@ describe('LibraryList', () => {
   });
 
   it('clears the filter with the clear button', async () => {
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />);
     await userEvent.type(combobox(), 'inv');
     await userEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
     expect(screen.getAllByRole('option')).toHaveLength(3);
@@ -156,28 +156,28 @@ describe('LibraryList', () => {
 
   it('picks an engine with a click', async () => {
     const onChange = vi.fn();
-    render(<LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={onChange} />);
     await userEvent.click(screen.getByRole('option', { name: 'EZdrummer' }));
     expect(onChange).toHaveBeenCalledWith('ezdrummer');
   });
 
   it('matches the full engine name while showing the short one', async () => {
     const named = [...engines, ...typed<Engine[]>([{ id: 'sd3', name: 'Superior Drummer 3', fullName: 'Toontrack Superior Drummer 3' }])];
-    render(<LibraryList side="from" label="FROM" value={null} engines={named} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={null} engines={named} onChange={() => {}} />);
     await userEvent.type(combobox(), 'toontrack');
     expect(screen.getAllByRole('option').map((o) => o.getAttribute('aria-label'))).toEqual(['Superior Drummer 3']);
   });
 
   it('shows the full engine name on hover when it differs', async () => {
     const named = typed<Engine[]>([{ id: 'sd3', name: 'Superior Drummer 3', fullName: 'Toontrack Superior Drummer 3' }]);
-    render(<LibraryList side="from" label="FROM" value={null} engines={named} onChange={() => {}} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={null} engines={named} onChange={() => {}} />);
     await userEvent.hover(screen.getByText('Superior Drummer 3'));
     expect(screen.getByRole('tooltip')).toHaveTextContent('Toontrack Superior Drummer 3');
   });
 
   it('does not change selection when filtering hides it', async () => {
     const onChange = vi.fn();
-    render(<LibraryList side="from" label="FROM" value={engineId('ezdrummer')} engines={engines} onChange={onChange} {...noFav} />);
+    render(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ezdrummer')} engines={engines} onChange={onChange} />);
     await userEvent.type(combobox(), 'invasion');
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -187,6 +187,7 @@ describe('LibraryList', () => {
     const onToggleFavorite = vi.fn();
     render(
       <LibraryList
+        {...DEFAULTS}
         side="from"
         label="FROM"
         value={engineId('ggd_invasion')}
@@ -228,6 +229,7 @@ describe('LibraryList', () => {
   it('pins starred engines in a Favourites group above the rest', () => {
     render(
       <LibraryList
+        {...DEFAULTS}
         side="from"
         label="FROM"
         value={engineId('ggd_invasion')}
@@ -245,7 +247,7 @@ describe('LibraryList', () => {
 
   it('uses no groups when none are starred', () => {
     render(
-      <LibraryList side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />,
+      <LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />,
     );
     expect(screen.queryByRole('group', { name: 'Favourites' })).toBeNull();
   });
@@ -253,6 +255,7 @@ describe('LibraryList', () => {
   it('uses no groups when all are starred', () => {
     render(
       <LibraryList
+        {...DEFAULTS}
         side="from"
         label="FROM"
         value={engineId('ggd_invasion')}
@@ -277,11 +280,11 @@ describe('LibraryList', () => {
     Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => 240 });
     try {
       const { rerender } = render(
-        <LibraryList side="from" label="FROM" value={null} engines={engines} onChange={() => {}} {...noFav} />,
+        <LibraryList {...DEFAULTS} side="from" label="FROM" value={null} engines={engines} onChange={() => {}} />,
       );
       const list = screen.getByRole('listbox');
       expect(list.scrollTop).toBe(0);
-      rerender(<LibraryList side="from" label="FROM" value={engineId('ezdrummer')} engines={engines} onChange={() => {}} {...noFav} />);
+      rerender(<LibraryList {...DEFAULTS} side="from" label="FROM" value={engineId('ezdrummer')} engines={engines} onChange={() => {}} />);
       expect(list.scrollTop).toBe(495);
     } finally {
       props.forEach((p, i) => {
@@ -298,7 +301,7 @@ describe('LibraryList in another language', () => {
     const pl = await loadTranslator('pl');
     render(
       <LocaleContext.Provider value={{ translator: pl, switchTo: () => undefined, failed: null }}>
-        <LibraryList side="from" label="ŹRÓDŁO" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} {...noFav} />
+        <LibraryList {...DEFAULTS} side="from" label="ŹRÓDŁO" value={engineId('ggd_invasion')} engines={engines} onChange={() => {}} />
       </LocaleContext.Provider>,
     );
     expect(screen.getByRole('combobox')).toHaveAttribute('placeholder', pl.t({ id: 'library-filter-placeholder' }));

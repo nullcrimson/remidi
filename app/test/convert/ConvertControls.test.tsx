@@ -10,7 +10,7 @@ const BREAKDOWN: PlanBreakdown = { moved: 2, same: 1, variant: [], swapped: [], 
 describe('SummaryRow', () => {
   it('fires edit', async () => {
     const onEdit = vi.fn();
-    render(<SummaryRow breakdown={BREAKDOWN} onEdit={onEdit} onRack={() => {}} names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }} />);
+    render(<SummaryRow breakdown={BREAKDOWN} onEdit={onEdit} onRack={() => {}} editRef={() => {}} muted={false} names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }} />);
     await userEvent.click(screen.getByText(/Edit individual notes/));
     expect(onEdit).toHaveBeenCalledOnce();
   });

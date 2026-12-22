@@ -28,6 +28,15 @@ export function isConverted(conv: Conv): conv is Converted {
   return conv.kind === 'done' && conv.results.length > 0;
 }
 
+const NO_RESULTS: ResultFile[] = [];
+const NO_FAILURES: FailedFile[] = [];
+
+/** The files `conv` converted. */
+export const resultsOf = (conv: Conv): ResultFile[] => (conv.kind === 'done' ? conv.results : NO_RESULTS);
+
+/** The files `conv` could not convert. */
+export const failuresOf = (conv: Conv): FailedFile[] => (conv.kind === 'done' || conv.kind === 'error' ? conv.failures : NO_FAILURES);
+
 /** What a run of the converter came to, when it was not stopped: a batch that returned, or the call failing as a whole. */
 type ConvertOutcome
   = | { kind: 'done'; ok: ResultFile[]; failed: FailedFile[] }
@@ -210,9 +219,6 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
     [converter, files, picks, stop],
   );
 
-  const results = conv.kind === 'done' ? conv.results : [];
-  const failures = conv.kind === 'done' || conv.kind === 'error' ? conv.failures : [];
-
   return {
     files,
     skipped,
@@ -220,8 +226,6 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
     picks,
     setParts,
     conv,
-    results,
-    failures,
     addFiles,
     removeFile,
     clearFiles,

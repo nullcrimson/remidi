@@ -24,13 +24,13 @@ export function LibraryList({
   onToggleFavorite,
   filterRef,
 }: {
-  filterRef?: FocusRef;
+  filterRef: FocusRef;
   side: 'from' | 'to';
   label: string;
   value: EngineId | null;
   engines: Engine[];
   onChange: (id: EngineId) => void;
-  disabledId?: EngineId | null;
+  disabledId: EngineId | null;
   favorites: Set<string>;
   onToggleFavorite: (id: string) => void;
 }) {

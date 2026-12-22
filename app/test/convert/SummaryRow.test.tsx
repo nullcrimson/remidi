@@ -27,6 +27,8 @@ function renderRow(edited?: Partial<EditedState>) {
       onEdit={() => {}}
       breakdown={BREAKDOWN}
       onRack={() => {}}
+      editRef={() => {}}
+      muted={false}
       names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }}
       edited={edited && { count: 2, lines: LINES, preset: { kind: 'none' }, onReview, ...edited }}
     />,
@@ -89,6 +91,8 @@ describe('SummaryRow breakdown', () => {
       <SummaryRow
         onEdit={onEdit}
         onRack={() => {}}
+        editRef={() => {}}
+        muted={false}
         breakdown={breakdown}
         names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }}
       />,

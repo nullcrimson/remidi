@@ -18,7 +18,6 @@ export type SelectionEvent
   = | { type: 'chooseSrc'; id: EngineId; via: PickVia }
     | { type: 'chooseTgt'; id: EngineId }
     | { type: 'swap'; via: PickVia }
-    | { type: 'preselect'; src: Src | null; tgt: EngineId | null }
     | { type: 'loadMapping'; src: EngineId; tgt: EngineId; presetId: string | null; known: KnownEdits }
     | { type: 'setChannel'; channel: ChannelScope }
     | { type: 'setMissing'; missing: MissingDrums }
@@ -44,6 +43,7 @@ export type EditEvent
 export type SetupEvent
   = | SelectionEvent
     | EditEvent
+    | { type: 'preselect'; src: Src | null; tgt: EngineId | null }
     | { type: 'sourceFromLink' }
     | { type: 'setPreset'; presetId: string | null };
 

@@ -54,8 +54,7 @@ describe('useConverter', () => {
       out = await result.current.convert(SETUP);
     });
     expect(out).toEqual({ kind: 'failed', error: { kind: 'internal', detail: 'wasm fetch failed' } });
-    expect(result.current.conv).toMatchObject({ kind: 'error', error: { kind: 'internal', detail: 'wasm fetch failed' } });
-    expect(result.current.failures).toEqual([]);
+    expect(result.current.conv).toMatchObject({ kind: 'error', failures: [], error: { kind: 'internal', detail: 'wasm fetch failed' } });
   });
 
   it('converts the files it is handed, added in the same event', async () => {

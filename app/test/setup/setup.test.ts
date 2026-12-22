@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { knownEdits } from '../../src/setup/overrides';
-import { step, type SelectionEvent, type Setup } from '../../src/setup/setup';
+import { step, type SelectionEvent, type Setup, type SetupEvent } from '../../src/setup/setup';
 import { canon, engineId, note, typed } from '../typed';
 
 const restored = typed<Setup>({
@@ -43,7 +43,7 @@ describe('the source and how it came to be', () => {
 });
 
 describe('the note edits', () => {
-  it.each<SelectionEvent>([
+  it.each<SetupEvent>([
     { type: 'chooseSrc', id: engineId('ezdrummer'), via: 'picked' },
     { type: 'chooseTgt', id: engineId('ezdrummer') },
     { type: 'swap', via: 'picked' },

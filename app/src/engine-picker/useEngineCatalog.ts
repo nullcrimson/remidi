@@ -13,10 +13,10 @@ export type Catalog
 /** Loads the converter module through `load` and lists its engines by name. */
 export function useEngineCatalog(
   load: LoadMidiremap,
-  onReady?: (engines: Engine[], core: Midiremap) => void,
+  onReady: (engines: Engine[], core: Midiremap) => void,
 ): Catalog {
   const [catalog, setCatalog] = useState<Catalog>({ status: 'loading' });
-  const announceReady = useEffectEvent((list: Engine[], core: Midiremap) => onReady?.(list, core));
+  const announceReady = useEffectEvent((list: Engine[], core: Midiremap) => onReady(list, core));
 
   useEffect(() => {
     let cancelled = false;

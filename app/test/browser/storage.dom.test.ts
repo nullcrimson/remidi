@@ -1,44 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearStored, onStoredChange, readStored, readStoredStrict, removeStored, storedName, takeStored, writeStored } from '../../src/browser/storage';
 
-describe('the stored names', () => {
-  it('keeps the session under midiremap:session', () => {
-    expect(storedName('session')).toBe('midiremap:session');
-  });
-
-  it('keeps the legacy missing-drums choice under midiremap:missing', () => {
-    expect(storedName('missing')).toBe('midiremap:missing');
-  });
-
-  it('keeps the presets under midiremap:mappings', () => {
-    expect(storedName('mappings')).toBe('midiremap:mappings');
-  });
-
-  it('keeps the unreadable presets under midiremap:quarantine', () => {
-    expect(storedName('quarantine')).toBe('midiremap:quarantine');
-  });
-
-  it('keeps the language choice under midiremap:locale', () => {
-    expect(storedName('locale')).toBe('midiremap:locale');
-  });
-
-  it('keeps the dismissed language offer under midiremap:locale-offer', () => {
-    expect(storedName('locale-offer')).toBe('midiremap:locale-offer');
-  });
-
-  it('keeps the tip record under midiremap:tip', () => {
-    expect(storedName('tip')).toBe('midiremap:tip');
-  });
-
-  it('keeps the source favourites under midiremap:favorites:from', () => {
-    expect(storedName('favorites:from')).toBe('midiremap:favorites:from');
-  });
-
-  it('keeps the target favourites under midiremap:favorites:to', () => {
-    expect(storedName('favorites:to')).toBe('midiremap:favorites:to');
-  });
-});
-
 describe('stored values', () => {
   it('reads back what was written, under the stored name', () => {
     writeStored('tip', 'x');

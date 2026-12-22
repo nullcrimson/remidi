@@ -2,18 +2,18 @@ import type { Assigning } from '../../editor/assigning';
 import type { EditFilter } from '../../editor/editFilter';
 import { overlayAfter, overlayStep, type EditorEvent, type Overlay } from '../../editor/overlay';
 import { pairOf, samePair, type EnginePair } from '../../engine/enginePair';
-import type { OctaveBase } from '../../engine/midiremap';
+import type { OctaveBase, Overrides } from '../../engine/midiremap';
 import { step as setupStep, type Setup, type SetupEvent } from '../../setup/setup';
 import { sourceOf } from '../../setup/source';
 import type { Session } from './session';
 
 /**
- * The view on show: the converter, or the note editor with the pair it edits and the filter
- * and source notes it opens on. The editor is only ever on show with both engines chosen.
+ * The view on show: the converter, or the note editor with the pair it edits, the filter and
+ * source notes it opens on, and the edits it opened with. The editor is only ever on show with both engines chosen.
  */
 type View
   = | { kind: 'convert' }
-    | { kind: 'edit'; pair: EnginePair; show: EditFilter; assigning: Assigning | null };
+    | { kind: 'edit'; pair: EnginePair; show: EditFilter; assigning: Assigning | null; opening: Overrides };
 
 const CONVERT: View = { kind: 'convert' };
 
@@ -54,8 +54,10 @@ function viewStep(screen: Screen, event: ViewEvent): Screen {
     case 'setOct':
       return { ...screen, oct: event.oct };
     case 'openEditor': {
+      const { edits, srcEdits } = screen.setup;
       const pair = pairIn(screen.setup);
-      return pair === null ? screen : { ...screen, view: { kind: 'edit', pair, show: event.show, assigning: event.assigning } };
+      if (pair === null) return screen;
+      return { ...screen, view: { kind: 'edit', pair, show: event.show, assigning: event.assigning, opening: { edits, srcEdits } } };
     }
     case 'closeEditor':
       return { ...screen, view: CONVERT };

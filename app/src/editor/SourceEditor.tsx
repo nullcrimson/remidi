@@ -118,7 +118,7 @@ export function SourceEditor({
   options,
   families,
   base,
-  assigning = null,
+  assigning,
   onSet,
   onClear,
 }: {
@@ -127,7 +127,7 @@ export function SourceEditor({
   options: CanonEntry[];
   families: readonly Family[];
   base: OctaveBase;
-  assigning?: Assigning | null;
+  assigning: Assigning | null;
   onSet: (note: Note, canon: Canon) => void;
   onClear: (note: Note) => void;
 }) {

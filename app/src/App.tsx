@@ -20,7 +20,7 @@ import { StatusNotice } from './ui/StatusNotice';
 import { Step } from './convert/Step';
 import { stepStates } from './convert/stepState';
 import { sourceStage, sourceSurface } from './convert/source/sourceSurface';
-import { isConverted } from './convert/run/useConverter';
+import { isConverted, resultsOf } from './convert/run/useConverter';
 import { CONVERTER_STEPS } from './locale/docs';
 import { useConversionReport } from './report/useConversionReport';
 import { useEditedSummary } from './editor/useEditedSummary';
@@ -53,7 +53,7 @@ function CatalogStatus({ catalog }: { catalog: Catalog }) {
 export default function App({ runtime }: { runtime: Runtime }) {
   const t = useT();
   const remapper = useRemapper(runtime);
-  const { editor, view, pair, conversion: { conv } } = remapper;
+  const { core, editor, view, pair, conversion: { conv } } = remapper;
   const focus = useFocusIntent<FocusTarget>();
   const [notice, setNotice] = useState<Notice | null>(null);
   const notify = useCallback((lines: NoticeLine[] | null) => setNotice(lines && { lines, at: 'engines' }), []);
@@ -65,9 +65,8 @@ export default function App({ runtime }: { runtime: Runtime }) {
   const edited = useEditedSummary(editor, remapper.oct, openPreset);
   const { request } = focus;
   const picker = usePickingSide(request);
-  const core = remapper.catalog.status === 'ready' ? remapper.catalog.core : null;
   const actions = remapper.conversion.kind === 'ready' ? remapper.conversion.actions : null;
-  const { view: reportView, dropMissing } = useConversionReport({ ...editor, ...remapper, actions });
+  const { view: reportView, dropMissing } = useConversionReport({ ...editor, ...remapper, results: resultsOf(conv), actions });
   const surface = sourceSurface(sourceStage(conv, remapper.sourceQuestion.offer, reportView.totals.unrecognized));
   const noticePlace = useNoticePlace();
   const intake = {
@@ -156,7 +155,6 @@ export default function App({ runtime }: { runtime: Runtime }) {
 
         <PlanSummary
           remapper={remapper}
-          editor={editor}
           edited={edited}
           editRef={focus.ref('editLink')}
           onOpenEditor={openEditor}
@@ -173,7 +171,6 @@ export default function App({ runtime }: { runtime: Runtime }) {
       <>
         <PlanSettings
           remapper={remapper}
-          editor={editor}
           open={settingsOpen}
           onToggle={setSettingsOpen}
           channelRef={focus.ref('channel')}

@@ -55,8 +55,8 @@ export function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () =>
   return [savedLine(file, rack.targetName), ...skippedLines(rack)];
 }
 
-/** What the rack downloads read from the converter: the catalog, the open pair and its edits, and the settings. */
-type RackSource = Pick<Remapper, 'catalog' | 'pair' | 'editor' | 'engines' | 'missing' | 'unrecognized'>;
+/** What the rack downloads read from the converter: the module, the open pair and its edits, and the settings. */
+type RackSource = Pick<Remapper, 'core' | 'pair' | 'editor' | 'engines' | 'missing' | 'unrecognized'>;
 
 /**
  * The two rack downloads: the open mapping's, whose notice shows under the summary row, and a
@@ -64,8 +64,7 @@ type RackSource = Pick<Remapper, 'catalog' | 'pair' | 'editor' | 'engines' | 'mi
  * `onDownloaded` hears of each one saved.
  */
 export function rackDownloads(source: RackSource, openPreset: SavedMapping | undefined, show: (notice: Notice) => void, onDownloaded: () => void) {
-  const core = source.catalog.status === 'ready' ? source.catalog.core : null;
-  const { pair, editor, engines, missing, unrecognized } = source;
+  const { core, pair, editor, engines, missing, unrecognized } = source;
   return {
     summary: () => {
       if (core === null || pair === null) return;

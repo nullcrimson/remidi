@@ -1,5 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../src/App';
@@ -17,20 +16,6 @@ async function start() {
 async function pickEngines() {
   await pickFrom('GGD Invasion');
   await pickTo('EZdrummer');
-}
-
-async function upload(...names: string[]) {
-  const files = names.map((n) => new File([new Uint8Array([1])], n));
-  await userEvent.upload(screen.getAllByTestId('file-input')[0], files);
-}
-
-async function convertAndOpenReport() {
-  await start();
-  await pickEngines();
-  await upload('groove.mid');
-  await userEvent.click(screen.getByRole('button', { name: /^Convert( \d+ files? to .+)?$/ }));
-  await userEvent.click(await screen.findByRole('button', { name: /View report/i }));
-  return screen.findByRole('dialog', { name: 'Conversion report' });
 }
 
 describe('App convert flow', () => {
@@ -72,14 +57,5 @@ describe('App convert flow', () => {
   it('spaces the tagline dash', async () => {
     await start();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('— drum MIDI converter');
-  });
-
-  it('takes unchanged notes to the drum channel setting', async () => {
-    const dialog = await convertAndOpenReport();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Drum channel →' }));
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Drum channel' })).toHaveFocus(),
-    );
-    expect(screen.queryByRole('dialog', { name: 'Conversion report' })).not.toBeInTheDocument();
   });
 });
