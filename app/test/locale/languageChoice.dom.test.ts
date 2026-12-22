@@ -1,11 +1,6 @@
 import { readChoice, writeChoice } from '../../src/locale/languageChoice';
 
 describe('the raw stored language choice', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-    localStorage.clear();
-  });
-
   it('reads nothing before a choice is written', () => {
     expect(readChoice()).toBeNull();
   });
@@ -21,16 +16,24 @@ describe('the raw stored language choice', () => {
   });
 
   it('reads nothing when storage throws', () => {
-    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+    const get = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    expect(readChoice()).toBeNull();
+    try {
+      expect(readChoice()).toBeNull();
+    } finally {
+      get.mockRestore();
+    }
   });
 
   it('does not throw when saving fails', () => {
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    const set = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
-    expect(() => writeChoice('pl')).not.toThrow();
+    try {
+      expect(() => writeChoice('pl')).not.toThrow();
+    } finally {
+      set.mockRestore();
+    }
   });
 });
