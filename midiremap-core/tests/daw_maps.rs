@@ -1,5 +1,6 @@
 use std::{collections::BTreeSet, sync::LazyLock};
 
+use expect_test::expect_file;
 use midiremap_core::{Catalog, Daw, EngineMap, Family};
 use plist::{Dictionary, Value};
 use roxmltree::{Document, Node};
@@ -238,19 +239,21 @@ fn names_survive_markup_characters() {
 
 #[test]
 fn files_match_the_recorded_invasion_maps() {
-    let map = invasion();
-    assert_eq!(
-        Daw::Reaper.drum_map(map),
-        include_str!("golden/ggd_invasion.txt")
-    );
-    assert_eq!(
-        Daw::Cubase.drum_map(map),
-        include_str!("golden/ggd_invasion.drm")
-    );
-    assert_eq!(
-        Daw::StudioOne.drum_map(map),
-        include_str!("golden/ggd_invasion.pitchlist")
-    );
+    for (daw, recorded) in [
+        (Daw::Reaper, expect_file!["golden/ggd_invasion.txt"]),
+        (Daw::Cubase, expect_file!["golden/ggd_invasion.drm"]),
+        (
+            Daw::StudioOne,
+            expect_file!["golden/ggd_invasion.pitchlist"],
+        ),
+        (
+            Daw::AbletonLive,
+            expect_file!["golden/ggd_invasion.adg.xml"],
+        ),
+        (Daw::Logic, expect_file!["golden/ggd_invasion.logic.xml"]),
+    ] {
+        recorded.assert_eq(&daw.drum_map(invasion()));
+    }
 }
 
 #[test]

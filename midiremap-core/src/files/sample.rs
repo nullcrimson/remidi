@@ -121,6 +121,15 @@ mod tests {
     }
 
     #[test]
+    fn the_invasion_sample_matches_the_recorded_file() {
+        let catalog = Catalog::builtin();
+        assert_eq!(
+            sample_file(catalog.get("ggd_invasion").unwrap()),
+            include_bytes!("../../tests/golden/ggd_invasion-sample.mid")
+        );
+    }
+
+    #[test]
     fn every_builtin_engines_sample_parses_and_that_engine_recognizes_its_every_hit() {
         let catalog = Catalog::builtin();
         let unrecognized: Vec<String> = catalog

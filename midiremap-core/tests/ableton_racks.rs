@@ -3,6 +3,7 @@ use std::{
     sync::LazyLock,
 };
 
+use expect_test::expect_file;
 use midiremap_core::{
     convert, rack_file, Catalog, ChannelScope, Daw, FileStem, Mapping, MissingDrums, Note,
     Overrides, Packing, PresetName, Unrecognized,
@@ -316,6 +317,14 @@ fn a_rack_numbers_its_chains_in_order_from_zero() {
 fn a_keep_rack_from_invasion_to_ezdrummer_holds_a_chain_for_every_note() {
     let xml = rack_xml(&unedited("ggd_invasion", "ezdrummer", Unrecognized::Keep));
     assert_eq!(read(&xml).chains.len(), 128);
+}
+
+#[test]
+fn a_remap_rack_matches_the_recorded_one() {
+    let edits: Overrides = serde_json::from_str(OVERRIDES).unwrap();
+    let mapping = mapping("ggd_invasion", "ezdrummer", &edits, MissingDrums::Nearest)
+        .with_unrecognized(Unrecognized::Keep);
+    expect_file!["golden/ggd_invasion-to-ezdrummer.adg.xml"].assert_eq(&rack_xml(&mapping));
 }
 
 #[test]

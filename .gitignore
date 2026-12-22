@@ -8,6 +8,7 @@
 /CLAUDE.md
 /.claude
 *.mid
+!**/tests/golden/*.mid
 .vscode/
 *.tsbuildinfo
 /app/playwright-report
