@@ -9,7 +9,7 @@ import { HANDOFF_PAGES } from '../src/core/sharePage';
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SITE = join(HERE, '..', '..', 'midiremap-site');
+const SITE = join(HERE, '..', '..', 'adapters', 'site');
 
 function filesIn(folder: string, extension: string): { name: string; text: string }[] {
   const dir = join(SITE, folder);

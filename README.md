@@ -49,14 +49,17 @@ for translators and for developers.
 
 | Path | What it is |
 |---|---|
-| `midiremap-core` | The engine's one entry for every caller: converting a file, the loss report, what a file plays, the preset file, Ableton racks and DAW drum maps; it re-exports the public names of the crates below |
-| `midiremap-mapping` | One engine pair compiled: where every drum and every source note lands, with the all-pairs proofs |
-| `midiremap-kit` | The drum side: canonical drums, fallback chains, tom and cymbal spreads, the engine maps |
-| `midiremap-note` | A MIDI note number and its names |
-| `midiremap-cli` | Offline `convert` / `list` command |
-| `midiremap-wasm` | Browser bindings used by the app |
-| `midiremap-site` | Static pages: per-engine note maps, pair tables, drum-map files and pair racks, FAQ and guide |
-| `midiremap-testkit` | Test helpers that build and read small MIDI files |
+| `crates/` | The application, which names no program, browser or page: |
+| `crates/note` | a MIDI note number and its names |
+| `crates/kit` | the drums, their stand-ins, and the engines that play them |
+| `crates/mapping` | where every drum and note of one engine lands on another, with the all-pairs proofs |
+| `crates/convert` | a drum MIDI file read, asked about and converted, with the loss report and the preset file |
+| `adapters/` | What is around it: |
+| `adapters/daw` | an engine or a mapping as a file for Reaper, Cubase, Studio One, Ableton Live or Logic Pro |
+| `adapters/cli` | the offline `convert` / `list` command |
+| `adapters/wasm` | the browser bindings the app uses |
+| `adapters/site` | the static pages: per-engine note maps, pair tables, drum-map files and pair racks, FAQ and guide |
+| `dev/testkit` | test helpers that build and read small MIDI files |
 | `xtask` | `cargo xtask gate`: every check of the repo in one run |
 | `app/` | Vite + React + TypeScript converter UI |
 | `engines/*.toml` | One note map per engine, embedded at build time |
@@ -124,8 +127,8 @@ input was damaged (what could be read is converted), so read the report to see w
 
 Drop a `.toml` note map into `engines/` (see any existing file for the format) and run
 the tests; the catalog tests check it, and it ships with the next build. A new engine moves
-the source-advice golden (`midiremap-core/tests/golden/suggestions.txt`): review its diff and
-accept it with `UPDATE_EXPECT=1 cargo test -p midiremap-core --test suggestions`. An engine
+the source-advice golden (`crates/convert/tests/golden/suggestions.txt`): review its diff and
+accept it with `UPDATE_EXPECT=1 cargo test -p midiremap-convert --test suggestions`. An engine
 whose file declares a `hub` is a hub of the site and ranks first among equal fits.
 
 ## Licence

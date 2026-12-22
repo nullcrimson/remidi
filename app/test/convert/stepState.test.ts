@@ -19,7 +19,7 @@ const CASES: { done: boolean[]; states: StepState[] }[] = [
 
 /** The steps the static pages list, each with its state; the site's own test holds its pages to the same file. */
 const PAGES = JSON.parse(readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'midiremap-site', 'tests', 'golden', 'step-states.json'),
+  join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'adapters', 'site', 'tests', 'golden', 'step-states.json'),
   'utf8',
 )) as Record<string, [ConverterStep, StepState][]>;
 

@@ -7,7 +7,7 @@ import { href, localHref, pairPath, targetName } from '../../src/site/site';
 import { FOOTER, LOCALE_CODES, NAV, POPULAR } from '../../src/generated/i18n';
 
 const golden = (file: string): unknown => JSON.parse(readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'midiremap-site', 'tests', 'golden', file),
+  join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'adapters', 'site', 'tests', 'golden', file),
   'utf8',
 ));
 const NAV_LINKS = golden('nav-links.json');

@@ -1,0 +1,22 @@
+[package]
+name = "midiremap-cli"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "midiremap"
+path = "src/main.rs"
+
+[dependencies]
+midiremap-convert = { path = "../../crates/convert" }
+midiremap-kit = { path = "../../crates/kit" }
+midiremap-mapping = { path = "../../crates/mapping" }
+serde_json = "1"
+clap = { version = "4", features = ["derive"] }
+anyhow = "1"
+
+[dev-dependencies]
+midiremap-testkit = { path = "../../dev/testkit" }
+tempfile = "3"

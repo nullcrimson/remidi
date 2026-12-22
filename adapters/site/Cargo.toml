@@ -1,0 +1,37 @@
+[package]
+name = "midiremap-site"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+midiremap-daw = { path = "../daw" }
+midiremap-kit = { path = "../../crates/kit" }
+midiremap-mapping = { path = "../../crates/mapping" }
+midiremap-note = { path = "../../crates/note" }
+askama = { version = "0.16", default-features = false, features = ["derive", "std", "urlencode"] }
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+fluent-bundle = "0.16"
+fluent-syntax = "0.12"
+krilla = { version = "0.8", default-features = false, features = ["raster-images"] }
+skrifa = "0.42"
+
+[build-dependencies]
+fluent-syntax = "0.12"
+heck = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+midiremap-convert = { path = "../../crates/convert" }
+expect-test = "1.5.1"
+flate2 = "1"
+midiremap-testkit = { path = "../../dev/testkit" }
+pdf-extract = "0.12"
+roxmltree = "0.21"
+scraper = "0.29"
+tempfile = "3"

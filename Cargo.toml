@@ -1,13 +1,13 @@
 [workspace]
 resolver = "2"
-members = ["midiremap-note", "midiremap-kit", "midiremap-mapping", "midiremap-core", "adapters/daw", "midiremap-cli", "midiremap-wasm", "midiremap-site", "midiremap-testkit", "xtask"]
+members = ["crates/*", "adapters/*", "dev/*", "xtask"]
 
 [profile.wasm]
 inherits = "release"
 lto = true
 codegen-units = 1
 
-[profile.dev.package.midiremap-core]
+[profile.dev.package.midiremap-convert]
 opt-level = 2
 
 [profile.dev.package.midiremap-daw]

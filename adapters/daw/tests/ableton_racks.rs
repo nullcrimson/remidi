@@ -4,7 +4,7 @@ use std::{
 };
 
 use expect_test::expect_file;
-use midiremap_core::{convert, ChannelScope, Conversion};
+use midiremap_convert::{convert, ChannelScope, Conversion};
 use midiremap_daw::{rack_file, Daw, FileStem, Packing};
 use midiremap_kit::engine::Catalog;
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};

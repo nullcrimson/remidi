@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: cargo
-    directories: ['/', '/midiremap-core/fuzz']
+    directories: ['/', '/crates/convert/fuzz']
     schedule:
       interval: weekly
     groups:

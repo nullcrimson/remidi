@@ -118,7 +118,7 @@ on a phone and click elsewhere.
   a happy-dom page and `test/setup.dom.ts` (which hides closed popovers, as a browser does); every other `*.test.ts` runs in plain Node, which
   starts faster. A test of code that reads `document`, `window` or the browser's storage and has no JSX is named
   `*.dom.test.ts`; in Node it fails on the missing global.
-- The `App.stats.*` tests check the analytics events, one test per event and trigger: `fakeUmami()` in `test/umami.ts` installs a fake `window.umami` and returns its `track`, and each test checks `toHaveBeenCalledWith(name, props)`; `test/eventSteps.tsx` holds the app steps they share. `test/siteEvents.test.ts` checks that the events the templates and static scripts name are in the event map, and `test/siteFilter.dom.test.ts` runs `midiremap-site/static/filter.js` over a fixture (a fresh module per test, through `vi.resetModules()`). `converted`, `file-failed` and `convert-failed` are sent by `run` in `convert/useRemapper.ts` (tested in `test/convert/useRemapper.stats.test.tsx` and `App.stats.convert`); `load-failed` with kind `locale` is sent by `main.tsx` and covered by `e2e/locale.spec.ts`.
+- The `App.stats.*` tests check the analytics events, one test per event and trigger: `fakeUmami()` in `test/umami.ts` installs a fake `window.umami` and returns its `track`, and each test checks `toHaveBeenCalledWith(name, props)`; `test/eventSteps.tsx` holds the app steps they share. `test/siteEvents.test.ts` checks that the events the templates and static scripts name are in the event map, and `test/siteFilter.dom.test.ts` runs `adapters/site/static/filter.js` over a fixture (a fresh module per test, through `vi.resetModules()`). `converted`, `file-failed` and `convert-failed` are sent by `run` in `convert/useRemapper.ts` (tested in `test/convert/useRemapper.stats.test.tsx` and `App.stats.convert`); `load-failed` with kind `locale` is sent by `main.tsx` and covered by `e2e/locale.spec.ts`.
 - `src/` is foldered by feature, and `test/` mirrors it (shared helpers stay at the top of
   `test/`). Imports point one way, from `convert` on top down through `editor`, the other
   features, `ui` and `locale` to `core`; no two folders import each other. The table
@@ -254,5 +254,5 @@ on a phone and click elsewhere.
 The From/To lists are populated from `engine_catalog()` in the wasm module, which
 covers every preset in the root `engines/*.toml` (87 today) — GetGood Drums kits,
 Toontrack EZdrummer 3 / Superior Drummer 3, Addictive Drums 2, BFD3, General MIDI,
-Guitar Pro, and more. The files are embedded in `midiremap-core` at build time; adding
+Guitar Pro, and more. The files are embedded in `crates/kit` at build time; adding
 one needs no code change.

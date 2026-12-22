@@ -34,7 +34,7 @@ impl Context {
 
 /// The fuzz workspace's manifest, from the repository root: a workspace of its own, which
 /// the root workspace's commands do not reach.
-const FUZZ_MANIFEST: &str = "midiremap-core/fuzz/Cargo.toml";
+const FUZZ_MANIFEST: &str = "crates/convert/fuzz/Cargo.toml";
 
 /// The site generator `Step::CompileSite` builds, from the repository root.
 fn site_program() -> String {

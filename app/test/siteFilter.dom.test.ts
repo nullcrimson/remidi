@@ -6,7 +6,7 @@ const FIXTURE = `
   <div id="engines"><section data-group><a data-q="ezdrummer">EZdrummer</a><a data-q="superior">Superior</a></section></div>
   <p id="engines-empty" hidden></p>`;
 
-const FILTER_SCRIPT = import.meta.glob('../../midiremap-site/static/filter.js');
+const FILTER_SCRIPT = import.meta.glob('../../adapters/site/static/filter.js');
 
 async function runFilterScript() {
   vi.resetModules();
