@@ -2,8 +2,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { WasmCallError } from '../../src/engine/errors';
 import { moduleLoader, type Midiremap, type Overrides } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
-import { enginePair, typed } from '../typed';
+import { enginePair, pairSetup, typed } from '../typed';
 import { REMAP_BYTES } from '../stubs/wasm';
+
+const NO_EDITS: Overrides = { edits: {}, srcEdits: {} };
 
 describe('midiremap wrapper', () => {
   let core: Midiremap;
@@ -21,7 +23,7 @@ describe('midiremap wrapper', () => {
   });
 
   it('returns plan rows as the module gives them', () => {
-    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'));
+    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), NO_EDITS, 'nearest');
     const kick = rows.find((r) => r.canon === 'kick.main')!;
     expect(kick.srcNotes).toEqual([24]);
     expect(kick.outcome).toEqual({ status: 'direct', note: 36 });
@@ -31,13 +33,13 @@ describe('midiremap wrapper', () => {
 
   it('passes overrides to the module as an object', () => {
     const ov = typed<Overrides>({ edits: { 'kick.main': 35 }, srcEdits: {} });
-    core.plan(enginePair('ggd_invasion', 'ezdrummer'), ov);
+    core.plan(enginePair('ggd_invasion', 'ezdrummer'), ov, 'nearest');
     expect(vi.mocked(stub.plan).mock.lastCall?.[2]).toEqual(ov);
   });
 
   it('returns the plan the module made for the overrides', () => {
     const ov = typed<Overrides>({ edits: { 'kick.main': 35 }, srcEdits: {} });
-    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), ov);
+    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), ov, 'nearest');
     expect(rows.find((r) => r.canon === 'kick.main')!.outcome).toEqual({ status: 'direct', note: 35 });
   });
 
@@ -45,12 +47,12 @@ describe('midiremap wrapper', () => {
     const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), typed<Overrides>({
       edits: {},
       srcEdits: { 60: 'china.1.hit' },
-    }));
+    }), 'nearest');
     expect(rows.find((r) => r.canon === 'china.1.hit')!.srcNotes[0]).toBe(60);
   });
 
   it('passes remap bytes and the report through', () => {
-    const conversion = core.remap(new Uint8Array([0]), enginePair('ggd_invasion', 'ezdrummer'));
+    const conversion = core.remap(new Uint8Array([0]), pairSetup('ggd_invasion', 'ezdrummer'), { scope: 'auto' });
     if (conversion.kind !== 'done') throw new Error('asked');
     const out = conversion;
     expect(out.bytes).toBe(REMAP_BYTES);
@@ -62,29 +64,24 @@ describe('midiremap wrapper', () => {
   });
 
   it('passes the missing-drums choice to plan', () => {
-    core.plan(enginePair('ggd_invasion', 'ezdrummer'), undefined, 'drop');
+    core.plan(enginePair('ggd_invasion', 'ezdrummer'), NO_EDITS, 'drop');
     expect(vi.mocked(stub.plan).mock.lastCall?.[3]).toBe('drop');
   });
 
   it('returns the plan the module made for the missing-drums choice', () => {
-    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), undefined, 'drop');
+    const rows = core.plan(enginePair('ggd_invasion', 'ezdrummer'), NO_EDITS, 'drop');
     expect(rows.find((r) => r.canon === 'china.1.hit')!.outcome).toEqual({ status: 'dropped', otherDrum: true });
     expect(rows.find((r) => r.canon === 'kick.main')!.outcome.status).toBe('direct');
   });
 
   it('passes the missing-drums choice drop to the converter', () => {
-    core.remap(new Uint8Array([0]), enginePair('ggd_invasion', 'ezdrummer'), undefined, { scope: 'auto' }, 'drop');
+    core.remap(new Uint8Array([0]), pairSetup('ggd_invasion', 'ezdrummer', { missing: 'drop' }), { scope: 'auto' });
     expect(vi.mocked(stub.remap).mock.lastCall?.[5]).toBe('drop');
   });
 
   it('passes the selection to the converter', () => {
-    core.remap(new Uint8Array([0]), enginePair('ggd_invasion', 'ezdrummer'), undefined, { scope: '10' });
+    core.remap(new Uint8Array([0]), pairSetup('ggd_invasion', 'ezdrummer'), { scope: '10' });
     expect(vi.mocked(stub.remap).mock.lastCall?.[4]).toEqual({ scope: '10' });
-  });
-
-  it('passes no selection to the converter when none is given', () => {
-    core.remap(new Uint8Array([0]), enginePair('ggd_invasion', 'ezdrummer'));
-    expect(vi.mocked(stub.remap).mock.lastCall?.[4]).toBeUndefined();
   });
 
   it('turns a thrown module error into an Error with its kind and id', () => {

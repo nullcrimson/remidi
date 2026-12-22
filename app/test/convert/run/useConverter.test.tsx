@@ -24,7 +24,7 @@ const KEY = keyFor(SETUP);
 function stoppable() {
   const signals: AbortSignal[] = [];
   const converter: Pick<Converter, 'convert'> = {
-    convert: (_files, _pair, _ov, _channel, _missing, _unrecognized, signal) =>
+    convert: (_files, _setup, _channel, signal) =>
       new Promise<BatchResult>((_resolve, reject) => {
         if (!signal) return;
         signals.push(signal);

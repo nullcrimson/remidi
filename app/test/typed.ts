@@ -1,5 +1,5 @@
 import type { EnginePair } from '../src/engine/enginePair';
-import type { Advised, Canon, EngineId, Note, PresetName, SourceAdvice } from '../src/engine/midiremap';
+import type { Advised, Canon, EngineId, Note, PairSetup, PresetName, SourceAdvice } from '../src/engine/midiremap';
 import { parsePresetName } from '../src/presets/mappings';
 
 /** `T` with every `Note` written as a plain number, and every `Canon` and `EngineId` as a plain string. */
@@ -32,3 +32,12 @@ export const presetName = (text: string): PresetName => {
   if (name === null) throw new Error(`"${text}" is not a preset name`);
   return name;
 };
+
+/** How `src` is converted to `tgt` with the app's starting settings and no edits, but for `changes`. */
+export const pairSetup = (src: string, tgt: string, changes: Partial<PairSetup> = {}): PairSetup => ({
+  pair: enginePair(src, tgt),
+  overrides: { edits: {}, srcEdits: {} },
+  missing: 'nearest',
+  unrecognized: 'remove',
+  ...changes,
+});

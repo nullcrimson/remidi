@@ -2,16 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { answerRequest, transferred, type AdviceRequest, type BatchRequest } from '../../../src/convert/run/workerProtocol';
 import { moduleLoader, type Part } from '../../../src/engine/midiremap';
 import * as stub from '../../stubs/wasm';
-import { advisedOf, engineId, enginePair } from '../../typed';
+import { advisedOf, engineId, pairSetup } from '../../typed';
 
 const REQUEST: BatchRequest = {
   kind: 'convert',
   id: 7,
   files: [{ name: 'a.mid', bytes: new Uint8Array([1]) }],
-  pair: enginePair('ggd_invasion', 'ezdrummer'),
+  setup: pairSetup('ggd_invasion', 'ezdrummer'),
   channel: 'auto',
-  missing: 'nearest',
-  unrecognized: 'remove',
 };
 
 describe('answerRequest', () => {

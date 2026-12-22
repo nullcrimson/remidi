@@ -4,13 +4,10 @@ import type { FileResult, LoadedFile } from '../../setup/files';
 import type {
   AutoQuestion,
   ChannelScope,
-  EngineId,
-  MissingDrums,
   Midiremap,
-  Overrides,
   Part,
   PartSummary,
-  Unrecognized,
+  QuestionSetup,
 } from '../../engine/midiremap';
 import { asksForParts, samePart, type PickedParts } from '../../setup/part';
 import type { FailedFile } from '../run/batch';
@@ -18,15 +15,6 @@ import type { Picks } from '../run/useConverter';
 
 /** A file converting under `auto` would ask about, with the question it asks. */
 export type PartQuestion = AutoQuestion & { file: string };
-
-/** What a conversion would read that decides whether `auto` asks: the engines, the edits and the settings. */
-interface QuestionSetup {
-  src: EngineId | null;
-  tgt: EngineId | null;
-  overrides: Overrides;
-  missing: MissingDrums;
-  unrecognized: Unrecognized;
-}
 
 /** Parts a conversion left as they are beside channel-10 drums in their track, and the pick that converts them too. */
 export interface Offer {
@@ -48,9 +36,9 @@ interface PartQuestions {
 
 type Asking = { kind: 'asked'; question: PartQuestion } | { kind: 'unreadable'; failure: FailedFile } | { kind: 'converts' };
 
-function asking(core: Midiremap, file: LoadedFile, { src, tgt, overrides, missing, unrecognized }: QuestionSetup): Asking {
+function asking(core: Midiremap, file: LoadedFile, setup: QuestionSetup): Asking {
   try {
-    const question = core.autoQuestion(file.bytes, src ?? undefined, tgt ?? undefined, overrides, missing, unrecognized);
+    const question = core.autoQuestion(file.bytes, setup);
     return question === undefined ? { kind: 'converts' } : { kind: 'asked', question: { file: file.name, ...question } };
   } catch (err) {
     return { kind: 'unreadable', failure: { name: file.name, error: toAppError(err) } };

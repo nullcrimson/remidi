@@ -1,5 +1,4 @@
-import type { EnginePair } from '../../engine/enginePair';
-import type { ChannelScope, MissingDrums, Overrides, Unrecognized } from '../../engine/midiremap';
+import type { ChannelScope, Overrides, PairSetup } from '../../engine/midiremap';
 import { viaKind, type Left, type SourceSwitch, type SrcViaKind } from '../../setup/selection';
 import { overridesAfter } from '../../editor/editorState';
 import { switchedSelection, type ChosenSelection } from './selectionState';
@@ -11,12 +10,8 @@ export type Asked = 'none' | 'anyway' | 'switched';
  * Everything one conversion runs from and reports: the pair, its edits and settings, the open
  * preset, how the source came to be and what the question before converting led to.
  */
-export interface ConvertSetup {
-  pair: EnginePair;
-  overrides: Overrides;
+export interface ConvertSetup extends PairSetup {
   channel: ChannelScope;
-  missing: MissingDrums;
-  unrecognized: Unrecognized;
   presetId: string | null;
   via: SrcViaKind;
   asked: Asked;

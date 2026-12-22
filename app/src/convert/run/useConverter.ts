@@ -188,7 +188,7 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
       dispatch({ type: 'CONVERT_START', key });
       let batch: BatchResult;
       try {
-        batch = await converter.convert(toConvert, pair, overrides, channel, missing, unrecognized, run.signal);
+        batch = await converter.convert(toConvert, { pair, overrides, missing, unrecognized }, channel, run.signal);
       } catch (err) {
         if (run.signal.aborted) return null;
         const error = toAppError(err);

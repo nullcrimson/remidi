@@ -2,22 +2,13 @@
 
 import type { BatchResult } from './batch';
 import { answerHere, type Answer, type WorkerReply, type WorkerRequest } from './workerProtocol';
-import type { EnginePair } from '../../engine/enginePair';
 import type { LoadedFile } from '../../setup/files';
-import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../../engine/midiremap';
+import type { Advised, ChannelScope, EngineId, LoadMidiremap, PairSetup } from '../../engine/midiremap';
 
 /** Converts a batch of files, and advises on their source, off the main thread where it can. */
 export interface Converter {
   /** Rejects with `signal.reason` when `signal` aborts before the batch is delivered. */
-  convert(
-    files: LoadedFile[],
-    pair: EnginePair,
-    ov: Overrides | undefined,
-    channel: ChannelScope,
-    missing: MissingDrums,
-    unrecognized: Unrecognized,
-    signal?: AbortSignal,
-  ): Promise<BatchResult>;
+  convert(files: LoadedFile[], setup: PairSetup, channel: ChannelScope, signal?: AbortSignal): Promise<BatchResult>;
   /** The advice for the hits of `files` a conversion with `channel` reads, converted from `source` to `target`. */
   advice(files: LoadedFile[], channel: ChannelScope, source: EngineId, target: EngineId | null): Promise<Advised>;
 }
@@ -133,8 +124,8 @@ export function createConverter(load: LoadMidiremap, makeWorker: MakeWorker = mo
   }
 
   return {
-    async convert(files, pair, ov, channel, missing, unrecognized, signal) {
-      const answer = await ask({ kind: 'convert', id: nextId++, files, pair, ov, channel, missing, unrecognized }, signal);
+    async convert(files, setup, channel, signal) {
+      const answer = await ask({ kind: 'convert', id: nextId++, files, setup, channel }, signal);
       return answer.result;
     },
     async advice(files, channel, source, target) {

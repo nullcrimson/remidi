@@ -1,7 +1,6 @@
 import { toAppError, type AppError } from '../../engine/errors';
-import type { EnginePair } from '../../engine/enginePair';
 import type { LoadedFile } from '../../setup/files';
-import type { ChannelScope, Damage, Midiremap, MissingDrums, Overrides, Part, PartSummary, Report, Unrecognized } from '../../engine/midiremap';
+import type { ChannelScope, Damage, Midiremap, PairSetup, Part, PartSummary, Report } from '../../engine/midiremap';
 import { selectionOf } from '../../setup/part';
 
 interface ConvertedFile {
@@ -33,17 +32,14 @@ export interface BatchResult {
  */
 export function runBatch(
   files: LoadedFile[],
-  pair: EnginePair,
-  ov: Overrides | undefined,
+  setup: PairSetup,
   channel: ChannelScope,
-  missing: MissingDrums,
-  unrecognized: Unrecognized,
   core: Pick<Midiremap, 'remap' | 'lossIsHeavy'>,
 ): BatchResult {
   const result: Omit<BatchResult, 'heavy'> = { ok: [], failed: [], asked: [] };
   for (const f of files) {
     try {
-      const conversion = core.remap(f.bytes, pair, ov, selectionOf(f.parts, channel), missing, unrecognized);
+      const conversion = core.remap(f.bytes, setup, selectionOf(f.parts, channel));
       if (conversion.kind === 'ask') {
         result.asked.push(f.name);
         continue;

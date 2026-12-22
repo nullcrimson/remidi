@@ -3,7 +3,7 @@ import { runBatch } from '../../../src/convert/run/batch';
 import { WasmCallError } from '../../../src/engine/errors';
 import type { Conversion, Loss, Midiremap, Overrides } from '../../../src/engine/midiremap';
 import { loss_is_heavy as lossIsHeavy } from '../../stubs/wasm';
-import { enginePair, typed } from '../../typed';
+import { pairSetup, typed } from '../../typed';
 
 const REPORT = { unmappedSource: {}, fallbackUsed: {}, dropped: {}, untouched: 0, converted: 1, merged: 0, read: 1, lost: 0 };
 
@@ -21,11 +21,8 @@ describe('runBatch', () => {
         { name: 'broken.mid', bytes: new Uint8Array([0]) },
         { name: 'b.mid', bytes: new Uint8Array([5]) },
       ],
-      enginePair('ggd_invasion', 'ezdrummer'),
-      undefined,
+      pairSetup('ggd_invasion', 'ezdrummer'),
       'auto',
-      'nearest',
-      'remove',
       { remap, lossIsHeavy },
     );
     expect(result.ok.map((c) => [c.input.name, Array.from(c.bytes)])).toEqual([
@@ -42,23 +39,20 @@ describe('runBatch', () => {
       calls.push(args.slice(1));
       return done(new Uint8Array());
     };
-    runBatch([{ name: 'a.mid', bytes: new Uint8Array([1]) }], enginePair('s', 't'), ov, '10', 'drop', 'keep', { remap, lossIsHeavy });
-    expect(calls).toEqual([[enginePair('s', 't'), ov, { scope: '10' }, 'drop', 'keep']]);
+    runBatch([{ name: 'a.mid', bytes: new Uint8Array([1]) }], pairSetup('s', 't', { overrides: ov, missing: 'drop', unrecognized: 'keep' }), '10', { remap, lossIsHeavy });
+    expect(calls).toEqual([[pairSetup('s', 't', { overrides: ov, missing: 'drop', unrecognized: 'keep' }), { scope: '10' }]]);
   });
 
   it('converts a file with picked parts through only those parts', () => {
     const calls: unknown[] = [];
-    const remap: Midiremap['remap'] = (_mid, _pair, _ov, selection) => {
+    const remap: Midiremap['remap'] = (_mid, _setup, selection) => {
       calls.push(selection);
       return done(new Uint8Array([3]));
     };
     runBatch(
       [{ name: 'a.mid', bytes: new Uint8Array([1]), parts: [{ track: 1, channel: 1 }] }],
-      enginePair('s', 't'),
-      undefined,
+      pairSetup('s', 't'),
       'auto',
-      'nearest',
-      'remove',
       { remap, lossIsHeavy },
     );
     expect(calls).toEqual([{ parts: [{ track: 1, channel: 1 }] }]);
@@ -67,11 +61,8 @@ describe('runBatch', () => {
   it('lists a file the conversion asks about, apart from the converted and the failed', () => {
     const result = runBatch(
       [{ name: 'a.mid', bytes: new Uint8Array([1]) }],
-      enginePair('s', 't'),
-      undefined,
+      pairSetup('s', 't'),
       'auto',
-      'nearest',
-      'remove',
       { remap: () => ({ kind: 'ask', parts: [{ track: 1, channel: 1 }, { track: 2, channel: 1 }], why: { kind: 'noChannelTen' }, damage: [] }), lossIsHeavy },
     );
     expect(result).toEqual({ ok: [], failed: [], asked: ['a.mid'], heavy: false });
@@ -82,11 +73,8 @@ describe('runBatch', () => {
     const judged: Loss[][] = [];
     const result = runBatch(
       [{ name: 'a.mid', bytes: new Uint8Array([1]) }, { name: 'b.mid', bytes: new Uint8Array([2]) }],
-      enginePair('s', 't'),
-      undefined,
+      pairSetup('s', 't'),
       'auto',
-      'nearest',
-      'remove',
       {
         remap: lost,
         lossIsHeavy: (losses) => {

@@ -1,5 +1,5 @@
-import { engineName, type EnginePair } from '../engine/enginePair';
-import type { Midiremap, MissingDrums, Overrides, PresetName, RackFile, Unrecognized } from '../engine/midiremap';
+import { engineName } from '../engine/enginePair';
+import type { Midiremap, Overrides, PairSetup, PresetName, RackFile } from '../engine/midiremap';
 import type { Notice, NoticeLine } from '../ui/notice';
 import { editCount, knownEdits, type KnownEdits } from '../setup/overrides';
 import type { SavedMapping } from '../presets/mappings';
@@ -12,11 +12,8 @@ import { skippedNotice } from '../presets/presetImport';
 import { noteDownload } from '../tip/tipNote';
 import type { UpdateCheck } from '../browser/update';
 
-interface RackSettings {
-  pair: EnginePair;
+interface RackSettings extends Omit<PairSetup, 'overrides'> {
   targetName: string;
-  missing: MissingDrums;
-  unrecognized: Unrecognized;
 }
 
 /** What an Ableton rack is made from: the open mapping of step 2, or a saved preset with its checked edits. */
@@ -44,9 +41,10 @@ function skippedLines(rack: RackRequest): NoticeLine[] {
  */
 export function saveRack(core: Midiremap, rack: RackRequest, updates: UpdateCheck): NoticeLine[] {
   const { pair, edits, missing, unrecognized, presetName } = rack;
+  const overrides = { edits: edits.edits, srcEdits: edits.srcEdits };
   let file: RackFile;
   try {
-    file = core.remapRack(pair, { edits: edits.edits, srcEdits: edits.srcEdits }, missing, unrecognized, presetName);
+    file = core.remapRack({ pair, overrides, missing, unrecognized }, presetName);
   } catch (err) {
     return [{ rackFailed: toAppError(err) }];
   }

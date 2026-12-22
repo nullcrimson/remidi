@@ -61,6 +61,20 @@ export type {
   VoicePlan,
 } from '@wasm';
 
+/** How one engine pair is converted: the edits, and what becomes of the notes that have no drum. */
+export interface PairSetup {
+  pair: EnginePair;
+  overrides: Overrides;
+  missing: MissingDrums;
+  unrecognized: Unrecognized;
+}
+
+/** The same before both engines are chosen. */
+export interface QuestionSetup extends Omit<PairSetup, 'pair'> {
+  src: EngineId | null;
+  tgt: EngineId | null;
+}
+
 /** The loaded converter module. A call the module refuses throws a `WasmCallError`. */
 export interface Midiremap {
   engines(): Engine[];
@@ -69,32 +83,12 @@ export interface Midiremap {
   canonCatalog(): CanonEntry[];
   familyOrder(): Family[];
   parsePresetFile(json: string): LoadedPreset;
-  plan(pair: EnginePair, ov?: Overrides, missing?: MissingDrums): VoicePlan[];
-  remap(
-    mid: Uint8Array,
-    pair: EnginePair,
-    ov?: Overrides,
-    selection?: Selection,
-    missing?: MissingDrums,
-    unrecognized?: Unrecognized,
-  ): Conversion;
-  /** What converting `mid` under `auto` would ask, its parts played as `src`: the question `remap` asks when `tgt`, `ov`, `missing` and `unrecognized` are its own. */
-  autoQuestion(
-    mid: Uint8Array,
-    src?: string,
-    tgt?: string,
-    ov?: Overrides,
-    missing?: MissingDrums,
-    unrecognized?: Unrecognized,
-  ): AutoQuestion | undefined;
-  /** The Ableton rack that plays `pair.src` MIDI on `pair.tgt` as `remap` converts it, named after `presetName` when given. */
-  remapRack(
-    pair: EnginePair,
-    ov?: Overrides,
-    missing?: MissingDrums,
-    unrecognized?: Unrecognized,
-    presetName?: PresetName,
-  ): RackFile;
+  plan(pair: EnginePair, overrides: Overrides, missing: MissingDrums): VoicePlan[];
+  remap(mid: Uint8Array, setup: PairSetup, selection: Selection): Conversion;
+  /** What converting `mid` under `auto` would ask, its parts played as `src`: the question `remap` asks when `setup` is its own. */
+  autoQuestion(mid: Uint8Array, setup: QuestionSetup): AutoQuestion | undefined;
+  /** The Ableton rack that plays the source's MIDI on the target as `remap` converts it, named after `presetName` when given. */
+  remapRack(setup: PairSetup, presetName?: PresetName): RackFile;
   /** What to tell a visitor converting the hits of `files` converting each with its selection reads, from `source` to `target`, with the ids it was computed for; a file that does not parse, or lacks a picked part, is left out. */
   sourceAdvice(files: AdviceFile[], source: EngineId, target: EngineId | null): Advised;
   /** A two-bar groove of kick, snare, closed hi-hat and crash on the notes `engine` plays them on. */
@@ -122,13 +116,13 @@ function calls(m: WasmModule): Midiremap {
     canonCatalog: () => call(() => m.canon_catalog()),
     familyOrder: () => call(() => m.family_order()),
     parsePresetFile: (json) => call(() => m.parse_preset_file(json)),
-    plan: ({ src, tgt }, ov, missing) => call(() => m.plan(src, tgt, ov, missing)),
-    remap: (mid, { src, tgt }, ov, selection, missing, unrecognized) =>
-      call(() => m.remap(mid, src, tgt, ov, selection, missing, unrecognized)),
-    autoQuestion: (mid, src, tgt, ov, missing, unrecognized) =>
-      call(() => m.auto_question(mid, src, tgt, ov, missing, unrecognized)),
-    remapRack: ({ src, tgt }, ov, missing, unrecognized, presetName) =>
-      call(() => m.remap_rack(src, tgt, ov, missing, unrecognized, presetName)),
+    plan: ({ src, tgt }, overrides, missing) => call(() => m.plan(src, tgt, overrides, missing)),
+    remap: (mid, { pair: { src, tgt }, overrides, missing, unrecognized }, selection) =>
+      call(() => m.remap(mid, src, tgt, overrides, selection, missing, unrecognized)),
+    autoQuestion: (mid, { src, tgt, overrides, missing, unrecognized }) =>
+      call(() => m.auto_question(mid, src, tgt, overrides, missing, unrecognized)),
+    remapRack: ({ pair: { src, tgt }, overrides, missing, unrecognized }, presetName) =>
+      call(() => m.remap_rack(src, tgt, overrides, missing, unrecognized, presetName)),
     sourceAdvice: (files, source, target) => call(() => m.source_advice(files, source, target)),
     sampleFile: (engine) => call(() => m.sample_file(engine)),
     lossIsHeavy: (losses) => call(() => m.loss_is_heavy(losses)),

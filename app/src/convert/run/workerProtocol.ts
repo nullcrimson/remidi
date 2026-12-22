@@ -1,7 +1,6 @@
 import { toAppError, type AppError } from '../../engine/errors';
-import type { EnginePair } from '../../engine/enginePair';
 import type { LoadedFile } from '../../setup/files';
-import type { Advised, ChannelScope, EngineId, LoadMidiremap, MissingDrums, Overrides, Unrecognized } from '../../engine/midiremap';
+import type { Advised, ChannelScope, EngineId, LoadMidiremap, PairSetup } from '../../engine/midiremap';
 import { selectionOf } from '../../setup/part';
 import { runBatch, type BatchResult } from './batch';
 
@@ -10,11 +9,8 @@ export interface BatchRequest {
   kind: 'convert';
   id: number;
   files: LoadedFile[];
-  pair: EnginePair;
-  ov?: Overrides;
+  setup: PairSetup;
   channel: ChannelScope;
-  missing: MissingDrums;
-  unrecognized: Unrecognized;
 }
 
 /** Files whose hits the worker advises on, for the conversion from `source` to `target` when one is chosen. */
@@ -40,10 +36,8 @@ export type WorkerReply = { id: number; answer: Answer } | { id: number; error: 
 export async function answerHere(load: LoadMidiremap, request: WorkerRequest): Promise<Answer> {
   const core = await load();
   switch (request.kind) {
-    case 'convert': {
-      const { files, pair, ov, channel, missing, unrecognized } = request;
-      return { kind: 'convert', result: runBatch(files, pair, ov, channel, missing, unrecognized, core) };
-    }
+    case 'convert':
+      return { kind: 'convert', result: runBatch(request.files, request.setup, request.channel, core) };
     case 'advice':
       return {
         kind: 'advice',

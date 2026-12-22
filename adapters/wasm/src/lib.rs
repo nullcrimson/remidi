@@ -13,7 +13,7 @@ use midiremap_kit::{
 };
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized, VoicePlan};
 use midiremap_note::{Note, OctaveBase};
-use serde::{de::DeserializeOwned, Deserialize, Serialize};
+use serde::{Deserialize, Serialize};
 use serde_bytes::ByteBuf;
 use tsify::{Ts, Tsify};
 use wasm_bindgen::prelude::*;
@@ -89,15 +89,16 @@ fn engine<'a>(catalog: &'a Catalog, id: &str, role: Role) -> Result<&'a EngineMa
     })
 }
 
-fn from_js<T>(value: Option<Ts<T>>, error: fn(String) -> WasmError) -> Result<T, WasmError>
-where
-    T: Tsify + DeserializeOwned + Default,
-    T::JsType: Clone,
-{
-    value.map_or_else(
-        || Ok(T::default()),
-        |v| v.to_rust().map_err(|e| error(e.to_string())),
-    )
+fn overrides_of(value: &Ts<Overrides>) -> Result<Overrides, WasmError> {
+    value.to_rust().map_err(|e| WasmError::BadOverrides {
+        detail: e.to_string(),
+    })
+}
+
+fn missing_of(value: &Ts<MissingDrums>) -> Result<MissingDrums, WasmError> {
+    value.to_rust().map_err(|e| WasmError::BadMissing {
+        detail: e.to_string(),
+    })
 }
 
 fn to_js_all<T: Tsify + Serialize>(items: &[T]) -> Result<Vec<Ts<T>>, WasmError> {
@@ -107,55 +108,42 @@ fn to_js_all<T: Tsify + Serialize>(items: &[T]) -> Result<Vec<Ts<T>>, WasmError>
         .collect()
 }
 
+/// How one engine is converted to another: the edits and what becomes of the notes that have
+/// no drum. A conversion, a rack and a part question all read it here.
 struct Settings {
-    selection: Selection,
+    overrides: Overrides,
     missing: MissingDrums,
     unrecognized: Unrecognized,
 }
 
-/// The mapping of `src` onto `tgt` with these edits and settings, the one way a conversion,
-/// a rack and a part question read them.
-fn paired<'c>(
-    src: &'c EngineMap,
-    tgt: &'c EngineMap,
-    ov: &Overrides,
-    missing: MissingDrums,
-    unrecognized: Unrecognized,
-) -> Mapping<'c> {
-    Mapping::new(src, tgt, ov, missing).with_unrecognized(unrecognized)
+impl Settings {
+    fn read(
+        overrides: &Ts<Overrides>,
+        missing: &Ts<MissingDrums>,
+        unrecognized: &Ts<Unrecognized>,
+    ) -> Result<Self, WasmError> {
+        Ok(Self {
+            overrides: overrides_of(overrides)?,
+            missing: missing_of(missing)?,
+            unrecognized: unrecognized.to_rust()?,
+        })
+    }
+
+    fn mapping<'c>(&self, src: &'c EngineMap, tgt: &'c EngineMap) -> Mapping<'c> {
+        Mapping::new(src, tgt, &self.overrides, self.missing).with_unrecognized(self.unrecognized)
+    }
 }
 
-/// The [`paired`] mapping of the engines `src_id` and `tgt_id` name.
-fn mapping<'c>(
+/// The engines `src_id` and `tgt_id` name.
+fn pair<'c>(
     catalog: &'c Catalog,
     src_id: &str,
     tgt_id: &str,
-    ov: &Overrides,
-    missing: MissingDrums,
-    unrecognized: Unrecognized,
-) -> Result<Mapping<'c>, WasmError> {
-    let src = engine(catalog, src_id, Role::Source)?;
-    let tgt = engine(catalog, tgt_id, Role::Target)?;
-    Ok(paired(src, tgt, ov, missing, unrecognized))
-}
-
-fn convert_file(
-    catalog: &Catalog,
-    mid: &[u8],
-    src_id: &str,
-    tgt_id: &str,
-    ov: &Overrides,
-    settings: &Settings,
-) -> Result<Conversion, WasmError> {
-    let mapping = mapping(
-        catalog,
-        src_id,
-        tgt_id,
-        ov,
-        settings.missing,
-        settings.unrecognized,
-    )?;
-    Ok(convert(mid, &mapping, settings.selection.clone())?)
+) -> Result<(&'c EngineMap, &'c EngineMap), WasmError> {
+    Ok((
+        engine(catalog, src_id, Role::Source)?,
+        engine(catalog, tgt_id, Role::Target)?,
+    ))
 }
 
 #[wasm_bindgen]
@@ -163,19 +151,15 @@ pub fn remap(
     mid: &[u8],
     src_id: &str,
     tgt_id: &str,
-    overrides: Option<Ts<Overrides>>,
-    selection: Option<Ts<Selection>>,
-    missing: Option<Ts<MissingDrums>>,
-    unrecognized: Option<Ts<Unrecognized>>,
+    overrides: Ts<Overrides>,
+    selection: Ts<Selection>,
+    missing: Ts<MissingDrums>,
+    unrecognized: Ts<Unrecognized>,
 ) -> Result<Ts<Conversion>, WasmError> {
-    let ov = from_js(overrides, |detail| WasmError::BadOverrides { detail })?;
-    let settings = Settings {
-        selection: from_js(selection, |detail| WasmError::Internal { detail })?,
-        missing: from_js(missing, |detail| WasmError::BadMissing { detail })?,
-        unrecognized: from_js(unrecognized, |detail| WasmError::Internal { detail })?,
-    };
-    let out = convert_file(Catalog::shared(), mid, src_id, tgt_id, &ov, &settings)?;
-    Ok(out.into_ts()?)
+    let settings = Settings::read(&overrides, &missing, &unrecognized)?;
+    let selection = selection.to_rust()?;
+    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
+    Ok(convert(mid, &settings.mapping(src, tgt), selection)?.into_ts()?)
 }
 
 /// The question converting `mid` under `auto` would ask, its parts played as `src_id`'s layout
@@ -186,14 +170,12 @@ pub fn auto_question(
     mid: &[u8],
     src_id: Option<String>,
     tgt_id: Option<String>,
-    overrides: Option<Ts<Overrides>>,
-    missing: Option<Ts<MissingDrums>>,
-    unrecognized: Option<Ts<Unrecognized>>,
+    overrides: Ts<Overrides>,
+    missing: Ts<MissingDrums>,
+    unrecognized: Ts<Unrecognized>,
 ) -> Result<Option<Ts<AutoQuestion>>, WasmError> {
     let catalog = Catalog::shared();
-    let ov = from_js(overrides, |detail| WasmError::BadOverrides { detail })?;
-    let missing = from_js(missing, |detail| WasmError::BadMissing { detail })?;
-    let unrecognized = from_js(unrecognized, |detail| WasmError::Internal { detail })?;
+    let settings = Settings::read(&overrides, &missing, &unrecognized)?;
     let source = src_id
         .map(|id| engine(catalog, &id, Role::Source))
         .transpose()?;
@@ -202,7 +184,7 @@ pub fn auto_question(
         .transpose()?;
     let paired = source
         .zip(target)
-        .map(|(src, tgt)| paired(src, tgt, &ov, missing, unrecognized));
+        .map(|(src, tgt)| settings.mapping(src, tgt));
     let known = match (&paired, source) {
         (Some(mapping), _) => Known::Mapping(mapping),
         (None, Some(source)) => Known::Source(source),
@@ -221,58 +203,34 @@ pub fn auto_question(
 pub fn remap_rack(
     src_id: &str,
     tgt_id: &str,
-    overrides: Option<Ts<Overrides>>,
-    missing: Option<Ts<MissingDrums>>,
-    unrecognized: Option<Ts<Unrecognized>>,
+    overrides: Ts<Overrides>,
+    missing: Ts<MissingDrums>,
+    unrecognized: Ts<Unrecognized>,
     preset_name: Option<Ts<PresetName>>,
 ) -> Result<Ts<RackFile>, WasmError> {
-    let ov = from_js(overrides, |detail| WasmError::BadOverrides { detail })?;
-    let missing = from_js(missing, |detail| WasmError::BadMissing { detail })?;
-    let unrecognized = from_js(unrecognized, |detail| WasmError::Internal { detail })?;
+    let settings = Settings::read(&overrides, &missing, &unrecognized)?;
     let preset = preset_name
         .map(|name| name.to_rust())
         .transpose()
         .map_err(|e| WasmError::BadPreset {
             detail: e.to_string(),
         })?;
-    let mapping = mapping(
-        Catalog::shared(),
-        src_id,
-        tgt_id,
-        &ov,
-        missing,
-        unrecognized,
-    )?;
-    Ok(rack_file(&mapping, preset.as_ref().map(PresetName::as_str)).into_ts()?)
+    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
+    let name = preset.as_ref().map(PresetName::as_str);
+    Ok(rack_file(&settings.mapping(src, tgt), name).into_ts()?)
 }
 
-fn voice_rows(
-    catalog: &Catalog,
-    src_id: &str,
-    tgt_id: &str,
-    ov: &Overrides,
-    missing: MissingDrums,
-) -> Result<Vec<VoicePlan>, WasmError> {
-    let unrecognized = Unrecognized::default();
-    Ok(mapping(catalog, src_id, tgt_id, ov, missing, unrecognized)?.preview())
-}
-
+/// What the note editor lists. What becomes of an unrecognized note changes none of it.
 #[wasm_bindgen]
 pub fn plan(
     src_id: &str,
     tgt_id: &str,
-    overrides: Option<Ts<Overrides>>,
-    missing: Option<Ts<MissingDrums>>,
+    overrides: Ts<Overrides>,
+    missing: Ts<MissingDrums>,
 ) -> Result<Vec<Ts<VoicePlan>>, WasmError> {
-    let ov = from_js(overrides, |detail| WasmError::BadOverrides { detail })?;
-    let missing = from_js(missing, |detail| WasmError::BadMissing { detail })?;
-    to_js_all(&voice_rows(
-        Catalog::shared(),
-        src_id,
-        tgt_id,
-        &ov,
-        missing,
-    )?)
+    let (overrides, missing) = (overrides_of(&overrides)?, missing_of(&missing)?);
+    let (src, tgt) = pair(Catalog::shared(), src_id, tgt_id)?;
+    to_js_all(&Mapping::new(src, tgt, &overrides, missing).preview())
 }
 
 fn preset_view(json: &str, catalog: &Catalog) -> Result<LoadedPreset, WasmError> {
@@ -497,19 +455,9 @@ mod tests {
         include_str!("../../../crates/convert/tests/golden/my-kit.drumverter.json");
 
     #[test]
-    fn a_rack_for_an_unknown_engine_is_an_unknown_engine_error() {
-        let err = mapping(
-            &Catalog::builtin(),
-            "ggd_invasion",
-            "gone",
-            &Overrides::default(),
-            MissingDrums::Nearest,
-            Unrecognized::Remove,
-        )
-        .err()
-        .unwrap();
+    fn a_pair_with_an_unknown_target_names_its_role_and_id() {
         assert_eq!(
-            err,
+            pair(&Catalog::builtin(), "ggd_invasion", "gone").unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Target,
                 id: "gone".to_owned(),
@@ -531,19 +479,9 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_source_engine_error_names_its_role_and_id() {
-        let catalog = Catalog::builtin();
-        let err = voice_rows(
-            &catalog,
-            "nope",
-            "ezdrummer",
-            &Overrides::default(),
-            MissingDrums::Nearest,
-        )
-        .err()
-        .unwrap();
+    fn a_pair_with_an_unknown_source_names_its_role_and_id() {
         assert_eq!(
-            err,
+            pair(&Catalog::builtin(), "nope", "ezdrummer").unwrap_err(),
             WasmError::UnknownEngine {
                 role: Role::Source,
                 id: "nope".to_owned(),
@@ -609,20 +547,12 @@ mod tests {
     #[test]
     fn a_bad_midi_files_detail_carries_its_cause() {
         let catalog = Catalog::builtin();
-        let midi = convert_file(
-            &catalog,
-            b"garbage",
-            "ggd_invasion",
-            "ezdrummer",
-            &Overrides::default(),
-            &Settings {
-                selection: Selection::default(),
-                missing: MissingDrums::Nearest,
-                unrecognized: Unrecognized::Remove,
-            },
-        )
-        .err()
-        .unwrap();
+        let (src, tgt) = pair(&catalog, "ggd_invasion", "ezdrummer").unwrap();
+        let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
+        let midi: WasmError = convert(b"garbage", &mapping, Selection::default())
+            .err()
+            .unwrap()
+            .into();
         assert_eq!(
             midi,
             WasmError::BadMidi {
@@ -632,17 +562,17 @@ mod tests {
     }
 
     fn converted_unrecognized(unrecognized: Unrecognized) -> Converted {
-        let conversion = convert_file(
-            &Catalog::builtin(),
+        let catalog = Catalog::builtin();
+        let (src, tgt) = pair(&catalog, "ggd_invasion", "ezdrummer").unwrap();
+        let settings = Settings {
+            overrides: Overrides::default(),
+            missing: MissingDrums::Nearest,
+            unrecognized,
+        };
+        let conversion = convert(
             &drums(&[(0, on(99))]),
-            "ggd_invasion",
-            "ezdrummer",
-            &Overrides::default(),
-            &Settings {
-                selection: Selection::default(),
-                missing: MissingDrums::Nearest,
-                unrecognized,
-            },
+            &settings.mapping(src, tgt),
+            Selection::default(),
         )
         .unwrap();
         match conversion {

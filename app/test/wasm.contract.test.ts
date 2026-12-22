@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Conversion, Overrides } from '../src/engine/midiremap';
+import type { Conversion, MissingDrums, Overrides, PresetName, Selection, Unrecognized } from '../src/engine/midiremap';
 import naming from '../src/wasm/note_naming.json';
 import { PRESET_FIXTURE } from './presetFixture';
 import * as stub from './stubs/wasm';
@@ -71,6 +71,20 @@ function done(conversion: Conversion): Extract<Conversion, { kind: 'done' }> {
   return conversion;
 }
 
+const NO_EDITS: Overrides = { edits: {}, srcEdits: {} };
+type Calls = Pick<Wasm, 'plan' | 'remap' | 'remap_rack'>;
+interface Given {
+  overrides?: Overrides;
+  missing?: MissingDrums;
+  unrecognized?: Unrecognized;
+}
+
+const planOf = (m: Calls, { overrides = NO_EDITS, missing = 'nearest' }: Given = {}) => m.plan('ggd_invasion', 'ezdrummer', overrides, missing);
+const remapOf = (m: Calls, mid: Uint8Array, { overrides = NO_EDITS, missing = 'nearest', unrecognized = 'remove' }: Given = {}, selection: Selection = { scope: 'auto' }) =>
+  m.remap(mid, 'ggd_invasion', 'ezdrummer', overrides, selection, missing, unrecognized);
+const rackOf = (m: Calls, src: string, tgt: string, { overrides = NO_EDITS, missing = 'nearest', unrecognized = 'remove' }: Given = {}, name?: PresetName) =>
+  m.remap_rack(src, tgt, overrides, missing, unrecognized, name);
+
 describe('real WASM module', () => {
   it('lists the engines', () => {
     const engines = real.engine_catalog();
@@ -84,34 +98,34 @@ describe('real WASM module', () => {
   });
 
   it('plans a pair with camelCase rows', () => {
-    const rows = real.plan('ggd_invasion', 'ezdrummer', undefined, 'drop');
+    const rows = planOf(real, { missing: 'drop' });
     const kick = rows.find((r) => r.canon === 'kick.main')!;
     expect(keys(kick)).toEqual(['canon', 'defaultTgtNote', 'family', 'label', 'outcome', 'srcNotes']);
     expect(kick.outcome).toEqual({ status: 'direct', note: 36 });
   });
 
   it('plans null for no note', () => {
-    const rows = real.plan('ggd_invasion', 'ezdrummer', undefined, 'drop');
+    const rows = planOf(real, { missing: 'drop' });
     const china = rows.find((r) => r.canon === 'china.1.hit')!;
     expect(china.outcome).toEqual({ status: 'dropped', otherDrum: true });
     expect(china.defaultTgtNote).toBeNull();
   });
 
   it('plans the stand-in of a swapped drum', () => {
-    const rows = real.plan('ggd_invasion', 'ezdrummer');
+    const rows = planOf(real);
     const china = rows.find((r) => r.canon === 'china.1.hit')!;
     expect(china.outcome).toEqual({ status: 'fallback', standIn: 'crash.1.hit', note: 86, otherDrum: true });
   });
 
   it('plans the three statuses', () => {
-    const rows = real.plan('ggd_invasion', 'ezdrummer', undefined, 'drop');
+    const rows = planOf(real, { missing: 'drop' });
     expect(new Set(rows.map((r) => r.outcome.status))).toEqual(new Set(['direct', 'fallback', 'dropped']));
   });
 
-  const overridden = () => real.plan('ggd_invasion', 'ezdrummer', typed<Overrides>({
+  const overridden = () => planOf(real, { overrides: typed<Overrides>({
     edits: { 'kick.main': 35 },
     srcEdits: { 127: 'china.1.hit' },
-  }));
+  }) });
 
   it('applies target overrides passed as an object', () => {
     const rows = overridden();
@@ -126,35 +140,35 @@ describe('real WASM module', () => {
   });
 
   it('converts a file into MIDI bytes', () => {
-    const out = done(real.remap(MIDI, 'ggd_invasion', 'ezdrummer'));
+    const out = done(remapOf(real, MIDI));
     expect(out.bytes).toBeInstanceOf(Uint8Array);
     expect(Array.from(out.bytes.slice(0, 4))).toEqual([0x4d, 0x54, 0x68, 0x64]);
   });
 
   it('reports a conversion with a camelCase report', () => {
-    const out = done(real.remap(MIDI, 'ggd_invasion', 'ezdrummer'));
+    const out = done(remapOf(real, MIDI));
     expect(keys(out.report)).toEqual(['converted', 'dropped', 'fallbackUsed', 'lost', 'merged', 'read', 'unmappedSource', 'untouched']);
     expect(out.report.converted).toBe(2);
     expect([out.report.read, out.report.lost]).toEqual([2, 0]);
   });
 
   it('keeps a note the source layout does not recognize when told to', () => {
-    const out = done(real.remap(UNKNOWN_MIDI, 'ggd_invasion', 'ezdrummer', undefined, undefined, undefined, 'keep'));
+    const out = done(remapOf(real, UNKNOWN_MIDI, { unrecognized: 'keep' }));
     expect(Array.from(out.bytes)).toEqual(Array.from(UNKNOWN_MIDI));
   });
 
   it('removes a note the source layout does not recognize by default', () => {
-    const out = done(real.remap(UNKNOWN_MIDI, 'ggd_invasion', 'ezdrummer'));
+    const out = done(remapOf(real, UNKNOWN_MIDI));
     expect(Array.from(out.bytes)).not.toEqual(Array.from(UNKNOWN_MIDI));
   });
 
   it('reports a kept note as unrecognized', () => {
-    const out = done(real.remap(UNKNOWN_MIDI, 'ggd_invasion', 'ezdrummer', undefined, undefined, undefined, 'keep'));
+    const out = done(remapOf(real, UNKNOWN_MIDI, { unrecognized: 'keep' }));
     expect(out.report.unmappedSource).toEqual({ 99: { hits: 1, fate: { keptOnto: 'crash.4.mute' } } });
   });
 
   it('reports the stand-in a swapped drum played on', () => {
-    const out = done(real.remap(CHINA_MIDI, 'ggd_invasion', 'ezdrummer'));
+    const out = done(remapOf(real, CHINA_MIDI));
     expect(out.report.fallbackUsed).toEqual({ 'china.1.hit': { standIn: 'crash.1.hit', note: 86, count: 1 } });
   });
 
@@ -230,25 +244,25 @@ describe('real WASM module', () => {
   });
 
   it('throws a typed error for a bad MIDI file', () => {
-    expect(kind(() => real.remap(new Uint8Array([1, 2]), 'ggd_invasion', 'ezdrummer'))).toBe('badMidi');
+    expect(kind(() => remapOf(real, new Uint8Array([1, 2])))).toBe('badMidi');
   });
 
   it('throws a typed error for a bad channel', () => {
-    expect(kind(() => real.remap(MIDI, 'ggd_invasion', 'ezdrummer', undefined, '17' as never))).toBe('internal');
+    expect(kind(() => remapOf(real, MIDI, {}, '17' as never))).toBe('internal');
   });
 
   it('throws an internal error for an unrecognized-notes choice the app never sends', () => {
-    expect(kind(() => real.remap(MIDI, 'ggd_invasion', 'ezdrummer', undefined, undefined, undefined, 'maybe' as never))).toBe('internal');
+    expect(kind(() => remapOf(real, MIDI, { unrecognized: 'maybe' as never }))).toBe('internal');
   });
 
   it('throws a typed error for bad overrides', () => {
-    expect(kind(() => real.plan('ggd_invasion', 'ezdrummer', typed<Overrides>({ edits: { bogus: 1 }, srcEdits: {} })))).toBe(
+    expect(kind(() => planOf(real, { overrides: typed<Overrides>({ edits: { bogus: 1 }, srcEdits: {} }) }))).toBe(
       'badOverrides',
     );
   });
 
   it('throws a typed error for a bad missing-drums choice', () => {
-    expect(kind(() => real.plan('ggd_invasion', 'ezdrummer', undefined, 'maybe' as never))).toBe('badMissing');
+    expect(kind(() => planOf(real, { missing: 'maybe' as never }))).toBe('badMissing');
   });
 
   it('throws a typed error for a bad preset', () => {
@@ -256,7 +270,7 @@ describe('real WASM module', () => {
   });
 
   it('names a rack after its pair and packs it as gzip', () => {
-    const rack = real.remap_rack('ggd_invasion', 'ezdrummer');
+    const rack = rackOf(real, 'ggd_invasion', 'ezdrummer');
     expect([rack.fileName, rack.packing, rack.xml.startsWith('<?xml')]).toEqual([
       'GetGood Drums Invasion to EZdrummer 3.adg',
       'gzip',
@@ -265,26 +279,26 @@ describe('real WASM module', () => {
   });
 
   it('names a preset rack after the preset', () => {
-    expect(real.remap_rack('ggd_invasion', 'ezdrummer', undefined, undefined, undefined, presetName('My kit')).fileName).toBe('My kit.adg');
+    expect(rackOf(real, 'ggd_invasion', 'ezdrummer', {}, presetName('My kit')).fileName).toBe('My kit.adg');
   });
 
   it('gives a rack that keeps unknown notes more chains than one that removes them', () => {
     const chains = (unrecognized: 'keep' | 'remove') =>
-      real.remap_rack('ggd_invasion', 'ezdrummer', undefined, undefined, unrecognized).xml.split('<MidiEffectBranchPreset ').length;
+      rackOf(real, 'ggd_invasion', 'ezdrummer', { unrecognized }).xml.split('<MidiEffectBranchPreset ').length;
     expect(chains('keep')).toBeGreaterThan(chains('remove'));
   });
 
   it('counts the drums a rack leaves silent', () => {
-    expect(real.remap_rack('superior_drummer3', 'general_midi', undefined, 'drop').dropped).toBeGreaterThan(0);
-    expect(real.remap_rack('ggd_invasion', 'ezdrummer', undefined, 'nearest').dropped).toBe(0);
+    expect(rackOf(real, 'superior_drummer3', 'general_midi', { missing: 'drop' }).dropped).toBeGreaterThan(0);
+    expect(rackOf(real, 'ggd_invasion', 'ezdrummer').dropped).toBe(0);
   });
 
   it('throws a typed error for a rack of an unknown engine', () => {
-    expect(thrown(() => real.remap_rack('ggd_invasion', 'nope'))).toEqual({ kind: 'unknownEngine', role: 'target', id: 'nope' });
+    expect(thrown(() => rackOf(real, 'ggd_invasion', 'nope'))).toEqual({ kind: 'unknownEngine', role: 'target', id: 'nope' });
   });
 
   it('refuses a blank preset name for a rack', () => {
-    expect(kind(() => real.remap_rack('ggd_invasion', 'ezdrummer', undefined, undefined, undefined, ' ' as never))).toBe('badPreset');
+    expect(kind(() => rackOf(real, 'ggd_invasion', 'ezdrummer', {}, ' ' as never))).toBe('badPreset');
   });
 });
 
@@ -306,7 +320,7 @@ describe('test stub', () => {
   });
 
   it('returns the same plan row fields as the real module', () => {
-    expect(first(stub.plan('ggd_invasion', 'ezdrummer'))).toEqual(first(real.plan('ggd_invasion', 'ezdrummer')));
+    expect(first(planOf(stub))).toEqual(first(planOf(real)));
   });
 
   it('returns the same preset fields as the real module', () => {
@@ -328,23 +342,23 @@ describe('test stub', () => {
       0x00, 0x99, 0x7f, 0x64, 0x30, 0x89, 0x7f, 0x00,
       0x00, 0xff, 0x2f, 0x00,
     ]);
-    const question = real.auto_question(kitBesideTambourine, 'general_midi', 'ggd_invasion');
+    const question = real.auto_question(kitBesideTambourine, 'general_midi', 'ggd_invasion', NO_EDITS, 'nearest', 'remove');
     expect(question?.why).toEqual({ kind: 'channelTenUnplayed', dropped: 1, target: 'ggd_invasion' });
   });
 
   it('returns the same remap fields as the real module', () => {
-    const [s, r] = [done(stub.remap(MIDI, 'ggd_invasion', 'ezdrummer')), done(real.remap(MIDI, 'ggd_invasion', 'ezdrummer'))];
+    const [s, r] = [done(remapOf(stub, MIDI)), done(remapOf(real, MIDI))];
     expect(keys(s)).toEqual(keys(r));
     expect(keys(s.report)).toEqual(keys(r.report));
   });
 
   it('returns the same rack fields as the real module', () => {
-    const [s, r] = [stub.remap_rack('ggd_invasion', 'ezdrummer'), real.remap_rack('ggd_invasion', 'ezdrummer')];
+    const [s, r] = [rackOf(stub, 'ggd_invasion', 'ezdrummer'), rackOf(real, 'ggd_invasion', 'ezdrummer')];
     expect([keys(s), s.packing]).toEqual([keys(r), r.packing]);
   });
 
   it('throws the same error for a rack of an unknown engine as the real module', () => {
-    expect(thrown(() => stub.remap_rack('ggd_invasion', 'nope'))).toEqual(thrown(() => real.remap_rack('ggd_invasion', 'nope')));
+    expect(thrown(() => rackOf(stub, 'ggd_invasion', 'nope'))).toEqual(thrown(() => rackOf(real, 'ggd_invasion', 'nope')));
   });
 
   it('returns a sample as bytes, as the real module does', () => {
@@ -358,12 +372,12 @@ describe('test stub', () => {
 
   it('uses only drum keys the real vocabulary has', () => {
     const vocabulary = new Map(real.canon_catalog().map((c) => [c.canon, c]));
-    const report = done(stub.remap(MIDI, 'ggd_invasion', 'ezdrummer')).report;
+    const report = done(remapOf(stub, MIDI)).report;
     const used = [
       ...stub.engine_drums('ezdrummer').map((d) => d.canon),
       ...stub.engine_notes('ggd_invasion').map((d) => d.canon),
       ...stub.canon_catalog().map((c) => c.canon),
-      ...stub.plan('ggd_invasion', 'ezdrummer').map((r) => r.canon),
+      ...planOf(stub).map((r) => r.canon),
       ...Object.keys(report.fallbackUsed),
       ...Object.values(report.fallbackUsed).map((tally) => tally.standIn),
       ...Object.keys(report.dropped),
