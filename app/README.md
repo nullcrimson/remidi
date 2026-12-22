@@ -122,8 +122,8 @@ on a phone and click elsewhere.
 - `src/` is foldered by feature, and `test/` mirrors it (shared helpers stay at the top of
   `test/`). Imports point one way, from `convert` on top down through `editor`, the other
   features, `ui` and `locale` to `core`; no two folders import each other. The table
-  `ALLOWED_IMPORTS` in `test/structure.test.ts` holds which folder may import which, and a
-  test there fails on any import outside it.
+  `ALLOWED_IMPORTS` in `eslint.imports.ts` holds which folder may import which, and the linter
+  refuses any import outside it.
 - `src/core/` — what every feature shares and that is not UI: `midiremap.ts` (the WASM
   boundary), `errors.ts` (`AppError`, `toAppError`, `errorMessage`, `errorDetail`: the one
   conversion from anything caught to what the UI is told), `notes.ts` (note-name / octave

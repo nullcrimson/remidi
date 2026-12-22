@@ -882,8 +882,8 @@ one module, so the rest of the UI is pure data.
 `report`, `editor`, `convert`) and `app/test` mirrors it. Imports point one way, from the
 screen down to what it is built on: `convert` on top, then `editor`, then the other features,
 then `ui`, `locale` and `core` at the bottom, and no two folders import each other. The table
-`ALLOWED_IMPORTS` in `app/test/structure.test.ts` states which folder may import which, and a
-test in that file fails on any import outside it.
+`ALLOWED_IMPORTS` in `app/eslint.imports.ts` states which folder may import which, and the
+linter refuses any import outside it.
 
 - **`core/`** — framework-free logic and the boundary. `midiremap.ts` is the sole
   WASM adapter: `moduleLoader()` makes a loader that loads the module once and resolves

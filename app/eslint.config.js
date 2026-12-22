@@ -5,6 +5,7 @@ import betterTailwind from 'eslint-plugin-better-tailwindcss';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
+import { importRules, oneHomeRules } from './eslint.imports.ts';
 import { literalStringRule } from './eslint.literals.ts';
 import { translateSafeText } from './eslint.translate.ts';
 
@@ -45,20 +46,8 @@ export default tseslint.config(
   },
   literalStringRule,
   translateSafeText,
-  {
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/core/storage.ts'],
-    rules: {
-      'no-restricted-globals': ['error',
-        { name: 'localStorage', message: 'Browser storage is reached only through src/core/storage.ts.' },
-        { name: 'sessionStorage', message: 'Browser storage is reached only through src/core/storage.ts.' },
-      ],
-      'no-restricted-syntax': ['error', {
-        selector: 'MemberExpression[property.name=/^(local|session)Storage$/]',
-        message: 'Browser storage is reached only through src/core/storage.ts.',
-      }],
-    },
-  },
+  ...importRules,
+  ...oneHomeRules,
   {
     files: ['src/locale/locale.ts'],
     rules: { 'no-restricted-properties': 'off' },

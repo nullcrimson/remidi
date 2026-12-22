@@ -1,6 +1,6 @@
 import { useRef } from 'react';
-import { Button } from '../ui/Button';
-import { useTruncationTooltip } from '../ui/useTruncationTooltip';
+import { Button } from './Button';
+import { useTruncationTooltip } from './useTruncationTooltip';
 
 /**
  * A button whose words name an engine: on a phone it fills the width and its words wrap; on a
