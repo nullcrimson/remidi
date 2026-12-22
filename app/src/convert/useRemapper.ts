@@ -121,6 +121,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     };
   }, [session, emit]);
 
+  // In an effect, so that only a state that rendered is stored: a reload must not bring back one that crashed the page.
   useEffect(() => {
     const unsaved: StoredEdits = catalog.status === 'ready' ? { edits, srcEdits } : session;
     saveSession({ src, tgt, oct, channel, missing, unrecognized, presetId, edits: unsaved.edits, srcEdits: unsaved.srcEdits });
