@@ -38,13 +38,14 @@ import { useT } from './locale/localeContext';
 import type { Notice, NoticeLine } from './core/notice';
 import { rackDownloads } from './convert/rack';
 import { ToastSlot } from './ToastSlot';
+import type { FocusTarget } from './convert/focusTarget';
 import type { Runtime } from './convert/runtime';
 
 export default function App({ runtime }: { runtime: Runtime }) {
   const t = useT();
   const remapper = useRemapper(runtime);
   const { editor, view, pair, conversion: { conv } } = remapper;
-  const focus = useFocusIntent();
+  const focus = useFocusIntent<FocusTarget>();
   const [notice, setNotice] = useState<Notice | null>(null);
   const notify = useCallback((lines: NoticeLine[] | null) => setNotice(lines && { lines, at: 'engines' }), []);
   const saved = useSavedMappings();

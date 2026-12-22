@@ -7,7 +7,7 @@ import type { Locale, Message } from '../generated/i18n';
 import { listed } from '../locale/list';
 import { useLocale } from '../locale/localeContext';
 import { importPresets, type ImportResult } from '../presets/presetImport';
-import type { FocusTarget } from '../ui/useFocusIntent';
+import type { FocusTarget } from './focusTarget';
 import type { SavedMappings } from '../presets/useSavedMappings';
 import { track } from '../core/stats';
 

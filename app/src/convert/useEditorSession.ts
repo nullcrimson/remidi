@@ -4,7 +4,7 @@ import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import type { CloseHow } from '../editor/editorTally';
 import { useEditorHistory } from '../editor/useEditorHistory';
-import type { FocusTarget } from '../ui/useFocusIntent';
+import type { FocusTarget } from './focusTarget';
 
 /** Where the editor is opened from. */
 type EditorSource = 'summary' | 'missing' | 'report' | 'done' | 'preset' | 'history';

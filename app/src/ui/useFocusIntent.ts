@@ -1,28 +1,25 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
-/** The controls focus moves to after an action finishes. */
-export type FocusTarget = 'main' | 'from' | 'to' | 'convert' | 'editLink' | 'filePicker' | 'channel' | 'sourceNotice';
-
 /** A callback ref that registers an element as a focus target. */
 export type FocusRef = (el: HTMLElement | null) => void;
 
 /**
  * Moves focus after the render an action causes, so the target may be an element that
- * render creates. `ref(target)` registers the element; `request(target)` focuses it once
+ * render creates. The caller names its targets as `T`. `ref(target)` registers the element; `request(target)` focuses it once
  * the change is on screen, after any dialog that closed in the same render has handed
  * focus back to its opener.
  */
-export function useFocusIntent() {
-  const elements = useRef(new Map<FocusTarget, HTMLElement>());
-  const refs = useRef(new Map<FocusTarget, FocusRef>());
-  const [intent, setIntent] = useState<{ target: FocusTarget } | null>(null);
+export function useFocusIntent<T extends string>() {
+  const elements = useRef(new Map<T, HTMLElement>());
+  const refs = useRef(new Map<T, FocusRef>());
+  const [intent, setIntent] = useState<{ target: T } | null>(null);
 
   useLayoutEffect(() => {
     if (!intent) return;
     queueMicrotask(() => elements.current.get(intent.target)?.focus());
   }, [intent]);
 
-  const ref = useCallback((target: FocusTarget): FocusRef => {
+  const ref = useCallback((target: T): FocusRef => {
     const known = refs.current.get(target);
     if (known) return known;
     const register: FocusRef = (el) => {
@@ -32,7 +29,7 @@ export function useFocusIntent() {
     refs.current.set(target, register);
     return register;
   }, []);
-  const request = useCallback((target: FocusTarget) => setIntent({ target }), []);
+  const request = useCallback((target: T) => setIntent({ target }), []);
 
   return { ref, request };
 }

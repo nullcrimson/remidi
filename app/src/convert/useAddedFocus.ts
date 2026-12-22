@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { FocusTarget } from '../ui/useFocusIntent';
+import type { FocusTarget } from './focusTarget';
 import type { NoticePlace } from './noticePlace';
 import type { SourceSurface } from './sourceSurface';
 
