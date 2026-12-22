@@ -109,7 +109,7 @@ describe('EditView', () => {
     render(
       <EditView
         {...props}
-        editor={{ ...editor, overlay: typed<EditorPick>({ kind: 'tgt', canon: 'KickMain', octIndex: 2, defaultNote: null }) }}
+        editor={{ ...editor, overlay: typed<EditorPick>({ kind: 'tgt', canon: 'KickMain', octIndex: 2 }) }}
       />,
     );
     expect(screen.getByRole('dialog', { name: /Target note for Kick/i })).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe('EditView', () => {
     render(
       <EditView
         {...props}
-        editor={{ ...editor, overlay: typed<EditorPick>({ kind: 'src', canon: 'KickMain', octIndex: 2, prevNote: 24 }) }}
+        editor={{ ...editor, overlay: typed<EditorPick>({ kind: 'src', canon: 'KickMain', octIndex: 2 }) }}
       />,
     );
     expect(screen.getByRole('dialog', { name: /Source note for Kick/i })).toBeInTheDocument();
@@ -175,7 +175,7 @@ describe('EditView', () => {
         editor={{
           ...editor,
           canonOptions: typed<CanonEntry[]>([{ canon: 'China', label: 'China', family: 'Cymbals' }]),
-          overlay: typed<EditorPick>({ kind: 'tgt', canon: 'China', octIndex: 3, defaultNote: null }),
+          overlay: typed<EditorPick>({ kind: 'tgt', canon: 'China', octIndex: 3 }),
           rows: typed<VoicePlan[]>([{ canon: 'China', label: 'China', family: 'Cymbals', srcNotes: [59], defaultTgtNote: null, outcome: { status: 'dropped' as const, otherDrum: false } }]),
         }}
       />,

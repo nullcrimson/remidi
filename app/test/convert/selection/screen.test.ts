@@ -6,7 +6,7 @@ import { knownEdits } from '../../../src/setup/overrides';
 import { canon, engineId, note, typed } from '../../typed';
 
 const restored = screenOf({ ...EMPTY_SESSION, src: engineId('ggd_invasion'), tgt: engineId('ezdrummer') });
-const picker = typed<Overlay>({ kind: 'tgt', canon: 'kick.main', octIndex: 3, defaultNote: 36 });
+const picker = typed<Overlay>({ kind: 'tgt', canon: 'kick.main', octIndex: 3 });
 const notice = typed<Overlay>({ kind: 'notice', canon: 'kick.main', note: 24, from: 'Snare' });
 const showing = (overlay: Overlay): Screen => ({ ...restored, overlay });
 

@@ -52,6 +52,14 @@ describe('picking a drum’s source note', () => {
     expect(srcNotesOf(result.current.editor.rows, 'kick.main')).toEqual([27]);
   });
 
+  it('leaves a note given to another drum under the open picker with that drum', async () => {
+    const result = await ready();
+    act(() => result.current.editor.openSrcPick(canon('kick.main')));
+    act(() => result.current.editor.setSrcCanon(note(24), canon('snare1.hit')));
+    act(() => result.current.editor.chooseSrcNote(shownSrcPick(result.current.editor), note(27)));
+    expect(result.current.editor.srcEdits).toEqual({ 24: 'snare1.hit', 27: 'kick.main' });
+  });
+
   it('restores the default when it is picked again', async () => {
     const result = await ready();
     act(() => result.current.editor.openSrcPick(canon('kick.main')));

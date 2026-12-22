@@ -1,23 +1,12 @@
 import type { Canon, Note } from '../engine/midiremap';
 import type { EditEvent, SetupEvent } from '../setup/setup';
 
-/** The picker open on a drum's target note; `defaultNote` is the note the core plays it on without an edit. */
-export interface TgtPick {
-  kind: 'tgt';
+/** The picker open on a drum's target or source note. */
+export interface Pick {
+  kind: 'tgt' | 'src';
   canon: Canon;
   octIndex: number;
-  defaultNote: Note | null;
 }
-
-/** The picker open on a drum's source note; `prevNote` is the note it is read from now. */
-export interface SrcPick {
-  kind: 'src';
-  canon: Canon;
-  octIndex: number;
-  prevNote: Note | null;
-}
-
-export type Pick = TgtPick | SrcPick;
 
 /** A source note the last pick took over from another drum. */
 export interface Notice {

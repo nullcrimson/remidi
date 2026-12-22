@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { closingProps, EMPTY_TALLY, tallyReducer, type CloseHow, type PickVia } from './editorTally';
 import { track } from '../stats/stats';
-import type { EditorEvent, Overlay, Pick, SrcPick, TgtPick } from './overlay';
+import type { EditorEvent, Overlay, Pick } from './overlay';
 import { toAppError, type AppError } from '../engine/errors';
 import type { Canon, Midiremap, MissingDrums, Note, Overrides, VoicePlan } from '../engine/midiremap';
 import type { EnginePair } from '../engine/enginePair';
@@ -47,13 +47,18 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
 
   const setPickOct = useCallback((pick: Pick, octIndex: number) => show({ ...pick, octIndex }), [show]);
   const chooseNote = useCallback(
-    ({ canon, defaultNote }: TgtPick, note: Note) => change({ type: 'setTarget', canon, note, defaultNote }),
-    [change],
+    ({ canon }: Pick, note: Note) => {
+      const row = rows.find((r) => r.canon === canon);
+      if (row) change({ type: 'setTarget', canon, note, defaultNote: row.defaultTgtNote });
+    },
+    [rows, change],
   );
   const chooseSrcNote = useCallback(
-    ({ canon, prevNote }: SrcPick, note: Note) => {
+    ({ canon }: Pick, note: Note) => {
+      const row = rows.find((r) => r.canon === canon);
+      if (!row) return;
       const owner = rows.find((r) => r.canon !== canon && r.srcNotes.includes(note));
-      change({ type: 'setSource', canon, note, prevNote });
+      change({ type: 'setSource', canon, note, prevNote: leadNote(row) });
       if (owner) show({ kind: 'notice', canon, note, from: owner.label });
     },
     [rows, change, show],
@@ -72,7 +77,6 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
         kind: 'tgt',
         canon,
         octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-        defaultNote: row.defaultTgtNote,
       });
     },
     [edits, rows, show],
@@ -86,7 +90,6 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
         kind: 'src',
         canon,
         octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-        prevNote: leadNote(row),
       });
     },
     [rows, show],
