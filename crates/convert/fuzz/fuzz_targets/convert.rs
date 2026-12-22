@@ -3,14 +3,9 @@
 use std::sync::LazyLock;
 
 use libfuzzer_sys::fuzz_target;
-use midiremap_convert::convert;
-use midiremap_kit::engine::Catalog;
-use midiremap_convert::ChannelScope;
-use midiremap_convert::Conversion;
-use midiremap_kit::engine::EngineMap;
-use midiremap_mapping::Mapping;
-use midiremap_mapping::MissingDrums;
-use midiremap_mapping::Overrides;
+use midiremap_convert::{convert, ChannelScope, Conversion};
+use midiremap_kit::engine::{Catalog, EngineMap};
+use midiremap_mapping::{Mapping, MissingDrums, Overrides};
 use midiremap_testkit::hits;
 use midly::Smf;
 
