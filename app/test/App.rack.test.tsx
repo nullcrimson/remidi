@@ -4,7 +4,7 @@ import { gunzipSync, strFromU8 } from 'fflate';
 import { describe, expect, it, vi } from 'vitest';
 import { WasmCallError } from '../src/engine/errors';
 import * as stub from './stubs/wasm';
-import { MY_KIT, openSettings, pickEngines, startApp, store, storePresets, type StoredPreset } from './eventSteps';
+import { MY_KIT, openEditor, openSettings, pickEngines, startApp, store, storePresets, type StoredPreset } from './eventSteps';
 import { recordDownloads } from './downloads';
 import { fakeUmami } from './umami';
 
@@ -115,6 +115,18 @@ describe('the summary row rack', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Rack saved/);
     await userEvent.click(screen.getByRole('button', { name: 'Swap FROM and TO' }));
     expect(screen.queryByText(/Rack saved/)).not.toBeInTheDocument();
+  });
+
+  it('the rack notice and the open settings are still there after the note editor', async () => {
+    await startApp();
+    await pickEngines();
+    await openSettings();
+    await userEvent.click(rackButton());
+    await openEditor();
+    expect(screen.queryByText(/Rack saved/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(await screen.findByText(/Rack saved/)).toBeInTheDocument();
+    expect(screen.getByTestId('settings-fold')).toHaveAttribute('open');
   });
 
   it('a failed rack says why and sends no event', async () => {
