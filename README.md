@@ -67,8 +67,8 @@ for translators and for developers.
 | `content/` | The site structure and the tip links, shared by the app and the site |
 | `TRANSLATING.md` | The rules for translating the `locales/` messages and for adding one |
 
-[ARCHITECTURE.md](ARCHITECTURE.md) explains the design; [app/README.md](app/README.md)
-covers the UI.
+[docs/layers.md](docs/layers.md) says what may use what and the rules the code cannot show;
+[app/README.md](app/README.md) covers working on the app.
 
 ## Build and test
 
@@ -100,7 +100,7 @@ cargo xtask gate --quick         # local fast check: changed unit tests, changed
 
 Every push to `master` and every pull request runs the same `cargo xtask gate` checks in CI;
 a push deploys only when all pass. A separate workflow audits dependencies, and a daily job
-fuzzes the converter (see ARCHITECTURE.md).
+fuzzes the converter.
 
 ## Command line
 
@@ -125,11 +125,31 @@ input was damaged (what could be read is converted), so read the report to see w
 
 ## Adding an engine
 
-Drop a `.toml` note map into `engines/` (see any existing file for the format) and run
-the tests; the catalog tests check it, and it ships with the next build. A new engine moves
-the source-advice golden (`crates/convert/tests/golden/suggestions.txt`): review its diff and
-accept it with `UPDATE_EXPECT=1 cargo test -p midiremap-convert --test suggestions`. An engine
-whose file declares a `hub` is a hub of the site and ranks first among equal fits.
+Drop a `.toml` note map into `engines/` and run the tests; the catalog tests check it, and it ships
+with the next build. A user map is the same in JSON.
+
+```toml
+id         = "ggd_invasion"                           # never reused or renamed
+name       = "GGD Invasion (Default Mapping 'Invasion')"
+short_name = "GetGood Drums Invasion"                 # optional: the name shown
+vendor     = "GetGood Drums"                          # optional in a user map
+notes = [
+  { note = 24, canon = "kick.main",  primary = true },
+  { note = 25, canon = "kick.main" },                 # read as a kick, never written
+  { note = 26, canon = "snare1.hit", primary = true },
+]
+```
+
+- `note` is a MIDI note, 0 to 127, and `canon` a drum's key, as the other files
+  use them. Several notes may be one drum; at most one is `primary`, the note
+  written for it, and with none it is the first listed.
+- `aliases` lists former ids, which still resolve to this engine.
+- `variant = { of = "ggd_invasion" }` makes the map another mapping of that engine, named after it.
+- `hub = { standing = "standard" | "major", column = "SD3", order = 4 }` makes the engine a hub of the
+  site: it gets a page to and from every other hub, and ranks first among equal source suggestions.
+
+A new engine moves the source-advice golden (`crates/convert/tests/golden/suggestions.txt`): review its
+diff and accept it with `UPDATE_EXPECT=1 cargo test -p midiremap-convert --test suggestions`.
 
 ## Licence
 

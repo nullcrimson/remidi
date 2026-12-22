@@ -36,6 +36,13 @@ correction. The texts are in `locales/<code>/`: `app.ftl` (the converter, read b
 
 ## For developers
 
+- `locales/locales.json` lists the languages in menu order: code, address prefix, language tag, own name,
+  and whether the system's fonts draw it.
+- A message lives in `app.ftl` or `site.ftl`, whichever English puts it in. The app bundles `app.ftl`, so a text
+  only the generated pages show belongs in `site.ftl`.
+- `docs.json` holds every section in every language, with English's block kinds and links.
+- The types and identifiers both sides use are generated from these files and never committed: `npm run gen:i18n`
+  in `app/`, and `adapters/site/build.rs`.
 - A new or changed English message goes into all 11 locales in the same commit, machine translated
   as before; the site and the app refuse a locale that lacks a message. Run `npm run fmt:ftl` in
   `app/` afterwards: it puts the `.ftl` files in their canonical layout, which
