@@ -3,7 +3,7 @@ import type { Converter } from './converter';
 import type { BatchResult, FailedFile } from './batch';
 import type { EnginePair } from '../../engine/enginePair';
 import { toAppError, type AppError } from '../../engine/errors';
-import type { ChannelScope, Part } from '../../engine/midiremap';
+import type { ChannelScope, EngineId, Part } from '../../engine/midiremap';
 import { keyFor, type ConvertSetup } from '../selection/convertSetup';
 import { mergedFiles } from './mergedFiles';
 import { asksForParts, pickedParts, type PickedParts } from '../../setup/part';
@@ -30,6 +30,21 @@ export function isConverted(conv: Conv): conv is Converted {
 
 const NO_RESULTS: ResultFile[] = [];
 const NO_FAILURES: FailedFile[] = [];
+
+/**
+ * The names the converted `inputs` are saved under: `beat-ezdrummer.mid`, and `beat-ezdrummer-2.mid`
+ * where an earlier one has that name, as `beat.mid` and `beat.midi` would share it.
+ */
+function savedNames(inputs: LoadedFile[], tgt: EngineId): string[] {
+  const taken = new Set<string>();
+  return inputs.map((input) => {
+    const stem = `${withoutMidExtension(input.name)}-${tgt}`;
+    let name = `${stem}.mid`;
+    for (let n = 2; taken.has(name); n += 1) name = `${stem}-${n}.mid`;
+    taken.add(name);
+    return name;
+  });
+}
 
 /** The files `conv` converted. */
 export const resultsOf = (conv: Conv): ResultFile[] => (conv.kind === 'done' ? conv.results : NO_RESULTS);
@@ -205,9 +220,10 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
         return { kind: 'failed', error };
       }
       if (run.signal.aborted) return null;
-      const ok: ResultFile[] = batch.ok.map((file) => ({
+      const names = savedNames(batch.ok.map((file) => file.input), pair.tgt);
+      const ok: ResultFile[] = batch.ok.map((file, i) => ({
         ...file,
-        name: `${withoutMidExtension(file.input.name)}-${pair.tgt}.mid`,
+        name: names[i],
         url: URL.createObjectURL(new Blob([file.bytes], { type: 'audio/midi' })),
       }));
       const asked: FailedFile[] = batch.asked.map((name) => ({ name, error: { kind: 'needsParts' } }));
