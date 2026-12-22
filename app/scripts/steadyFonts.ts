@@ -1,4 +1,4 @@
-/** @file Fallback metrics come from `fontaine`. Its own transform leaves `font-display` alone and adds no fallback to a CSS variable, where Tailwind keeps its font stacks. */
+/** @file Fallback metrics come from `fontaine`. What it adds by itself leaves `font-display` alone and adds no fallback to a CSS variable, where Tailwind keeps its font stacks. */
 
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
