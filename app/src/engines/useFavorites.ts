@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import { track } from '../core/stats';
-import { onStoredChange, readStored, writeStored, type StorageKey } from '../core/storage';
+import { writeStored } from '../core/storage';
+import { useStored, type StoredForm } from '../core/useStored';
 
 type FavoritesScope = 'from' | 'to';
 
@@ -9,10 +9,9 @@ interface Favorites {
   toggleFavorite: (id: string) => void;
 }
 
-function load(key: StorageKey): Set<string> {
+function parse(raw: string | null): Set<string> {
+  if (!raw) return new Set();
   try {
-    const raw = readStored(key);
-    if (!raw) return new Set();
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
     return new Set(parsed.filter((x): x is string => typeof x === 'string'));
@@ -21,28 +20,17 @@ function load(key: StorageKey): Set<string> {
   }
 }
 
+const STARRED: StoredForm<Set<string>> = {
+  read: parse,
+  write: (key, ids) => writeStored(key, JSON.stringify([...ids])),
+};
+
 export function useFavorites(scope: FavoritesScope): Favorites {
-  const key = `favorites:${scope}` as const;
-  const [favorites, setFavorites] = useState<Set<string>>(() => load(key));
-  const dirty = useRef(false);
-
-  useEffect(() => {
-    if (!dirty.current) return;
-    dirty.current = false;
-    writeStored(key, JSON.stringify([...favorites]));
-  }, [key, favorites]);
-
-  useEffect(() => onStoredChange(key, () => setFavorites(load(key))), [key]);
+  const [favorites, change] = useStored(`favorites:${scope}`, STARRED);
 
   const toggleFavorite = (id: string) => {
     track('engine-starred', { id, on: !favorites.has(id) });
-    dirty.current = true;
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    change((now) => (now.has(id) ? new Set([...now].filter((other) => other !== id)) : new Set([...now, id])));
   };
 
   return { favorites, toggleFavorite };
