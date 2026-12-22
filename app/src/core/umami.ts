@@ -28,7 +28,7 @@ export type PageDownload = 'drum-map' | 'note-map' | 'rack';
 
 /** What each event carries, by name: the one list of what the app and the static pages send. */
 export interface StatEvents {
-  'converter-opened': { page: 'index' | 'engine' | 'pair' | 'doc'; from?: string; to?: string };
+  'converter-opened': { page: 'index' | 'engine' | 'pair' | 'drum-maps' | 'doc'; from?: string; to?: string };
   'maps-filtered': { page: 'index' | 'engine' | 'drum-maps' };
   'drum-map-downloaded': { engine: string; daw: 'reaper' | 'cubase' | 'studio-one' | 'ableton' | 'logic'; page: 'engine' | 'drum-maps' };
   'note-map-downloaded': { engine: string; page: 'engine' | 'drum-maps' };

@@ -27,21 +27,36 @@ function memberNames(type: TypeScript.TypeNode): string[] {
   return [];
 }
 
-function eventParameters(): Map<string, string[]> {
+/** The strings the property `name` of an event's type may hold. */
+function valuesOf(type: TypeScript.TypeNode, name: string): string[] {
+  if (!ts.isTypeLiteralNode(type)) return [];
+  const property = type.members.filter(ts.isPropertySignature).find((m) => m.name.getText() === name);
+  return [...(property?.type?.getText() ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+}
+
+function eventTypes(): Map<string, TypeScript.TypeNode> {
   const path = join(HERE, '..', 'src', 'core', 'umami.ts');
   const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true);
-  const events = new Map<string, string[]>();
+  const events = new Map<string, TypeScript.TypeNode>();
   source.forEachChild((node) => {
     if (!ts.isInterfaceDeclaration(node) || node.name.text !== 'StatEvents') return;
     for (const member of node.members) {
       if (!ts.isPropertySignature(member) || member.type === undefined) continue;
-      events.set(member.name.getText().replace(/'/g, ''), memberNames(member.type));
+      events.set(member.name.getText().replace(/'/g, ''), member.type);
     }
   });
   return events;
 }
 
-const EVENTS = eventParameters();
+const TYPES = eventTypes();
+const EVENTS = new Map([...TYPES].map(([event, type]) => [event, memberNames(type)]));
+
+/** The page kinds the site's generator prints for `{{ frame.kind }}`. */
+function pageKinds(): string[] {
+  const render = readFileSync(join(SITE, 'src', 'render.rs'), 'utf8');
+  const [, display] = render.split('Display for PageKind');
+  return [...display.slice(0, display.indexOf('impl PageKind')).matchAll(/Self::\w+ => "([^"]+)"/g)].map((m) => m[1]);
+}
 
 const markedTags = TEMPLATES.flatMap(({ name, text }) =>
   [...text.matchAll(/<[a-z][^<>]*?data-umami-event="([^"]+)"[^<>]*>/g)].map((m) => ({ name, event: m[1], tag: m[0] })),
@@ -84,6 +99,11 @@ describe('the events the static pages send', () => {
 
   it('tracks only events of the map from the static scripts', () => {
     expect(trackCalls.filter(({ event }) => !EVENTS.has(event)).map(({ name, event }) => `${name}: ${event}`)).toEqual([]);
+  });
+
+  it('counts the converter opened from every kind of page, as the header they share links to it', () => {
+    expect(TEMPLATES.find(({ name }) => name === 'base.html')?.text).toContain('macros::converter_link(');
+    expect(valuesOf(TYPES.get('converter-opened')!, 'page').sort()).toEqual(pageKinds().sort());
   });
 
   it('names on every handoff line of the templates a page page-shared knows', () => {
