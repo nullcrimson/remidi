@@ -11,6 +11,7 @@ notes = [
   { note = 25, canon = "snare1.sidestick", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },
   { note = 27, canon = "snare1.ruff", primary = true },
+  # The half edge snare is read as the off-center snare.
   { note = 28, canon = "snare1.side", primary = true },
   { note = 29, canon = "snare1.rimshot", primary = true },
   { note = 30, canon = "hat.closed.tip", primary = true },
@@ -60,8 +61,10 @@ notes = [
   { note = 71, canon = "ride.1.bell", primary = true },
   { note = 72, canon = "crash.1.hit", primary = true },
   { note = 73, canon = "tom.rack1.rimshot" },
+  # Crash 2 is read as crash 3, since cymbal 1 is crash 2.
   { note = 74, canon = "crash.3.hit", primary = true },
   { note = 75, canon = "crash.1.mute", primary = true },
+  # Cymbal 1 is read as crash 2, since the default kit has no crash 2.
   { note = 76, canon = "crash.2.hit", primary = true },
   { note = 77, canon = "crash.4.hit", primary = true },
   { note = 78, canon = "crash.3.mute", primary = true },

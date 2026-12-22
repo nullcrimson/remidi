@@ -2,6 +2,7 @@ id = "bogren_krimh"
 name = "Bogren Digital Krimh Drums"
 vendor = "Bogren Digital"
 notes = [
+  # The floor toms are numbered by pitch, the left one first.
   { note = 17, canon = "hat.cc", primary = true },
   { note = 22, canon = "kick.main" },
   { note = 23, canon = "kick.left", primary = true },
@@ -28,8 +29,10 @@ notes = [
   { note = 50, canon = "hat.open1.tip", primary = true },
   { note = 52, canon = "crash.1.hit", primary = true },
   { note = 53, canon = "crash.1.mute", primary = true },
+  # Crash 1 right is read as crash 2.
   { note = 54, canon = "crash.2.hit", primary = true },
   { note = 55, canon = "crash.2.mute", primary = true },
+  # Crash 2 left is read as crash 3.
   { note = 56, canon = "crash.3.hit", primary = true },
   { note = 57, canon = "crash.3.mute", primary = true },
   { note = 58, canon = "crash.4.hit", primary = true },

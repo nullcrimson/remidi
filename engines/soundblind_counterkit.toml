@@ -22,6 +22,7 @@ notes = [
   { note = 61, canon = "hat.closed.edge", primary = true },
   { note = 62, canon = "hat.closed.tip", primary = true },
   { note = 63, canon = "hat.pedal", primary = true },
+  # The open/close hats: 64 is the side, 65 the top.
   { note = 64, canon = "hat.cc.edge", primary = true },
   { note = 65, canon = "hat.cc.tip", primary = true },
 ]

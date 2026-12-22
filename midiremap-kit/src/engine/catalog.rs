@@ -128,12 +128,14 @@ fn embedded() -> Result<Catalog, MapError> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use midiremap_note::n;
     use midiremap_testkit::engine_json;
 
     use super::*;
     use crate::{
-        canon::{k, Rung},
+        canon::{k, Canon, Rung},
         engine::HatLadder,
     };
 
@@ -155,6 +157,23 @@ mod tests {
             .map(|(v, _)| v.id())
             .collect();
         assert_eq!(differ, Vec::<&str>::new());
+    }
+
+    #[test]
+    fn a_mapping_variant_plays_only_drums_its_base_kit_plays() {
+        let catalog = Catalog::builtin();
+        let added: Vec<String> = catalog
+            .engines()
+            .filter_map(|v| Some((v, catalog.get(v.variant()?.of())?)))
+            .flat_map(|(v, base)| {
+                let own: HashSet<Canon> = base.decodings().map(|(_, canon)| canon).collect();
+                v.decodings()
+                    .filter(|(_, canon)| !own.contains(canon))
+                    .map(|(note, canon)| format!("{} {canon} on {note}", v.id()))
+                    .collect::<Vec<_>>()
+            })
+            .collect();
+        assert_eq!(added, Vec::<String>::new());
     }
 
     #[test]

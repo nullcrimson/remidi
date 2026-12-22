@@ -3,6 +3,7 @@ name = "GGD One Kit Wonder: Nu Metal (Default Mapping 'Invasion')"
 short_name = "GGD Nu Metal"
 vendor = "GetGood Drums"
 notes = [
+  # The second keys are those of the kit's Invasion preset.
   { note = 17, canon = "hat.cc", primary = true },
   { note = 24, canon = "kick.main", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },

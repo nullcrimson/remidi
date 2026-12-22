@@ -27,6 +27,7 @@ notes = [
   { note = 37, canon = "snare1.sidestick", primary = true },
   { note = 38, canon = "snare1.hit", primary = true },
   { note = 39, canon = "snare1.rimshot", primary = true },
+  # The halfway snare is read as the off-center snare.
   { note = 40, canon = "snare1.side", primary = true },
   { note = 41, canon = "tom.floor2.hit", primary = true },
   { note = 42, canon = "hat.closed.tip", primary = true },
@@ -36,6 +37,7 @@ notes = [
   { note = 46, canon = "hat.cc", primary = true },
   { note = 47, canon = "tom.rack1.hit", primary = true },
   { note = 48, canon = "crash.1.bowtip", primary = true },
+  # The high crash is read as crash 1.
   { note = 49, canon = "crash.1.hit", primary = true },
   { note = 50, canon = "crash.1.bell", primary = true },
   { note = 51, canon = "ride.1.bowtip", primary = true },

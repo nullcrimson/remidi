@@ -3,6 +3,7 @@ name = "GGD Groove Player/MIDI Pack Format"
 short_name = "GGD Groove Player"
 vendor = "GetGood Drums"
 notes = [
+  # The kit has no stack, and 75 plays nothing.
   { note = 5, canon = "hat.open3" },
   { note = 10, canon = "hat.closed.tip", primary = true },
   { note = 24, canon = "hat.closed.edge" },

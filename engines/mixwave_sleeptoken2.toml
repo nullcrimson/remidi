@@ -5,6 +5,7 @@ notes = [
   { note = 19, canon = "tom.floor1.rim", primary = true },
   { note = 21, canon = "tom.rack2.rim", primary = true },
   { note = 23, canon = "tom.rack1.rim", primary = true },
+  # The snare roll is read as a ruff.
   { note = 25, canon = "snare1.ruff", primary = true },
   { note = 31, canon = "perc.sticks", primary = true },
   { note = 32, canon = "hat.cc.edge", primary = true },

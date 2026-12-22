@@ -3,10 +3,12 @@ name = "MixWave Turnstile Daniel Fang"
 short_name = "MixWave Daniel Fang"
 vendor = "MixWave"
 notes = [
+  # Timbale 1 is read as the high timbale.
   { note = 5, canon = "perc.timbale.high", primary = true },
   { note = 6, canon = "perc.timbale.high" },
   { note = 7, canon = "perc.timbale.high" },
   { note = 8, canon = "perc.timbale.high" },
+  # Timbale 2 is read as the low timbale.
   { note = 9, canon = "perc.timbale.low", primary = true },
   { note = 10, canon = "perc.timbale.low" },
   { note = 11, canon = "perc.timbale.low" },

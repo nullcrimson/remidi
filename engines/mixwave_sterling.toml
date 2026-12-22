@@ -2,10 +2,12 @@ id = "mixwave_sterling"
 name = "MixWave Aaron Sterling"
 vendor = "MixWave"
 notes = [
+  # The tom rim flams are read as the tom rims.
   { note = 17, canon = "tom.floor1.rim", primary = true },
   { note = 18, canon = "tom.floor1.rim" },
   { note = 21, canon = "tom.rack1.rim", primary = true },
   { note = 22, canon = "tom.rack1.rim" },
+  # The snare roll is read as a ruff.
   { note = 24, canon = "snare1.ruff", primary = true },
   { note = 32, canon = "hat.cc.edge", primary = true },
   { note = 33, canon = "hat.cc.tip", primary = true },

@@ -4,6 +4,7 @@ short_name = "Spectre ELE Master Kit"
 vendor = "Spectre Digital"
 open_hat_level = 4
 notes = [
+  # 68, 71, 73 and 74 are ride rows the vendor's mapping page hides.
   { note = 2, canon = "hat.cc", primary = true },
   { note = 29, canon = "tom.rack1.rim", primary = true },
   { note = 30, canon = "tom.rack2.rim", primary = true },
@@ -37,6 +38,7 @@ notes = [
   { note = 65, canon = "crash.2.bowtip", primary = true },
   { note = 66, canon = "crash.2.hit", primary = true },
   { note = 67, canon = "crash.2.mute", primary = true },
+  # The tip bow, which the vendor's General MIDI preset plays, is read as the main ride.
   { note = 69, canon = "ride.1", primary = true },
   { note = 70, canon = "ride.1.belltip", primary = true },
   { note = 72, canon = "ride.1.bell", primary = true },

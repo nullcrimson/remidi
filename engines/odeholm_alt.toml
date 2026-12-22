@@ -2,6 +2,7 @@ id = "odeholm_alt"
 name = "Odeholm Drums (Alt Map)"
 vendor = "Odeholm Audio"
 notes = [
+  # Tom 3 is read as floor tom 1 and tom 4 as floor tom 2.
   { note = 23, canon = "kick.left", primary = true },
   { note = 24, canon = "kick.main", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },

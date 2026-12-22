@@ -3,6 +3,7 @@ name = "Perfect Drums (Naughty Seal Audio)"
 short_name = "Perfect Drums"
 vendor = "Naughty Seal Audio"
 notes = [
+  # The third tom is read as the kit's one floor tom.
   { note = 36, canon = "kick.main", primary = true },
   { note = 37, canon = "snare1.sidestick", primary = true },
   { note = 38, canon = "snare1.hit", primary = true },

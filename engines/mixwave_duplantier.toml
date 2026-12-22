@@ -4,6 +4,7 @@ short_name = "MixWave Mario Duplantier"
 vendor = "MixWave"
 open_hat_level = 5
 notes = [
+  # The hat CC (32), the second pedal hat (80) and the plate choke (68) are left out.
   { note = 12, canon = "perc.timbale.high", primary = true },
   { note = 13, canon = "perc.timbale.high" },
   { note = 14, canon = "perc.timbale.low", primary = true },

@@ -2,6 +2,7 @@ id = "mixwave_royster"
 name = "MixWave Tony Royster Jr"
 vendor = "MixWave"
 notes = [
+  # The rack toms are numbered by size, the piccolo and the concert tom first.
   { note = 19, canon = "tom.floor1.rim", primary = true },
   { note = 21, canon = "tom.rack4.rim", primary = true },
   { note = 23, canon = "tom.rack3.rim", primary = true },

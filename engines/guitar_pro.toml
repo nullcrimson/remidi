@@ -3,6 +3,8 @@ name = "Guitar Pro"
 vendor = "Standards"
 hub = { standing = "major", column = "GP", order = 8 }
 notes = [
+  # The extra bongo and conga strokes are read as the drum they are played on. Shakers, maracas and
+  # cabasa are read as a shaker. Orchestral and bell percussion has no slot and is left out.
   # Source: https://www.guitar-pro.com/docs/gp8/score/drums
   { note = 29, canon = "ride.1.mute" },
   { note = 31, canon = "snare1.sidestick" },

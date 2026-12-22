@@ -16,6 +16,7 @@ notes = [
   { note = 37, canon = "snare1.sidestick", primary = true },
   { note = 38, canon = "snare1.hit", primary = true },
   { note = 39, canon = "snare1.rimshot", primary = true },
+  # The halfway snare is read as the off-center snare.
   { note = 40, canon = "snare1.side", primary = true },
   { note = 41, canon = "tom.floor1.hit", primary = true },
   { note = 42, canon = "hat.closed.tip", primary = true },
@@ -36,6 +37,7 @@ notes = [
   { note = 57, canon = "ride.2", primary = true },
   { note = 58, canon = "ride.2.edge", primary = true },
   { note = 59, canon = "ride.2.bell", primary = true },
+  # The felt beater is read as the second kick sound.
   { note = 60, canon = "kick.alt", primary = true },
   { note = 61, canon = "snare1.rim", primary = true },
   { note = 62, canon = "snare1.flam", primary = true },
@@ -52,6 +54,7 @@ notes = [
   { note = 73, canon = "tom.floor1.rim" },
   { note = 74, canon = "tom.rack1.rim", primary = true },
   { note = 75, canon = "tom.rack1.rim" },
+  # The hat opens a quarter, half, three quarters, loose, full.
   { note = 76, canon = "hat.open1", primary = true },
   { note = 77, canon = "hat.open2", primary = true },
   { note = 78, canon = "hat.open3", primary = true },

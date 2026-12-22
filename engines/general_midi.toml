@@ -5,6 +5,7 @@ vendor = "Standards"
 hub = { standing = "standard", column = "GM", order = 1 }
 notes = [
   # Source: https://midi.org/general-midi-level-1
+  # 31 and 82 are the sticks and the shaker of GM2; the shaker is written to the maracas of GM1, 70.
   { note = 31, canon = "perc.sticks", primary = true },
   { note = 35, canon = "kick.main" },
   { note = 36, canon = "kick.main", primary = true },

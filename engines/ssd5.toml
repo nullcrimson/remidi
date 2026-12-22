@@ -4,6 +4,7 @@ short_name = "SSD5"
 vendor = "Steven Slate Drums"
 hub = { standing = "major", column = "SSD5", order = 6 }
 notes = [
+  # The extra cymbals are read as crashes 3 and 4.
   { note = 12, canon = "tom.floor2.rim", primary = true },
   { note = 14, canon = "tom.floor1.rim", primary = true },
   { note = 16, canon = "tom.rack3.rim", primary = true },

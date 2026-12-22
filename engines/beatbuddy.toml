@@ -3,6 +3,7 @@ name = "BeatBuddy (by Singular Sound)"
 short_name = "BeatBuddy"
 vendor = "Singular Sound"
 notes = [
+  # 33 is the metronome click, not a drum.
   { note = 36, canon = "kick.main", primary = true },
   { note = 37, canon = "snare1.sidestick", primary = true },
   { note = 38, canon = "snare1.hit", primary = true },

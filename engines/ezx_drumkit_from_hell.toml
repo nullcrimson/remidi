@@ -3,6 +3,7 @@ name = "Toontrack Drumkit From Hell EZX"
 short_name = "Drumkit From Hell"
 vendor = "Toontrack"
 notes = [
+  # The tom flams are read as tom hits.
   { note = 1, canon = "perc.clap", primary = true },
   { note = 2, canon = "perc.shaker", primary = true },
   { note = 3, canon = "perc.tambourine", primary = true },

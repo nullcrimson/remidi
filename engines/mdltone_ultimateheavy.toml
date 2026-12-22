@@ -3,6 +3,8 @@ name = "MDL Tone Ultimate Heavy Drums"
 short_name = "MDL Tone Ultimate Heavy"
 vendor = "MDL Tone"
 notes = [
+  # Crash L, R and LL are crashes 1, 2 and 3; the right ride and the right china are number 1.
+  # 46 plays nothing.
   { note = 22, canon = "hat.closed.edge", primary = true },
   { note = 35, canon = "kick.left", primary = true },
   { note = 36, canon = "kick.main", primary = true },

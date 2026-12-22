@@ -3,6 +3,7 @@ name = "GGD P4 Matt Halpern (Default Mapping 'Invasion')"
 short_name = "GGD P4 Matt Halpern"
 vendor = "GetGood Drums"
 notes = [
+  # The crashes are numbered as GGD Invasion numbers them.
   { note = 17, canon = "hat.cc", primary = true },
   { note = 24, canon = "kick.main", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },

@@ -7,6 +7,7 @@ notes = [
   { note = 39, canon = "snare1.ghost", primary = true },
   { note = 41, canon = "hat.loose", primary = true },
   { note = 42, canon = "hat.closed", primary = true },
+  # Tom 3 is read as the kit's only floor tom.
   { note = 43, canon = "tom.floor1.hit", primary = true },
   { note = 44, canon = "hat.pedal", primary = true },
   { note = 45, canon = "hat.open1", primary = true },

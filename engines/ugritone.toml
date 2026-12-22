@@ -16,14 +16,17 @@ notes = [
   { note = 48, canon = "tom.rack1.hit", primary = true },
   { note = 49, canon = "crash.1.hit", primary = true },
   { note = 50, canon = "crash.1.mute", primary = true },
+  # The ride top is read as the main ride.
   { note = 51, canon = "ride.1", primary = true },
   { note = 52, canon = "china.1.hit", primary = true },
   { note = 53, canon = "ride.1.bell", primary = true },
   { note = 54, canon = "ride.1.edge", primary = true },
   { note = 55, canon = "splash.1.hit", primary = true },
+  # The 10 inch FX cymbal is read as splash 2.
   { note = 56, canon = "splash.2.hit", primary = true },
   { note = 57, canon = "crash.2.hit", primary = true },
   { note = 58, canon = "crash.2.mute", primary = true },
+  # The 19 inch FX stack.
   { note = 59, canon = "stack.1.hit", primary = true },
   { note = 61, canon = "china.2.hit", primary = true },
 ]

@@ -35,6 +35,7 @@ notes = [
   { note = 58, canon = "stack.2.hit", primary = true },
   { note = 59, canon = "ride.1.edge", primary = true },
   { note = 61, canon = "crash.1.mute", primary = true },
+  # The mini hat and the junk hat are read as two closed aux hats.
   { note = 62, canon = "aux1.closed.tip", primary = true },
   { note = 63, canon = "aux1.closed.edge", primary = true },
   { note = 64, canon = "aux2.closed.tip", primary = true },

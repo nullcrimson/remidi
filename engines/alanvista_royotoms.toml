@@ -3,6 +3,7 @@ name = "Royotoms (Alan ViSTa)"
 short_name = "Royotoms"
 vendor = "Alan ViSTa"
 notes = [
+  # The drums rise in pitch with their keys: 62 is the lowest, 68 the highest.
   { note = 62, canon = "tom.floor3.hit", primary = true },
   { note = 63, canon = "tom.floor2.hit", primary = true },
   { note = 64, canon = "tom.floor1.hit", primary = true },

@@ -4,6 +4,7 @@ vendor = "XLN Audio"
 hub = { standing = "major", column = "AD2", order = 5 }
 open_hat_level = 1
 notes = [
+  # 3, 4 and 6 are CC position notes, read as the drum they play.
   { note = 3, canon = "ride.2" },
   { note = 4, canon = "ride.1" },
   { note = 6, canon = "snare1.hit" },
@@ -21,6 +22,7 @@ notes = [
   { note = 44, canon = "snare1.rim", primary = true },
   { note = 45, canon = "ride.1" },
   { note = 46, canon = "crash.1.hit" },
+  # The Flexi slots play whatever the kit puts on them and are read as other percussion.
   { note = 47, canon = "perc.misc", primary = true },
   { note = 48, canon = "hat.pedal", primary = true },
   { note = 49, canon = "hat.tight.tip", primary = true },
@@ -38,6 +40,7 @@ notes = [
   { note = 61, canon = "ride.1.bell", primary = true },
   { note = 62, canon = "ride.1.edge", primary = true },
   { note = 63, canon = "ride.1.mute", primary = true },
+  # Toms 3 and 4 are read as the high and the low floor tom.
   { note = 65, canon = "tom.floor2.hit", primary = true },
   { note = 66, canon = "tom.floor2.rimshot", primary = true },
   { note = 67, canon = "tom.floor1.hit", primary = true },

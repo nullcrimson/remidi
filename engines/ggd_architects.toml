@@ -3,6 +3,7 @@ name = "GGD One Kit Wonder: Architects (Default Mapping 'Invasion')"
 short_name = "GGD Architects"
 vendor = "GetGood Drums"
 notes = [
+  # 28 plays no drum.
   { note = 17, canon = "hat.cc", primary = true },
   { note = 24, canon = "kick.main", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },

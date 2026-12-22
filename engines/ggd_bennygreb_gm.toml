@@ -12,6 +12,7 @@ notes = [
   { note = 49, canon = "crash.1.hit", primary = true },
   { note = 50, canon = "tom.rack1.hit", primary = true },
   { note = 51, canon = "ride.1", primary = true },
+  # The mini hats are read as the second aux hat.
   { note = 52, canon = "aux2.closed.tip", primary = true },
   { note = 53, canon = "ride.1.belltip", primary = true },
   { note = 54, canon = "hat.closed.tip", primary = true },

@@ -4,6 +4,7 @@ short_name = "UJAM Virtual Drummer"
 vendor = "UJAM"
 grooves_from = 60
 notes = [
+  # 58 and 59 are mute keys, which play no drum.
   { note = 36, canon = "kick.main", primary = true },
   { note = 37, canon = "snare1.sidestick", primary = true },
   { note = 38, canon = "snare1.hit", primary = true },
