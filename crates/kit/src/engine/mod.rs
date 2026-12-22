@@ -1,4 +1,5 @@
 mod catalog;
+#[cfg_attr(not(any(test, feature = "testing")), allow(unreachable_pub))]
 mod ladder;
 mod map;
 mod standing;

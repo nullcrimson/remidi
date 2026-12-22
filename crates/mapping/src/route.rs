@@ -69,10 +69,11 @@ impl Routes {
 }
 
 fn route(src: &EngineMap, tgt: &EngineMap, spreads: &Spreads, canon: Canon) -> Route {
-    if let (Some((rung, zone)), Some(from), Some(to)) =
-        (canon.rung(), src.hat_ladder(), tgt.hat_ladder())
+    if let Some(opening) = canon
+        .rung()
+        .and_then(|(rung, zone)| src.rung_on(tgt, rung, zone))
     {
-        return Route::Opening(from.toward(to, rung, zone));
+        return Route::Opening(opening);
     }
     spreads
         .stroke(canon)

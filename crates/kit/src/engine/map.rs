@@ -11,7 +11,7 @@ use super::{
     standing::{Hub, Standing},
 };
 use crate::{
-    canon::{Canon, CanonEntry, OpenLevel},
+    canon::{Canon, CanonEntry, HatZone, OpenLevel, Rung},
     non_blank::NonBlank,
     spread::Kit,
 };
@@ -257,7 +257,15 @@ impl EngineMap {
         &self.aliases
     }
 
+    /// The rung `target` plays this engine's hi-hat `rung` at, hit in `zone`; `None` unless both
+    /// engines name their normal open hat.
+    pub fn rung_on(&self, target: &EngineMap, rung: Rung, zone: HatZone) -> Option<Rung> {
+        let (from, to) = (self.hat_ladder.as_ref()?, target.hat_ladder.as_ref()?);
+        Some(from.toward(to, rung, zone))
+    }
+
     /// The rungs the main hi-hat plays, when the engine names its normal open hat.
+    #[cfg(any(test, feature = "testing"))]
     pub fn hat_ladder(&self) -> Option<&HatLadder> {
         self.hat_ladder.as_ref()
     }
