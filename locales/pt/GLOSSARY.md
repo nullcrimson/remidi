@@ -9,7 +9,8 @@
 | mapping | mapeamento |
 | preset | preset (plural: presets) |
 | convert | converter |
-| remap | remapear (remapeador, remapeando) |
+| remap | remapear, remapeando; o serviço é um conversor, nunca "remapeador" |
+| kick / snare (numa frase) | bumbo / caixa; nas listas, linhas e rótulos os nomes ficam em inglês |
 | source / target engine | plugin de origem / de destino |
 | FROM / TO | DE / PARA (rótulos das colunas); "origem→destino" no texto corrido |
 | channel | canal (canal de bateria = drum channel) |

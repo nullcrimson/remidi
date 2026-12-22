@@ -23,7 +23,7 @@ error-unknown-engine =
        *[target] 대상
     } 음원 '{ $id }'
 error-bad-midi = 파일을 읽을 수 없습니다. MIDI 파일이 아닌 것 같습니다
-error-no-such-part = 드럼으로 고른 파트에 이 파일의 노트가 없습니다
+error-no-such-part = 이 파일에는 드럼으로 고른 파트에 노트가 없습니다
 error-bad-preset = 프리셋 파일이 아닙니다
 error-bad-overrides = 노트 편집 내용을 읽을 수 없습니다
 error-bad-missing = 알 수 없는 '없는 악기' 설정입니다
@@ -36,7 +36,7 @@ blocker-engines = 원본 음원과 대상 음원을 선택하세요
 channel-auto = 자동
 channel-all = 모든 채널
 channel-number = { $channel }
-channel-hint-auto = 채널 10 또는 노트가 있는 유일한 파트 · 아니면 직접 선택
+channel-hint-auto = 10번 채널, 또는 노트가 있는 파트가 하나면 그 파트 · 아니면 직접 선택
 channel-hint-all = 모든 채널 변환
 channel-hint-one = 채널 { $channel }만 변환
 missing-nearest = 대체
@@ -77,13 +77,13 @@ convert-error = 오류: { $error }
 notice-dismiss = 닫기
 channel-label = 드럼 채널
 channel-tip-title = 어떤 노트가 변환되나요
-channel-tip = 자동은 10번 채널(General MIDI 드럼 채널)을 변환하고 다른 악기는 그대로 둡니다. 드럼 트랙의 다른 채널은 변환 후에 제안됩니다. 10번 채널이 없는 파일은 노트가 있는 유일한 파트를 변환하거나, 어느 파트가 드럼인지 묻습니다. 10번 채널의 어떤 노트에도 대상 음원의 악기가 없고 다른 파트에 노트가 있을 때도 묻습니다. 채널별로 변환하려면 채널이나 전체를 고르세요.
+channel-tip = '자동'은 10번 채널(General MIDI 드럼 채널)을 변환하고 다른 악기는 그대로 둡니다. 드럼 트랙이 다른 채널도 쓴다면, 그 채널은 변환한 뒤에 추가로 변환할 수 있습니다. 10번 채널을 쓰지 않는 파일이라면, 노트가 있는 파트가 하나일 때는 그 파트를 변환하고 여럿일 때는 어느 파트가 드럼인지 물어봅니다. 10번 채널의 노트를 연주할 악기가 대상 음원에 하나도 없고 다른 파트에 노트가 있을 때도 물어봅니다. 채널을 직접 정하려면 채널 번호나 '모든 채널'을 고르세요.
 missing-label = 없는 악기
 missing-tip-title = 대상 음원에 없는 악기가 있을 때
-missing-tip = '대체'는 대상 음원에 있는 가장 비슷한 악기로 연주합니다(예: China는 crash로, Tom 4는 Tom 3으로). '제외'는 그 악기의 노트를 파일에서 뺍니다. 고스트 노트, 림샷처럼 대상 음원에 있는 악기를 다른 주법으로 친 노트는 항상 그 악기의 기본 타격으로 바뀝니다. 탐은 대상 음원의 탐에 순서대로 나뉘어 배치되므로 필인의 음높이가 유지됩니다.
+missing-tip = '대체'는 대상 음원에 있는 가장 비슷한 악기로 연주합니다(예: China는 crash로, Tom 4는 Tom 3으로). '제외'는 그 악기의 노트를 파일에서 뺍니다. 고스트 노트, 림샷처럼 대상 음원에 있는 악기를 다른 주법으로 친 노트는 항상 그 악기의 기본 타격으로 바뀝니다. 탐은 대상 음원의 탐에 순서대로 나뉘어 배치되므로 필인의 높낮이 흐름이 그대로 살아 있습니다.
 unrecognized-label = 인식 안 되는 노트
 unrecognized-tip-title = 원본 음원 노트 맵에 없는 노트가 있을 때
-unrecognized-tip = 파일에는 원본 음원의 노트 맵에 없는 노트가 있을 수 있습니다(예: 다른 키트용으로 쓴 파트). '제거'는 그 노트를 파일에서 뺍니다. '그대로 두기'는 각 노트를 같은 노트 번호에 두므로, 대상 음원이 그 번호에 둔 악기가 연주됩니다. 어느 쪽이든 보고서에 표시되며, 그대로 둔 노트가 연주하는 악기도 알려 줍니다.
+unrecognized-tip = 파일에는 원본 음원의 노트 맵에 없는 노트가 있을 수 있습니다(예: 다른 킷용으로 만든 파트). '제거'는 그 노트를 파일에서 뺍니다. '그대로 두기'는 각 노트를 같은 노트 번호에 두므로, 대상 음원에서 그 번호에 있는 악기가 연주됩니다. 어느 쪽이든 보고서에 표시되며, 그대로 둔 노트가 어떤 악기를 연주하는지도 알려 줍니다.
 unrecognized-remove = 제거
 unrecognized-keep = 그대로 두기
 unrecognized-hint-remove = 파일에서 제거
@@ -124,7 +124,7 @@ engine-to = 대상
 engine-swap = 원본과 대상 바꾸기
 engine-choose = 드럼 음원 선택…
 engine-picker-heading = { $side } 음원 선택
-engine-taken = { $engine }은(는) 이미 { $side } 음원입니다.
+engine-taken = 이미 { $side } 음원으로 선택되어 있습니다: { $engine }.
 filter-clear = 검색어 지우기
 note-picker-label = { $drum }의 대상 노트
 note-picker-heading = 대상 · { $drum }
@@ -147,8 +147,8 @@ edit-heading = 노트 편집
 edit-advanced = 고급 — 원본 노트 다시 지정
 summary-matched =
     { $coverage ->
-        [all] { $source } 악기 { $matched }개 모두 { $target } 악기가 있음
-       *[some] { $source } 악기 { $total }개 중 { $matched }개에 { $target } 악기가 있음
+        [all] { $source } 악기 { $matched }개 모두 { $target }에 대응하는 악기가 있음
+       *[some] { $source } 악기 { $total }개 중 { $matched }개는 { $target }에 대응하는 악기가 있음
     }, { $moved ->
         [0] 노트가 바뀌는 악기 없음
        *[other] 그중 { $moved }개는 새 노트로 이동
@@ -159,7 +159,7 @@ summary-edit = 노트 개별 편집 →
 summary-rack-label = { $source } → { $target }용 Ableton 랙 다운로드(.adg)
 summary-rack = Ableton 랙
 summary-rack-tip-title = Ableton에서 라이브로 연주
-summary-rack-tip = Live 11, 12용 MIDI Effect Rack입니다. { $target } 앞에 놓으면 { $source } MIDI가 제대로 연주되고, 변환할 파일은 없습니다. 노트 편집과 '없는 악기' 설정이 적용됩니다.
+summary-rack-tip = Live 11, 12용 MIDI Effect Rack입니다. { $target } 앞에 놓으면 { $source } MIDI가 제대로 연주되고, 파일을 변환할 필요가 없습니다. 노트 편집과 '없는 악기' 설정이 적용됩니다.
 rack-saved = 랙을 저장했습니다: { $file }. MIDI 트랙의 { $target } 앞에 끌어다 놓으세요. 클립의 각 행에 악기와 지금 연주하는 노트가 표시됩니다.
 rack-saved-dropped =
     랙을 저장했습니다: { $file }. MIDI 트랙의 { $target } 앞에 끌어다 놓으세요. { $count ->
@@ -182,11 +182,11 @@ summary-detail-unplayed = 원본 음원에 없음
 summary-reason-same = 두 음원에서 같은 노트
 summary-reason-variant = { $target }에 정확히 같은 악기가 없어 같은 악기의 변형으로 연주
 summary-reason-swapped = { $target }에 해당 악기가 없어 가장 비슷한 악기로 연주
-summary-reason-dropped = { $target }에 해당 악기 없음
+summary-reason-dropped = { $target }에 해당 악기가 없어 제외
 summary-reason-unplayed = { $source }에 노트 없음
 row-extras-dropped =
     { $count ->
-       *[other] { $drum } 소리를 내는 원본 노트가 { $count }개 더 있습니다: { $notes }. 모두 대상 노트가 없습니다.
+       *[other] { $drum } 소리를 내는 원본 노트가 { $count }개 더 있습니다: { $notes }. 대응하는 대상 노트가 없습니다.
     }
 row-extras =
     { $count ->
@@ -210,7 +210,7 @@ edit-reset-all = 모두 초기화
 edit-done = 완료
 row-no-source = 원본 없음
 row-dropped = 제외됨
-row-chain-hint = { $target }에 { $drum } 악기가 없어 { $standIn } 악기로 연주합니다. 수정한 내용에 따라 { $standIn } 악기는 { $landed } 자리로 보내집니다. 클릭하면 { $standIn } 행으로 이동합니다.
+row-chain-hint = { $target }에 { $drum } 악기가 없어 { $standIn } 악기로 연주합니다. 지금 편집한 대로라면 { $standIn } 자리에서는 { $landed } 소리가 납니다. 클릭하면 { $standIn } 행으로 이동합니다.
 rows-drum = 악기
 rows-source = 원본
 rows-target = 대상
@@ -250,7 +250,7 @@ files-failed-reason =
     }
 files-replaced =
     { $count ->
-       *[other] { $names }을(를) 방금 추가한 파일로 바꿨습니다.
+       *[other] 방금 추가한 파일로 바꿨습니다: { $names }.
     }
 files-drop = { "." }mid 파일(여러 개 가능)을 아무 곳에나 끌어다 놓으세요
 files-choose = 파일 선택
@@ -261,11 +261,11 @@ files-remove = { $name } 제거
 files-add-more = + 더 추가
 files-clear = 모두 제거
 step-file = 드럼 파일
-step-engines = 한 드럼 배치에서 다른 배치로
+step-engines = 다른 음원의 노트 배치로
 step-convert = 변환
 step-done = 완료
 files-sample-lead = 파일이 없나요?
-handoff-lead = 컴퓨터에서 작업하시나요? 이 페이지를 자신에게 보내 두세요.
+handoff-lead = 컴퓨터에서 작업하시나요? 이 페이지를 나에게 보내 두세요.
 handoff-share = 이 페이지 보내기
 handoff-copied = 링크를 복사했습니다
 handoff-failed = 이 주소를 복사하세요:
@@ -325,7 +325,7 @@ update-ready = Drumverter 새 버전이 나왔습니다.
 update-needed = 이 탭은 이전 버전의 Drumverter로 실행 중이며, 필요한 일부 파일이 더 이상 없습니다. 계속하려면 새로고침하세요.
 update-loss = 새로고침하면 추가한 파일이 지워집니다.
 update-keeps = 저장한 프리셋과 설정은 그대로 유지됩니다.
-update-loss-presets = 이번 방문에서 만든 프리셋도 사라집니다.
+update-loss-presets = 이 페이지를 연 뒤에 만든 프리셋도 사라집니다.
 update-reload = 새로고침
 done-view-report = 보고서 보기 →
 done-convert-more = 다른 파일 변환
@@ -340,29 +340,29 @@ done-assign-notes = 노트 지정
 done-convert-from = 원본 { $engine }에서 다시 변환
 done-read-as = { $source } 노트 맵으로 읽었습니다.
 done-back-to = 되돌리기: { $previous }
-done-left-out = { $file }은(는) 변환하지 않았습니다: 드럼 파트를 고르지 않았습니다.
+done-left-out = 드럼 파트를 고르지 않아 { $file } 파일은 변환하지 않았습니다.
 done-left-out-pick = 드럼 파트 고르기
 done-damaged-file = { $file } 파일이 손상되어 일부가 빠져 있었습니다. 남아 있던 내용은 모두 변환했습니다.
-done-damage-track-cut-bar = 트랙 { $track }이(가) { $bar }마디에서 끊깁니다. 그 뒤는 파일에 없었습니다.
-done-damage-track-cut-tick = 트랙 { $track }이(가) 틱 { $tick }에서 끊깁니다. 그 뒤는 파일에 없었습니다.
+done-damage-track-cut-bar = { $track }번 트랙이 { $bar }마디에서 끊깁니다. 그 뒤는 파일에 없었습니다.
+done-damage-track-cut-tick = { $track }번 트랙이 { $tick }틱에서 끊깁니다. 그 뒤는 파일에 없었습니다.
 done-damage-tracks-missing = 파일에는 트랙이 { $declared }개 있다고 되어 있지만 { $read }개만 읽을 수 있었습니다.
 error-needs-parts = 먼저 이 파일의 드럼 파트를 고르세요.
 parts-question = { $file }의 어느 파트가 드럼인가요?
-parts-why = 보통 드럼 채널인 10번 채널에는 아무것도 없고, { $count }개 파트에 노트가 있습니다. 드럼 파트를 모두 체크하세요. 나머지는 그대로 둡니다.
+parts-why = 보통 드럼이 들어가는 10번 채널은 비어 있고, 노트가 있는 파트는 { $count }개입니다. 드럼 파트를 모두 체크하세요. 나머지는 그대로 둡니다.
 parts-why-unplayed =
     { $count ->
        *[other] 10번 채널에 노트가 { $count }개 있지만 { $target }에는 이를 연주할 악기가 없습니다. 드럼 파트를 모두 체크하세요. 나머지는 그대로 둡니다.
     }
-parts-plays-as = { $source }(으)로 연주하면:
-parts-track-named = 트랙 “{ $name }” · 채널 { $channel }
+parts-plays-as = 원본이 { $source }일 때 연주되는 악기:
+parts-track-named = 트랙 '{ $name }' · 채널 { $channel }
 parts-track-unnamed = 트랙 { $track } · 채널 { $channel }
 parts-notes =
     { $count ->
        *[other] 노트 { $count }개
     }
-parts-unknown = 알 수 없음 { $count }
+parts-unknown = 미인식 { $count }
 parts-more = +{ $count }개 더
-parts-same-as = { $file }와 같은 트랙 체크
+parts-same-as = { $file } 파일과 같은 트랙 체크
 blocker-parts = 변환하려면 위에서 드럼 파트를 체크하세요
 convert-ready-now =
     { $count ->
@@ -370,7 +370,7 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-       *[other] { $file }의 { $part }에 있는 노트 { $count }개는 10번 채널 드럼 옆에서 그대로 남았습니다.
+       *[other] { $file } 파일에는 10번 채널의 드럼 말고도 { $part }에 노트 { $count }개가 있습니다. 이 노트는 변환하지 않았습니다.
     }
 done-offer-convert = 이것도 변환
 source-fit-missing =
@@ -383,20 +383,20 @@ source-fit-some = { $engine }에서는 그중 { $count }개를 인식합니다.
 source-use = { $engine } 사용
 source-fit-target =
     { $known ->
-        [all] { $target }에서는 모든 노트를 인식합니다. 파일이 이미 그 노트 맵일 수 있습니다.
-       *[some] { $target }에서는 그중 { $count }개를 인식합니다. 파일이 이미 그 노트 맵일 수 있습니다.
+        [all] { $target }에서는 모든 노트를 인식합니다. 이미 그 노트 맵에 맞춘 파일일 수 있습니다.
+       *[some] { $target }에서는 그중 { $count }개를 인식합니다. 이미 그 노트 맵에 맞춘 파일일 수 있습니다.
     }
 source-target-fits =
     { $known ->
-        [all] { $target }에서는 모든 노트를 인식합니다. 파일이 이미 그 노트 맵일 수 있습니다. { $swap }
-       *[some] { $target }에서는 그중 { $count }개를 인식합니다. 파일이 이미 그 노트 맵일 수 있습니다. { $swap }
+        [all] { $target }에서는 모든 노트를 인식합니다. 이미 그 노트 맵에 맞춘 파일일 수 있습니다. { $swap }
+       *[some] { $target }에서는 그중 { $count }개를 인식합니다. 이미 그 노트 맵에 맞춘 파일일 수 있습니다. { $swap }
     }
 source-swap = 반대로 변환: { $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] { $source }에서 파일의 Kick을 찾지 못했고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
-        [snare] { $source }에서 파일의 Snare를 찾지 못했고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
-       *[kickAndSnare] { $source }에서 파일의 Kick과 Snare를 모두 찾지 못했고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
+        [kick] { $source } 노트 맵으로 보면 파일에 킥이 없고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
+        [snare] { $source } 노트 맵으로 보면 파일에 스네어가 없고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
+       *[kickAndSnare] { $source } 노트 맵으로 보면 파일에 킥도 스네어도 없고, 노트 { $hits }개 중 { $missing }개를 인식할 수 없습니다.
     }
 source-ask-switch = { $engine } 기준으로 변환
 source-ask-pick = 다른 원본 선택

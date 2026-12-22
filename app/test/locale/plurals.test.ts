@@ -44,6 +44,6 @@ describe('match count in other languages', () => {
 
   it('agrees the Polish verb with each count', async () => {
     expect(await summary('pl', ALL_16)).toBe('Każdy z 16 instrumentów Type Pad 808 Classic ma odpowiednik w General MIDI; 7 przechodzi na nowe nuty');
-    expect(await summary('pl', { ...ALL_16, coverage: 'some', matched: 12, moved: 3 })).toBe('12 z 16 instrumentów Type Pad 808 Classic ma odpowiednik w General MIDI; 3 przechodzą na nowe nuty');
+    expect(await summary('pl', { ...ALL_16, coverage: 'some', matched: 12, moved: 3 })).toBe('W General MIDI jest odpowiednik dla 12 z 16 instrumentów Type Pad 808 Classic; 3 przechodzą na nowe nuty');
   });
 });

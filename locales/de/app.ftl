@@ -36,7 +36,7 @@ blocker-engines = Plugins für VON und NACH wählen
 channel-auto = Auto
 channel-all = Alle Kanäle
 channel-number = { $channel }
-channel-hint-auto = Kanal 10 oder der einzige Part mit Noten · sonst wählst du
+channel-hint-auto = Kanal 10 oder der einzige Part mit Noten · sonst wählen Sie
 channel-hint-all = alle Kanäle werden konvertiert
 channel-hint-one = nur Kanal { $channel } wird konvertiert
 missing-nearest = Ersetzen
@@ -82,13 +82,13 @@ convert-error = Fehler: { $error }
 notice-dismiss = Schließen
 channel-label = Drum-Kanal
 channel-tip-title = Welche Noten konvertiert werden
-channel-tip = Auto konvertiert Kanal 10 — den General-MIDI-Drum-Kanal — und lässt die anderen Instrumente in Ruhe; andere Kanäle einer Drum-Spur werden nach dem Konvertieren angeboten. Eine Datei ohne Kanal 10 konvertiert ihren einzigen Part mit Noten oder fragt dich, welche Parts die Drums sind. Es fragt auch, wenn das Ziel-Plugin für nichts auf Kanal 10 ein Instrument hat und andere Parts Noten haben. Wähle einen Kanal oder Alle, um stattdessen nach Kanal zu konvertieren.
+channel-tip = „Auto“ konvertiert Kanal 10 – den Drum-Kanal in General MIDI – und lässt andere Spuren unberührt; hat eine Drum-Spur auch auf anderen Kanälen Noten, können Sie diese nach dem Konvertieren hinzunehmen. Gibt es keinen Kanal 10, wird der einzige Part mit Noten konvertiert; bei mehreren fragt der Konverter, welche davon die Drums sind. Er fragt auch, wenn das Ziel-Plugin für keine Note auf Kanal 10 ein Instrument hat und andere Parts Noten enthalten. Um nach Kanal zu konvertieren, wählen Sie einen Kanal oder „Alle Kanäle“.
 missing-label = Fehlende Instrumente
 missing-tip-title = Wenn das Ziel-Plugin ein Instrument nicht hat
-missing-tip = „Ersetzen“ nimmt stattdessen das ähnlichste Instrument im Ziel-Plugin – etwa ein Crash statt eines China, Tom 3 statt Tom 4. „Entfernen“ lässt die Noten weg. Fehlt nur eine Spieltechnik wie Ghost Notes oder Rimshots, wird daraus immer ein normaler Schlag auf dasselbe Instrument. Toms werden der Reihe nach auf die Toms des Ziel-Plugins verteilt, damit Fills ihre Tonhöhen behalten.
+missing-tip = „Ersetzen“ nimmt stattdessen das ähnlichste Instrument im Ziel-Plugin – etwa ein Crash statt eines China, Tom 3 statt Tom 4. „Entfernen“ lässt die Noten weg. Fehlt nur eine Spieltechnik wie Ghost Notes oder Rimshots, wird daraus immer ein normaler Schlag auf dasselbe Instrument. Toms werden der Reihe nach auf die Toms des Ziel-Plugins verteilt, damit in Fills hohe Toms hoch und tiefe tief bleiben.
 unrecognized-label = Unbekannte Noten
 unrecognized-tip-title = Wenn das Quell-Plugin eine Note nicht kennt
-unrecognized-tip = Manche Noten einer Datei stehen nicht in der Notenbelegung des Quell-Plugins – etwa ein Part, der für ein anderes Kit geschrieben wurde. „Entfernen“ lässt sie weg. „Unverändert lassen“ lässt jede auf ihrer Notennummer, wo sie das Instrument spielt, das das Ziel-Plugin dort hat. Der Bericht führt sie in beiden Fällen auf, mit dem Instrument, das eine beibehaltene Note spielt.
+unrecognized-tip = Manche Noten einer Datei stehen nicht in der Notenbelegung des Quell-Plugins – etwa, wenn der Part für ein anderes Kit geschrieben wurde. „Entfernen“ lässt sie weg. „Unverändert lassen“ behält ihre Notennummer bei; sie spielen dann, was im Ziel-Plugin auf dieser Nummer liegt. Der Bericht führt sie in beiden Fällen auf, bei beibehaltenen Noten auch das Instrument, das sie spielen.
 unrecognized-remove = Entfernen
 unrecognized-keep = Unverändert lassen
 unrecognized-hint-remove = werden aus der Datei entfernt
@@ -144,7 +144,7 @@ note-picker-heading = ZIEL · { $drum }
 source-picker-label = Quellnote für { $drum }
 source-picker-heading = EINGANG · { $drum }
 mid-badge = MID
-plan-error = Der Noteneditor konnte nicht geladen werden: { $error }
+plan-error = Der Noten-Editor konnte nicht geladen werden: { $error }
 plan-error-reset = Änderungen zurücksetzen
 crash-heading = Etwas ist schiefgelaufen
 crash-body = Der Konverter ist auf einen Fehler gestoßen und kommt nicht weiter. Meist hilft es, die Seite neu zu laden. Passiert das immer wieder, ist womöglich ein gespeichertes Preset beschädigt.
@@ -162,13 +162,13 @@ summary-matched =
     { $coverage ->
         [all]
             { $total ->
-                [one] Das Instrument aus { $source } hat ein Instrument in { $target }
-               *[other] Alle { $matched } Instrumente aus { $source } haben ein Instrument in { $target }
+                [one] Das Instrument aus { $source } hat ein Gegenstück in { $target }
+               *[other] Alle { $matched } Instrumente aus { $source } haben ein Gegenstück in { $target }
             }
        *[some]
             { $total ->
-                [one] { $matched } von { $total } Instrument aus { $source } hat ein Instrument in { $target }
-               *[other] { $matched } von { $total } Instrumenten aus { $source } haben ein Instrument in { $target }
+                [one] In { $target } gibt es ein Gegenstück für { $matched } von { $total } Instrument aus { $source }
+               *[other] In { $target } gibt es ein Gegenstück für { $matched } von { $total } Instrumenten aus { $source }
             }
     }; { $moved ->
         [0] keines wechselt die Note
@@ -181,12 +181,12 @@ summary-edit = Einzelne Noten bearbeiten →
 summary-rack-label = Ableton-Rack für { $source } → { $target } herunterladen (.adg)
 summary-rack = Ableton-Rack
 summary-rack-tip-title = Live in Ableton spielen
-summary-rack-tip = Ein MIDI Effect Rack für Live 11 und 12. Setzen Sie es vor { $target }, dann klingt { $source }-MIDI richtig, ohne Datei zu konvertieren. Es nutzt Ihre Notenänderungen und die Einstellung „Fehlende Instrumente“.
+summary-rack-tip = Ein MIDI Effect Rack für Live 11 und 12. Setzen Sie es vor { $target }, dann klingt MIDI für { $source } richtig, ganz ohne Dateien zu konvertieren. Es berücksichtigt Ihre Notenänderungen und die Einstellung „Fehlende Instrumente“.
 rack-saved = Rack gespeichert: { $file }. Ziehen Sie es auf die MIDI-Spur, vor { $target }. In einem Clip zeigt jede Zeile das Instrument und die Note, die es jetzt spielt.
 rack-saved-dropped =
     Rack gespeichert: { $file }. Ziehen Sie es auf die MIDI-Spur, vor { $target }. { $count ->
-        [one] Ein Instrument, das { $target } fehlt, hat im Clip keinen Zeilennamen, nur eine Note wie D1, und bleibt stumm.
-       *[other] { $count } Instrumente, die { $target } fehlen, haben im Clip keinen Zeilennamen, nur eine Note wie D1, und bleiben stumm.
+        [one] Ein Instrument, das in { $target } fehlt, bleibt stumm; seine Zeile zeigt im Clip statt eines Namens nur eine Note wie D1.
+       *[other] { $count } Instrumente, die in { $target } fehlen, bleiben stumm; ihre Zeilen zeigen im Clip statt eines Namens nur eine Note wie D1.
     }
 rack-failed = Das Rack konnte nicht erstellt werden: { $error }
 missing-detail-moved = Durch ein anderes Instrument ersetzt
@@ -194,8 +194,8 @@ missing-detail-dropped = Aus der Datei entfernt
 detail-edit = Im Noten-Editor ändern →
 summary-detail-heading =
     { $total ->
-        [one] { $total } Instrument in dieser Drum-Map
-       *[other] { $total } Instrumente in dieser Drum-Map
+        [one] { $total } Instrument in dieser Zuordnung
+       *[other] { $total } Instrumente in dieser Zuordnung
     }
 summary-detail-moved = auf neuer Note
 summary-detail-same = schon auf der richtigen Note
@@ -206,12 +206,12 @@ summary-detail-unplayed = nicht im Quell-Plugin
 summary-reason-same = gleiche Note in beiden Plugins
 summary-reason-variant = kein exaktes Gegenstück in { $target } – eine Variante desselben Instruments spielt
 summary-reason-swapped = kein Gegenstück in { $target } – das ähnlichste Instrument spielt stattdessen
-summary-reason-dropped = kein Gegenstück in { $target }
+summary-reason-dropped = kein Gegenstück in { $target }, daher entfernt
 summary-reason-unplayed = keine Note in { $source }
 row-extras-dropped =
     { $count ->
-        [one] Auch { $count } weitere Quellnote spielt { $drum }: { $notes }. Sie hat kein Ziel.
-       *[other] Auch { $count } weitere Quellnoten spielen { $drum }: { $notes }. Keine davon hat ein Ziel.
+        [one] Auch { $count } weitere Quellnote spielt { $drum }: { $notes }. Eine Zielnote gibt es nicht.
+       *[other] Auch { $count } weitere Quellnoten spielen { $drum }: { $notes }. Eine Zielnote gibt es nicht.
     }
 row-extras =
     { $count ->
@@ -288,8 +288,8 @@ files-sample-needs-from = Erst ein Plugin für VON wählen
 files-remove = { $name } entfernen
 files-add-more = + hinzufügen
 files-clear = alle entfernen
-step-file = Deine Drum-Datei
-step-engines = Von einem Drum-Layout in ein anderes
+step-file = Ihre Drum-Datei
+step-engines = Von einer Notenbelegung zur anderen
 step-convert = Konvertieren
 step-done = erledigt
 files-sample-lead = Keine Datei zur Hand?
@@ -354,10 +354,10 @@ tip-amounts = Drumverter unterstützen
 tip-other = Anderer Betrag
 update-region = Neue Version
 update-ready = Eine neue Version von Drumverter ist da.
-update-needed = Dieser Tab nutzt eine ältere Version von Drumverter, und ein benötigter Teil fehlt inzwischen. Laden Sie die Seite neu, um weiterzumachen.
+update-needed = Dieser Tab nutzt eine ältere Version von Drumverter, von der ein benötigter Teil nicht mehr verfügbar ist. Laden Sie die Seite neu, um weiterzumachen.
 update-loss = Beim Neuladen werden die hinzugefügten Dateien entfernt.
 update-keeps = Gespeicherte Presets und Einstellungen bleiben erhalten.
-update-loss-presets = Presets aus diesem Besuch gehen ebenfalls verloren.
+update-loss-presets = Presets aus dieser Sitzung gehen ebenfalls verloren.
 update-reload = Neu laden
 done-view-report = Bericht anzeigen →
 done-convert-more = Weitere konvertieren
@@ -388,21 +388,21 @@ done-assign-notes = Noten zuweisen
 done-convert-from = Erneut von { $engine } konvertieren
 done-read-as = Mit der Notenbelegung von { $source } gelesen.
 done-back-to = Zurück zu { $previous }
-done-left-out = { $file } wurde ausgelassen: Seine Drum-Parts sind nicht gewählt.
+done-left-out = { $file } wurde ausgelassen: Es sind keine Drum-Parts gewählt.
 done-left-out-pick = Drum-Parts wählen
 done-damaged-file = { $file } war beschädigt: Ein Teil fehlte, alles Übrige wurde konvertiert.
 done-damage-track-cut-bar = Spur { $track } endet in Takt { $bar }; der Rest fehlte in der Datei.
 done-damage-track-cut-tick = Spur { $track } endet bei Tick { $tick }; der Rest fehlte in der Datei.
-done-damage-tracks-missing = Die Datei gibt { $declared } Spuren an; nur { $read } konnten gelesen werden.
-error-needs-parts = Wähle zuerst die Drum-Parts dieser Datei.
+done-damage-tracks-missing = Laut Datei sind es { $declared } Spuren, lesbar waren nur { $read }.
+error-needs-parts = Wählen Sie zuerst die Drum-Parts dieser Datei.
 parts-question = Welche Parts von { $file } sind die Drums?
-parts-why = Nichts darin liegt auf Kanal 10, dem üblichen Drum-Kanal, und { $count } Parts haben Noten. Hake jeden Drum-Part an; der Rest bleibt, wie er ist.
+parts-why = Auf Kanal 10, dem üblichen Drum-Kanal, liegt nichts, und { $count } Parts haben Noten. Haken Sie alle Drum-Parts an; der Rest bleibt, wie er ist.
 parts-why-unplayed =
     { $count ->
-        [one] Kanal 10 enthält { $count } Note, und { $target } hat kein Instrument dafür. Hake jeden Drum-Part an; der Rest bleibt, wie er ist.
-       *[other] Kanal 10 enthält { $count } Noten, und { $target } hat für keine davon ein Instrument. Hake jeden Drum-Part an; der Rest bleibt, wie er ist.
+        [one] Kanal 10 enthält { $count } Note, aber { $target } hat kein Instrument dafür. Haken Sie alle Drum-Parts an; der Rest bleibt, wie er ist.
+       *[other] Kanal 10 enthält { $count } Noten, aber { $target } hat für keine davon ein Instrument. Haken Sie alle Drum-Parts an; der Rest bleibt, wie er ist.
     }
-parts-plays-as = Was jeder als { $source } spielen würde:
+parts-plays-as = Das würden sie mit { $source } als Quelle spielen:
 parts-track-named = Spur „{ $name }“ · Kanal { $channel }
 parts-track-unnamed = Spur { $track } · Kanal { $channel }
 parts-notes =
@@ -413,11 +413,11 @@ parts-notes =
 parts-unknown = { $count } unbekannt
 parts-more = +{ $count } weitere
 parts-same-as = Dieselben Spuren wie in { $file } anhaken
-blocker-parts = Hake oben die Drum-Parts an, um zu konvertieren
+blocker-parts = Zum Konvertieren oben die Drum-Parts anhaken
 convert-ready-now =
     { $count ->
-        [one] Die { $count } fertige Datei konvertieren
-       *[other] Die { $count } fertigen Dateien konvertieren
+        [one] Jetzt { $count } Datei konvertieren
+       *[other] Jetzt { $count } Dateien konvertieren
     }
 done-offer =
     { $count ->
@@ -477,7 +477,7 @@ report-unchanged-hint = andere Spuren / Kanäle
 report-unchanged-entry = Noten auf anderen Spuren oder Kanälen – bleiben, wie sie sind
 report-channel = Drum-Kanal →
 report-nothing = Nichts konvertiert
-report-nothing-channel = — auf dem gewählten Drum-Kanal liegen keine Noten. Wählen Sie einen anderen Kanal oder „Alle“.
+report-nothing-channel = — auf dem gewählten Drum-Kanal liegen keine Noten. Wählen Sie einen anderen Kanal oder „Alle Kanäle“.
 report-nothing-notes = — in dieser Datei gibt es keine Drum-Noten.
 report-clean = Verlustfrei konvertiert
 report-clean-detail = — alle Instrumente passen 1:1 auf { $target }.

@@ -13,7 +13,7 @@
     {
       "list": [
         [
-          "Fahren Sie über gepunktet unterstrichenen Text, um zu sehen, was sich ändert. Im Noten-Editor passen Sie jedes Instrument an."
+          "Fahren Sie mit der Maus über gepunktet unterstrichenen Text, um zu sehen, was sich ändert. Im Noten-Editor passen Sie jedes Instrument an."
         ],
         [
           "Speichern Sie ein Preset, um Ihr Setup wiederzuverwenden. Presets bleiben in diesem Browser; exportieren Sie eins (.json) und ziehen Sie es woanders auf die Seite."
@@ -168,7 +168,7 @@
     },
     {
       "p": [
-        "Zuordnungen und Ersatzinstrumente sind nach bestem Wissen erstellt. Konvertierte Dateien können unvollständig oder fehlerhaft sein. Prüfen Sie das Ergebnis selbst und legen Sie vorher Sicherungskopien Ihrer Originaldateien an."
+        "Zuordnungen und Ersatzinstrumente sind nach bestem Wissen erstellt. Konvertierte Dateien können unvollständig oder fehlerhaft sein. Sie sind selbst dafür verantwortlich, das Ergebnis vor der Verwendung zu prüfen und Sicherungskopien Ihrer Originaldateien aufzubewahren."
       ]
     },
     {

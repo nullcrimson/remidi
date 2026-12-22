@@ -25,6 +25,8 @@
 | unrecognized | non reconnu (« 3 non reconnues ») |
 | unchanged | inchangé |
 | missing drums (setting) | Éléments manquants — plain words, as label and in errors |
+| kick / snare in a sentence | grosse caisse / caisse claire; names in lists, rows and labels stay English |
+| fill | break |
 | Nearest / Drop (missing drums) | Remplacer / Supprimer (verbs, so the option says what happens); hints « remplacés par l’élément le plus proche » / « supprimés du fichier » |
 | fallback | remplacement, « des remplaçants prévus » — never « solution de repli », « chaîne de repli » or « vocabulaire commun » in user text |
 | tip / Leave a tip | « Offrez-moi un café » (footer link), « Soutenir Drumverter » (tip card), « Si vous offrez un café… » in prose — never « pourboire » (restaurant word) |

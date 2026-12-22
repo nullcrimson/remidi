@@ -2982,7 +2982,7 @@ html lang="pl"
     button aria-label="Zamknij" data-dismiss type="button" | ×
   main id="main" tabindex="-1"
     div aria-label="Wesprzyj projekt" data-tip-toast hidden role="group"
-      p | Robię Drumverter sam, po godzinach. Jeśli zaoszczędził trochę ręcznego przestawiania nut, kawa pomoże, żeby dalej był darmowy i bez reklam.
+      p | Robię Drumverter sam, po godzinach. Jeśli oszczędził trochę ręcznego przestawiania nut, to dzięki kawie dalej będzie darmowy i bez reklam.
       button aria-label="Zamknij" data-tip-close type="button" | ×
       a data-euros="3" href="https://buy.stripe.com/aFacN5bdV6xx5Pg8ZG6wE00" rel="noopener" target="_blank"
       a data-euros="5" href="https://buy.stripe.com/dRm8wPdm39JJb9A2Bi6wE01" rel="noopener" target="_blank"
@@ -2994,9 +2994,9 @@ html lang="pl"
     h1 | Konwertuj GetGood Drums Invasion MIDI na EZdrummer 3
     p | Z 47 nut GetGood Drums Invasion: 30 zmapowano dokładnie na EZdrummer 3, 17 zastąpiono najbardziej podobnym dostępnym instrumentem, a dla 0 nie ma odpowiednika.
     ol aria-label="Konwersja w trzech krokach"
-      li | … Twój plik perkusji
+      li | … Twój plik z perkusją
         span aria-hidden="true" data-state="current" | 1
-      li | … Z jednego układu perkusji na inny … …
+      li | … Z jednego układu nut na inny … …
         span aria-hidden="true" data-state="done" | ✓
         span | · gotowe
         span | GetGood Drums Invasion → EZdrummer 3 · …
@@ -3004,7 +3004,7 @@ html lang="pl"
       li | … Konwertuj
         span aria-hidden="true" data-state="later" | 3
     a data-umami-event="converter-opened" data-umami-event-from="ggd_invasion" data-umami-event-page="pair" data-umami-event-to="ezdrummer" href="/pl/#from=ggd_invasion&to=ezdrummer" | Konwertuj GetGood Drums Invasion → EZdrummer 3
-    p | Grasz na żywo w Abletonie? … Wstaw go przed EZdrummer 3: GetGood Drums Invasion MIDI zagra dobrze, bez konwertowania pliku. Live 11 i 12.
+    p | Grasz na żywo w Abletonie? … Wstaw go przed EZdrummer 3, a GetGood Drums Invasion MIDI zagra jak trzeba, bez konwertowania pliku. Live 11 i 12.
       span data-download="rack" data-umami-event="rack-downloaded" data-umami-event-where="pair"
         a aria-label="Pobierz rack Abletona dla GetGood Drums Invasion → EZdrummer 3 (.adg)" download="GetGood Drums Invasion to EZdrummer 3.adg" href="/drum-maps/files/racks/ggd-invasion-to-ezdrummer.adg" | Pobierz rack (.adg)
     div data-handoff="pair"
@@ -3032,17 +3032,17 @@ html lang="pl"
       b | Crash 1
       span data-oct="c1" | D6
       span data-oct="c2" | D5
-      span | gra China 1, China 2, Stack 1
+      span | zastępuje: China 1, China 2, Stack 1
     li | … 36 · … … …
       b | Kick
       span data-oct="c1" | C2
       span data-oct="c2" | C1
-      span | gra Kick (Alt), Kick (Left)
+      span | zastępuje: Kick (Alt), Kick (Left)
     li | … 53 · … … …
       b | Ride Bell
       span data-oct="c1" | F3
       span data-oct="c2" | F2
-      span | gra Bell 1, Bell 2
+      span | zastępuje: Bell 1, Bell 2
     … 9 more li
     h2 | Wszystkie nuty, instrument po instrumencie
     th scope="col" | Nuta GetGood Drums Invasion
@@ -3280,7 +3280,7 @@ html lang="pl"
         span data-oct="c2" | C0
       td | Hi-Hat Open 1
       td | zastąpiony
-    h2 | Więcej z GetGood Drums Invasion
+    h2 | Inne konwersje z GetGood Drums Invasion
     a href="/pl/convert/ggd-invasion-to-general-midi/" | → General MIDI
     a href="/pl/convert/ggd-invasion-to-superior-drummer3/" | → Superior Drummer 3
     a href="/pl/convert/ggd-invasion-to-addictive-drums2/" | → Addictive Drums 2
@@ -3310,7 +3310,7 @@ html lang="pl"
   meta content="default-src 'self'" http-equiv="Content-Security-Policy"
   meta content="width=device-width, initial-scale=1.0" name="viewport"
   title | FAQ konwertera MIDI perkusji | Drumverter
-  meta content="Drumverter w pytaniach: koszt, prywatność, oktawy (C-1 czy C-2), konwersja wielu plików i co się dzieje z instrumentami bez odpowiednika." name="description"
+  meta content="Drumverter — pytania i odpowiedzi: koszt, prywatność, oktawy (C-1 czy C-2), konwersja wielu plików i co się dzieje z instrumentami bez odpowiednika." name="description"
   link href="https://drumverter.com/pl/faq/" rel="canonical"
   link href="https://drumverter.com/faq/" hreflang="en" rel="alternate"
   link href="https://drumverter.com/es/faq/" hreflang="es" rel="alternate"
@@ -3334,7 +3334,7 @@ html lang="pl"
   meta content="website" property="og:type"
   meta content="Drumverter" property="og:site_name"
   meta content="FAQ konwertera MIDI perkusji | Drumverter" property="og:title"
-  meta content="Drumverter w pytaniach: koszt, prywatność, oktawy (C-1 czy C-2), konwersja wielu plików i co się dzieje z instrumentami bez odpowiednika." property="og:description"
+  meta content="Drumverter — pytania i odpowiedzi: koszt, prywatność, oktawy (C-1 czy C-2), konwersja wielu plików i co się dzieje z instrumentami bez odpowiednika." property="og:description"
   meta content="https://drumverter.com/pl/faq/" property="og:url"
   meta content="https://drumverter.com/og-image.png" property="og:image"
   meta content="1200" property="og:image:width"
@@ -3343,7 +3343,7 @@ html lang="pl"
   meta content="https://drumverter.com/og-image.png" name="twitter:image"
   link href="/assets/index-test.css" rel="stylesheet"
   link as="font" crossorigin href="/assets/plex-test.woff2" rel="preload" type="font/woff2"
-  script type="application/ld+json" | {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Dodaj plik .mid, ustaw źródło na GetGood Drums, a cel na EZdrummer, i pobierz przemapowany plik. Zobacz, gdzie trafia każda nuta z GetGood Drums Invasion w EZdrummer 3."},"name":"Jak przekonwertować MIDI z GetGood Drums na EZdrummer?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tak. Dodaj kilka plików .mid i pobierz je wszystkie jako jedno archiwum .zip."},"name":"Czy mogę przekonwertować kilka plików naraz?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Drumverter zastępuje go najbardziej podobnym instrumentem, jaki ma wtyczka, a w raporcie pokazuje wszystko, czego nie udało się dopasować. Mapy nut pokazują przed konwersją, gdzie trafia każdy instrument."},"name":"Co jeśli instrument nie ma odpowiednika we wtyczce docelowej?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Obie popularne konwencje oktaw — przełączaj między C-1 (Reaper) a C-2 (Ableton Live, Logic Pro, Cubase, Studio One), aby nazwy nut zgadzały się z DAW. Reaper, Cubase i Studio One mogą też wczytać mapę perkusji, która nazywa każdą nutę."},"name":"Jakie DAW i konwencje oktaw są obsługiwane?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tak. Działa w całości w przeglądarce, bez konta i bez opłat."},"name":"Czy Drumverter jest darmowy?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Nie. Konwersja odbywa się lokalnie w przeglądarce; pliki nie opuszczają urządzenia."},"name":"Czy moje pliki MIDI są gdzieś wysyłane?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tylko w tej przeglądarce na tym urządzeniu — nigdzie nie są wysyłane, a wyczyszczenie danych witryny je usuwa. Żeby przenieść preset, wybierz „Eksportuj” w jego menu i upuść plik .json na stronie w drugiej przeglądarce."},"name":"Gdzie są zapisywane moje presety?"}]}
+  script type="application/ld+json" | {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Dodaj plik .mid, ustaw źródło na GetGood Drums, a cel na EZdrummer, i pobierz przemapowany plik. Zobacz, gdzie trafia każda nuta z GetGood Drums Invasion w EZdrummer 3."},"name":"Jak przekonwertować MIDI z GetGood Drums na EZdrummer?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tak. Dodaj kilka plików .mid i pobierz je wszystkie jako jedno archiwum .zip."},"name":"Czy mogę przekonwertować kilka plików naraz?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Drumverter zastępuje go najbardziej podobnym instrumentem, jaki ma wtyczka, a w raporcie pokazuje wszystko, czego nie udało się dopasować. Mapy nut pokazują przed konwersją, gdzie trafia każdy instrument."},"name":"Co jeśli instrument nie ma odpowiednika we wtyczce docelowej?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Obie popularne konwencje oktaw — przełączaj między C-1 (Reaper) a C-2 (Ableton Live, Logic Pro, Cubase, Studio One), aby nazwy nut zgadzały się z DAW. Reaper, Cubase i Studio One mogą też wczytać mapę perkusji z nazwami wszystkich nut."},"name":"Jakie DAW i konwencje oktaw są obsługiwane?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tak. Działa w całości w przeglądarce, bez konta i bez opłat."},"name":"Czy Drumverter jest darmowy?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Nie. Konwersja odbywa się lokalnie w przeglądarce; pliki nie opuszczają urządzenia."},"name":"Czy moje pliki MIDI są gdzieś wysyłane?"},{"@type":"Question","acceptedAnswer":{"@type":"Answer","text":"Tylko w tej przeglądarce na tym urządzeniu — nigdzie nie są wysyłane, a wyczyszczenie danych witryny je usuwa. Żeby przenieść preset, wybierz „Eksportuj” w jego menu i upuść plik .json na stronie w drugiej przeglądarce."},"name":"Gdzie są zapisywane moje presety?"}]}
   link href="/assets/storage-test.js" rel="modulepreload"
   script blocking="render" src="/assets/site-pages-test.js" type="module"
   div data-nosnippet
@@ -3388,7 +3388,7 @@ html lang="pl"
     p | Drumverter zastępuje go najbardziej podobnym instrumentem, jaki ma wtyczka, a w raporcie pokazuje wszystko, czego nie udało się dopasować. … pokazują przed konwersją, gdzie trafia każdy instrument.
       a href="/pl/engines/" | Mapy nut
     h3 | Jakie DAW i konwencje oktaw są obsługiwane?
-    p | Obie popularne konwencje oktaw — przełączaj między C-1 (Reaper) a C-2 (Ableton Live, Logic Pro, Cubase, Studio One), aby nazwy nut zgadzały się z DAW. Reaper, Cubase i Studio One mogą też wczytać … , która nazywa każdą nutę.
+    p | Obie popularne konwencje oktaw — przełączaj między C-1 (Reaper) a C-2 (Ableton Live, Logic Pro, Cubase, Studio One), aby nazwy nut zgadzały się z DAW. Reaper, Cubase i Studio One mogą też wczytać … z nazwami wszystkich nut.
       a href="/pl/drum-maps/" | mapę perkusji
     h2 | Prywatność i koszty
     h3 | Czy Drumverter jest darmowy?
@@ -3397,7 +3397,7 @@ html lang="pl"
     p | Nie. Konwersja odbywa się lokalnie w przeglądarce; pliki nie opuszczają urządzenia.
     h3 | Gdzie są zapisywane moje presety?
     p | Tylko w tej przeglądarce na tym urządzeniu — nigdzie nie są wysyłane, a wyczyszczenie danych witryny je usuwa. Żeby przenieść preset, wybierz „Eksportuj” w jego menu i upuść plik .json na stronie w drugiej przeglądarce.
-    p | Nie ma tu Twojego pytania? … albo … .
+    p | Brakuje odpowiedzi? … albo … .
       a href="/pl/report-an-issue/" | Zgłoś problem
       a href="/pl/contact/" | napisz do mnie
     h2 | Czas na konwersję?
@@ -3421,7 +3421,7 @@ html lang="pl"
   meta content="default-src 'self'" http-equiv="Content-Security-Policy"
   meta content="width=device-width, initial-scale=1.0" name="viewport"
   title | EZdrummer 3 MIDI: mapa nut i instrumentów | Drumverter
-  meta content="EZdrummer 3: mapa nut MIDI perkusji z 125 nutami i nazwami instrumentów w C-1 i C-2. Konwertuj EZdrummer 3 MIDI na dowolną wtyczkę za darmo." name="description"
+  meta content="EZdrummer 3: mapa nut MIDI perkusji z 125 nutami i nazwami instrumentów, oktawy C-1 i C-2. Konwertuj EZdrummer 3 MIDI na dowolną wtyczkę za darmo." name="description"
   link href="https://drumverter.com/pl/engines/ezdrummer/" rel="canonical"
   link href="https://drumverter.com/engines/ezdrummer/" hreflang="en" rel="alternate"
   link href="https://drumverter.com/es/engines/ezdrummer/" hreflang="es" rel="alternate"
@@ -3445,7 +3445,7 @@ html lang="pl"
   meta content="website" property="og:type"
   meta content="Drumverter" property="og:site_name"
   meta content="EZdrummer 3 MIDI: mapa nut i instrumentów | Drumverter" property="og:title"
-  meta content="EZdrummer 3: mapa nut MIDI perkusji z 125 nutami i nazwami instrumentów w C-1 i C-2. Konwertuj EZdrummer 3 MIDI na dowolną wtyczkę za darmo." property="og:description"
+  meta content="EZdrummer 3: mapa nut MIDI perkusji z 125 nutami i nazwami instrumentów, oktawy C-1 i C-2. Konwertuj EZdrummer 3 MIDI na dowolną wtyczkę za darmo." property="og:description"
   meta content="https://drumverter.com/pl/engines/ezdrummer/" property="og:url"
   meta content="https://drumverter.com/og-image.png" property="og:image"
   meta content="1200" property="og:image:width"
@@ -3489,7 +3489,7 @@ html lang="pl"
     button aria-label="Zamknij" data-dismiss type="button" | ×
   main id="main" tabindex="-1"
     div aria-label="Wesprzyj projekt" data-tip-toast hidden role="group"
-      p | Robię Drumverter sam, po godzinach. Jeśli zaoszczędził trochę ręcznego przestawiania nut, kawa pomoże, żeby dalej był darmowy i bez reklam.
+      p | Robię Drumverter sam, po godzinach. Jeśli oszczędził trochę ręcznego przestawiania nut, to dzięki kawie dalej będzie darmowy i bez reklam.
       button aria-label="Zamknij" data-tip-close type="button" | ×
       a data-euros="3" href="https://buy.stripe.com/aFacN5bdV6xx5Pg8ZG6wE00" rel="noopener" target="_blank"
       a data-euros="5" href="https://buy.stripe.com/dRm8wPdm39JJb9A2Bi6wE01" rel="noopener" target="_blank"
@@ -3500,7 +3500,7 @@ html lang="pl"
       span aria-hidden="true" | /
     h1 | Mapa nut MIDI perkusji EZdrummer 3
     p | Toontrack EZdrummer 3
-    p | Wszystkie nuty MIDI, na które reaguje EZdrummer 3, pogrupowane według instrumentu — 125 nut w sumie. Nazwy nut są zgodne z konwencją oktaw: C-1 (Reaper) albo C-2 (Ableton Live, Logic Pro, Cubase, Studio One).
+    p | Wszystkie nuty MIDI, na które reaguje EZdrummer 3, pogrupowane według instrumentu — 125 nut w sumie. Nazwy nut w wybranej konwencji oktaw: C-1 (Reaper) albo C-2 (Ableton Live, Logic Pro, Cubase, Studio One).
     a data-umami-event="converter-opened" data-umami-event-page="engine" data-umami-event-to="ezdrummer" href="/pl/#to=ezdrummer" | Konwertuj na EZdrummer 3
     a data-umami-event="converter-opened" data-umami-event-from="ezdrummer" data-umami-event-page="engine" href="/pl/#from=ezdrummer" | Konwertuj z EZdrummer 3
     h2 | Mapy perkusji do DAW
@@ -3532,7 +3532,7 @@ html lang="pl"
         span data-address
     a href="/pl/drum-maps/" | Jak wczytać mapę perkusji w Reaperze, Cubase, Studio One, Ableton Live lub Logic Pro
     h2 | Nuty, których użyjesz najczęściej
-    p | Główna nuta każdego instrumentu, ta, którą zapisuje konwerter.
+    p | Główna nuta każdego instrumentu, czyli ta, którą zapisuje konwerter.
     li | … 36 · … …
       span | Kick
       span data-oct="c1" | C2
@@ -3905,7 +3905,7 @@ html lang="ja"
       a aria-label="Guitar ProからSSD5へ：キットのノートの100%が鳴る" href="/ja/convert/guitar-pro-to-ssd5/" title="Guitar Pro → SSD5" | 100%
       a aria-label="Guitar ProからBFD3へ：キットのノートの100%が鳴る" href="/ja/convert/guitar-pro-to-bfd3/" title="Guitar Pro → BFD3" | 100%
       span aria-hidden="true" | ·
-      p | 各セルは、完全一致または最も近いドラムで鳴るキットのノートの割合です（パーカッションは除く）。クリックするとその変換表が開きます。
+      p | 各セルは、キットのノートのうち、そのまま、またはいちばん近いパーツで鳴るものの割合です（パーカッションは除く）。クリックするとその変換表が開きます。
     h2 | 全160種類のドラム音源
     div id="engines"
       section data-group

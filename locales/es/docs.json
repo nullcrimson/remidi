@@ -4,7 +4,7 @@
       "converter-steps": {
         "file": "Suelta uno o varios archivos .mid en el conversor, o elígelos. No se sube nada.",
         "engines": "Elige en ORIGEN el plugin para el que se escribió tu archivo y en DESTINO el plugin que tocas.",
-        "convert": "Pulsa «Convertir» y descarga el archivo, o un solo .zip si son varios. El informe muestra cada nota que pasó a una pieza parecida."
+        "convert": "Haz clic en “Convertir” y descarga el archivo, o un solo .zip si son varios. El informe muestra cada nota que pasó a una pieza parecida."
       }
     },
     {
@@ -13,7 +13,7 @@
     {
       "list": [
         [
-          "Pasa el ratón por el texto punteado para ver qué cambia. En el editor de notas ajustas cualquier pieza."
+          "Pasa el cursor por el texto con subrayado de puntos para ver qué cambia. En el editor de notas ajustas cualquier pieza."
         ],
         [
           "Guarda un preset para reutilizar tu configuración. Los presets se quedan en este navegador; expórtalo (.json) y suéltalo en la página para usarlo en otro sitio."
@@ -70,7 +70,7 @@
               "text": "mapa de batería",
               "href": "/drum-maps/"
             },
-            " que nombra cada nota."
+            " con el nombre de cada nota."
           ]
         }
       ]
@@ -95,7 +95,7 @@
         {
           "q": "¿Dónde se guardan mis presets?",
           "a": [
-            "Solo en este navegador y en este dispositivo: nunca se suben, y si borras los datos del sitio, se pierden. Para pasar uno a otro navegador, elige «Exportar» en su menú y suelta el archivo .json en la página."
+            "Solo en este navegador y en este dispositivo: nunca se suben, y si borras los datos del sitio, se pierden. Para pasar uno a otro navegador, elige “Exportar” en su menú y suelta el archivo .json en la página."
           ]
         }
       ]

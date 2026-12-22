@@ -21,6 +21,7 @@ Neutral Spanish for Spain and Latin America (`es`).
 | the on-screen piano | el piano |
 | exact / approximated / dropped / unrecognized | exacta / reemplazada / quitada / no reconocida (feminine: they describe notas and piezas); never "aproximada" / "omitida" |
 | missing drums (setting) | Piezas que faltan |
+| kick / snare in a sentence | bombo / caja; names in lists, rows and labels stay English |
 | Nearest / Drop (missing-drums options) | Reemplazar / Quitar (verbs; hints "se reemplazan por la pieza más parecida" / "se quitan del archivo") |
 | tip (Stripe payment) / tip group label | "Invítame a un café"; group label "Apoya el proyecto"; never "propina" (reads like a restaurant) |
 | skipped (preset edits, unsupported files) | se omitió / omitidos (only for skipping; dropped drums are "quitadas") |

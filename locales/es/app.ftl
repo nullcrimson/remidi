@@ -76,19 +76,19 @@ import-done-skipped =
     }).
 edit-line = { $drum }: { $now } (predeterminado: { $byDefault })
 edit-more = +{ $count } más
-app-intro = Pasa MIDI de batería entre GetGood Drums, EZdrummer, Superior Drummer 3, Addictive Drums 2, General MIDI, Guitar Pro y más de 120 plugins. Todo pasa en tu navegador: tus archivos no se suben a ningún servidor.
+app-intro = Pasa MIDI de batería entre GetGood Drums, EZdrummer, Superior Drummer 3, Addictive Drums 2, General MIDI, Guitar Pro y más de 120 plugins. Todo se hace en tu navegador: tus archivos no se suben a ningún servidor.
 app-loading = Cargando el conversor…
 convert-error = Error: { $error }
 notice-dismiss = Descartar
 channel-label = Canal de batería
 channel-tip-title = Qué notas se convierten
-channel-tip = Auto convierte el canal 10 —el canal de batería de General MIDI— y deja en paz los demás instrumentos; los otros canales de una pista de batería se ofrecen después de convertir. Un archivo sin canal 10 convierte su única parte con notas o te pregunta qué partes son la batería. También pregunta cuando el plugin de destino no tiene pieza para nada del canal 10 y otras partes tienen notas. Elige un canal o Todos para convertir por canal.
+channel-tip = “Auto” convierte el canal 10 —el de la batería en General MIDI— y no toca los demás instrumentos; si la pista de batería también tiene notas en otros canales, puedes sumarlas después de convertir. Si el archivo no usa el canal 10, se convierte la única parte con notas y, si hay varias, el conversor te pregunta cuáles son la batería. También te pregunta si el plugin de destino no tiene pieza para ninguna nota del canal 10 y hay notas en otras partes. Para convertir por canal, elige un canal o “Todos los canales”.
 missing-label = Piezas que faltan
 missing-tip-title = Si al plugin de destino le falta una pieza
-missing-tip = Reemplazar la cambia por la pieza más parecida que tenga el plugin de destino: un China pasa a un crash, el Tom 4 al Tom 3. Quitar la saca del archivo. Las ghost notes, los rimshots y otras formas de tocar una pieza que el destino sí tiene siempre pasan a un golpe normal en esa pieza. Los toms se reparten en orden entre los toms del plugin de destino, así los fills mantienen sus alturas.
+missing-tip = “Reemplazar” la cambia por la pieza más parecida que tenga el plugin de destino: un China pasa a un crash, el Tom 4 al Tom 3. “Quitar” la saca del archivo. Las ghost notes, los rimshots y otras formas de tocar una pieza que el destino sí tiene siempre pasan a un golpe normal en esa pieza. Los toms se reparten en orden entre los toms del plugin de destino, así los fills van de agudo a grave como en el original.
 unrecognized-label = Notas no reconocidas
 unrecognized-tip-title = Si el plugin de origen no reconoce una nota
-unrecognized-tip = Puede que algunas notas del archivo no estén en el mapa del plugin de origen, por ejemplo una parte escrita para otro kit. Quitar las saca del archivo. Dejar tal cual deja cada una en su número de nota, donde suena la pieza que el plugin de destino tenga ahí. El informe las muestra en los dos casos, con la pieza que suena en cada nota que se dejó.
+unrecognized-tip = Puede que algunas notas del archivo no estén en el mapa del plugin de origen, por ejemplo si la parte se escribió para otro kit. “Quitar” las saca del archivo. “Dejar tal cual” conserva su número de nota, así que suena lo que el plugin de destino tenga en ese número. El informe las muestra en los dos casos y, si se dejaron, también la pieza que suena.
 unrecognized-remove = Quitar
 unrecognized-keep = Dejar tal cual
 unrecognized-hint-remove = se quitan del archivo
@@ -100,14 +100,14 @@ edited-review =
     } — revisa los cambios
 edited-review-saved =
     { $count ->
-        [one] { $count } pieza editada del preset { $name }
-       *[other] { $count } piezas editadas del preset { $name }
-    } — revisa los cambios
+        [one] { $count } pieza editada
+       *[other] { $count } piezas editadas
+    } — revisa los cambios del preset { $name }
 edited-review-unsaved =
     { $count ->
-        [one] { $count } pieza editada sin guardar en { $name }
-       *[other] { $count } piezas editadas sin guardar en { $name }
-    } — revisa los cambios
+        [one] { $count } pieza editada
+       *[other] { $count } piezas editadas
+    } — revisa los cambios, sin guardar en el preset { $name }
 edited-differ =
     { $count ->
         [one] { $count } pieza es distinta
@@ -139,7 +139,7 @@ convert-button-ready =
         [one] Convertir 1 archivo
        *[other] Convertir { $count } archivos
     } a { $target }
-settings-heading = Ajustes
+settings-heading = Configuración
 engine-from = ORIGEN
 engine-to = DESTINO
 engine-swap = Intercambiar origen y destino
@@ -170,13 +170,13 @@ summary-matched =
     { $coverage ->
         [all]
             { $total ->
-                [one] La pieza de { $source } tiene una pieza en { $target }
-               *[other] Las { $matched } piezas de { $source } tienen una pieza en { $target }
+                [one] La pieza de { $source } tiene equivalente en { $target }
+               *[other] Las { $matched } piezas de { $source } tienen equivalente en { $target }
             }
        *[some]
             { $total ->
-                [one] { $matched } de { $total } pieza de { $source } tiene una pieza en { $target }
-               *[other] { $matched } de { $total } piezas de { $source } tienen una pieza en { $target }
+                [one] { $target } tiene equivalente para { $matched } de { $total } pieza de { $source }
+               *[other] { $target } tiene equivalente para { $matched } de las { $total } piezas de { $source }
             }
     }; { $moved ->
         [0] ninguna cambia de nota
@@ -188,13 +188,13 @@ summary-edit-tip = Asigna cualquier pieza a otra nota de destino: elígela en la
 summary-edit = Editar notas una por una →
 summary-rack-label = Descargar un rack de Ableton para { $source } → { $target } (.adg)
 summary-rack = Rack de Ableton
-summary-rack-tip-title = Tócalo en directo en Ableton
-summary-rack-tip = Un MIDI Effect Rack para Live 11 y 12. Ponlo delante de { $target } y el MIDI de { $source } suena bien, sin convertir ningún archivo. Usa tus cambios de notas y el ajuste Piezas que faltan.
+summary-rack-tip-title = Tócalo en vivo en Ableton
+summary-rack-tip = Un MIDI Effect Rack para Live 11 y 12. Ponlo delante de { $target } y el MIDI de { $source } sonará como debe, sin convertir ningún archivo. Aplica tus cambios de notas y la opción “Piezas que faltan”.
 rack-saved = Rack guardado: { $file }. Arrástralo a la pista MIDI, delante de { $target }. En un clip, cada fila muestra la pieza y la nota que toca ahora.
 rack-saved-dropped =
     Rack guardado: { $file }. Arrástralo a la pista MIDI, delante de { $target }. { $count ->
-        [one] Una pieza que le falta a { $target } no tiene nombre de fila en el clip, solo una nota como D1, y queda en silencio.
-       *[other] { $count } piezas que le faltan a { $target } no tienen nombre de fila en el clip, solo una nota como D1, y quedan en silencio.
+        [one] Una pieza que le falta a { $target } no suena: en el clip, su fila muestra solo una nota, como D1, en vez del nombre.
+       *[other] { $count } piezas que le faltan a { $target } no suenan: en el clip, sus filas muestran solo una nota, como D1, en vez del nombre.
     }
 rack-failed = No se pudo crear el rack: { $error }
 missing-detail-moved = Reemplazadas por otra pieza
@@ -202,8 +202,8 @@ missing-detail-dropped = Quitadas del archivo
 detail-edit = Cambiar en el editor de notas →
 summary-detail-heading =
     { $total ->
-        [one] { $total } pieza en este mapa
-       *[other] { $total } piezas en este mapa
+        [one] { $total } pieza en este mapeo
+       *[other] { $total } piezas en este mapeo
     }
 summary-detail-moved = en una nota nueva
 summary-detail-same = ya en la nota correcta
@@ -214,12 +214,12 @@ summary-detail-unplayed = no están en el plugin de origen
 summary-reason-same = misma nota en ambos plugins
 summary-reason-variant = sin equivalente exacto en { $target }: suena una variante de la misma pieza
 summary-reason-swapped = sin equivalente en { $target }: suena la pieza más parecida
-summary-reason-dropped = sin equivalente en { $target }
+summary-reason-dropped = sin equivalente en { $target }, por eso se quitan
 summary-reason-unplayed = sin nota en { $source }
 row-extras-dropped =
     { $count ->
-        [one] Hay { $count } nota de origen más que hace sonar { $drum }: { $notes }. Ninguna tiene destino.
-       *[other] Hay { $count } notas de origen más que hacen sonar { $drum }: { $notes }. Ninguna tiene destino.
+        [one] Hay { $count } nota de origen más que hace sonar { $drum }: { $notes }. Ninguna tiene nota de destino.
+       *[other] Hay { $count } notas de origen más que hacen sonar { $drum }: { $notes }. Ninguna tiene nota de destino.
     }
 row-extras =
     { $count ->
@@ -245,7 +245,7 @@ edit-reset-all = Restablecer todo
 edit-done = Listo
 row-no-source = sin origen
 row-dropped = quitada
-row-chain-hint = { $target } no tiene { $drum }, así que suena { $standIn }. Tu cambio envía { $standIn } a { $landed }. Haz clic para ir a { $standIn }.
+row-chain-hint = { $target } no tiene { $drum }, así que suena { $standIn }. Con tu cambio, { $standIn } pasa a { $landed }. Haz clic para ir a { $standIn }.
 rows-drum = PIEZA
 rows-source = ORIGEN
 rows-target = DESTINO
@@ -299,9 +299,9 @@ files-clear = quitar todo
 step-file = Tu archivo de batería
 step-engines = De un mapa de batería a otro
 step-convert = Convertir
-step-done = hecho
+step-done = listo
 files-sample-lead = ¿No tienes un archivo a mano?
-handoff-lead = ¿Trabajas en un ordenador? Envíate esta página.
+handoff-lead = ¿Trabajas en un PC o un Mac? Envíate esta página.
 handoff-share = Enviar esta página
 handoff-copied = Enlace copiado
 handoff-failed = Copia esta dirección:
@@ -379,13 +379,13 @@ tip-other = Otra cantidad
 update-region = Nueva versión
 update-ready = Hay una nueva versión de Drumverter.
 update-needed = Esta pestaña usa una versión anterior de Drumverter y falta una parte que necesita. Recarga para continuar.
-update-loss = Al recargar se quitan los archivos que añadiste.
-update-keeps = Los presets y ajustes guardados se mantienen.
+update-loss = Al recargar se quitan los archivos que agregaste.
+update-keeps = Los presets guardados y la configuración se mantienen.
 update-loss-presets = Los presets de esta visita también se pierden.
 update-reload = Recargar
 done-view-report = Ver informe →
 done-convert-more = Nueva conversión
-done-convert-more-hint = ¿Otro archivo? Los plugins y los ajustes se mantienen.
+done-convert-more-hint = ¿Otro archivo? Los plugins y la configuración se mantienen.
 done-report-mapping = ¿Mapeo incorrecto? Avísame
 done-lost-many =
     { $lost ->
@@ -414,39 +414,39 @@ done-read-as = Leído con el mapa de { $source }.
 done-back-to = Volver a { $previous }
 done-left-out = { $file } quedó fuera: no se eligieron sus partes de batería.
 done-left-out-pick = Elegir sus partes de batería
-done-damaged-file = { $file } estaba dañado: faltaba una parte y se convirtió todo lo que quedaba.
+done-damaged-file = { $file } estaba dañado: le faltaba una parte. Se convirtió todo lo que se conservaba.
 done-damage-track-cut-bar = La pista { $track } se corta en el compás { $bar }; el resto no estaba en el archivo.
 done-damage-track-cut-tick = La pista { $track } se corta en el tick { $tick }; el resto no estaba en el archivo.
 done-damage-tracks-missing = El archivo dice tener { $declared } pistas; solo se pudieron leer { $read }.
 error-needs-parts = Primero elige las partes de batería de este archivo.
 parts-question = ¿Qué partes de { $file } son la batería?
-parts-why = Nada en él está en el canal 10, el canal habitual de batería, y { $count } partes tienen notas. Marca cada parte de batería; el resto queda como está.
+parts-why = No hay nada en el canal 10, el habitual de la batería, y { $count } partes tienen notas. Marca todas las partes de batería; el resto queda como está.
 parts-why-unplayed =
     { $count ->
-        [one] El canal 10 tiene { $count } nota, y { $target } no tiene ninguna pieza para ella. Marca cada parte de batería; el resto queda como está.
-       *[other] El canal 10 tiene { $count } notas, y { $target } no tiene ninguna pieza para ellas. Marca cada parte de batería; el resto queda como está.
+        [one] El canal 10 tiene { $count } nota, pero { $target } no tiene ninguna pieza para ella. Marca todas las partes de batería; el resto queda como está.
+       *[other] El canal 10 tiene { $count } notas, pero { $target } no tiene ninguna pieza para ellas. Marca todas las partes de batería; el resto queda como está.
     }
-parts-plays-as = Lo que tocaría cada una como { $source }:
-parts-track-named = Pista «{ $name }» · canal { $channel }
+parts-plays-as = Lo que sonaría en cada una con { $source } como origen:
+parts-track-named = Pista “{ $name }” · canal { $channel }
 parts-track-unnamed = Pista { $track } · canal { $channel }
 parts-notes =
     { $count ->
         [one] { $count } nota
        *[other] { $count } notas
     }
-parts-unknown = { $count } desconocidas
+parts-unknown = no reconocidas: { $count }
 parts-more = +{ $count } más
 parts-same-as = Marcar las mismas pistas que en { $file }
 blocker-parts = Marca arriba las partes de batería para convertir
 convert-ready-now =
     { $count ->
-        [one] Convertir el { $count } archivo listo
-       *[other] Convertir los { $count } archivos listos
+        [one] Convertir { $count } archivo que ya está listo
+       *[other] Convertir { $count } archivos que ya están listos
     }
 done-offer =
     { $count ->
-        [one] { $count } nota en { $part } de { $file } quedó como estaba, junto a la batería del canal 10.
-       *[other] { $count } notas en { $part } de { $file } quedaron como estaban, junto a la batería del canal 10.
+        [one] { $file }, { $part }: { $count } nota quedó como estaba, junto a la batería del canal 10.
+       *[other] { $file }, { $part }: { $count } notas quedaron como estaban, junto a la batería del canal 10.
     }
 done-offer-convert = Convertirlas también
 source-fit-missing =
@@ -474,9 +474,9 @@ source-target-fits =
 source-swap = Convertir al revés: { $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] { $source } no encuentra Kick en tu archivo y no reconoce { $missing } de sus { $hits } notas.
-        [snare] { $source } no encuentra Snare en tu archivo y no reconoce { $missing } de sus { $hits } notas.
-       *[kickAndSnare] { $source } no encuentra ni Kick ni Snare en tu archivo y no reconoce { $missing } de sus { $hits } notas.
+        [kick] Según el mapa de { $source }, tu archivo no tiene bombo, y { $missing } de sus { $hits } notas quedan sin reconocer.
+        [snare] Según el mapa de { $source }, tu archivo no tiene caja, y { $missing } de sus { $hits } notas quedan sin reconocer.
+       *[kickAndSnare] Según el mapa de { $source }, tu archivo no tiene ni bombo ni caja, y { $missing } de sus { $hits } notas quedan sin reconocer.
     }
 source-ask-switch = Convertir como { $engine }
 source-ask-pick = Elegir otro origen

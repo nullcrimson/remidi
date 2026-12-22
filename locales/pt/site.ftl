@@ -7,7 +7,7 @@ section-issue-description = Achou um mapeamento de bateria errado ou quer um plu
 section-contact-title = Contato
 section-contact-description = Dúvidas, sugestões ou pedidos de plugins para o Drumverter, o conversor de MIDI de bateria grátis no navegador.
 section-terms-title = Termos de uso
-section-terms-description = Termos de uso do Drumverter, o conversor de MIDI de bateria grátis no navegador: fornecido no estado em que se encontra, arquivos nunca enviados, estatísticas anônimas sem cookies.
+section-terms-description = Termos de uso do Drumverter, uma ferramenta grátis: fornecida no estado em que se encontra, arquivos nunca enviados, estatísticas anônimas sem cookies.
 lang-offer = Esta página também está em português →
 open-converter = Abrir o conversor
 doc-ready-heading = Pronto para converter?
@@ -15,12 +15,12 @@ thanks-title = Obrigado
 thanks-description = Obrigado por apoiar o Drumverter, o conversor gratuito de MIDI de bateria.
 thanks-heading = Obrigado!
 thanks-body = Seu café ajuda a manter o Drumverter grátis e sem anúncios. A Stripe envia o recibo para o seu e-mail.
-converter-description = Conversor de MIDI de bateria grátis: remapeie MIDI de bateria entre GetGood Drums, EZdrummer, Superior Drummer, Addictive Drums, General MIDI e Guitar Pro no navegador.
+converter-description = Conversor de MIDI de bateria grátis no navegador: GetGood Drums, EZdrummer, Superior Drummer, Addictive Drums, General MIDI e Guitar Pro.
 converter-og-description = Converta MIDI de bateria entre GetGood Drums, EZdrummer, Superior Drummer, Addictive Drums e mais de 120 plugins. Grátis, no navegador.
-converter-image-alt = Drumverter — conversor e remapeador de MIDI de bateria
-converter-twitter-description = Remapeador de MIDI de bateria grátis no navegador — remapeie MIDI de bateria entre os mapas de notas de plugins de bateria.
+converter-image-alt = Drumverter — conversor de MIDI de bateria
+converter-twitter-description = Grátis, no navegador: leve seu MIDI de bateria do mapa de notas de um plugin para o de outro.
 converter-app-description = Ferramenta grátis no navegador que remapeia MIDI de bateria entre os mapas de notas de plugins de bateria.
-converter-noscript = O Drumverter é um remapeador de MIDI de bateria grátis. Ele converte um arquivo MIDI de bateria feito para o mapa de notas de um plugin de bateria no mapa de outro — por exemplo, de GetGood Drums para EZdrummer, Superior Drummer, Addictive Drums, General MIDI ou Guitar Pro — e, quando falta uma peça no destino, usa a mais parecida que ele tiver. Tudo roda no seu navegador; ative o JavaScript para usar o conversor.
+converter-noscript = O Drumverter é um conversor de MIDI de bateria grátis. Ele passa um arquivo MIDI de bateria do mapa de notas de um plugin para o de outro — por exemplo, de GetGood Drums para EZdrummer, Superior Drummer, Addictive Drums, General MIDI ou Guitar Pro — e, quando falta uma peça no destino, usa a mais parecida que ele tiver. Tudo roda no seu navegador; ative o JavaScript para usar o conversor.
 load-failed = Não foi possível carregar o Drumverter. Verifique sua conexão com a internet e recarregue a página.
 load-failed-reload = Recarregar
 maps-breadcrumb = Trilha de navegação
@@ -39,7 +39,7 @@ maps-note-count =
 maps-matrix-heading = Todos os pares entre os { $count } principais
 maps-matrix-share = { $percent }%
 maps-matrix-share-label = { $source } para { $target }: { $percent }% das notas do kit tocam
-maps-matrix-hint = Cada célula mostra a parcela de notas do kit que tocam, exatas ou no som mais próximo, e abre essa tabela; a percussão fica de fora.
+maps-matrix-hint = Cada célula mostra a porcentagem de notas do kit que tocam, exatas ou na peça mais parecida, e leva à tabela daquele par; a percussão fica de fora.
 maps-all-engines = Todos os { $count } plugins
 maps-filter-engines-label = Filtrar plugins
 maps-filter-engines-placeholder = Filtrar plugins…
@@ -51,7 +51,7 @@ maps-engine-description-short = { $engine }: mapa de notas MIDI de bateria com n
 maps-engine-description-more = Converta { $engineMidi } para qualquer plugin, grátis.
 maps-engine-heading = Mapa de notas MIDI de bateria: { $engine }
 maps-engine-intro = { $engine }: todas as notas MIDI reconhecidas — { $total } no total — agrupadas por peça. Os nomes das notas podem seguir qualquer uma das convenções de oitava: C-1 (Reaper) ou C-2 (Ableton Live, Logic Pro, Cubase, Studio One).
-maps-engine-grooves = { $engine } toca peças individuais nas notas abaixo de { $note } e os próprios grooves a partir da nota { $note }. Um arquivo convertido toca seus golpes um a um: não pode usar os grooves do { $engine } nem os controles de swing e feel deles.
+maps-engine-grooves = { $engine } toca peças individuais nas notas abaixo de { $note } e os próprios grooves a partir da nota { $note }. Um arquivo convertido toca a bateria nota por nota: não pode usar os grooves do { $engine } nem os controles de swing e feel deles.
 maps-convert-to = Converter para { $engine }
 maps-convert-from = Converter de { $engine }
 maps-filter-drums-label = Filtrar peças
@@ -98,7 +98,7 @@ maps-pair-summary =
 maps-pair-convert = Converter { $source } → { $target }
 maps-pair-rack-lead = Tocando ao vivo no Ableton?
 maps-pair-rack-link = Baixe o rack (.adg)
-maps-pair-rack = Coloque-o antes do { $target }: { $sourceMidi } toca certo, sem arquivo para converter. Live 11 e 12.
+maps-pair-rack = Coloque-o antes do { $target } e { $sourceMidi } toca do jeito certo, sem precisar converter arquivos. Live 11 e 12.
 maps-pair-rack-dropped = As peças que faltam no { $target } ficam mudas; as linhas delas mostram só um nome de nota.
 maps-steps-label = Converter em três passos
 maps-reverse = ⇄ Inverter direção
@@ -115,13 +115,13 @@ maps-approximated-count =
     }
 maps-kit-missing-count =
     { $count ->
-        [one] { $count } peça do kit ausente
-       *[other] { $count } peças do kit ausentes
+        [one] { $count } peça do kit falta
+       *[other] { $count } peças do kit faltam
     } em { $target }
 maps-percussion-missing-count =
     { $count ->
-        [one] { $count } percussão ausente
-       *[other] { $count } percussões ausentes
+        [one] { $count } percussão falta
+       *[other] { $count } percussões faltam
     } em { $target }
 maps-rows = Linhas
 maps-rows-changes = Alteradas { $count }
@@ -134,13 +134,13 @@ maps-status-exact = exata
 maps-status-approximated = substituída
 maps-status-dropped = removida
 maps-changes-heading = O que muda
-maps-changes-plays = toca { $sources }
+maps-changes-plays = substitui { $sources }
 maps-changes-dropped = { $target } não tem peça para { $sources }.
 maps-changes-none = Cada nota de { $source } cai na sua própria peça em { $target }.
 maps-table-heading = Todas as notas, peça por peça
 maps-more-from = Outras conversões de { $engine }
 maps-full-maps = Mapas de notas completos:
-maps-index-drum-maps = Mapas de bateria para a sua DAW de cada plugin: Cubase, Reaper, Studio One, Ableton Live e Logic Pro
+maps-index-drum-maps = Mapas de bateria de cada plugin para a sua DAW: Cubase, Reaper, Studio One, Ableton Live e Logic Pro
 maps-engine-description-drum-maps = Mapas de bateria grátis para Cubase, Reaper, Studio One, Ableton e Logic.
 maps-daw-heading = Mapas de bateria para a sua DAW
 maps-daw-intro = Carregue um destes arquivos na sua DAW para ver os nomes das peças de { $engine } nas teclas do piano roll, ou imprima o mapa de notas.
@@ -151,7 +151,7 @@ drum-maps-title = Mapas de bateria para Cubase, Reaper, Studio One, Ableton e Lo
 drum-maps-title-short = Mapas de bateria para DAW: { $count } plugins
 drum-maps-description = Mapas de bateria grátis de { $count } plugins: drum maps do Cubase (.drm), nomes de notas do Reaper (.txt), pitch lists do Studio One (.pitchlist), racks do Ableton Live (.adg) e templates do Step Sequencer do Logic Pro (.pattern).
 drum-maps-heading = Mapas de bateria para a sua DAW
-drum-maps-intro = Mapas de bateria grátis de { $count } plugins, feitos com os mesmos mapas de notas que o conversor usa. Cada arquivo dá nome a todas as notas que o plugin toca, então o piano roll mostra nomes das peças em vez de números de nota. Os arquivos usam números de nota MIDI, então funcionam com qualquer convenção de oitava.
+drum-maps-intro = Mapas de bateria grátis de { $count } plugins, feitos com os mesmos mapas de notas que o conversor usa. Cada arquivo traz o nome de todas as notas que o plugin reconhece, então o piano roll mostra nomes das peças em vez de números de nota. Os arquivos usam números de nota MIDI, então funcionam com qualquer convenção de oitava.
 drum-maps-pick-daw = Sua DAW
 drum-maps-most-used = Os mais usados
 drum-maps-how-heading = Como carregar um mapa de bateria
@@ -160,7 +160,7 @@ drum-maps-cubase = Abra MIDI → Drum Map Setup, clique em Load e selecione o ar
 drum-maps-studio-one = Na janela Edit, clique no ícone da chave inglesa para mostrar os nomes das notas e arraste o arquivo .pitchlist sobre eles. Salve-o pelo menu Pitch Names para usar de novo.
 drum-maps-ableton = Arraste o arquivo .adg para a faixa de bateria no Live 11 ou 12, antes do plugin. Abra um clipe: cada linha do editor MIDI mostra o nome da sua peça. As notas tocam sem mudança.
 drum-maps-logic = Copie o arquivo .pattern no seu Mac para ~/Music/Audio Music Apps/Step Sequencer Settings/Patterns. No Logic Pro, abra o Step Sequencer da faixa de bateria e o Pattern Browser (⌥⇧B), escolha Patterns → User e clique no template. Cada linha mostra o nome da sua peça e toca a sua nota.
-drum-maps-pdf = Abra o .pdf em qualquer leitor de PDF: ele mostra cada nota por peça, com número e nome. Imprima ou deixe aberto ao lado da sua DAW.
+drum-maps-pdf = Abra o .pdf em qualquer leitor de PDF: ele lista todas as notas por peça, com número e nome. Imprima ou deixe aberto ao lado da sua DAW.
 drum-maps-other = FL Studio e Bitwig Studio não carregam arquivos de nomes de notas. Use o mapa de notas do plugin para achar cada peça, ou converta seu MIDI para o plugin que você usa.
 drum-maps-list-heading = Mapas de bateria dos { $count } plugins
 drum-maps-download-label = Mapa de bateria de { $engine } para { $daw }

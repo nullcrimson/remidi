@@ -3,7 +3,7 @@
     {
       "converter-steps": {
         "file": "把一个或多个 .mid 文件拖到转换器上，或点击选择。文件不会被上传。",
-        "engines": "在“来源”中选择文件原本对应的鼓音源，在“目标”中选择你使用的鼓音源。",
+        "engines": "在“来源”中选择制作这个文件时用的鼓音源，在“目标”中选择现在要用的鼓音源。",
         "convert": "点击“开始转换”，然后下载文件；多个文件会打包成一个 .zip。报告会列出每个被换到相近鼓件的音符。"
       }
     },
@@ -65,7 +65,7 @@
         {
           "q": "支持哪些 DAW？八度按 C-1 还是 C-2 算？",
           "a": [
-            "两种常见的八度标记都支持：可以在 C-1（Reaper）和 C-2（Ableton Live、Logic Pro、Cubase、Studio One）之间切换，让音名和 DAW 里显示的一致。Reaper、Cubase 和 Studio One 还可以载入为每个音符命名的",
+            "两种常见的八度标记都支持：可以在 C-1（Reaper）和 C-2（Ableton Live、Logic Pro、Cubase、Studio One）之间切换，让音名和 DAW 里显示的一致。Reaper、Cubase 和 Studio One 还可以载入带有全部音符名称的",
             {
               "text": "鼓映射文件",
               "href": "/drum-maps/"
@@ -102,7 +102,7 @@
     },
     {
       "p": [
-        "没找到你的问题？可以",
+        "没找到想问的问题？可以",
         {
           "text": "反馈问题",
           "href": "/report-an-issue/"

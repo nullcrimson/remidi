@@ -21,6 +21,7 @@
 | pick a file | ファイルを選ぶ / 選択 |
 | on-screen piano | 鍵盤 |
 | missing drums (the setting) | 足りないパーツ — plain words, not 不足パーツ (2026-10-01) |
+| kick / snare in a sentence | キック / スネア; names in lists, rows and labels stay English |
 | Nearest / Drop (setting options) | 置き換え / 削除 — verbs, so the option says what happens; hints いちばん近いパーツに置き換える / ファイルから削除する (2026-10-01) |
 | exact | 一致 |
 | approximated | 置き換え (tags, report group, map tables; was 近似, too mathematical) |

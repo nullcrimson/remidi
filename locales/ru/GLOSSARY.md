@@ -4,7 +4,7 @@
 |---|---|
 | drum MIDI | MIDI ударных (in prose also «MIDI-партия ударных») |
 | MIDI file | MIDI-файл; «файл .mid» when the extension is meant |
-| drum engine (EZdrummer, Superior Drummer…) | плагин (masculine: исходный / целевой плагин, оба плагина, «плагин EZdrummer»); «плагин ударных» where the kind needs saying — never «движок» |
+| drum engine (EZdrummer, Superior Drummer…) | плагин (masculine: исходный / целевой плагин, оба плагина, «плагин EZdrummer»); «барабанный плагин» where the kind needs saying — never «движок» |
 | drum (a kit piece, cymbals included) | инструмент |
 | note map / mapping / layout | маппинг (masc.; nav «Маппинги», heading «MIDI-маппинг ударных …», «маппинги нот»); default mapping = стандартный маппинг. Never «раскладка» or «сопоставление» (owner, 2026-09-30) |
 | preset | пресет |
@@ -13,19 +13,21 @@
 | source / target engine | исходный / целевой плагин |
 | FROM / TO (engine pickers, matrix corner) | ИЗ / В (owner, 2026-09-30; never ОТКУДА / КУДА); swap = «Поменять местами» |
 | SOURCE / TARGET (note columns and picker headings) | ИСТОЧНИК / ЦЕЛЬ; INCOMING = ВХОДЯЩИЕ; source / target note = исходная / целевая нота |
-| converter (tagline, titles) | конвертер MIDI плагинов для барабанов (owner, 2026-09-30) |
+| converter (tagline, titles) | конвертер MIDI для барабанных плагинов; never «конвертер MIDI плагинов для барабанов», which reads as a converter of MIDI plugins |
 | channel | канал; drum channel = канал ударных; Auto = Авто; All = Все каналы |
 | octave | октава; octave convention = система нумерации октав / нотация C-1, C-2 |
 | drag & drop a file | перетащите (файл .mid в любое место) |
 | pick a file | выбрать; «нажмите, чтобы выбрать» |
 | click | нажмите |
-| filter (search box) | фильтр (placeholder «фильтр…», «Очистить фильтр»; owner, 2026-09-30); no matches = ничего не найдено |
+| filter (search box) | поиск (placeholder «поиск…», «Очистить поиск»), as Russian apps call a box one types a name into; no matches = ничего не найдено |
+| kick / snare, crash / china, tom 3 in a sentence | бочка / малый, крэш / чайна, третий том; names in lists, rows and labels stay English |
 | the on-screen piano | клавиши пианино |
 | missing drums | недостающие инструменты, also as the setting label — plain words, never a clever shorthand (owner, 2026-09-30) |
 | Nearest / Drop (setting) | Заменить / Убрать (verbs, so the option says what happens) |
 | exact | точно |
 | approximated | заменено (hint: «заменяются самым похожим инструментом») |
 | dropped | убрано |
+| a note plays a drum | нота запускает (инструмент); a drum sounds = звучит |
 | unrecognized | не распознано |
 | edit / override / change | изменение |
 | favourites | избранное |
@@ -43,4 +45,6 @@ Register: friendly and plain, the way a musician would explain it to another —
 
 Brand and engine names stay undeclined and untranslated. Where a case ending would be needed, an apposition carries it: «плагин EZdrummer», «сервис Drumverter», «в плагине { $target }»; after prepositions that need no ending on a foreign name («в EZdrummer», «из GetGood Drums») the bare name is used.
 
-English kept, because that is what Russian drummers and producers say or see: ghost notes, rimshot, hi-hat, crash, China, Tom (all drum names), MIDI, .mid, DAW, FAQ (nav label; the page heading is «Частые вопросы»), issue (GitHub's own UI is English-only), cookie. «Пресет» and «плагин» are the established Russian transliterations.
+Playing techniques in a sentence are the words drummers say: гоуст-ноты, римшот.
+
+English kept, because that is what Russian drummers and producers say or see: drum names in lists, rows and labels (Hi-Hat, Crash, China, Tom), MIDI, .mid, DAW, FAQ (nav label; the page heading is «Частые вопросы»), issue (GitHub's own UI is English-only), cookie. «Пресет» and «плагин» are the established Russian transliterations.

@@ -19,10 +19,12 @@
 | the on-screen piano | tastiera |
 | exact / approximated / dropped / unrecognized | esatta / sostituita / rimossa / non riconosciuta (feminine: they qualify "nota"; "rimosso" when it qualifies a strumento). Never "approssimata" or "scartata" (2026-10-01: they read technical; the words now match the options) |
 | missing drums (setting) | Strumenti mancanti — plain words, as label and in errors |
+| kick / snare in a sentence | cassa / rullante; names in lists, rows and labels stay English |
 | Nearest / Drop (missing-drums options) | Sostituisci / Rimuovi (verbs, so the option says what happens); hints "sostituiti con lo strumento più simile" / "rimossi dal file" |
 | closest / nearest drum | lo strumento più simile (not "più vicino", which reads as physical distance) |
 | tip / Leave a tip | "Offrimi un caffè" (footer link), "Sostieni Drumverter" (tip card), "Se offri un caffè…" in prose — never "mancia" (restaurant word) |
 | limit reached | said plainly: "Non c'è spazio per altri preset: massimo 20" — never "limite raggiunto" |
+| clean (conversion with no losses) | senza perdite; never "pulito" / "pulita" (a calque) |
 | reset | ripristina |
 | cancel / close / dismiss | annulla / chiudi / ignora |
 | download / save / delete | scarica / salva / elimina |

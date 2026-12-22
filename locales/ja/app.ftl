@@ -36,7 +36,7 @@ blocker-engines = 変換元と変換先のドラム音源を選んでくださ�
 channel-auto = 自動
 channel-all = 全チャンネル
 channel-number = { $channel }
-channel-hint-auto = チャンネル10、またはノートのある唯一のパート · それ以外は選択
+channel-hint-auto = チャンネル10、またはノートのあるパートが1つならそのパート · それ以外は自分で選択
 channel-hint-all = すべてのチャンネルを変換
 channel-hint-one = チャンネル{ $channel }だけ変換
 missing-nearest = 置き換え
@@ -63,7 +63,7 @@ preset-skipped =
     }
 import-failed = { $file }をインポートできませんでした：{ $error }
 import-at-cap = { $file }をインポートできませんでした：プリセットは{ $cap }個までです
-presets-unsaved = プリセットを保存できませんでした：ブラウザーの保存領域がいっぱいか、ブロックされています。再読み込みすると消えます。
+presets-unsaved = プリセットを保存できませんでした：ブラウザの保存領域がいっぱいか、ブロックされています。再読み込みすると消えます。
 import-done = 「{ $name }」をインポートしました。
 import-done-skipped =
     「{ $name }」をインポートしました（{ $count ->
@@ -77,10 +77,10 @@ convert-error = エラー：{ $error }
 notice-dismiss = 閉じる
 channel-label = ドラムチャンネル
 channel-tip-title = どのノートを変換するか
-channel-tip = 自動はチャンネル10（General MIDI のドラムチャンネル）を変換し、ほかの楽器はそのままにします。ドラムトラック内のほかのチャンネルは変換後に提案されます。チャンネル10のないファイルは、ノートのある唯一のパートを変換するか、どのパートがドラムかを尋ねます。チャンネル10のどのノートにも変換先のパーツがなく、ほかのパートにノートがある場合も尋ねます。チャンネルごとに変換するには、チャンネルかすべてを選んでください。
+channel-tip = 「自動」では、チャンネル10（General MIDIのドラムチャンネル）を変換し、ほかの楽器はそのままにします。ドラムのトラックがほかのチャンネルも使っている場合は、変換後に追加で変換できます。チャンネル10を使っていないファイルでは、ノートのあるパートが1つならそれを変換し、いくつかあるときはどれがドラムかを確認します。チャンネル10のノートを鳴らせるパーツが変換先に1つもなく、ほかのパートにノートがある場合も確認します。チャンネルで指定するには、チャンネル番号か「全チャンネル」を選んでください。
 missing-label = 足りないパーツ
 missing-tip-title = 変換先にないパーツがあるとき
-missing-tip = 「置き換え」では、変換先にあるいちばん近いパーツで鳴らします（ChinaならCrash、Tom 4ならTom 3）。「削除」では、そのノートをファイルから消します。ゴーストノートやリムショットなど、変換先にあるパーツの奏法違いは、いつもそのパーツの普通の打音になります。タムは変換先のタムに順番どおり割り振られるので、フィルの音程が保たれます。
+missing-tip = 「置き換え」では、変換先にあるいちばん近いパーツで鳴らします（ChinaならCrash、Tom 4ならTom 3）。「削除」では、そのノートをファイルから消します。ゴーストノートやリムショットなど、変換先にあるパーツの奏法違いは、いつもそのパーツの普通の打音になります。タムは変換先のタムに順番どおり割り振られるので、フィルの音の高低が崩れません。
 unrecognized-label = 不明なノート
 unrecognized-tip-title = 変換元のノート配置にないノートがあるとき
 unrecognized-tip = ファイルには、変換元のノート配置にないノートが入っていることがあります（別のキット用に書かれたパートなど）。「削除」では、そのノートをファイルから消します。「そのまま残す」では、各ノートを同じノート番号に残すので、変換先がその番号に置いているパーツが鳴ります。どちらの場合もレポートに表示され、残したノートが鳴らすパーツも示します。
@@ -117,7 +117,7 @@ dropzone-heading = { "." }MIDをドロップ
 dropzone-presets = プリセット（.json）もOK
 convert-running = 変換中
 convert-button = 変換する
-convert-button-ready = { $count }個のファイルを{ $target }用に変換
+convert-button-ready = { $count }ファイルを{ $target }用に変換
 settings-heading = 設定
 engine-from = 変換元
 engine-to = 変換先
@@ -147,8 +147,8 @@ edit-heading = ノートを編集
 edit-advanced = 詳細 — 変換元ノートを割り当て直す
 summary-matched =
     { $coverage ->
-        [all] { $source }のパーツ{ $matched }個すべてに{ $target }のパーツがあります
-       *[some] { $total }個中{ $matched }個の{ $source }のパーツに{ $target }のパーツがあります
+        [all] { $source }の{ $matched }個のパーツすべてに、対応するパーツが{ $target }にあります
+       *[some] { $source }の{ $total }個のパーツのうち{ $matched }個に、対応するパーツが{ $target }にあります
     }。{ $moved ->
         [0] ノートが変わるパーツはありません
        *[other] うち{ $moved }個は新しいノートへ移ります
@@ -163,7 +163,7 @@ summary-rack-tip = Live 11と12用のMIDI Effect Rackです。{ $target }の前�
 rack-saved = ラックを保存しました：{ $file }。MIDIトラックの{ $target }の前にドラッグしてください。クリップの各行に、パーツと今鳴らすノートが表示されます。
 rack-saved-dropped =
     ラックを保存しました：{ $file }。MIDIトラックの{ $target }の前にドラッグしてください。{ $count ->
-       *[other] { $target }にないパーツ{ $count }個は、クリップの行に名前がなくD1のようなノート名だけが表示され、鳴りません。
+       *[other] { $target }にない{ $count }個のパーツは鳴りません。クリップの行には、名前の代わりにD1のようなノート名だけが表示されます。
     }
 rack-failed = ラックを作成できませんでした：{ $error }
 missing-detail-moved = 別のパーツに置き換え
@@ -171,7 +171,7 @@ missing-detail-dropped = ファイルから削除
 detail-edit = ノートエディターで変更 →
 summary-detail-heading =
     { $total ->
-       *[other] このマップのパーツ：{ $total }個
+       *[other] このマッピングのパーツ：{ $total }個
     }
 summary-detail-moved = 新しいノートへ
 summary-detail-same = すでに正しいノート
@@ -182,11 +182,11 @@ summary-detail-unplayed = 変換元の音源にない
 summary-reason-same = 両方の音源で同じノート
 summary-reason-variant = { $target }に完全に一致するパーツがないため、同じパーツのバリエーションで鳴らします
 summary-reason-swapped = { $target }に該当パーツがないため、いちばん近いパーツで鳴らします
-summary-reason-dropped = { $target }に該当パーツなし
+summary-reason-dropped = { $target }に該当パーツがないため、削除します
 summary-reason-unplayed = { $source }にノートなし
 row-extras-dropped =
     { $count ->
-       *[other] ほかに{ $count }個の変換元ノートが{ $drum }を鳴らします：{ $notes }。どれも変換先がありません。
+       *[other] ほかに{ $count }個の変換元ノートが{ $drum }を鳴らします：{ $notes }。対応する変換先ノートはありません。
     }
 row-extras =
     { $count ->
@@ -211,7 +211,7 @@ edit-reset-all = すべてリセット
 edit-done = 完了
 row-no-source = 変換元なし
 row-dropped = 削除
-row-chain-hint = { $target }には{ $drum }がないため、{ $standIn }で鳴らします。編集により、{ $standIn }は{ $landed }に送られます。クリックすると{ $standIn }の行に移動します。
+row-chain-hint = { $target }には{ $drum }がないため、{ $standIn }で鳴らします。変更した結果、{ $standIn }は{ $landed }になります。クリックすると{ $standIn }の行に移動します。
 rows-drum = パーツ
 rows-source = 変換元
 rows-target = 変換先
@@ -262,7 +262,7 @@ files-remove = { $name }を削除
 files-add-more = + 追加
 files-clear = すべてクリア
 step-file = ドラムのファイル
-step-engines = ドラムの配置を別の配置へ
+step-engines = 別の音源のノート配置に合わせる
 step-convert = 変換
 step-done = 完了
 files-sample-lead = 手元にファイルがない場合
@@ -326,52 +326,52 @@ update-ready = Drumverterの新しいバージョンが公開されました。
 update-needed = このタブは古いバージョンのDrumverterで動いていて、必要なファイルの一部がもうありません。続けるには再読み込みしてください。
 update-loss = 再読み込みすると、追加したファイルは消えます。
 update-keeps = 保存したプリセットと設定はそのまま残ります。
-update-loss-presets = 今回の訪問で作ったプリセットも消えます。
+update-loss-presets = ページを開いてから作ったプリセットも消えます。
 update-reload = 再読み込み
 done-view-report = レポートを表示 →
 done-convert-more = 続けて変換
 done-convert-more-hint = 次のファイルも変換できます。ドラム音源と設定はそのままです。
 done-report-mapping = 割り当ての間違いを報告
 done-lost-many = { $read }個のノートのうち{ $lost }個はファイルに入りませんでした。
-done-removed = ファイル内の{ $count }個のノートは{ $source }のノート配置にないため、削除しました。変換元が違いますか？
-done-kept = ファイル内の{ $count }個のノートは{ $source }のノート配置にないため、同じノート番号のまま残しました。変換元が違いますか？
+done-removed = ファイル内の{ $count }個のノートは{ $source }のノート配置にないため、削除しました。変換元が違うのかもしれません。
+done-kept = ファイル内の{ $count }個のノートは{ $source }のノート配置にないため、同じノート番号のまま残しました。変換元が違うのかもしれません。
 done-kept-plays = そのうち{ $count }個は、{ $target }のパーツを鳴らします：{ $list }。
 done-pick-source = 別の変換元を選ぶ
 done-assign-notes = ノートを割り当てる
 done-convert-from = { $engine }を変換元にして再変換
 done-read-as = { $source }のノート配置で読み込みました。
 done-back-to = { $previous }に戻す
-done-left-out = { $file } は変換していません：ドラムのパートが選ばれていません。
+done-left-out = ドラムのパートが選ばれていないため、{ $file }は変換していません。
 done-left-out-pick = ドラムのパートを選ぶ
-done-damaged-file = { $file } は破損していました。一部が欠けていたため、残っていた部分をすべて変換しました。
-done-damage-track-cut-bar = トラック { $track } は { $bar } 小節目で途切れています。それ以降はファイルにありませんでした。
-done-damage-track-cut-tick = トラック { $track } はティック { $tick } で途切れています。それ以降はファイルにありませんでした。
-done-damage-tracks-missing = ファイルには { $declared } トラックあるはずですが、読み込めたのは { $read } トラックだけでした。
+done-damaged-file = { $file }は破損していて、一部が欠けていました。残っていた部分はすべて変換しました。
+done-damage-track-cut-bar = トラック{ $track }は{ $bar }小節目で途切れています。それ以降はファイルにありませんでした。
+done-damage-track-cut-tick = トラック{ $track }はティック{ $tick }で途切れています。それ以降はファイルにありませんでした。
+done-damage-tracks-missing = ファイルには{ $declared }トラックあるはずですが、読み込めたのは{ $read }トラックだけでした。
 error-needs-parts = 先にこのファイルのドラムパートを選んでください。
-parts-question = { $file } のどのパートがドラムですか？
-parts-why = 通常のドラムチャンネルであるチャンネル10には何もなく、{ $count } 個のパートにノートがあります。ドラムのパートをすべてチェックしてください。残りはそのままです。
+parts-question = { $file }のどのパートがドラムですか？
+parts-why = 通常ドラムに使うチャンネル10には何もなく、{ $count }個のパートにノートがあります。ドラムのパートをすべてチェックしてください。残りはそのままです。
 parts-why-unplayed =
     { $count ->
        *[other] チャンネル10には{ $count }個のノートがありますが、{ $target }にはそれを鳴らすパーツがありません。ドラムのパートをすべてチェックしてください。残りはそのままです。
     }
-parts-plays-as = { $source } として鳴らすと：
-parts-track-named = トラック「{ $name }」· チャンネル { $channel }
-parts-track-unnamed = トラック { $track } · チャンネル { $channel }
+parts-plays-as = 変換元が{ $source }の場合に鳴るパーツ：
+parts-track-named = トラック「{ $name }」 · チャンネル{ $channel }
+parts-track-unnamed = トラック{ $track } · チャンネル{ $channel }
 parts-notes =
     { $count ->
-       *[other] { $count } ノート
+       *[other] { $count }個のノート
     }
 parts-unknown = 不明 { $count }
-parts-more = ほか { $count }
-parts-same-as = { $file } と同じトラックをチェック
+parts-more = ほか{ $count }個
+parts-same-as = { $file }と同じトラックをチェック
 blocker-parts = 変換するには上のドラムパートをチェックしてください
 convert-ready-now =
     { $count ->
-       *[other] 準備できた { $count } 個のファイルを変換
+       *[other] 準備できた{ $count }ファイルを変換
     }
 done-offer =
     { $count ->
-       *[other] { $file } の { $part } にある { $count } ノートは、チャンネル10のドラムの隣でそのまま残りました。
+       *[other] { $file }には、チャンネル10のドラムのほかに、{ $part }にも{ $count }個のノートがあります。こちらは変換していません。
     }
 done-offer-convert = これも変換する
 source-fit-missing =
@@ -395,9 +395,9 @@ source-target-fits =
 source-swap = 逆向きに変換：{ $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] { $source }ではファイル内にKickが見つからず、{ $hits }個のノートのうち{ $missing }個を認識できません。
-        [snare] { $source }ではファイル内にSnareが見つからず、{ $hits }個のノートのうち{ $missing }個を認識できません。
-       *[kickAndSnare] { $source }ではファイル内にKickもSnareも見つからず、{ $hits }個のノートのうち{ $missing }個を認識できません。
+        [kick] { $source }のノート配置で見ると、ファイルにキックがなく、{ $hits }個のノートのうち{ $missing }個を認識できません。
+        [snare] { $source }のノート配置で見ると、ファイルにスネアがなく、{ $hits }個のノートのうち{ $missing }個を認識できません。
+       *[kickAndSnare] { $source }のノート配置で見ると、ファイルにキックもスネアもなく、{ $hits }個のノートのうち{ $missing }個を認識できません。
     }
 source-ask-switch = { $engine }として変換
 source-ask-pick = 別の変換元を選ぶ
@@ -408,8 +408,8 @@ report-approximated = 置き換え
 report-unrecognized = 不明
 report-dropped-hint = { $target }にはこのパーツがありません
 report-approximated-hint = いちばん近いパーツで鳴らします
-report-unrecognized-hint = { $source }のマップにないので、ファイルから削除します
-report-unrecognized-hint-kept = { $source }のマップにないので、同じノート番号のまま残します
+report-unrecognized-hint = { $source }のノート配置にないので、ファイルから削除します
+report-unrecognized-hint-kept = { $source }のノート配置にないので、同じノート番号のまま残します
 report-kept-plays = { $target }の{ $drum }が鳴ります
 report-kept-free = { $target }にはこの番号のパーツがありません
 report-pick-target = 変換先を選ぶ →

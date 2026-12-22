@@ -36,7 +36,7 @@ blocker-engines = Wybierz wtyczkę źródłową i docelową
 channel-auto = Auto
 channel-all = Wszystkie kanały
 channel-number = { $channel }
-channel-hint-auto = kanał 10 lub jedyna partia z nutami · w innym razie wybierasz ty
+channel-hint-auto = kanał 10 lub jedyna partia z nutami · w innym razie wybór ręczny
 channel-hint-all = konwertowany jest każdy kanał
 channel-hint-one = konwertowany jest tylko kanał { $channel }
 missing-nearest = Zastąp
@@ -79,24 +79,24 @@ import-done-skipped =
        *[many] { $count } zmian
     }).
 edit-line = { $drum }: { $now } (domyślnie { $byDefault })
-edit-more = +{ $count } więcej
+edit-more = i jeszcze { $count }
 app-intro = Konwertuj MIDI perkusji między GetGood Drums, EZdrummer, Superior Drummer 3, Addictive Drums 2, General MIDI, Guitar Pro i ponad 120 innymi wtyczkami. Wszystko dzieje się w przeglądarce — pliki nigdzie nie są wysyłane.
 app-loading = Wczytywanie konwertera…
 convert-error = Błąd: { $error }
 notice-dismiss = Zamknij
 channel-label = Kanał perkusji
 channel-tip-title = Które nuty są konwertowane
-channel-tip = Auto konwertuje kanał 10 — kanał perkusji General MIDI — i zostawia inne instrumenty w spokoju; pozostałe kanały ścieżki perkusji są proponowane po konwersji. Plik bez kanału 10 konwertuje swoją jedyną partię z nutami albo pyta, które partie to perkusja. Pyta też, gdy wtyczka docelowa nie ma instrumentu dla żadnej nuty z kanału 10, a inne partie mają nuty. Wybierz kanał lub Wszystkie, aby konwertować według kanału.
+channel-tip = „Auto” konwertuje kanał 10 — kanał perkusji w General MIDI — i nie rusza pozostałych instrumentów; jeśli ścieżka perkusji ma nuty także na innych kanałach, po konwersji można je dołączyć. Gdy w pliku nie ma kanału 10, konwertowana jest jedyna partia z nutami, a jeśli takich partii jest więcej, konwerter pyta, które to perkusja. Pyta też, gdy wtyczka docelowa nie ma instrumentu dla żadnej nuty z kanału 10, a w innych partiach są nuty. Aby konwertować według kanału, wybierz jego numer lub „Wszystkie kanały”.
 missing-label = Brakujące instrumenty
 missing-tip-title = Gdy wtyczce docelowej brakuje instrumentu
-missing-tip = Zastąp wstawia zamiast niego najbardziej podobny instrument wtyczki docelowej — China zamienia się w crash, Tom 4 w Tom 3. Usuń po prostu wyrzuca jego nuty z pliku. Ghost notes, rimshoty i inne warianty gry na instrumencie, który jest we wtyczce docelowej, zawsze zamieniają się w zwykłe uderzenie w ten instrument. Tomy są rozkładane po kolei na tomy docelowej wtyczki, więc przejścia zachowują swoje wysokości.
+missing-tip = „Zastąp” wstawia zamiast niego najbardziej podobny instrument wtyczki docelowej — China zamienia się w crash, Tom 4 w Tom 3. „Usuń” po prostu wyrzuca jego nuty z pliku. Ghost notes, rimshoty i inne artykulacje instrumentu, który wtyczka docelowa ma, zawsze zamieniają się w zwykłe uderzenie w ten instrument. Tomy są rozkładane po kolei na tomy wtyczki docelowej, więc w przejściach wysokie tomy pozostają wysokie, a niskie — niskie.
 unrecognized-label = Nierozpoznane nuty
 unrecognized-tip-title = Gdy wtyczka źródłowa nie zna nuty
-unrecognized-tip = Niektórych nut z pliku może nie być w mapie wtyczki źródłowej — na przykład partii napisanej dla innego zestawu. Usuń wyrzuca je z pliku. Zostaw bez zmian zostawia każdą na jej numerze nuty, gdzie gra instrument, który ma tam wtyczka docelowa. Raport pokazuje je w obu przypadkach, razem z instrumentem, który gra zostawiona nuta.
+unrecognized-tip = Niektórych nut z pliku może nie być w mapie wtyczki źródłowej — na przykład gdy partię napisano dla innego zestawu. „Usuń” wyrzuca je z pliku. „Zostaw bez zmian” zachowuje numer każdej nuty, więc zagra to, co wtyczka docelowa ma pod tym numerem. Raport pokazuje je w obu przypadkach, a przy zachowanych nutach także instrument, który zagra.
 unrecognized-remove = Usuń
 unrecognized-keep = Zostaw bez zmian
 unrecognized-hint-remove = usuwane z pliku
-unrecognized-hint-keep = zostają na swoich numerach nut
+unrecognized-hint-keep = zostają pod swoimi numerami
 edited-review =
     { $count ->
         [one] { $count } instrument zmieniony
@@ -108,20 +108,20 @@ edited-review-saved =
         [one] { $count } instrument zmieniony
         [few] { $count } instrumenty zmienione
        *[many] { $count } instrumentów zmienionych
-    } z presetu { $name } — przejrzyj zmiany
+    } — przejrzyj zmiany z presetu { $name }
 edited-review-unsaved =
     { $count ->
-        [one] { $count } instrument zmieniony, niezapisany w { $name }
-        [few] { $count } instrumenty zmienione, niezapisane w { $name }
-       *[many] { $count } instrumentów zmienionych, niezapisanych w { $name }
-    } — przejrzyj zmiany
+        [one] { $count } instrument zmieniony
+        [few] { $count } instrumenty zmienione
+       *[many] { $count } instrumentów zmienionych
+    } — przejrzyj zmiany, niezapisane w presecie { $name }
 edited-differ =
     { $count ->
         [one] { $count } instrument różni się
         [few] { $count } instrumenty różnią się
        *[many] { $count } instrumentów różni się
     } od domyślnego mapowania
-edited-click = Kliknij, aby przejrzeć lub przywrócić.
+edited-click = Kliknij, aby przejrzeć zmiany lub je cofnąć.
 edited-count = zmienione: { $count }
 edited-count-unsaved = zmienione: { $count } · niezapisane
 octave-label = Oktawy zaczynają się od
@@ -139,14 +139,14 @@ convert-button-ready =
         [one] Konwertuj 1 plik
         [few] Konwertuj { $count } pliki
        *[many] Konwertuj { $count } plików
-    } dla { $target }
+    } na { $target }
 settings-heading = Ustawienia
 engine-from = ŹRÓDŁO
 engine-to = CEL
 engine-swap = Zamień źródło i cel
 engine-choose = Wybierz wtyczkę perkusyjną…
 engine-picker-heading = Wybierz wtyczkę: { $side }
-engine-taken = { $engine } to już wtyczka: { $side }.
+engine-taken = Wtyczka { $engine } jest już wybrana jako { $side }.
 filter-clear = Wyczyść filtr
 note-picker-label = Nuta docelowa dla { $drum }
 note-picker-heading = CEL · { $drum }
@@ -154,7 +154,7 @@ source-picker-label = Nuta źródłowa dla { $drum }
 source-picker-heading = WEJŚCIE · { $drum }
 mid-badge = MID
 plan-error = Nie udało się wczytać edytora nut: { $error }
-plan-error-reset = Przywróć zmiany
+plan-error-reset = Cofnij zmiany
 crash-heading = Coś poszło nie tak
 crash-body = Wystąpił błąd, z którym konwerter nie mógł sobie poradzić. Zwykle pomaga odświeżenie strony — a jeśli błąd wraca, jeden z zapisanych presetów może być uszkodzony.
 crash-reload = Odśwież
@@ -176,8 +176,8 @@ summary-matched =
             }
        *[some]
             { $total ->
-                [one] { $matched } z { $total } instrumentu { $source } ma odpowiednik w { $target }
-               *[other] { $matched } z { $total } instrumentów { $source } ma odpowiednik w { $target }
+                [one] W { $target } jest odpowiednik dla { $matched } z { $total } instrumentu { $source }
+               *[other] W { $target } jest odpowiednik dla { $matched } z { $total } instrumentów { $source }
             }
     }; { $moved ->
         [0] żaden nie zmienia nuty
@@ -186,18 +186,18 @@ summary-matched =
        *[other] { $moved } przechodzi na nowe nuty
     }
 summary-edit-tip-title = Dopracuj każdy instrument
-summary-edit-tip = Przypisz dowolny instrument do innej nuty docelowej — wybierz go z listy instrumentów albo z pianina. Zmiany obowiązują w konwersji i można je zapisać jako preset.
+summary-edit-tip = Przypisz dowolny instrument do innej nuty docelowej — wybierz ją z listy instrumentów albo na pianinie. Zmiany działają przy konwersji i można je zapisać jako preset.
 summary-edit = Edytuj pojedyncze nuty →
 summary-rack-label = Pobierz rack Abletona dla { $source } → { $target } (.adg)
 summary-rack = Rack Abletona
 summary-rack-tip-title = Graj na żywo w Abletonie
-summary-rack-tip = MIDI Effect Rack dla Live 11 i 12. Wstaw go przed { $target }, a MIDI z { $source } zagra dobrze, bez konwertowania pliku. Uwzględnia zmiany nut i ustawienie Brakujące instrumenty.
+summary-rack-tip = MIDI Effect Rack do Live 11 i 12. Wstaw go przed { $target }, a MIDI z { $source } zagra jak trzeba, bez konwertowania pliku. Uwzględnia zmiany nut i ustawienie Brakujące instrumenty.
 rack-saved = Zapisano rack: { $file }. Przeciągnij go na ścieżkę MIDI, przed { $target }. W klipie każdy wiersz pokazuje instrument i nutę, którą teraz gra.
 rack-saved-dropped =
     Zapisano rack: { $file }. Przeciągnij go na ścieżkę MIDI, przed { $target }. { $count ->
-        [one] { $count } instrument, którego brakuje w { $target }, nie ma w klipie nazwy wiersza, tylko nutę taką jak D1, i milknie.
-        [few] { $count } instrumenty, których brakuje w { $target }, nie mają w klipie nazwy wiersza, tylko nutę taką jak D1, i milkną.
-       *[many] { $count } instrumentów, których brakuje w { $target }, nie ma w klipie nazwy wiersza, tylko nutę taką jak D1, i milknie.
+        [one] { $count } instrument, którego brakuje w { $target }, nie gra, a jego wiersz w klipie zamiast nazwy ma tylko nutę, np. D1.
+        [few] { $count } instrumenty, których brakuje w { $target }, nie grają, a ich wiersze w klipie zamiast nazw mają tylko nuty, np. D1.
+       *[many] { $count } instrumentów, których brakuje w { $target }, nie gra, a ich wiersze w klipie zamiast nazw mają tylko nuty, np. D1.
     }
 rack-failed = Nie udało się utworzyć racka: { $error }
 missing-detail-moved = Zastąpione innym instrumentem
@@ -205,10 +205,10 @@ missing-detail-dropped = Usunięte z pliku
 detail-edit = Zmień w edytorze nut →
 summary-detail-heading =
     { $total ->
-        [one] { $total } instrument w tej mapie
-        [few] { $total } instrumenty w tej mapie
-        [many] { $total } instrumentów w tej mapie
-       *[other] { $total } instrumentu w tej mapie
+        [one] { $total } instrument w tym mapowaniu
+        [few] { $total } instrumenty w tym mapowaniu
+        [many] { $total } instrumentów w tym mapowaniu
+       *[other] { $total } instrumentu w tym mapowaniu
     }
 summary-detail-moved = na nowej nucie
 summary-detail-same = już na właściwej nucie
@@ -218,22 +218,22 @@ summary-detail-dropped = usunięte
 summary-detail-unplayed = brak we wtyczce źródłowej
 summary-reason-same = ta sama nuta w obu wtyczkach
 summary-reason-variant = brak dokładnego odpowiednika w { $target } — gra wariant tego samego instrumentu
-summary-reason-swapped = brak odpowiednika w { $target } — gra najbliższy instrument
-summary-reason-dropped = brak odpowiednika w { $target }
+summary-reason-swapped = brak odpowiednika w { $target } — gra najbardziej podobny instrument
+summary-reason-dropped = brak odpowiednika w { $target }, więc usunięto
 summary-reason-unplayed = brak nuty w { $source }
 row-extras-dropped =
     { $count ->
-        [one] Jeszcze { $count } nuta źródłowa gra { $drum }: { $notes }. Żadna nie ma celu.
-        [few] Jeszcze { $count } nuty źródłowe grają { $drum }: { $notes }. Żadna nie ma celu.
-       *[many] Jeszcze { $count } nut źródłowych gra { $drum }: { $notes }. Żadna nie ma celu.
+        [one] Jeszcze { $count } nuta źródłowa wyzwala { $drum }: { $notes }. Żadna nie ma nuty docelowej.
+        [few] Jeszcze { $count } nuty źródłowe wyzwalają { $drum }: { $notes }. Żadna nie ma nuty docelowej.
+       *[many] Jeszcze { $count } nut źródłowych wyzwala { $drum }: { $notes }. Żadna nie ma nuty docelowej.
     }
 row-extras =
     { $count ->
-        [one] Jeszcze { $count } nuta źródłowa gra { $drum }: { $notes }. Obie trafiają na { $target }.
-        [few] Jeszcze { $count } nuty źródłowe grają { $drum }: { $notes }. Wszystkie trafiają na { $target }.
-       *[many] Jeszcze { $count } nut źródłowych gra { $drum }: { $notes }. Wszystkie trafiają na { $target }.
+        [one] Jeszcze { $count } nuta źródłowa wyzwala { $drum }: { $notes }. Obie trafiają na { $target }.
+        [few] Jeszcze { $count } nuty źródłowe wyzwalają { $drum }: { $notes }. Wszystkie trafiają na { $target }.
+       *[many] Jeszcze { $count } nut źródłowych wyzwala { $drum }: { $notes }. Wszystkie trafiają na { $target }.
     }
-row-reset = Przywróć { $drum }
+row-reset = Przywróć domyślne: { $drum }
 edit-filter-label = Filtruj instrumenty
 edit-filter-placeholder = filtruj instrumenty…
 library-filter-placeholder = szukaj…
@@ -249,17 +249,17 @@ edit-changes =
         [few] { $count } zmiany
        *[many] { $count } zmian
     }
-edit-reset-all = Przywróć wszystko
+edit-reset-all = Przywróć domyślne
 edit-done = Gotowe
 row-no-source = brak źródła
 row-dropped = usunięty
-row-chain-hint = W { $target } nie ma { $drum }, więc gra { $standIn }. Zmiana kieruje { $standIn } na { $landed }. Kliknij, aby przejść do { $standIn }.
+row-chain-hint = W { $target } nie ma { $drum }, więc zamiast tego gra { $standIn }. Po wprowadzonej zmianie { $standIn } trafia na { $landed }. Kliknij, aby przejść do { $standIn }.
 rows-drum = INSTRUMENT
 rows-source = ŹRÓDŁO
 rows-target = CEL
-rows-plays = GRA
+rows-plays = ZAGRA
 rows-none = Żaden instrument nie pasuje
-rows-reassigned = { $note } było { $from } — teraz gra { $drum }
+rows-reassigned = { $note }: było { $from }, teraz { $drum }
 preset-tip-title = Użyj tego mapowania ponownie
 preset-tip = Zapisuje parę ŹRÓDŁO→CEL i zmiany nut jako przycisk na ekranie głównym — jedno kliknięcie wczytuje je ponownie. Zapisane tylko w tej przeglądarce.
 preset-update-open = Zaktualizuj preset
@@ -279,7 +279,7 @@ source-add = dodaj
 source-add-invalid = Wpisz numer nuty od 0 do 127
 library-group = Wtyczka: { $side }
 library-filter = Filtruj wtyczki: { $side }
-library-hint = Pisz, aby filtrować. Strzałki przesuwają, Enter wybiera, Ctrl+Enter dodaje do ulubionych lub z nich usuwa.
+library-hint = Zacznij pisać, aby filtrować. Strzałki zmieniają pozycję, Enter wybiera, Ctrl+Enter dodaje do ulubionych lub z nich usuwa.
 library-list = Wtyczki: { $side }
 library-favourites = Ulubione
 library-all = Wszystkie wtyczki
@@ -293,9 +293,9 @@ files-failed-reason =
     }
 files-replaced =
     { $count ->
-        [one] Zastąpiono { $names } plikiem, który właśnie dodano.
-        [few] Zastąpiono { $names } plikami, które właśnie dodano.
-       *[other] Zastąpiono { $names } plikami, które właśnie dodano.
+        [one] Zastąpiono { $names } właśnie dodanym plikiem.
+        [few] Zastąpiono { $names } właśnie dodanymi plikami.
+       *[other] Zastąpiono { $names } właśnie dodanymi plikami.
     }
 files-drop = Upuść jeden lub kilka plików .mid w dowolnym miejscu
 files-choose = Wybierz pliki
@@ -305,8 +305,8 @@ files-sample-needs-from = Najpierw wybierz wtyczkę źródłową
 files-remove = Usuń { $name }
 files-add-more = + dodaj więcej
 files-clear = wyczyść wszystko
-step-file = Twój plik perkusji
-step-engines = Z jednego układu perkusji na inny
+step-file = Twój plik z perkusją
+step-engines = Z jednego układu nut na inny
 step-convert = Konwertuj
 step-done = gotowe
 files-sample-lead = Nie masz pliku pod ręką?
@@ -370,12 +370,12 @@ done-download-zip = ↓ Pobierz pliki: { $count } (.zip)
 done-files = Przekonwertowane pliki
 done-file-download = ↓ .mid
 tip-link = Postaw mi kawę
-tip-ask = Robię Drumverter sam, po godzinach. Jeśli zaoszczędził trochę ręcznego przestawiania nut, kawa pomoże, żeby dalej był darmowy i bez reklam.
+tip-ask = Robię Drumverter sam, po godzinach. Jeśli oszczędził trochę ręcznego przestawiania nut, to dzięki kawie dalej będzie darmowy i bez reklam.
 tip-amounts = Wesprzyj projekt
 tip-other = Inna kwota
 update-region = Nowa wersja
-update-ready = Drumverter ma nową wersję.
-update-needed = Ta karta działa na starszej wersji Drumverter, a potrzebnej jej części już nie ma. Odśwież stronę, aby kontynuować.
+update-ready = Jest nowa wersja aplikacji Drumverter.
+update-needed = W tej karcie działa starsza wersja aplikacji Drumverter, a potrzebnego jej pliku już nie ma. Odśwież stronę, aby kontynuować.
 update-loss = Po odświeżeniu dodane pliki znikną.
 update-keeps = Zapisane presety i ustawienia zostaną.
 update-loss-presets = Presety z tej wizyty też znikną.
@@ -397,14 +397,14 @@ done-removed =
     }
 done-kept =
     { $count ->
-        [one] W mapie { $source } brakuje { $count } nuty z pliku, więc została na swoim numerze nuty. Złe źródło?
-       *[other] W mapie { $source } brakuje { $count } nut z pliku, więc zostały na swoich numerach nut. Złe źródło?
+        [one] W mapie { $source } brakuje { $count } nuty z pliku, więc została pod swoim numerem. Złe źródło?
+       *[other] W mapie { $source } brakuje { $count } nut z pliku, więc zostały pod swoimi numerami. Złe źródło?
     }
 done-kept-plays =
     { $count ->
-        [one] { $count } z nich gra teraz instrument wtyczki { $target }: { $list }.
-        [few] { $count } z nich grają teraz instrumenty wtyczki { $target }: { $list }.
-       *[other] { $count } z nich gra teraz instrumenty wtyczki { $target }: { $list }.
+        [one] { $count } z nich wyzwala teraz instrument wtyczki { $target }: { $list }.
+        [few] { $count } z nich wyzwalają teraz instrumenty wtyczki { $target }: { $list }.
+       *[other] { $count } z nich wyzwala teraz instrumenty wtyczki { $target }: { $list }.
     }
 done-pick-source = Wybierz inne źródło
 done-assign-notes = Przypisz nuty
@@ -413,20 +413,20 @@ done-read-as = Odczytano według mapy { $source }.
 done-back-to = Wróć: { $previous }
 done-left-out = Pominięto { $file }: nie wybrano jego partii perkusji.
 done-left-out-pick = Wybierz partie perkusji
-done-damaged-file = Plik { $file } był uszkodzony: brakowało jego części, a wszystko, co w nim zostało, przekonwertowano.
+done-damaged-file = Plik { $file } był uszkodzony: brakowało w nim fragmentu. Przekonwertowano wszystko, co się zachowało.
 done-damage-track-cut-bar = Ścieżka { $track } urywa się w takcie { $bar }; reszty nie było w pliku.
 done-damage-track-cut-tick = Ścieżka { $track } urywa się na ticku { $tick }; reszty nie było w pliku.
-done-damage-tracks-missing = Plik deklaruje { $declared } ścieżek; udało się odczytać tylko { $read }.
+done-damage-tracks-missing = Według pliku ścieżek powinno być { $declared }; udało się odczytać tylko { $read }.
 error-needs-parts = Najpierw wybierz partie perkusji w tym pliku.
 parts-question = Które partie { $file } to perkusja?
-parts-why = Nic w nim nie jest na kanale 10, zwykłym kanale perkusji, a { $count } partii ma nuty. Zaznacz każdą partię perkusji; reszta zostaje bez zmian.
+parts-why = Na kanale 10, gdzie zwykle jest perkusja, nic nie ma, a partii z nutami jest { $count }. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
 parts-why-unplayed =
     { $count ->
-        [one] Kanał 10 ma { $count } nutę, a wtyczka { $target } nie ma dla niej instrumentu. Zaznacz każdą partię perkusji; reszta zostaje bez zmian.
-        [few] Kanał 10 ma { $count } nuty, a wtyczka { $target } nie ma dla nich instrumentu. Zaznacz każdą partię perkusji; reszta zostaje bez zmian.
-       *[other] Kanał 10 ma { $count } nut, a wtyczka { $target } nie ma dla nich instrumentu. Zaznacz każdą partię perkusji; reszta zostaje bez zmian.
+        [one] Na kanale 10 jest { $count } nuta, ale wtyczka { $target } nie ma dla niej instrumentu. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
+        [few] Na kanale 10 są { $count } nuty, ale wtyczka { $target } nie ma dla nich instrumentu. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
+       *[other] Na kanale 10 jest { $count } nut, ale wtyczka { $target } nie ma dla nich instrumentu. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
     }
-parts-plays-as = Co każda zagrałaby jako { $source }:
+parts-plays-as = Co zagra każda z nich, jeśli źródłem jest { $source }:
 parts-track-named = Ścieżka „{ $name }” · kanał { $channel }
 parts-track-unnamed = Ścieżka { $track } · kanał { $channel }
 parts-notes =
@@ -436,8 +436,8 @@ parts-notes =
         [many] { $count } nut
        *[other] { $count } nuty
     }
-parts-unknown = { $count } nieznanych
-parts-more = +{ $count } więcej
+parts-unknown = nieznane: { $count }
+parts-more = i jeszcze { $count }
 parts-same-as = Zaznacz te same ścieżki co w { $file }
 blocker-parts = Zaznacz powyżej partie perkusji, aby przekonwertować
 convert-ready-now =
@@ -449,12 +449,12 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-        [one] { $count } nuta na { $part } w { $file } została bez zmian, obok perkusji na kanale 10.
-        [few] { $count } nuty na { $part } w { $file } zostały bez zmian, obok perkusji na kanale 10.
-        [many] { $count } nut na { $part } w { $file } zostało bez zmian, obok perkusji na kanale 10.
-       *[other] Nuty na { $part } w { $file } ({ $count }) zostały bez zmian, obok perkusji na kanale 10.
+        [one] { $file }, { $part }: { $count } nuta została bez zmian, obok perkusji na kanale 10.
+        [few] { $file }, { $part }: { $count } nuty zostały bez zmian, obok perkusji na kanale 10.
+        [many] { $file }, { $part }: { $count } nut zostało bez zmian, obok perkusji na kanale 10.
+       *[other] { $file }, { $part }: nuty ({ $count }) zostały bez zmian, obok perkusji na kanale 10.
     }
-done-offer-convert = Konwertuj też je
+done-offer-convert = Przekonwertuj też te nuty
 source-fit-missing =
     { $missed ->
         [all]
@@ -480,9 +480,9 @@ source-target-fits =
 source-swap = Konwertuj odwrotnie: { $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] Wtyczka { $source } nie znajduje w pliku Kick i nie zna { $missing } z { $hits } nut.
-        [snare] Wtyczka { $source } nie znajduje w pliku Snare i nie zna { $missing } z { $hits } nut.
-       *[kickAndSnare] Wtyczka { $source } nie znajduje w pliku ani Kick, ani Snare i nie zna { $missing } z { $hits } nut.
+        [kick] Według mapy { $source } w pliku nie ma stopy, a { $missing } z { $hits } nut to nuty nieznane.
+        [snare] Według mapy { $source } w pliku nie ma werbla, a { $missing } z { $hits } nut to nuty nieznane.
+       *[kickAndSnare] Według mapy { $source } w pliku nie ma ani stopy, ani werbla, a { $missing } z { $hits } nut to nuty nieznane.
     }
 source-ask-switch = Konwertuj jako { $engine }
 source-ask-pick = Wybierz inne źródło
@@ -494,8 +494,8 @@ report-unrecognized = Nierozpoznane
 report-dropped-hint = { $target } nie ma takiego instrumentu
 report-approximated-hint = zastąpione podobnym instrumentem
 report-unrecognized-hint = brak w mapie { $source } — usunięte z pliku
-report-unrecognized-hint-kept = brak w mapie { $source } — zostawione na swoich numerach nut
-report-kept-plays = gra { $drum } we wtyczce { $target }
+report-unrecognized-hint-kept = brak w mapie { $source } — zostawione pod swoimi numerami
+report-kept-plays = wyzwala { $drum } we wtyczce { $target }
 report-kept-free = wtyczka { $target } nie ma tu instrumentu
 report-pick-target = Wybierz cel →
 report-assign = Przypisz →
@@ -504,7 +504,7 @@ report-across =
         [one] { $count } pliku
        *[other] { $count } plikach
     }
-report-contact = Błędne mapowanie lub brak wtyczki? Otwórz { $issue } lub napisz na { $email }.
+report-contact = Błędne mapowanie lub brak wtyczki? Utwórz { $issue } lub napisz na { $email }.
 report-contact-issue = zgłoszenie na GitHubie
 report-unchanged = Bez zmian
 report-unchanged-hint = inne ścieżki / kanały

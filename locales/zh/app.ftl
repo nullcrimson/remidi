@@ -23,7 +23,7 @@ error-unknown-engine =
        *[target] 目标
     }鼓音源“{ $id }”
 error-bad-midi = 无法读取此文件，它似乎不是 MIDI 文件
-error-no-such-part = 此文件在被选为鼓的分轨上没有音符
+error-no-such-part = 此文件中，选为鼓的分轨里没有音符
 error-bad-preset = 不是预设文件
 error-bad-overrides = 无法读取音符修改
 error-bad-missing = 无法识别“缺少的鼓件”设置
@@ -36,7 +36,7 @@ blocker-engines = 请选择来源和目标鼓音源
 channel-auto = 自动
 channel-all = 所有通道
 channel-number = { $channel }
-channel-hint-auto = 第 10 通道，或唯一有音符的分轨 · 否则由你选择
+channel-hint-auto = 通道 10，或唯一有音符的分轨 · 否则自行选择
 channel-hint-all = 转换所有通道
 channel-hint-one = 只转换通道 { $channel }
 missing-nearest = 替换
@@ -78,13 +78,13 @@ convert-error = 错误：{ $error }
 notice-dismiss = 关闭
 channel-label = 鼓通道
 channel-tip-title = 转换哪些音符
-channel-tip = 自动会转换第 10 通道（General MIDI 鼓通道），不动其他乐器；鼓音轨中的其他通道会在转换后提供。没有第 10 通道的文件会转换它唯一有音符的分轨，或询问你哪些分轨是鼓。当目标鼓音源对第 10 通道上的任何音符都没有鼓件、而其他分轨有音符时，也会询问。要按通道转换，请选择某个通道或“全部”。
+channel-tip = “自动”会转换通道 10（General MIDI 的鼓通道），不动其他乐器。如果鼓音轨还用到了其他通道，转换后可以把它们也一起转换。文件没有用到通道 10 时：只有一个分轨有音符，就转换这个分轨；有好几个，就先问哪些是鼓。如果通道 10 上的音符在目标鼓音源里全都没有对应的鼓件，而其他分轨有音符，也会先问。想按通道转换，请选择某个通道或“所有通道”。
 missing-label = 缺少的鼓件
 missing-tip-title = 目标鼓音源里没有某个鼓件时
-missing-tip = “替换”会换成目标鼓音源里最接近的鼓件，例如 China 换成 crash，Tom 4 换成 Tom 3。“删除”会把这些音符从文件中删掉。如果目标鼓音源有这个鼓件，只是没有鬼音、rimshot 等演奏法，这些音符一律按该鼓件的普通敲击处理。通鼓会按顺序分配到目标鼓音源的通鼓上，让过门保留各自的音高。
+missing-tip = “替换”会换成目标鼓音源里最接近的鼓件，例如 China 换成 crash，Tom 4 换成 Tom 3。“删除”会把这些音符从文件中删掉。如果目标鼓音源有这个鼓件，只是没有鬼音、rimshot 等演奏法，这些音符一律按该鼓件的普通敲击处理。通鼓会按顺序分配到目标鼓音源的通鼓上，过门的高低走向不会乱。
 unrecognized-label = 未识别的音符
 unrecognized-tip-title = 来源鼓音源的映射表里没有某个音符时
-unrecognized-tip = 文件里可能有不在来源鼓音源映射表中的音符，例如为另一套鼓写的段落。“删除”会把这些音符从文件中删掉。“保持原样”会让每个音符留在原来的音符编号上，播放目标鼓音源在该编号上的鼓件。两种情况下报告里都会列出这些音符，并注明保留的音符播放的鼓件。
+unrecognized-tip = 文件里可能有不在来源鼓音源映射表中的音符，例如为另一套鼓写的段落。“删除”会把这些音符从文件中删掉。“保持原样”会让每个音符留在原来的音符编号上，触发目标鼓音源在该编号上的鼓件。无论选哪种，报告里都会列出这些音符，并注明保留的音符触发哪个鼓件。
 unrecognized-remove = 删除
 unrecognized-keep = 保持原样
 unrecognized-hint-remove = 从文件中删除
@@ -160,11 +160,11 @@ summary-edit = 编辑单个音符 →
 summary-rack-label = 下载 { $source } → { $target } 的 Ableton 机架（.adg）
 summary-rack = Ableton 机架
 summary-rack-tip-title = 在 Ableton 里现场演奏
-summary-rack-tip = 适用于 Live 11 和 12 的 MIDI Effect Rack。放在 { $target } 之前，{ $source } 的 MIDI 就能正确发声，无需转换文件。它会用上你的音符修改和“缺少的鼓件”设置。
+summary-rack-tip = 适用于 Live 11 和 12 的 MIDI Effect Rack。放在 { $target } 之前，{ $source } 的 MIDI 就能正确发声，无需转换文件。音符修改和“缺少的鼓件”设置同样生效。
 rack-saved = 机架已保存：{ $file }。把它拖到 MIDI 轨道上，放在 { $target } 之前。片段的每一行会显示鼓件和它现在演奏的音符。
 rack-saved-dropped =
     机架已保存：{ $file }。把它拖到 MIDI 轨道上，放在 { $target } 之前。{ $count ->
-       *[other] { $target } 没有的 { $count } 个鼓件在片段里没有行名，只显示 D1 这样的音符，且不会发声。
+       *[other] { $target } 没有的 { $count } 个鼓件不会发声，片段里对应的行没有鼓件名，只显示 D1 这样的音名。
     }
 rack-failed = 无法生成机架：{ $error }
 missing-detail-moved = 换成了其他鼓件
@@ -183,11 +183,11 @@ summary-detail-unplayed = 来源鼓音源中没有
 summary-reason-same = 两个音源中音符相同
 summary-reason-variant = { $target } 中没有完全对应的鼓件，改用同一鼓件的变体
 summary-reason-swapped = { $target } 中没有对应鼓件，改用最接近的鼓件
-summary-reason-dropped = { $target } 中没有对应鼓件
+summary-reason-dropped = { $target } 中没有对应鼓件，因此删除
 summary-reason-unplayed = { $source } 中没有音符
 row-extras-dropped =
     { $count ->
-       *[other] 另有 { $count } 个来源音符触发 { $drum }：{ $notes }。都没有目标音符。
+       *[other] 另有 { $count } 个来源音符触发 { $drum }：{ $notes }。没有对应的目标音符。
     }
 row-extras =
     { $count ->
@@ -212,7 +212,7 @@ edit-reset-all = 全部重置
 edit-done = 完成
 row-no-source = 无来源
 row-dropped = 已删除
-row-chain-hint = { $target } 中没有 { $drum }，改用 { $standIn }。你的修改把 { $standIn } 送到了 { $landed }。点击可跳转到 { $standIn }。
+row-chain-hint = { $target } 中没有 { $drum }，改用 { $standIn }。按目前的修改，{ $standIn } 会变成 { $landed }。点击可跳转到 { $standIn }。
 rows-drum = 鼓件
 rows-source = 来源
 rows-target = 目标
@@ -262,12 +262,12 @@ files-sample-needs-from = 请先选择来源鼓音源
 files-remove = 移除 { $name }
 files-add-more = + 添加更多
 files-clear = 全部清除
-step-file = 你的鼓 MIDI 文件
-step-engines = 从一种鼓映射转到另一种
+step-file = 鼓 MIDI 文件
+step-engines = 换到另一款鼓音源的音符布局
 step-convert = 转换
 step-done = 已完成
 files-sample-lead = 手边没有文件？
-handoff-lead = 在电脑上操作？把这个页面发给自己。
+handoff-lead = 要在电脑上用？把这个页面发给自己吧。
 handoff-share = 发送此页面
 handoff-copied = 链接已复制
 handoff-failed = 请复制此地址：
@@ -327,7 +327,7 @@ update-ready = Drumverter 有新版本了。
 update-needed = 此标签页运行的是旧版 Drumverter，它所需的部分文件已不存在。请刷新页面以继续。
 update-loss = 刷新后，已添加的文件将被清除。
 update-keeps = 已保存的预设和设置会保留。
-update-loss-presets = 本次访问中的预设也会丢失。
+update-loss-presets = 打开页面后新建的预设也会丢失。
 update-reload = 刷新
 done-view-report = 查看报告 →
 done-convert-more = 继续转换
@@ -336,33 +336,33 @@ done-report-mapping = 映射有误？反馈问题
 done-lost-many = { $read } 个音符中有 { $lost } 个没有写入文件。
 done-removed = 文件中有 { $count } 个音符不在 { $source } 映射表中，已被删除。来源选错了？
 done-kept = 文件中有 { $count } 个音符不在 { $source } 映射表中，已留在原来的音符编号上。来源选错了？
-done-kept-plays = 其中 { $count } 个现在会播放 { $target } 的鼓件：{ $list }。
+done-kept-plays = 其中 { $count } 个现在会触发 { $target } 的鼓件：{ $list }。
 done-pick-source = 选择其他来源
 done-assign-notes = 分配这些音符
-done-convert-from = 改用 { $engine } 重新转换
+done-convert-from = 把来源改为 { $engine } 重新转换
 done-read-as = 已按 { $source } 映射表读取。
-done-back-to = 返回 { $previous }
-done-left-out = { $file } 未转换：还没有选择它的鼓分轨。
+done-back-to = 改回 { $previous }
+done-left-out = 没有选择鼓分轨，因此 { $file } 未转换。
 done-left-out-pick = 选择鼓分轨
 done-damaged-file = { $file } 已损坏：缺少一部分，剩余内容已全部转换。
 done-damage-track-cut-bar = 音轨 { $track } 在第 { $bar } 小节中断；之后的部分不在文件中。
 done-damage-track-cut-tick = 音轨 { $track } 在 tick { $tick } 处中断；之后的部分不在文件中。
-done-damage-tracks-missing = 文件声明有 { $declared } 条音轨，但只能读取 { $read } 条。
+done-damage-tracks-missing = 文件里应有 { $declared } 条音轨，但只读出了 { $read } 条。
 error-needs-parts = 请先选出这个文件的鼓分轨。
 parts-question = { $file } 的哪些分轨是鼓？
-parts-why = 通常的鼓通道第 10 通道上没有任何内容，有 { $count } 个分轨有音符。勾选每个鼓分轨；其余保持不变。
+parts-why = 鼓通常放在通道 10，但这里是空的；有音符的分轨共 { $count } 个。请勾选所有鼓分轨，其余保持不变。
 parts-why-unplayed =
     { $count ->
-       *[other] 第 10 通道上有 { $count } 个音符，但 { $target } 没有能演奏它们的鼓件。勾选每个鼓分轨；其余保持不变。
+       *[other] 通道 10 上有 { $count } 个音符，但 { $target } 里没有对应的鼓件。请勾选所有鼓分轨，其余保持不变。
     }
-parts-plays-as = 每个按 { $source } 演奏的结果：
-parts-track-named = 音轨「{ $name }」· 通道 { $channel }
+parts-plays-as = 来源为 { $source } 时触发的鼓件：
+parts-track-named = 音轨“{ $name }” · 通道 { $channel }
 parts-track-unnamed = 音轨 { $track } · 通道 { $channel }
 parts-notes =
     { $count ->
        *[other] { $count } 个音符
     }
-parts-unknown = 未知 { $count }
+parts-unknown = 未识别 { $count }
 parts-more = 另有 { $count } 个
 parts-same-as = 勾选与 { $file } 相同的音轨
 blocker-parts = 请在上方勾选鼓分轨后再转换
@@ -372,33 +372,33 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-       *[other] { $file } 中 { $part } 上的 { $count } 个音符保持原样，位于第 10 通道的鼓旁边。
+       *[other] 除了通道 10 的鼓，{ $file } 的 { $part } 上还有 { $count } 个音符，没有转换。
     }
 done-offer-convert = 也转换它们
 source-fit-missing =
     { $missed ->
-        [all] { $source } 不认识文件中 { $hits } 个音符中的任何一个。
-       *[some] { $source } 不认识文件中 { $hits } 个音符中的 { $missing } 个。
+        [all] 文件中的 { $hits } 个音符，{ $source } 一个都不认识。
+       *[some] 文件中的 { $hits } 个音符，{ $source } 有 { $missing } 个不认识。
     }
 source-fit-all = { $engine } 认识全部音符。
 source-fit-some = { $engine } 认识其中 { $count } 个。
 source-use = 使用 { $engine }
 source-fit-target =
     { $known ->
-        [all] { $target } 认识全部音符：文件可能本来就是它的映射表。
-       *[some] { $target } 认识其中 { $count } 个：文件可能本来就是它的映射表。
+        [all] { $target } 认识全部音符：这个文件可能本来就是给它写的。
+       *[some] { $target } 认识其中 { $count } 个：这个文件可能本来就是给它写的。
     }
 source-target-fits =
     { $known ->
-        [all] { $target } 认识全部音符：文件可能本来就是它的映射表。 { $swap }
-       *[some] { $target } 认识其中 { $count } 个：文件可能本来就是它的映射表。 { $swap }
+        [all] { $target } 认识全部音符：这个文件可能本来就是给它写的。{ $swap }
+       *[some] { $target } 认识其中 { $count } 个：这个文件可能本来就是给它写的。{ $swap }
     }
 source-swap = 反向转换：{ $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] { $source } 在文件中找不到 Kick，且 { $hits } 个音符中有 { $missing } 个无法识别。
-        [snare] { $source } 在文件中找不到 Snare，且 { $hits } 个音符中有 { $missing } 个无法识别。
-       *[kickAndSnare] { $source } 在文件中既找不到 Kick 也找不到 Snare，且 { $hits } 个音符中有 { $missing } 个无法识别。
+        [kick] 按 { $source } 的映射表，文件里没有底鼓，{ $hits } 个音符中还有 { $missing } 个无法识别。
+        [snare] 按 { $source } 的映射表，文件里没有军鼓，{ $hits } 个音符中还有 { $missing } 个无法识别。
+       *[kickAndSnare] 按 { $source } 的映射表，文件里既没有底鼓也没有军鼓，{ $hits } 个音符中还有 { $missing } 个无法识别。
     }
 source-ask-switch = 按 { $engine } 转换
 source-ask-pick = 选择其他来源
@@ -411,16 +411,16 @@ report-dropped-hint = { $target } 没有这个鼓件
 report-approximated-hint = 换成了最接近的鼓件
 report-unrecognized-hint = 不在 { $source } 映射表中，已从文件中删除
 report-unrecognized-hint-kept = 不在 { $source } 映射表中，已留在原来的音符编号上
-report-kept-plays = 在 { $target } 上播放 { $drum }
-report-kept-free = { $target } 在这里没有鼓件
+report-kept-plays = 触发 { $target } 的 { $drum }
+report-kept-free = { $target } 在这个编号上没有鼓件
 report-pick-target = 选择目标 →
 report-assign = 分配 →
 report-across = { $summary }（共 { $count } 个文件）
 report-contact = 映射有误或缺少鼓音源？请提交 { $issue } 或发邮件至 { $email }。
 report-contact-issue = GitHub Issue
 report-unchanged = 未改动
-report-unchanged-hint = 其他轨道 / 通道
-report-unchanged-entry = 其他轨道或通道上的音符，保持原样
+report-unchanged-hint = 其他音轨 / 通道
+report-unchanged-entry = 其他音轨或通道上的音符，保持原样
 report-channel = 鼓通道 →
 report-nothing = 没有转换任何内容
 report-nothing-channel = — 所选鼓通道上没有音符。请选择其他鼓通道或“所有通道”。

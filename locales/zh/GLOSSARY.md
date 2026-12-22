@@ -23,6 +23,7 @@
 | a note plays / triggers a drum | 触发 |
 | exact / approximated / dropped / unrecognized | 精确 / 替换 / 删除 (report and row state: 已替换 / 已删除) / 未识别 — 2026-10-01, was 近似 / 丢弃, which read like machine output |
 | missing drums (setting label) | 缺少的鼓件 (plain words; was 缺失的鼓件) |
+| kick / snare in a sentence | 底鼓 / 军鼓; names in lists, rows and labels stay English |
 | Nearest / Drop (missing-drums option) | 替换 / 删除 (verbs, so the option says what happens); hints 换成最接近的鼓件 / 从文件中删除 |
 | canonical drum vocabulary / per-slot fallbacks | not named in user text; say what happens: 每个鼓件都预设了替代顺序 (was 统一的标准鼓件表 / 备选链) |
 | clean conversion | 全部一一对应 (per-file tag: 全部对应) |

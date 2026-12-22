@@ -17,9 +17,12 @@
 | pick a file | wybierz plik |
 | the on-screen piano | pianino |
 | missing drums (setting) | Brakujące instrumenty |
+| kick / snare in a sentence | stopa / werbel; names in lists, rows and labels stay English |
 | Nearest / Drop (missing-drums options) | Zastąp / Usuń (verbs) — never "Najbliższy" / "Pomiń" |
 | approximated / dropped (report, tags, tables) | zastąpione / usunięte (tables: zastąpiony / usunięty); never "przybliżone" / "pominięte" |
 | closest drum | najbardziej podobny instrument (short hints: "podobnym instrumentem") |
+| a note plays a drum | nuta wyzwala (instrument); never "gra" with the note as its subject |
+| reset (to the default mapping) | przywróć domyślne; undo edits = cofnij zmiany; never "przywróć zmiany" (that restores them) |
 | clean (conversion with no losses) | bez strat; never "czysto" |
 | edit / override (a changed note) | zmiana; never "nadpisanie" |
 | chip (saved preset on the main screen) | przycisk; never "chip" |

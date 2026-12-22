@@ -25,6 +25,7 @@
 | dropped | 제외 / 제외됨; the "Drop" option is 제외, hint 파일에서 제외 |
 | unrecognized | 인식 안 됨 (compact per-file tag: 미인식) |
 | missing drums | 없는 악기 |
+| kick / snare in a sentence | 킥 / 스네어; names in lists, rows and labels stay English |
 | filter (type-to-filter box) | 검색 (Korean apps call a type-to-filter box 검색) |
 | reset | 초기화 |
 | reload | 새로고침 |

@@ -1,4 +1,4 @@
-brand-tagline = conversor e remapeador de MIDI de bateria
+brand-tagline = conversor de MIDI de bateria
 nav-converter = Conversor
 nav-note-maps = Mapas de notas
 nav-drum-maps = Mapas de bateria
@@ -75,20 +75,20 @@ import-done-skipped =
        *[other] { $count } alterações ignoradas
     }).
 edit-line = { $drum }: { $now } (padrão: { $byDefault })
-edit-more = +{ $count } outras
+edit-more = e mais { $count }
 app-intro = Converta MIDI de bateria entre GetGood Drums, EZdrummer, Superior Drummer 3, Addictive Drums 2, General MIDI, Guitar Pro e mais de 120 plugins. Tudo roda no seu navegador: seus arquivos não são enviados para lugar nenhum.
 app-loading = Carregando o conversor…
 convert-error = Erro: { $error }
 notice-dismiss = Dispensar
 channel-label = Canal de bateria
 channel-tip-title = Quais notas são convertidas
-channel-tip = Auto converte o canal 10 — o canal de bateria do General MIDI — e deixa os outros instrumentos em paz; os outros canais de uma faixa de bateria são oferecidos depois de converter. Um arquivo sem canal 10 converte a sua única parte com notas, ou pergunta quais partes são a bateria. Também pergunta quando o plugin de destino não tem peça para nada do canal 10 e outras partes têm notas. Escolha um canal ou Todos para converter por canal.
+channel-tip = “Auto” converte o canal 10 — o canal da bateria no General MIDI — e não mexe nos outros instrumentos; se a faixa de bateria também tiver notas em outros canais, você pode incluí-las depois de converter. Se o arquivo não usa o canal 10, a única parte com notas é convertida; se houver várias, o conversor pergunta quais são a bateria. Ele também pergunta quando o plugin de destino não tem peça para nenhuma nota do canal 10 e há notas em outras partes. Para converter por canal, escolha um canal ou “Todos os canais”.
 missing-label = Peças que faltam
 missing-tip-title = Quando falta uma peça no destino
-missing-tip = Substituir troca a peça pela mais parecida que o destino tem — um China vira crash, o Tom 4 vira Tom 3. Remover tira a peça do arquivo. Ghost notes, rimshots e outras formas de tocar uma peça que o destino tem sempre viram uma nota normal nessa peça. Os tons são distribuídos em ordem pelos tons do plugin de destino, para que as viradas mantenham suas alturas.
+missing-tip = “Substituir” troca a peça pela mais parecida que o destino tem — um China vira crash, o Tom 4 vira Tom 3. “Remover” tira a peça do arquivo. Ghost notes, rimshots e outras formas de tocar uma peça que o destino tem sempre viram um toque normal nessa peça. Os tons são distribuídos em ordem pelos tons do plugin de destino, para que as viradas continuem indo do agudo para o grave.
 unrecognized-label = Notas não reconhecidas
 unrecognized-tip-title = Quando a origem não reconhece uma nota
-unrecognized-tip = Algumas notas do arquivo podem não estar no mapa do plugin de origem — por exemplo, uma parte escrita para outro kit. Remover tira essas notas do arquivo. Manter como estão deixa cada nota no seu número, onde toca a peça que o plugin de destino tiver ali. O relatório mostra essas notas nos dois casos, com a peça que cada nota mantida toca.
+unrecognized-tip = Algumas notas do arquivo podem não estar no mapa do plugin de origem — por exemplo, se a parte foi escrita para outro kit. “Remover” tira essas notas do arquivo. “Manter como estão” conserva o número de cada nota, que passa a tocar o que o plugin de destino tiver nesse número. O relatório mostra essas notas nos dois casos e, se forem mantidas, também a peça que cada uma toca.
 unrecognized-remove = Remover
 unrecognized-keep = Manter como estão
 unrecognized-hint-remove = removidas do arquivo
@@ -102,12 +102,12 @@ edited-review-saved =
     { $count ->
         [one] { $count } peça editada
        *[other] { $count } peças editadas
-    } do preset { $name } — revisar alterações
+    } — revisar alterações do preset { $name }
 edited-review-unsaved =
     { $count ->
         [one] { $count } peça editada
        *[other] { $count } peças editadas
-    } sem salvar em { $name } — revisar alterações
+    } — revisar alterações, não salvas no preset { $name }
 edited-differ =
     { $count ->
         [one] { $count } peça está diferente
@@ -144,8 +144,8 @@ engine-from = DE
 engine-to = PARA
 engine-swap = Inverter origem e destino
 engine-choose = Escolha um plugin de bateria…
-engine-picker-heading = Escolha o plugin de { $side }
-engine-taken = { $engine } já é o plugin de { $side }.
+engine-picker-heading = Escolha o plugin: { $side }
+engine-taken = { $engine } já está escolhido em { $side }.
 filter-clear = Limpar filtro
 note-picker-label = Nota de destino para { $drum }
 note-picker-heading = DESTINO · { $drum }
@@ -153,7 +153,7 @@ source-picker-label = Nota de origem para { $drum }
 source-picker-heading = ENTRADA · { $drum }
 mid-badge = MID
 plan-error = Não foi possível carregar o editor de notas: { $error }
-plan-error-reset = Redefinir
+plan-error-reset = Redefinir alterações
 crash-heading = Algo deu errado
 crash-body = O conversor deu um erro e não conseguiu continuar. Recarregar a página costuma resolver; se continuar acontecendo, talvez um preset salvo esteja corrompido.
 crash-reload = Recarregar
@@ -170,14 +170,14 @@ summary-matched =
     { $coverage ->
         [all]
             { $total ->
-                [1] A peça de { $source } tem uma peça em { $target }
-               *[other] Todas as { $matched } peças de { $source } têm uma peça em { $target }
+                [1] A peça de { $source } tem equivalente em { $target }
+               *[other] Todas as { $matched } peças de { $source } têm equivalente em { $target }
             }
        *[some]
             { $total ->
-                [0] { $matched } de { $total } peças de { $source } têm uma peça em { $target }
-                [one] { $matched } de { $total } peça de { $source } tem uma peça em { $target }
-               *[other] { $matched } de { $total } peças de { $source } têm uma peça em { $target }
+                [0] { $target } tem equivalente para { $matched } de { $total } peças de { $source }
+                [one] { $target } tem equivalente para { $matched } de { $total } peça de { $source }
+               *[other] { $target } tem equivalente para { $matched } das { $total } peças de { $source }
             }
     }; { $moved ->
         [0] nenhuma muda de nota
@@ -190,12 +190,12 @@ summary-edit = Editar nota por nota →
 summary-rack-label = Baixar um rack do Ableton para { $source } → { $target } (.adg)
 summary-rack = Rack do Ableton
 summary-rack-tip-title = Toque ao vivo no Ableton
-summary-rack-tip = Um MIDI Effect Rack para Live 11 e 12. Coloque-o antes do { $target } e o MIDI do { $source } toca certo, sem arquivo para converter. Ele usa suas alterações de notas e o ajuste Peças que faltam.
+summary-rack-tip = Um MIDI Effect Rack para Live 11 e 12. Coloque-o antes do { $target } e o MIDI do { $source } toca do jeito certo, sem precisar converter arquivos. Ele usa suas alterações de notas e a opção “Peças que faltam”.
 rack-saved = Rack salvo: { $file }. Arraste-o para a faixa MIDI, antes do { $target }. Num clipe, cada linha mostra a peça e a nota que ela toca agora.
 rack-saved-dropped =
     Rack salvo: { $file }. Arraste-o para a faixa MIDI, antes do { $target }. { $count ->
-        [one] Uma peça que falta no { $target } não tem nome de linha no clipe, só uma nota como D1, e fica muda.
-       *[other] { $count } peças que faltam no { $target } não têm nome de linha no clipe, só uma nota como D1, e ficam mudas.
+        [one] Uma peça que falta no { $target } fica muda: no clipe, a linha dela mostra só uma nota, como D1, em vez do nome.
+       *[other] { $count } peças que faltam no { $target } ficam mudas: no clipe, as linhas delas mostram só uma nota, como D1, em vez do nome.
     }
 rack-failed = Não foi possível criar o rack: { $error }
 missing-detail-moved = Trocadas por outra peça
@@ -203,8 +203,8 @@ missing-detail-dropped = Removidas do arquivo
 detail-edit = Alterar no editor de notas →
 summary-detail-heading =
     { $total ->
-        [one] { $total } peça neste mapa
-       *[other] { $total } peças neste mapa
+        [one] { $total } peça neste mapeamento
+       *[other] { $total } peças neste mapeamento
     }
 summary-detail-moved = em uma nota nova
 summary-detail-same = já na nota certa
@@ -215,12 +215,12 @@ summary-detail-unplayed = não existem no plugin de origem
 summary-reason-same = mesma nota nos dois plugins
 summary-reason-variant = sem equivalente exato em { $target }: toca uma variante da mesma peça
 summary-reason-swapped = sem equivalente em { $target }: toca a peça mais parecida
-summary-reason-dropped = sem equivalente em { $target }
+summary-reason-dropped = sem equivalente em { $target }, por isso removidas
 summary-reason-unplayed = sem nota em { $source }
 row-extras-dropped =
     { $count ->
-        [one] Mais { $count } nota de origem toca { $drum }: { $notes }. Nenhuma tem destino.
-       *[other] Mais { $count } notas de origem tocam { $drum }: { $notes }. Nenhuma tem destino.
+        [one] Mais { $count } nota de origem toca { $drum }: { $notes }. Nenhuma tem nota de destino.
+       *[other] Mais { $count } notas de origem tocam { $drum }: { $notes }. Nenhuma tem nota de destino.
     }
 row-extras =
     { $count ->
@@ -246,7 +246,7 @@ edit-reset-all = Redefinir tudo
 edit-done = Concluído
 row-no-source = sem origem
 row-dropped = removida
-row-chain-hint = { $target } não tem { $drum }, então toca { $standIn }. Sua edição envia { $standIn } para { $landed }. Clique para ir a { $standIn }.
+row-chain-hint = { $target } não tem { $drum }, então toca { $standIn }. Com a sua alteração, { $standIn } passa para { $landed }. Clique para ir a { $standIn }.
 rows-drum = PEÇA
 rows-source = ORIGEM
 rows-target = DESTINO
@@ -272,7 +272,7 @@ source-add = adicionar
 source-add-invalid = Digite um número de nota de 0 a 127
 library-group = Plugin: { $side }
 library-filter = Filtrar plugins: { $side }
-library-hint = Digite para filtrar. As setas movem, Enter escolhe, Ctrl+Enter adiciona ou remove dos favoritos.
+library-hint = Digite para filtrar. As setas movem a seleção, Enter escolhe, Ctrl+Enter adiciona ou remove dos favoritos.
 library-list = Plugins: { $side }
 library-favourites = Favoritos
 library-all = Todos os plugins
@@ -297,12 +297,12 @@ files-sample-needs-from = Primeiro escolha o plugin de origem
 files-remove = Remover { $name }
 files-add-more = + adicionar mais
 files-clear = limpar tudo
-step-file = O seu arquivo de bateria
+step-file = Seu arquivo de bateria
 step-engines = De um mapa de bateria para outro
 step-convert = Converter
-step-done = feito
+step-done = concluído
 files-sample-lead = Sem um arquivo à mão?
-handoff-lead = Trabalha num computador? Envie esta página para você mesmo.
+handoff-lead = Vai usar no computador? Mande esta página para você.
 handoff-share = Enviar esta página
 handoff-copied = Link copiado
 handoff-failed = Copie este endereço:
@@ -384,7 +384,7 @@ tip-amounts = Apoie o projeto
 tip-other = Outro valor
 update-region = Nova versão
 update-ready = Saiu uma nova versão do Drumverter.
-update-needed = Esta aba usa uma versão antiga do Drumverter, e uma parte de que ela precisa não existe mais. Recarregue para continuar.
+update-needed = Esta aba usa uma versão antiga do Drumverter, e um arquivo de que ela precisa não está mais disponível. Recarregue para continuar.
 update-loss = Ao recarregar, os arquivos que você adicionou são removidos.
 update-keeps = Presets e configurações salvos continuam.
 update-loss-presets = Os presets desta visita também serão perdidos.
@@ -420,19 +420,19 @@ done-read-as = Lido com o mapa de { $source }.
 done-back-to = Voltar para { $previous }
 done-left-out = { $file } ficou de fora: as partes de bateria dele não foram escolhidas.
 done-left-out-pick = Escolher as partes de bateria
-done-damaged-file = { $file } estava danificado: faltava uma parte, e tudo o que restava foi convertido.
+done-damaged-file = { $file } estava danificado: faltava um pedaço. Tudo o que deu para ler foi convertido.
 done-damage-track-cut-bar = A faixa { $track } para no compasso { $bar }; o resto não estava no arquivo.
 done-damage-track-cut-tick = A faixa { $track } para no tick { $tick }; o resto não estava no arquivo.
 done-damage-tracks-missing = O arquivo diz ter { $declared } faixas; só foi possível ler { $read }.
 error-needs-parts = Escolha primeiro as partes de bateria deste arquivo.
 parts-question = Quais partes de { $file } são a bateria?
-parts-why = Nada nele está no canal 10, o canal habitual da bateria, e { $count } partes têm notas. Marque cada parte de bateria; o resto fica como está.
+parts-why = Não há nada no canal 10, o canal habitual da bateria, e { $count } partes têm notas. Marque todas as partes de bateria; o resto fica como está.
 parts-why-unplayed =
     { $count ->
-        [one] O canal 10 tem { $count } nota, e o { $target } não tem peça para ela. Marque cada parte de bateria; o resto fica como está.
-       *[other] O canal 10 tem { $count } notas, e o { $target } não tem peça para elas. Marque cada parte de bateria; o resto fica como está.
+        [one] O canal 10 tem { $count } nota, mas o { $target } não tem peça para ela. Marque todas as partes de bateria; o resto fica como está.
+       *[other] O canal 10 tem { $count } notas, mas o { $target } não tem peça para elas. Marque todas as partes de bateria; o resto fica como está.
     }
-parts-plays-as = O que cada uma tocaria como { $source }:
+parts-plays-as = O que cada uma tocaria com { $source } como origem:
 parts-track-named = Faixa “{ $name }” · canal { $channel }
 parts-track-unnamed = Faixa { $track } · canal { $channel }
 parts-notes =
@@ -440,19 +440,19 @@ parts-notes =
         [one] { $count } nota
        *[other] { $count } notas
     }
-parts-unknown = { $count } desconhecidas
-parts-more = +{ $count } a mais
+parts-unknown = não reconhecidas: { $count }
+parts-more = e mais { $count }
 parts-same-as = Marcar as mesmas faixas de { $file }
 blocker-parts = Marque acima as partes de bateria para converter
 convert-ready-now =
     { $count ->
-        [one] Converter o { $count } arquivo pronto
-       *[other] Converter os { $count } arquivos prontos
+        [one] Converter { $count } arquivo que já está pronto
+       *[other] Converter { $count } arquivos que já estão prontos
     }
 done-offer =
     { $count ->
-        [one] { $count } nota em { $part } de { $file } ficou como estava, ao lado da bateria no canal 10.
-       *[other] { $count } notas em { $part } de { $file } ficaram como estavam, ao lado da bateria no canal 10.
+        [one] { $file }, { $part }: { $count } nota ficou como estava, ao lado da bateria no canal 10.
+       *[other] { $file }, { $part }: { $count } notas ficaram como estavam, ao lado da bateria no canal 10.
     }
 done-offer-convert = Converter estas também
 source-fit-missing =
@@ -480,9 +480,9 @@ source-target-fits =
 source-swap = Converter no sentido inverso: { $target } → { $source }
 source-ask =
     { $lacks ->
-        [kick] { $source } não encontra Kick no seu arquivo e não reconhece { $missing } das { $hits } notas dele.
-        [snare] { $source } não encontra Snare no seu arquivo e não reconhece { $missing } das { $hits } notas dele.
-       *[kickAndSnare] { $source } não encontra nem Kick nem Snare no seu arquivo e não reconhece { $missing } das { $hits } notas dele.
+        [kick] Pelo mapa de { $source }, seu arquivo não tem bumbo, e não dá para reconhecer { $missing } das { $hits } notas.
+        [snare] Pelo mapa de { $source }, seu arquivo não tem caixa, e não dá para reconhecer { $missing } das { $hits } notas.
+       *[kickAndSnare] Pelo mapa de { $source }, seu arquivo não tem nem bumbo nem caixa, e não dá para reconhecer { $missing } das { $hits } notas.
     }
 source-ask-switch = Converter como { $engine }
 source-ask-pick = Escolher outra origem
@@ -512,6 +512,6 @@ report-nothing-notes = — nenhuma nota de bateria encontrada neste arquivo.
 report-clean = Conversão sem perdas
 report-clean-detail = — todas as peças foram mapeadas direto para { $target }.
 report-heading = Relatório de conversão
-converter-title = Drumverter — conversor e remapeador de MIDI de bateria grátis
+converter-title = Drumverter — conversor de MIDI de bateria grátis
 maps-popular = Conversões populares
 maps-pair-link = { $source } para { $target }
