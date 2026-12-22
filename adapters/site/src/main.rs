@@ -6,8 +6,8 @@
 //! - `address` uses `words`: where each page and file is;
 //! - `model` uses both: what the site has;
 //! - `html` uses all three and `app_build`, which reads what the app's build left;
-//! - `note_map_pdf`, `sitemap` and `llms` are the other outputs, over `address`, `model` and, for
-//!   `llms`, `html`.
+//! - `note_map_pdf`, `sitemap` and `llms` are the other outputs, over `words`, `address`, `model`
+//!   and, for `llms`, `html`.
 
 mod address;
 mod app_build;

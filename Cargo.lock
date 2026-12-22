@@ -1083,6 +1083,7 @@ dependencies = [
 name = "midiremap-kit"
 version = "0.1.0"
 dependencies = [
+ "midiremap-kit",
  "midiremap-note",
  "midiremap-testkit",
  "serde",

@@ -7,7 +7,7 @@
 //! crates, so this order is held by review:
 //!
 //! - `midi` and `share` use no other module, and `midi` never names a drum;
-//! - `parts` uses `midi`, and of the drums only a mapping's answer to a note;
+//! - `parts` uses `midi`, and of the drums the source engine or the mapping, asked what a note plays;
 //! - `inspect` uses `midi`, `parts` and `share`;
 //! - `convert` uses `inspect` and what it uses;
 //! - `sample` uses `midi`, and `preset` no other module.

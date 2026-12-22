@@ -62,7 +62,7 @@ pub struct VendorGroup {
 }
 
 pub struct IndexPage {
-    /// The hubs, in [`hubs`] order.
+    /// The hubs, in the catalog's order.
     pub hubs: Vec<EngineCount>,
     pub columns: Vec<String>,
     pub matrix: Vec<MatrixRow>,
@@ -76,7 +76,7 @@ pub struct IndexPage {
 }
 
 impl IndexPage {
-    /// The hubs' links, in [`hubs`] order.
+    /// The hubs' links, in the catalog's order.
     pub fn hub_links(&self) -> Vec<&EngineLink> {
         self.hubs.iter().map(|m| &m.link).collect()
     }

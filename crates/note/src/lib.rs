@@ -15,23 +15,10 @@ const NAMES: [&str; SEMITONES as usize] = [
 
 /// Which octave number middle C (note 60) gets: `C1` calls it C4 (Reaper), `C2` calls it C3
 /// (Ableton Live, Logic Pro, Cubase, Studio One).
-#[derive(
-    Copy,
-    Clone,
-    Debug,
-    Default,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Serialize,
-    Deserialize,
-    VariantArray,
-)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, VariantArray)]
 #[serde(rename_all = "lowercase")]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub enum OctaveBase {
-    #[default]
     C1,
     C2,
 }

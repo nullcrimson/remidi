@@ -4,7 +4,7 @@
 //!
 //! The modules use each other in one order, lowest first, held by review: `credit`, `packing` and
 //! `xml` use no other module, `file` uses `credit`, and `formats`, `logic` and `ableton`, which
-//! write the files, use them all.
+//! write the files, use what they need of these.
 
 #![warn(unreachable_pub)]
 
