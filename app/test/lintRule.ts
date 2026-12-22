@@ -1,7 +1,7 @@
 import { ESLint, type Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
 
-const COMPONENT_FILE = 'src/components/X.tsx';
+const COMPONENT_FILE = 'src/ui/X.tsx';
 
 /** How long a lint test may take: typed linting starts a TypeScript program, which takes seconds in a busy test run. */
 export const LINT_TIMEOUT_MS = 60_000;

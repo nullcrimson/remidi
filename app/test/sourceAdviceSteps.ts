@@ -17,7 +17,7 @@ export const SOURCE_ENGINES = typed<Engine[]>([
 ]);
 
 /** What one source recognizes of the hits, and the engine the advice names: another engine, or the target. */
-export interface SourceAdviceOf {
+interface SourceAdviceOf {
   own: number;
   engine: string | 'target';
   recognized: number;

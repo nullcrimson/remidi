@@ -38,7 +38,7 @@ const brokenNav = (page: Page) => page.evaluate(() =>
 );
 
 /** The shipped locales besides English, which the pseudo-locale stands in for. */
-export const SHIPPED = LOCALE_CODES.filter((code) => code !== 'en');
+const SHIPPED = LOCALE_CODES.filter((code) => code !== 'en');
 
 /** The locales the converter's layout test checks: the shipped ones and the pseudo-locale. */
 export const LOCALES = [PSEUDO, ...SHIPPED];

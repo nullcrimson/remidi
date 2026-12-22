@@ -10,7 +10,7 @@ import { literalStringRule } from './eslint.literals.ts';
 import { translateSafeText } from './eslint.translate.ts';
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'src/wasm', 'src/generated', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'src/wasm', 'src/generated', 'playwright-report', 'test-results'] },
   stylistic.configs.customize({
     indent: 2,
     quotes: 'single',

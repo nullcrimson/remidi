@@ -106,6 +106,12 @@ describe('the events the static pages send', () => {
     expect(valuesOf(TYPES.get('converter-opened')!, 'page').sort()).toEqual(pageKinds().sort());
   });
 
+  it('names every program a drum map is made for', () => {
+    const daws = readFileSync(join(SITE, '..', 'daw', 'src', 'lib.rs'), 'utf8');
+    const keys = [...daws.matchAll(/^\s*key: "([^"]+)"/gm)].map((m) => m[1]);
+    expect(valuesOf(TYPES.get('drum-map-downloaded')!, 'daw').sort()).toEqual(keys.sort());
+  });
+
   it('shows the handoff line only on pages page-shared knows', () => {
     const kinds = TEMPLATES
       .filter(({ text }) => text.includes('macros::phone_handoff('))
