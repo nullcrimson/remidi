@@ -1,4 +1,4 @@
-import type { Catalog } from '../engines/useEngineCatalog';
+import type { Catalog } from '../engine-picker/useEngineCatalog';
 import { useT } from '../locale/localeContext';
 import { ErrorText } from '../ui/ErrorText';
 

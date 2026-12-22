@@ -20,7 +20,7 @@ import { offeredAdvice } from './sourceOffer';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import { useEditor } from '../editor/useEditor';
-import { useEngineCatalog } from '../engines/useEngineCatalog';
+import { useEngineCatalog } from '../engine-picker/useEngineCatalog';
 
 const NO_ENGINES: Engine[] = [];
 

@@ -1,0 +1,8 @@
+import { runHandoffScript } from './pageHandoff';
+import { runTipScript } from './pageTip';
+import { isNarrowScreen } from '../ui/breakpoint';
+import { runLocaleScript } from './pageLocale';
+
+runLocaleScript(document, navigator.languages, location);
+runHandoffScript(document, navigator);
+runTipScript(document, isNarrowScreen);

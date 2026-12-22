@@ -1,6 +1,6 @@
-import { sameLanguage } from './language';
-import { readChoice, writeChoice } from './languageChoice';
-import { asLocale } from './localeCode';
+import { sameLanguage } from '../locale/language';
+import { readChoice, writeChoice } from '../locale/languageChoice';
+import { asLocale } from '../locale/localeCode';
 import { readOffer, writeOffer } from './localeOffer';
 import type { Locale } from '../generated/localeCodes';
 import { send } from '../core/umami';

@@ -109,7 +109,7 @@ export default defineConfig({
   build: {
     sourcemap: 'hidden',
     rollupOptions: {
-      input: { [APP_ENTRY]: 'index.html', [PAGES_ENTRY]: 'src/staticPagesEntry.ts' },
+      input: { [APP_ENTRY]: 'index.html', [PAGES_ENTRY]: 'src/static-pages/entry.ts' },
       output: {
         chunkFileNames: (chunk) => localeChunkName(chunk.facadeModuleId) ?? 'assets/[name]-[hash].js',
       },

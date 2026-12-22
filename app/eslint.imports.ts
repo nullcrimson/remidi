@@ -7,15 +7,16 @@ const ALLOWED_IMPORTS: Record<string, readonly string[]> = {
   ui: ['core', 'locale'],
   site: ['core', 'locale', 'ui'],
   tip: ['core', 'locale', 'ui'],
-  engines: ['core', 'locale', 'ui'],
+  'engine-picker': ['core', 'locale', 'ui'],
   presets: ['core', 'locale', 'ui'],
   report: ['core', 'locale', 'ui'],
   editor: ['core', 'locale', 'presets', 'ui'],
-  convert: ['core', 'editor', 'engines', 'locale', 'presets', 'report', 'tip', 'ui'],
+  'static-pages': ['core', 'locale', 'tip', 'ui'],
+  convert: ['core', 'editor', 'engine-picker', 'locale', 'presets', 'report', 'tip', 'ui'],
 };
 
 /** The files that send events: the app's one sender and the scripts of the static pages. */
-const EVENT_SENDERS = ['src/core/stats.ts', 'src/core/pageHandoff.ts', 'src/locale/staticPages.ts', 'src/tip/pageTip.ts'];
+const EVENT_SENDERS = ['src/core/stats.ts', 'src/static-pages/**/*.ts'];
 
 interface Pattern {
   regex: string;

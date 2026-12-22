@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EngineSide } from '../../src/engines/EngineSide';
+import { EngineSide } from '../../src/engine-picker/EngineSide';
 import { storedName } from '../../src/core/storage';
 import type { Engine } from '../../src/core/midiremap';
 import { engineId, typed } from '../typed';

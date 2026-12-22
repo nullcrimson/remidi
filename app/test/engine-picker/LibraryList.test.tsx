@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { LibraryList } from '../../src/engines/LibraryList';
+import { LibraryList } from '../../src/engine-picker/LibraryList';
 import { loadTranslator } from '../../src/locale/i18n';
 import { LocaleContext } from '../../src/locale/localeContext';
 import type { Engine } from '../../src/core/midiremap';

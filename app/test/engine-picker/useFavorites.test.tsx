@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useFavorites } from '../../src/engines/useFavorites';
+import { useFavorites } from '../../src/engine-picker/useFavorites';
 
 const FROM_KEY = 'midiremap:favorites:from';
 const TO_KEY = 'midiremap:favorites:to';

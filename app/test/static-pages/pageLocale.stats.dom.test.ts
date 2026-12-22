@@ -1,4 +1,4 @@
-import { runLocaleScript } from '../../src/locale/staticPages';
+import { runLocaleScript } from '../../src/static-pages/pageLocale';
 import { fakeUmami } from '../umami';
 
 const PAGE = `

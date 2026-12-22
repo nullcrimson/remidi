@@ -1,5 +1,5 @@
 import { readStored, writeStored } from '../core/storage';
-import { asLocale } from './localeCode';
+import { asLocale } from '../locale/localeCode';
 import type { Locale } from '../generated/localeCodes';
 
 /** Where the static pages' language offer stands: shown on a page and not yet answered, or answered. */

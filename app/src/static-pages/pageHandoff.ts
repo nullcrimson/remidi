@@ -1,6 +1,6 @@
 import { knownMark } from './pageMark';
-import { HANDOFF_PAGES, SHARED_HOW, sharePage, type HandoffPage, type Shared } from './sharePage';
-import { send } from './umami';
+import { HANDOFF_PAGES, SHARED_HOW, sharePage, type HandoffPage, type Shared } from '../core/sharePage';
+import { send } from '../core/umami';
 
 /** The page a `[data-handoff]` box names, one `page-shared` knows. */
 const handoffPage = (kind: string | undefined): HandoffPage => knownMark(HANDOFF_PAGES, 'data-handoff', kind, 'page page-shared knows');

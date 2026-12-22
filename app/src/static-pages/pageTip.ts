@@ -1,7 +1,7 @@
-import { knownMark } from '../core/pageMark';
+import { knownMark } from './pageMark';
 import { send } from '../core/umami';
 import { returnFocus } from '../ui/focusReturn';
-import { amountAnswer, answerTip, askAfterDownload, rememberTip, tipEuros, type TipAnswer } from './tipAsk';
+import { amountAnswer, answerTip, askAfterDownload, rememberTip, tipEuros, type TipAnswer } from '../tip/tipAsk';
 
 /** The downloads after which a static page asks for a tip. */
 const PAGE_DOWNLOADS = ['drum-map', 'note-map', 'rack'] as const;

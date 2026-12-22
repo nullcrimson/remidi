@@ -1,4 +1,4 @@
-import { readOffer, writeOffer } from '../../src/locale/localeOffer';
+import { readOffer, writeOffer } from '../../src/static-pages/localeOffer';
 
 describe('the stored language offer', () => {
   afterEach(() => {

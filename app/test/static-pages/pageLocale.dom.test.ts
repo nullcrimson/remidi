@@ -1,5 +1,5 @@
-import { readOffer, writeOffer } from '../../src/locale/localeOffer';
-import { runLocaleScript } from '../../src/locale/staticPages';
+import { readOffer, writeOffer } from '../../src/static-pages/localeOffer';
+import { runLocaleScript } from '../../src/static-pages/pageLocale';
 
 const PAGE = `
   <a data-locale="en" lang="en" href="/faq/">English</a>

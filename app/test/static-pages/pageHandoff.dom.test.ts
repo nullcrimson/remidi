@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runHandoffScript } from '../../src/core/pageHandoff';
+import { runHandoffScript } from '../../src/static-pages/pageHandoff';
 import { fakeUmami } from '../umami';
 
 const box = (kind: string) => `
