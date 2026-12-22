@@ -3,7 +3,7 @@ use midiremap_core::Daw;
 
 use crate::{
     content::{Block, Closing, ContentPage},
-    converter_step::{converter_steps, shown_steps, ConverterStep, ShownStep},
+    converter_step::{listed, ConverterStep, ShownStep, StepState, GUIDE_STEPS, PAIR_STEPS},
     i18n::{Docs, Locale, Messages, Phrase, Plain, SectionKey},
     manifest::{AnalyticsScript, PageScript, SiteManifest},
     meta::{
@@ -54,12 +54,12 @@ enum DrumMapStep {
     Download,
 }
 
-/// The drum maps page's steps in the order it shows them.
-const DRUM_MAP_STEPS: [DrumMapStep; 3] = [
-    DrumMapStep::PickDaw,
-    DrumMapStep::Load,
-    DrumMapStep::Download,
-];
+/// The drum maps page's steps as it lists them.
+const DRUM_MAP_STEPS: [ShownStep<DrumMapStep>; 3] = listed([
+    (DrumMapStep::PickDaw, StepState::Current),
+    (DrumMapStep::Load, StepState::Later),
+    (DrumMapStep::Download, StepState::Later),
+]);
 
 fn daw_steps<'a>(texts: &Texts<'a>) -> Vec<(Daw, &'a str)> {
     Daw::ALL
@@ -439,7 +439,7 @@ fn render_note_maps(
             ),
             texts,
             page: &site.index,
-            steps: shown_steps(DRUM_MAP_STEPS, |_| false),
+            steps: DRUM_MAP_STEPS,
             daws: daw_steps(texts),
         }
         .render()?,
@@ -469,7 +469,7 @@ fn render_note_maps(
                 heading: pair_heading(p, texts),
                 summary: pair_summary(texts, &p.src.name, &p.tgt.name, p.tally),
                 rack: texts.say(Phrase::maps_pair_rack(with_midi(&p.src.name), &p.tgt.name)),
-                steps: converter_steps(&[ConverterStep::Engines]),
+                steps: PAIR_STEPS,
                 page: p,
             }
             .render()?,
@@ -507,7 +507,7 @@ fn render_sections(
                 ),
                 texts,
                 page: &page,
-                steps: converter_steps(&[]),
+                steps: GUIDE_STEPS,
                 closing: k.closing(),
             }
             .render()?,

@@ -6,13 +6,6 @@ pub enum ConverterStep {
     Convert,
 }
 
-/// The converter's steps in the order it shows them.
-const ALL: [ConverterStep; 3] = [
-    ConverterStep::File,
-    ConverterStep::Engines,
-    ConverterStep::Convert,
-];
-
 /// Where a step stands: finished, the one to do now, or one that waits for an earlier step.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StepState {
@@ -43,86 +36,64 @@ pub struct ShownStep<S> {
     pub state: StepState,
 }
 
-/// `steps` as a page lists them: each one done when `done` says so, the first undone one
-/// current, as the converter decides them.
-pub fn shown_steps<S: Copy, const N: usize>(
-    steps: [S; N],
-    done: impl Fn(S) -> bool,
-) -> [ShownStep<S>; N] {
-    let current = steps.iter().position(|&step| !done(step));
-    std::array::from_fn(|i| ShownStep {
-        step: steps[i],
-        number: i + 1,
-        state: if done(steps[i]) {
-            StepState::Done
-        } else if current == Some(i) {
-            StepState::Current
-        } else {
-            StepState::Later
+/// Three steps as a page lists them, numbered in this order.
+pub const fn listed<S: Copy>([a, b, c]: [(S, StepState); 3]) -> [ShownStep<S>; 3] {
+    [
+        ShownStep {
+            step: a.0,
+            number: 1,
+            state: a.1,
         },
-    })
+        ShownStep {
+            step: b.0,
+            number: 2,
+            state: b.1,
+        },
+        ShownStep {
+            step: c.0,
+            number: 3,
+            state: c.1,
+        },
+    ]
 }
 
-/// The converter's steps, in its order, with `done` the finished ones.
-pub fn converter_steps(done: &[ConverterStep]) -> [ShownStep<ConverterStep>; 3] {
-    shown_steps(ALL, |step| done.contains(&step))
-}
+/// The converter's steps as the guide lists them, before any is done.
+pub const GUIDE_STEPS: [ShownStep<ConverterStep>; 3] = listed([
+    (ConverterStep::File, StepState::Current),
+    (ConverterStep::Engines, StepState::Later),
+    (ConverterStep::Convert, StepState::Later),
+]);
+
+/// The converter's steps as a pair page lists them: its link picks the engines.
+pub const PAIR_STEPS: [ShownStep<ConverterStep>; 3] = listed([
+    (ConverterStep::File, StepState::Current),
+    (ConverterStep::Engines, StepState::Done),
+    (ConverterStep::Convert, StepState::Later),
+]);
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
-
-    use serde::Deserialize;
+    use std::collections::BTreeMap;
 
     use super::*;
 
+    /// The app's `stepState.test.ts` reads the same file, so its steps cannot move away from
+    /// the ones the pages show.
     #[test]
-    fn converter_steps_are_numbered_in_the_converters_order() {
-        let numbered: Vec<(ConverterStep, usize)> = converter_steps(&[])
-            .iter()
-            .map(|s| (s.step, s.number))
-            .collect();
-        assert_eq!(
-            numbered,
-            [
-                (ConverterStep::File, 1),
-                (ConverterStep::Engines, 2),
-                (ConverterStep::Convert, 3)
-            ]
-        );
-    }
-
-    #[derive(Deserialize)]
-    struct RecordedStates {
-        done: [bool; 3],
-        states: [String; 3],
-    }
-
-    fn recorded() -> Vec<RecordedStates> {
-        serde_json::from_str(include_str!("../tests/golden/step-states.json")).unwrap()
-    }
-
-    #[test]
-    fn the_recorded_states_cover_every_combination_of_done_steps() {
-        let combinations: HashSet<[bool; 3]> = recorded().iter().map(|case| case.done).collect();
-        assert_eq!(combinations.len(), 1 << ALL.len());
-    }
-
-    #[test]
-    fn done_steps_are_done_and_the_first_undone_step_is_current() {
-        for case in recorded() {
-            let done: Vec<ConverterStep> = ALL
-                .into_iter()
-                .zip(case.done)
-                .filter_map(|(step, done)| done.then_some(step))
-                .collect();
-            let keys = converter_steps(&done).map(|s| s.state.key());
-            assert_eq!(
-                keys,
-                case.states.each_ref().map(String::as_str),
-                "{:?}",
-                case.done
-            );
-        }
+    fn the_pages_list_the_recorded_steps() {
+        let recorded: BTreeMap<String, Vec<(String, String)>> =
+            serde_json::from_str(include_str!("../tests/golden/step-states.json")).unwrap();
+        let shown = |steps: [ShownStep<ConverterStep>; 3]| {
+            steps
+                .map(|s| {
+                    (
+                        format!("{:?}", s.step).to_lowercase(),
+                        s.state.key().to_owned(),
+                    )
+                })
+                .to_vec()
+        };
+        assert_eq!(recorded["guide"], shown(GUIDE_STEPS));
+        assert_eq!(recorded["pair"], shown(PAIR_STEPS));
     }
 }

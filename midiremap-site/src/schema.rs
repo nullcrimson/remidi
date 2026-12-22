@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::{
     content::{Block, ContentPage, Inline},
-    converter_step::{converter_steps, ConverterStep},
+    converter_step::{ConverterStep, GUIDE_STEPS},
     i18n::SectionKey,
     routes::logo_url,
     texts::Texts,
@@ -92,7 +92,7 @@ pub fn section_schema(key: SectionKey, page: &ContentPage, texts: &Texts) -> Opt
         SectionKey::Guide => Some(how_to_schema(
             page.heading,
             page.blocks,
-            &converter_steps(&[]).map(|s| s.step),
+            &GUIDE_STEPS.map(|s| s.step),
             |step| texts.step(step),
         )),
         SectionKey::Issue | SectionKey::Contact | SectionKey::Terms => None,
