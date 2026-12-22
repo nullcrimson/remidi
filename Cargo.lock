@@ -2365,7 +2365,6 @@ dependencies = [
  "anyhow",
  "cargo_metadata",
  "clap",
- "libc",
  "serde_json",
  "strum",
 ]

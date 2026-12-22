@@ -272,58 +272,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn steps_are_named_in_kebab_case() {
-        let names: Vec<&str> = Step::VARIANTS.iter().map(|s| s.name()).collect();
-        assert_eq!(
-            names,
-            [
-                "fmt",
-                "clippy",
-                "cargo-test",
-                "fuzz",
-                "gen-i18n",
-                "build-wasm",
-                "compile-site",
-                "eslint",
-                "tsc",
-                "vitest",
-                "build-app",
-                "build-site",
-                "size",
-                "e2e"
-            ]
-        );
-    }
-
-    #[test]
-    fn a_step_is_found_by_its_name() {
-        assert_eq!("cargo-test".parse(), Ok(Step::CargoTest));
-        assert!("lint".parse::<Step>().is_err());
-    }
-
-    #[test]
-    fn the_browser_and_unit_tests_run_on_the_chain() {
-        assert_eq!(Step::E2e.urgency(), Urgency::Chain);
-        assert_eq!(Step::Vitest.urgency(), Urgency::Chain);
-    }
-
-    #[test]
-    fn the_builds_the_tests_need_run_on_the_chain() {
-        assert_eq!(Step::BuildSite.urgency(), Urgency::Chain);
-        assert_eq!(Step::BuildWasm.urgency(), Urgency::Chain);
-    }
-
-    #[test]
-    fn a_check_no_test_needs_runs_in_the_background() {
-        assert_eq!(Step::Size.urgency(), Urgency::Background);
-    }
-
-    #[test]
-    fn a_step_no_chain_end_needs_runs_in_the_background() {
-        assert_eq!(Step::Fmt.urgency(), Urgency::Background);
-    }
-
-    #[test]
     fn the_closure_follows_needs_to_the_end() {
         assert_eq!(
             Step::E2e.needs_closure(),

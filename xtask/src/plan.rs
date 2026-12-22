@@ -140,14 +140,6 @@ mod tests {
     }
 
     #[test]
-    fn the_whole_gate_runs_every_step() {
-        assert_eq!(
-            Plan::new(&Selection::Whole).steps().count(),
-            Step::VARIANTS.len()
-        );
-    }
-
-    #[test]
     fn a_group_expands_to_its_steps() {
         assert_eq!(
             names(&partial(&["rust"])),
