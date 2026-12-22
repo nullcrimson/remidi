@@ -1324,11 +1324,9 @@ Lint: `i18next/no-literal-string` rejects literal text in JSX and in text props;
   counts, booleans and values from closed sets. Never sent: file names or contents,
   preset names, typed text (filters, names), the free-text detail of an error, note
   numbers. Two modules: `core/umami.ts` is the typed sender `send(event, props)` (the
-  `window.umami` call, no table), and `core/stats.ts` is `track` for the app: it gives
-  every event the app sends a tier (1 funnel, 2 feature use, 3 detail; `TIER_OF`, typed
-  over `AppEvent`, so an app event without a tier does not compile and an event only the
-  static pages send does not pass `track`) and `ENABLED_TIERS` says which tiers are sent,
-  so one constant turns a tier off. The note editor reports once, on closing
+  `window.umami` call, no table), and `core/stats.ts` is `track` for the app:
+  `send` narrowed to `AppEvent`, so an event only the static pages send does not pass it.
+  The note editor reports once, on closing
   (`editor-closed`: `targets` and `sources` count the notes whose edit differs from what
   it was when the editor opened, `keyboard` and `list` the target picks by how they were
   made; its tally is kept by `editor/editorTally.ts`); `presets-unsaved` is sent once per
@@ -1341,9 +1339,9 @@ Lint: `i18next/no-literal-string` rejects literal text in JSX and in text props;
   by the engine catalog (the module failed to load) and by `main.tsx` (kind `locale`: the
   page's language failed to load). The static pages load only `core/umami.ts` of the
   analytics (`StaticOnlyEvent` names the four events only they send; `language-picked` from a static
-  page also goes through `send`, and `page-shared`, tier 2 in the app through `track`, is
+  page also goes through `send`, and `page-shared`, in the app through `track`, is
   sent from them by `core/pageHandoff.ts`, its `page` one of `HANDOFF_PAGES` and its `how`
-  from `SHARED_HOW`, nothing for a closed share sheet), so those sends are outside the tier switches and their
+  from `SHARED_HOW`, nothing for a closed share sheet), so their
   script carries no table: `converter-opened` is markup alone
   (`data-umami-event` and `data-umami-event-page`, `-from`, `-to` on every link into the
   converter, written by the templates; the page kind comes from `PageKind` in

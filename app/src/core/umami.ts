@@ -127,7 +127,7 @@ export interface StatEvents {
 /** Every event name. */
 export type StatEvent = keyof StatEvents;
 
-/** The events only the static pages send, which never pass through the tier switch. */
+/** The events only the static pages send. */
 export type StaticOnlyEvent = 'converter-opened' | 'maps-filtered' | 'drum-map-downloaded' | 'note-map-downloaded' | 'language-offered' | 'language-offer-answered';
 
 /** The events the app sends through `track`. */
