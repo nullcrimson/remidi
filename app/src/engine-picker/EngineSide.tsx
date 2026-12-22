@@ -8,9 +8,7 @@ import { Modal } from '../ui/Modal';
 import { EngineCard } from './EngineCard';
 import { LibraryList } from './LibraryList';
 import { useFavorites } from './useFavorites';
-
-/** Which side of the conversion an engine is chosen for. */
-export type EngineSideName = 'from' | 'to';
+import type { EngineSideName } from './usePickingSide';
 
 /**
  * One side of the conversion: its card, its favourites to pick in one press,

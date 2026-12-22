@@ -10,7 +10,7 @@ export function octaveName(base: OctaveBase): string {
   return NAMING[base].names[0];
 }
 
-/** The value as a `Note` when it is the number of a note the core names, else null. */
+/** The value as a `Note` when it is the number of a note the converter names, else null. */
 export function parseNote(value: unknown): Note | null {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < NOTE_COUNT
     ? (value as Note)

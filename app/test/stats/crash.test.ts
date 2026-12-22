@@ -1,4 +1,4 @@
-import { crashFrames, crashReport, errorLine } from '../../src/stats/crash';
+import { crashReport, errorLine } from '../../src/stats/crash';
 
 const withStack = (stack: string) => Object.assign(new Error('x'), { stack });
 
@@ -64,11 +64,6 @@ describe('crash', () => {
 
   it('sums up a thrown value that cannot become text', () => {
     expect(crashReport(Object.create(null), null).error).toBe('[object Object]');
-  });
-
-  it('reads back the frames it reports with a position', () => {
-    expect(crashFrames('Xe@a.js:1:2 < Qa').map(({ methodName, file, lineNumber, column }) => [methodName, file, lineNumber, column]))
-      .toEqual([['Xe', 'a.js', 1, 2]]);
   });
 
   it('keeps only whole component frames within 200 characters', () => {

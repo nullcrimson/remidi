@@ -146,11 +146,11 @@ function Question({
   );
 }
 
-/** The files `auto` asks about, each with its parts to tick as the drums. */
 export type PartPickerSource = Pick<Remapper, 'questions' | 'picks' | 'src' | 'engines' | 'setParts'> & {
   editor: Pick<Remapper['editor'], 'canonOptions'>;
 };
 
+/** The files `auto` asks about, each with its parts to tick as the drums. */
 export function PartPicker({ remapper }: { remapper: PartPickerSource }) {
   const { questions: { asked }, picks, src, engines, editor: { canonOptions }, setParts } = remapper;
   const labelOf = useMemo(() => canonLabels(canonOptions), [canonOptions]);

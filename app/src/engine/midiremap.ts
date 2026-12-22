@@ -46,7 +46,6 @@ export type {
   Conversion,
   Converted,
   Damage,
-  AdviceFile,
   Loss,
   Part,
   PartSummary,

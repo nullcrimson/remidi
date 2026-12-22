@@ -1,8 +1,7 @@
 import { track } from '../stats/stats';
 import { writeStored } from '../browser/storage';
 import { useStored, type StoredForm } from '../browser/useStored';
-
-type FavoritesScope = 'from' | 'to';
+import type { EngineSideName } from './usePickingSide';
 
 interface Favorites {
   favorites: Set<string>;
@@ -25,7 +24,7 @@ const STARRED: StoredForm<Set<string>> = {
   write: (key, ids) => writeStored(key, JSON.stringify([...ids])),
 };
 
-export function useFavorites(scope: FavoritesScope): Favorites {
+export function useFavorites(scope: EngineSideName): Favorites {
   const [favorites, change] = useStored(`favorites:${scope}`, STARRED);
 
   const toggleFavorite = (id: string) => {

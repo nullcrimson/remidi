@@ -65,8 +65,3 @@ export function crashReport(error: unknown, componentStack: string | null | unde
     return { error: text(error).slice(0, ERROR_CHARS), thrown: '', components: '' };
   }
 }
-
-/** The frames with a position in a `thrown` or `components` prop that `crashReport` wrote: what the source maps resolve. */
-export function crashFrames(prop: string): StackFrame[] {
-  return parse(prop.split(SEPARATOR).join('\n')).filter((frame) => frame.lineNumber !== null);
-}

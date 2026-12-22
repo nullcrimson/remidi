@@ -4,7 +4,8 @@ import type { FocusRef } from '../ui/useFocusIntent';
 import type { Engine, EngineId } from '../engine/midiremap';
 import type { Message } from '../generated/i18n';
 import { IconButton } from '../ui/IconButton';
-import { EngineSide, type EngineSideName } from './EngineSide';
+import { EngineSide } from './EngineSide';
+import type { EngineSideName } from './usePickingSide';
 
 /**
  * The FROM and TO engine cards side by side, with the swap button between them; `picking`

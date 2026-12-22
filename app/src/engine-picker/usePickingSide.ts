@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import type { EngineSideName } from './EngineSide';
+
+/** Which side of the conversion an engine is chosen for. */
+export type EngineSideName = 'from' | 'to';
 
 /** Which engine picker is open; closing one hands focus back to its card. */
 export function usePickingSide(request: (target: EngineSideName) => void) {

@@ -100,6 +100,12 @@ describe('SummaryRow breakdown', () => {
     return onEdit;
   }
 
+  it('opens the note editor', async () => {
+    const onEdit = renderBreakdown(BREAKDOWN);
+    await userEvent.click(screen.getByText(/Edit individual notes/));
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
+
   async function open() {
     await userEvent.hover(screen.getByRole('button', { name: /GetGood Drums drums have a match in EZdrummer 3/ }));
     return screen.findByRole('dialog');

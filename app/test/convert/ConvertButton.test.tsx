@@ -2,19 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ConvertButton } from '../../src/convert/ConvertButton';
-import { SummaryRow } from '../../src/convert/SummaryRow';
-import type { PlanBreakdown } from '../../src/convert/planBreakdown';
-
-const BREAKDOWN: PlanBreakdown = { moved: 2, same: 1, variant: [], swapped: [], dropped: [], unplayed: 11 };
-
-describe('SummaryRow', () => {
-  it('fires edit', async () => {
-    const onEdit = vi.fn();
-    render(<SummaryRow breakdown={BREAKDOWN} onEdit={onEdit} onRack={() => {}} editRef={() => {}} muted={false} names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }} />);
-    await userEvent.click(screen.getByText(/Edit individual notes/));
-    expect(onEdit).toHaveBeenCalledOnce();
-  });
-});
 
 describe('ConvertButton', () => {
   const READY = { kind: 'ready', files: 1, target: 'EZdrummer 3', partial: false, onConvert: () => {} } as const;

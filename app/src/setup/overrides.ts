@@ -17,7 +17,7 @@ export interface StoredEdits {
 
 /**
  * Edits whose drums were checked against the vocabulary, and how many stored edits that
- * left out. Only `knownEdits` makes one, and the note editor takes edits in no other form.
+ * left out. Only `knownEdits` makes one, and the setup takes stored edits in no other form.
  */
 export type KnownEdits = Overrides & { readonly skipped: number; readonly __brand: 'KnownEdits' };
 

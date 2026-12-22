@@ -20,7 +20,7 @@ export interface Notice {
 export type Overlay = Pick | Notice;
 
 /** A change to the overlay alone. */
-export type OverlayEvent = { type: 'show'; overlay: Overlay } | { type: 'closePick' };
+type OverlayEvent = { type: 'show'; overlay: Overlay } | { type: 'closePick' };
 
 /** A change the note editor makes: of the note edits, or of what it shows over its rows. */
 export type EditorEvent = { of: 'setup'; event: EditEvent } | { of: 'overlay'; event: OverlayEvent };

@@ -79,9 +79,9 @@ export function usePartQuestions(
   return { asked, unreadable, waiting, offers };
 }
 
-/** The names of `files` that wait for a pick, in file order, less those that `failed` to convert. */
-export function waitingFiles(files: LoadedFile[], waiting: ReadonlySet<string>, failed: FailedFile[]): string[] {
-  return files.map((f) => f.name).filter((name) => waiting.has(name) && !failed.some((f) => f.name === name));
+/** The names of `files` that wait for a pick, in file order. */
+export function waitingFiles(files: LoadedFile[], waiting: ReadonlySet<string>): string[] {
+  return files.map((f) => f.name).filter((name) => waiting.has(name));
 }
 
 /** The part of `among` with this track name on this channel, when exactly one has it. */
