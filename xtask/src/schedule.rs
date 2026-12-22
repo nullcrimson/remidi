@@ -22,13 +22,11 @@ pub struct Span {
 pub enum Verdict {
     Passed,
     Failed,
-    /// Passed before with everything it reads unchanged, so not run again.
-    Cached,
 }
 
 impl Verdict {
     pub fn passed(self) -> bool {
-        matches!(self, Verdict::Passed | Verdict::Cached)
+        self == Verdict::Passed
     }
 }
 
@@ -335,18 +333,6 @@ mod tests {
         schedule.finish(Step::GenI18n, passed());
         assert!(started(&mut schedule).contains(&Step::Eslint));
         assert!(schedule.is_running());
-    }
-
-    #[test]
-    fn a_cached_step_lets_the_steps_after_it_start() {
-        let plan = partial(&[Step::GenI18n, Step::Eslint]);
-        let mut schedule = Schedule::new(&plan);
-        assert_eq!(started(&mut schedule), [Step::GenI18n]);
-        schedule.finish(
-            Step::GenI18n,
-            Outcome::Ran(Verdict::Cached, Span::default()),
-        );
-        assert_eq!(started(&mut schedule), [Step::Eslint]);
     }
 
     #[test]

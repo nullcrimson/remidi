@@ -114,93 +114,8 @@ pub enum CargoPass {
     Browser,
 }
 
-/// A path a check reads, from the repository root.
-#[derive(Debug, PartialEq, Eq)]
-pub enum Input {
-    Path(&'static str),
-    /// The directory of every crate of the cargo workspace.
-    Crates,
-    /// The site generator `Step::CompileSite` builds.
-    SiteProgram,
-}
-
-/// What a check reads: source files, as git pathspecs, and the outputs of the builds it
-/// needs, which git ignores.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Reads {
-    pub sources: &'static [Input],
-    pub built: &'static [Input],
-}
-
-const RUST: &[Input] = &[
-    Input::Path("Cargo.toml"),
-    Input::Path("Cargo.lock"),
-    Input::Path("rust-toolchain.toml"),
-    Input::Path("nightly-toolchain"),
-    Input::Path("rustfmt.toml"),
-    Input::Path(".cargo"),
-    Input::Crates,
-    Input::Path("engines"),
-    Input::Path("locales"),
-    Input::Path("content"),
-];
-
-const RUST_CHECK: Reads = Reads {
-    sources: RUST,
-    built: &[],
-};
-
-const APP_CHECK: Reads = Reads {
-    sources: &[
-        Input::Path("app"),
-        Input::Path("locales"),
-        Input::Path("content"),
-        Input::Path(".nvmrc"),
-    ],
-    built: &[
-        Input::Path("app/src/generated"),
-        Input::Path("app/src/wasm"),
-    ],
-};
-
 /// The app's build directory: the app build writes it, then the site build adds its pages.
 pub const DIST: &str = "app/dist";
-
-/// What the app build and the site build read together to write `DIST`.
-pub const DIST_BUILD: Reads = Reads {
-    sources: &[
-        Input::Path("app/src"),
-        Input::Path("app/public"),
-        Input::Path("app/index.html"),
-        Input::Path("app/vite.config.ts"),
-        Input::Path("app/tsconfig.json"),
-        Input::Path("app/scripts"),
-        Input::Path("app/package.json"),
-        Input::Path("app/package-lock.json"),
-        Input::Path("locales"),
-        Input::Path("content"),
-        Input::Path(".nvmrc"),
-    ],
-    built: &[
-        Input::Path("app/src/generated"),
-        Input::Path("app/src/wasm"),
-        Input::SiteProgram,
-    ],
-};
-
-/// How the gate keeps a step's result between runs.
-#[derive(Debug, PartialEq, Eq)]
-pub enum Kept {
-    /// A check: its pass holds while what it reads is unchanged.
-    Check(Reads),
-    /// One of the two builds that write `DIST`, the app build and then the site build into
-    /// the same directory: both are skipped while what they read and `DIST` as the site
-    /// build left it are unchanged. The site build, which finishes `DIST`, keeps it.
-    Dist { finishes: bool },
-    /// The other builds, which always run; cargo and the wasm script skip the work
-    /// themselves when nothing changed.
-    Never,
-}
 
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, strum::EnumString, strum::IntoStaticStr, strum::VariantArray,
@@ -243,7 +158,7 @@ impl Step {
             | Step::CompileSite => &[],
             Step::Eslint => &[Step::GenI18n],
             Step::Tsc | Step::Vitest => &[Step::GenI18n, Step::BuildWasm],
-            Step::BuildApp => &[Step::GenI18n, Step::BuildWasm, Step::CompileSite],
+            Step::BuildApp => &[Step::GenI18n, Step::BuildWasm],
             Step::BuildSite => &[Step::BuildApp, Step::CompileSite],
             Step::Size | Step::E2e => &[Step::BuildSite],
         }
@@ -275,38 +190,6 @@ impl Step {
             Urgency::Chain
         } else {
             Urgency::Background
-        }
-    }
-
-    /// How the gate keeps the step's result between runs.
-    pub fn kept(self) -> Kept {
-        match self {
-            Step::Fmt | Step::Clippy | Step::CargoTest | Step::Fuzz => Kept::Check(RUST_CHECK),
-            Step::Eslint | Step::Tsc | Step::Vitest => Kept::Check(APP_CHECK),
-            Step::Size => Kept::Check(Reads {
-                sources: &[
-                    Input::Path("app/scripts"),
-                    Input::Path("app/package.json"),
-                    Input::Path("app/package-lock.json"),
-                    Input::Path(".nvmrc"),
-                ],
-                built: &[Input::Path(DIST)],
-            }),
-            Step::E2e => Kept::Check(Reads {
-                sources: &[
-                    Input::Path("app/e2e"),
-                    Input::Path("app/playwright.config.ts"),
-                    Input::Path("app/vite.config.ts"),
-                    Input::Path("app/scripts"),
-                    Input::Path("app/package.json"),
-                    Input::Path("app/package-lock.json"),
-                    Input::Path(".nvmrc"),
-                ],
-                built: &[Input::Path(DIST)],
-            }),
-            Step::BuildApp => Kept::Dist { finishes: false },
-            Step::BuildSite => Kept::Dist { finishes: true },
-            Step::GenI18n | Step::BuildWasm | Step::CompileSite => Kept::Never,
         }
     }
 

@@ -37,7 +37,7 @@ impl Context {
 const FUZZ_MANIFEST: &str = "midiremap-core/fuzz/Cargo.toml";
 
 /// The site generator `Step::CompileSite` builds, from the repository root.
-pub fn site_program() -> String {
+fn site_program() -> String {
     format!("{}/debug/{SITE}{EXE_SUFFIX}", SITE_DIR.path())
 }
 

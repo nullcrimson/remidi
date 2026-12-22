@@ -50,7 +50,7 @@ Twelve crates, a web app, and embedded engine presets:
 | `app/` | Vite + React + TypeScript converter UI over the WASM bindings. | Vite, React, Tailwind, Vitest |
 | `midiremap-site` | Static SEO pages (engine note maps, pair tables, drum maps, FAQ / guide / legal pages) in the app's style. | core (feature `gzip`), `askama`, `fluent-bundle`, `fluent-syntax`, `clap`, `serde`, `serde_json`, `thiserror` (`fluent-syntax`, `heck`, `serde` in `build.rs`) |
 | `midiremap-testkit` | Test-only: builds and reads small SMFs (channels `1..=16`) and engine maps for the other crates' tests; a key, channel or delta out of range panics. | `midly`, `serde_json` |
-| `xtask` | `cargo xtask gate`: every check, scheduled over the steps' needs. | `cargo_metadata`, `clap`, `anyhow`, `blake3`, `walkdir`, `serde`, `strum` |
+| `xtask` | `cargo xtask gate`: every check, scheduled over the steps' needs. | `clap`, `anyhow`, `serde_json`, `strum` |
 | `engines/*.toml` | Preset note↔canon maps; kit's `build.rs` converts them to one embedded JSON table. | — |
 
 Outside tests only `midiremap-smf` (its `midi` folder and `parts/scan.rs`) and core's
@@ -1298,20 +1298,7 @@ Lint: `i18next/no-literal-string` rejects literal text in JSX and in text props;
   tests) runs at normal priority, every other step below normal (the Windows process class,
   `nice` elsewhere, inherited by cargo's and npm's children), so the Rust checks, eslint and
   tsc take only the CPU that chain leaves. The unit tests take every core and the browser
-  tests three quarters. A check keeps its pass: its fingerprint hashes the toolchains
-  (rustc, node, the nightly), its source files (what `git ls-files` lists under its paths,
-  untracked ones included) and the build outputs it reads (`app/src/generated`,
-  `app/src/wasm`, `app/dist`), and a check whose fingerprint passed before reports `cached`
-  instead of running (`target/gate/passes.json`). The app build and the site build, which
-  write `app/dist` one after the other, keep one pass between them: both are skipped while
-  what they read (the app's sources, the generated types and wasm, the site generator
-  binary, so the app build waits for that to compile) and `app/dist` as the site build left
-  it are unchanged, which the site build records. The other builds always run; cargo and the
-  wasm script skip their work themselves when nothing changed. `--fresh` runs every check
-  and build and keeps the new passes; the quick gate reads the kept passes and keeps none; CI
-  neither reads nor keeps them. On 16 threads (2026-10-20) the whole gate took 105 s with
-  everything run and 3 s with nothing changed, against 243 s before passes were kept, the
-  steps ranked and the unit tests moved to happy-dom. A step whose need failed is
+  tests three quarters. A step whose need failed is
   skipped. It takes groups (`rust`, `app`, `dist`) or single steps as
   arguments; a partial run adds the i18n types and the site generator when a chosen step
   needs them and takes the other builds as done. Each run writes a log per step and

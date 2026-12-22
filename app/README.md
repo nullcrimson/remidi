@@ -37,8 +37,7 @@ npm run test     # Vitest; needs npm run build:wasm once (the contract test load
 npm run e2e      # Playwright against vite preview of dist; run npm run build:site first
 npm run size     # size budgets for dist (wasm, JS, CSS gzipped; latin fonts; largest locale chunk; a static page's script)
 npm run screenshot  # rewrites ../docs/screenshot.png from dist (playwright.screenshot.config.ts; npm run e2e and the gate never run it)
-cargo xtask gate      # every check; a check, or the app and site build, that passed with nothing it reads changed shows cached (logs and timings.json in target/gate/)
-cargo xtask gate --fresh  # every check run again, cached or not
+cargo xtask gate      # every check (logs and timings.json in target/gate/)
 cargo xtask gate app  # one group (rust; app = eslint, tsc, vitest; dist = size, e2e) or single steps; CI runs the same groups
 cargo xtask gate --quick  # local only: vitest --changed, changed e2e files on desktop (builds only then), wasm with thin LTO, no size
 ```
