@@ -39,7 +39,7 @@ export default tseslint.config(
     },
     rules: {
       'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['mr-scroll'] }],
-      'better-tailwindcss/enforce-canonical-classes': process.env.CI ? 'warn' : 'off',
+      'better-tailwindcss/enforce-canonical-classes': 'warn',
       'no-restricted-properties': ['error', { object: 'location', property: 'pathname', message: 'Read the locale from src/locale/locale.ts.' }],
     },
   },
