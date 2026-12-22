@@ -1,5 +1,6 @@
 mod audit;
 mod cymbals;
+mod landings;
 mod open_hats;
 mod pairs;
 mod toms;

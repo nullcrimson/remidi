@@ -18,6 +18,7 @@ wasm-bindgen = { version = "0.2", optional = true }
 ts = ["dep:tsify", "dep:wasm-bindgen", "midiremap-kit/ts", "midiremap-note/ts"]
 
 [dev-dependencies]
+crc32fast = "1.5"
 expect-test = "1.5.1"
 midiremap-kit = { path = "../midiremap-kit", features = ["testing"] }
 midiremap-note = { path = "../midiremap-note", features = ["testing"] }
