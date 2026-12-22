@@ -4,9 +4,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 interface LocaleEntry { code: string; prefix: string; langTag: string; nativeName: string; fonts: string | null }
-type RouteName = 'converter' | 'noteMaps';
-type Target = { route: RouteName } | { section: string };
-interface Structure { routes: Record<RouteName, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
+type Target = { route: string } | { section: string };
+interface Structure { routes: Record<string, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
 interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs?: Record<string, string[]> }
 
 class Variables extends Visitor {
@@ -33,6 +32,7 @@ export function parseSources(s: Sources): Sources & { args: Record<string, strin
   const keys = new Set(s.structure.sections.map((x) => x.key));
   for (const t of [...s.structure.nav, ...s.structure.footer]) {
     if ('section' in t && !keys.has(t.section)) throw new Error(`structure.json: unknown section '${t.section}'`);
+    if ('route' in t && !Object.hasOwn(s.structure.routes, t.route)) throw new Error(`structure.json: unknown route '${t.route}'`);
   }
   for (const [code, sections] of Object.entries(s.docs ?? {})) {
     const unknown = sections.find((k) => !keys.has(k));

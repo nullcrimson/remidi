@@ -5,7 +5,7 @@ const locales = [{ code: 'en', prefix: '', langTag: 'en', nativeName: 'English',
 const structure = {
   routes: { converter: '/', noteMaps: '/engines/' },
   sections: [{ key: 'faq', slug: 'faq' }],
-  nav: [{ route: 'converter' as const }, { section: 'faq' }],
+  nav: [{ route: 'converter' }, { section: 'faq' }],
   footer: [{ section: 'faq' }],
   popular: [['ggd_invasion', 'ezdrummer'] as [string, string]],
 };
@@ -44,6 +44,10 @@ describe('gen-i18n', () => {
 
   it('rejects a nav target naming an unknown section', () => {
     expect(() => parseSources({ locales, structure: { ...structure, footer: [{ section: 'nope' }] }, ftl })).toThrow(/unknown section 'nope'/);
+  });
+
+  it('rejects a nav target naming an unknown route', () => {
+    expect(() => parseSources({ locales, structure: { ...structure, nav: [{ route: 'nope' }] }, ftl })).toThrow(/unknown route 'nope'/);
   });
 
   it('rejects an ftl with syntax errors', () => {
