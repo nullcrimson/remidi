@@ -1,4 +1,4 @@
-import { FluentParser, Junk, Message, type Pattern } from '@fluent/syntax';
+import { FluentParser, Junk, Message, Visitor, type VariableReference } from '@fluent/syntax';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,11 +9,12 @@ type Target = { route: RouteName } | { section: string };
 interface Structure { routes: Record<RouteName, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
 interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs?: Record<string, string[]> }
 
-function variables(pattern: Pattern | null, out: Set<string>): void {
-  JSON.stringify(pattern, (_k, v) => {
-    if (v && v.type === 'VariableReference') out.add(v.id.name);
-    return v;
-  });
+class Variables extends Visitor {
+  readonly names = new Set<string>();
+
+  visitVariableReference({ id }: VariableReference): void {
+    this.names.add(id.name);
+  }
 }
 
 /** Every message id in `ftl` with its variable names, in file order. */
@@ -22,10 +23,9 @@ export function argsOf(ftl: string): Record<string, string[]> {
   const junk = resource.body.filter((e): e is Junk => e instanceof Junk);
   if (junk.length > 0) throw new Error(`locales/en/app.ftl: ${junk.map((j) => j.annotations.map((a) => a.message).join('; ')).join(' | ')}`);
   return Object.fromEntries(resource.body.filter((e): e is Message => e instanceof Message).map((m) => {
-    const vars = new Set<string>();
-    variables(m.value, vars);
-    m.attributes.forEach((a) => variables(a.value, vars));
-    return [m.id.name, [...vars]];
+    const variables = new Variables();
+    variables.visit(m);
+    return [m.id.name, [...variables.names]];
   }));
 }
 
