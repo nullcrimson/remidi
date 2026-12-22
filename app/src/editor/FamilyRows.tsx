@@ -9,7 +9,7 @@ import { MonoLabel } from '../ui/MonoLabel';
 import { NotePicker } from './NotePicker';
 import { SourceNotePicker } from './SourceNotePicker';
 import { ROW_GRID } from './rowGrid';
-import { pickOf } from './editorState';
+import { pickOf } from './overlay';
 import { focusRowTarget } from './rowJump';
 import { VoiceRow, type RowResult } from './VoiceRow';
 import { isPlayed, leadNote, playedNote, playingDrum, playingText } from '../engine/outcome';

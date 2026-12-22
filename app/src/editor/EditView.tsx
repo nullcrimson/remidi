@@ -11,7 +11,7 @@ import type { Assigning } from './assigning';
 import { isIssue, type EditFilter } from './editFilter';
 import { EditFilters } from './EditFilters';
 import { EditFooter } from './EditFooter';
-import { pickOf } from './editorState';
+import { pickOf } from './overlay';
 import { FamilyRows } from './FamilyRows';
 import { PlanErrorNotice } from './PlanErrorNotice';
 import { jumpToRow } from './rowJump';

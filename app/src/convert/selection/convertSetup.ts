@@ -1,6 +1,6 @@
-import type { ChannelScope, Overrides, PairSetup } from '../../engine/midiremap';
-import { viaKind, type Left, type SrcViaKind } from '../../setup/selection';
-import type { ChosenSelection } from './selectionState';
+import type { ChannelScope, PairSetup } from '../../engine/midiremap';
+import type { Setup } from '../../setup/setup';
+import { viaKind, type Left, type SrcViaKind } from '../../setup/source';
 
 /** What the question before converting led to: not asked, converted anyway, or switched to a suggestion or the other way. */
 export type Asked = 'none' | 'anyway' | 'switched';
@@ -21,10 +21,11 @@ export function keyFor({ pair, channel, missing, unrecognized, overrides }: Conv
   return JSON.stringify({ pair, channel, missing, unrecognized, overrides });
 }
 
-/** The setup `selection` converts with `overrides`. */
-export function setupOf(selection: ChosenSelection, overrides: Overrides, asked: Asked): ConvertSetup {
-  const { src, tgt, channel, missing, unrecognized, presetId } = selection;
-  return { pair: { src: src.id, tgt }, overrides, channel, missing, unrecognized, presetId, via: viaKind(src.via), asked };
+/** What one conversion of `setup` runs from, once both engines are chosen. */
+export function convertSetupOf(setup: Setup, asked: Asked): ConvertSetup | null {
+  const { src, tgt, edits, srcEdits, channel, missing, unrecognized, presetId } = setup;
+  if (src === null || tgt === null) return null;
+  return { pair: { src: src.id, tgt }, overrides: { edits, srcEdits }, channel, missing, unrecognized, presetId, via: viaKind(src.via), asked };
 }
 
 /** What taking a suggestion from `setup` leaves behind, for the way back. */

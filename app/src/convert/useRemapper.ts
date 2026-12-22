@@ -6,11 +6,12 @@ import { track } from '../stats/stats';
 import { knownEdits, type StoredEdits } from '../setup/overrides';
 import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
-import { sourceOf, suggestedFrom, type SelectionEvent } from '../setup/selection';
+import type { SelectionEvent } from '../setup/setup';
+import { sourceOf, suggestedFrom } from '../setup/source';
 import { loadSession, saveSession } from './selection/session';
-import { screenOf, setupOn, step, type EditorEvent } from './selection/screen';
+import { screenOf, step } from './selection/screen';
 import { IDLE, useConverter, withPicks, type Conv } from './run/useConverter';
-import { keyFor, leftBy } from './selection/convertSetup';
+import { convertSetupOf, keyFor, leftBy } from './selection/convertSetup';
 import { convertActions, type ConvertActions } from './convertActions';
 import { usePartQuestions, type Offer } from './parts/partQuestions';
 import { useSourceAdvice } from './source/useSourceAdvice';
@@ -42,23 +43,23 @@ const UNREADY: ConvertRun = { kind: 'unready', conv: IDLE };
 export function useRemapper({ load, converter: batches }: Runtime) {
   const [session] = useState(loadSession);
   const [screen, dispatch] = useReducer(step, session, screenOf);
-  const { src: source, tgt, oct, channel, missing, unrecognized, view, presetId } = screen.selection;
+  const { setup, oct, view, overlay } = screen;
+  const { src: source, tgt, channel, missing, unrecognized, presetId, edits, srcEdits } = setup;
   const src = source?.id ?? null;
   const restore = useRef<(list: Engine[], core: Midiremap) => void>(() => {});
   const onCatalogReady = useCallback((list: Engine[], core: Midiremap) => restore.current(list, core), []);
   const catalog = useEngineCatalog(load, onCatalogReady);
   const pair = useMemo(() => pairOf(src, tgt), [src, tgt]);
-  const edit = useCallback((event: EditorEvent) => dispatch({ of: 'editor', event }), []);
-  const editor = useEditor(screen.editor, edit, catalog.status === 'ready' ? catalog.core : null, pair, missing);
-  const { edits, srcEdits, vocabulary } = editor;
+  const core = catalog.status === 'ready' ? catalog.core : null;
   const overrides = useMemo(() => ({ edits, srcEdits }), [edits, srcEdits]);
-  const current = useMemo(() => setupOn(screen, 'none'), [screen]);
+  const editor = useEditor({ core, pair, missing, overrides, overlay, dispatch });
+  const { vocabulary } = editor;
+  const current = useMemo(() => convertSetupOf(setup, 'none'), [setup]);
   const settingsKey = current === null ? '' : keyFor(current);
   const converter = useConverter(batches, settingsKey);
   const { reset: takeRunAway, convert: runConvert } = converter;
   const picked = useMemo(() => withPicks(converter.files, converter.picks, channel), [converter.files, converter.picks, channel]);
   const { advised, settled: adviceSettled } = useSourceAdvice(batches, picked, channel, src, tgt);
-  const core = catalog.status === 'ready' ? catalog.core : null;
   const questionSetup = useMemo(
     () => ({ src, tgt, overrides, missing, unrecognized }),
     [src, tgt, overrides, missing, unrecognized],
@@ -88,14 +89,14 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const setChannel = useCallback((c: ChannelScope) => emit({ type: 'setChannel', channel: c }), [emit]);
   const setMissing = useCallback((m: MissingDrums) => emit({ type: 'setMissing', missing: m }), [emit]);
   const setUnrecognized = useCallback((u: Unrecognized) => emit({ type: 'setUnrecognized', unrecognized: u }), [emit]);
-  const setOct = useCallback((o: OctaveBase) => dispatch({ of: 'view', event: { type: 'SET_OCT', oct: o } }), []);
+  const setOct = useCallback((o: OctaveBase) => dispatch({ of: 'view', event: { type: 'setOct', oct: o } }), []);
   const openEditor = useCallback(
-    (show: EditFilter, assigning: Assigning | null) => dispatch({ of: 'view', event: { type: 'OPEN_EDITOR', show, assigning } }),
+    (show: EditFilter, assigning: Assigning | null) => dispatch({ of: 'view', event: { type: 'openEditor', show, assigning } }),
     [],
   );
-  const closeEditor = useCallback(() => dispatch({ of: 'view', event: { type: 'CLOSE_EDITOR' } }), []);
+  const closeEditor = useCallback(() => dispatch({ of: 'view', event: { type: 'closeEditor' } }), []);
   const setPreset = useCallback(
-    (id: string | null) => dispatch({ of: 'view', event: { type: 'SET_PRESET', presetId: id } }),
+    (id: string | null) => dispatch({ of: 'setup', event: { type: 'setPreset', presetId: id } }),
     [],
   );
 
@@ -114,10 +115,11 @@ export function useRemapper({ load, converter: batches }: Runtime) {
         emit({ type: 'preselect', src: sourceOf(nextSrc, picked?.src ? 'link' : 'restored'), tgt: nextTgt });
         return;
       }
-      if (picked?.src) dispatch({ of: 'view', event: { type: 'SRC_FROM_LINK' } });
-      edit({ type: 'LOAD', known: knownEdits(session, vocabularyOf(loaded.canonCatalog())) });
+      if (picked?.src) dispatch({ of: 'setup', event: { type: 'sourceFromLink' } });
+      const kept = knownEdits(session, vocabularyOf(loaded.canonCatalog()));
+      dispatch({ of: 'setup', event: { type: 'restoreEdits', known: kept } });
     };
-  }, [session, emit, edit]);
+  }, [session, emit]);
 
   useEffect(() => {
     const unsaved: StoredEdits = catalog.status === 'ready' ? { edits, srcEdits } : session;
@@ -156,8 +158,8 @@ export function useRemapper({ load, converter: batches }: Runtime) {
       setParts(offer.file, offer.withOffers);
       return withPicks(queued, { ...picks, [offer.file]: offer.withOffers }, channel);
     };
-    return convertActions({ setup: current, screen, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
-  }, [current, screen, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
+    return convertActions({ setup, current, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
+  }, [setup, current, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
   const conversion: ConvertRun = actions === null ? UNREADY : { kind: 'ready', actions, conv: converter.conv };
 
   return {

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { EditView } from '../../src/editor/EditView';
-import type { Notice, Pick as EditorPick } from '../../src/editor/editorState';
+import type { Notice, Pick as EditorPick } from '../../src/editor/overlay';
 import type { Editor } from '../../src/editor/useEditor';
 import { vocabularyOf } from '../../src/engine/canon';
 import type { SavedMapping } from '../../src/presets/mappings';

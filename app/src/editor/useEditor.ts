@@ -1,26 +1,30 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react';
 import { closingProps, EMPTY_TALLY, tallyReducer, type CloseHow, type PickVia } from './editorTally';
 import { track } from '../stats/stats';
-import type { EditorAction, EditorState, Pick, SrcPick, TgtPick } from './editorState';
+import type { EditorEvent, Overlay, Pick, SrcPick, TgtPick } from './overlay';
 import { toAppError, type AppError } from '../engine/errors';
-import type { Canon, Midiremap, MissingDrums, Note, VoicePlan } from '../engine/midiremap';
+import type { Canon, Midiremap, MissingDrums, Note, Overrides, VoicePlan } from '../engine/midiremap';
 import type { EnginePair } from '../engine/enginePair';
 import { byCanon } from '../engine/canon';
 import { byNote, octaveIndexOf } from '../engine/notes';
-import type { SelectionEvent } from '../setup/selection';
+import type { EditEvent } from '../setup/setup';
 import { useEngineData } from './useEngineData';
 import { leadNote, playedNote } from '../engine/outcome';
 
 const DEFAULT_PICK_OCTAVE = 2;
 
-/** The note editor over `state`, which its changes go back to through `dispatch`. */
-export function useEditor(
-  { edits, srcEdits, overlay }: EditorState,
-  dispatch: (event: Exclude<EditorAction, SelectionEvent>) => void,
-  core: Midiremap | null,
-  pair: EnginePair | null,
-  missing: MissingDrums,
-) {
+/** The note editor over the edits and the overlay, which its changes go back to through `dispatch`. */
+export function useEditor({ core, pair, missing, overrides, overlay, dispatch }: {
+  core: Midiremap | null;
+  pair: EnginePair | null;
+  missing: MissingDrums;
+  overrides: Overrides;
+  overlay: Overlay | null;
+  dispatch: (event: EditorEvent) => void;
+}) {
+  const { edits, srcEdits } = overrides;
+  const change = useCallback((event: EditEvent) => dispatch({ of: 'setup', event }), [dispatch]);
+  const show = useCallback((shown: Overlay) => dispatch({ of: 'overlay', event: { type: 'show', overlay: shown } }), [dispatch]);
   const [tally, count] = useReducer(tallyReducer, EMPTY_TALLY);
   const { targetDrums, sourceNotes, canonOptions, vocabulary, families, error: dataError }
     = useEngineData(core, pair);
@@ -30,73 +34,62 @@ export function useEditor(
     if (dataError !== null) return { rows: [], planError: dataError };
     if (!pair) return { rows: [], planError: null };
     try {
-      return { rows: core.plan(pair, { edits, srcEdits }, missing), planError: null };
+      return { rows: core.plan(pair, overrides, missing), planError: null };
     } catch (err) {
       return { rows: [], planError: toAppError(err) };
     }
-  }, [core, pair, edits, srcEdits, missing, dataError]);
+  }, [core, pair, overrides, missing, dataError]);
 
   const failedKind = planError === null ? null : planError.kind;
   useEffect(() => {
     if (failedKind !== null) track('plan-failed', { kind: failedKind });
   }, [failedKind, pair?.src, pair?.tgt]);
 
-  const setPickOct = useCallback(
-    (pick: Pick, octIndex: number) => dispatch({ type: 'SET_PICK_OCT', pick, octIndex }),
-    [dispatch],
-  );
+  const setPickOct = useCallback((pick: Pick, octIndex: number) => show({ ...pick, octIndex }), [show]);
   const chooseNote = useCallback(
-    (pick: TgtPick, note: Note) => dispatch({ type: 'CHOOSE_NOTE', pick, note }),
-    [dispatch],
+    ({ canon, defaultNote }: TgtPick, note: Note) => change({ type: 'setTarget', canon, note, defaultNote }),
+    [change],
   );
   const chooseSrcNote = useCallback(
-    (pick: SrcPick, note: Note) => {
-      const owner = rows.find((r) => r.canon !== pick.canon && r.srcNotes.includes(note));
-      dispatch({ type: 'CHOOSE_SRC_NOTE', pick, note, takenFrom: owner?.label ?? null });
+    ({ canon, prevNote }: SrcPick, note: Note) => {
+      const owner = rows.find((r) => r.canon !== canon && r.srcNotes.includes(note));
+      change({ type: 'setSource', canon, note, prevNote });
+      if (owner) show({ kind: 'notice', canon, note, from: owner.label });
     },
-    [rows, dispatch],
+    [rows, change, show],
   );
-  const setSrcCanon = useCallback(
-    (note: Note, canon: Canon) => dispatch({ type: 'SET_SRC_CANON', note, canon }),
-    [dispatch],
-  );
-  const clearSrcCanon = useCallback((note: Note) => dispatch({ type: 'CLEAR_SRC_CANON', note }), [dispatch]);
-  const closePick = useCallback(() => dispatch({ type: 'CLOSE_PICK' }), [dispatch]);
-  const reset = useCallback(() => dispatch({ type: 'RESET' }), [dispatch]);
+  const setSrcCanon = useCallback((note: Note, canon: Canon) => change({ type: 'assign', note, canon }), [change]);
+  const clearSrcCanon = useCallback((note: Note) => change({ type: 'unassign', note }), [change]);
+  const closePick = useCallback(() => dispatch({ of: 'overlay', event: { type: 'closePick' } }), [dispatch]);
+  const reset = useCallback(() => change({ type: 'resetEdits' }), [change]);
 
   const openPick = useCallback(
     (canon: Canon) => {
       const row = rows.find((r) => r.canon === canon);
       if (!row) return;
       const note = edits[canon] ?? playedNote(row.outcome) ?? leadNote(row);
-      dispatch({
-        type: 'OPEN_PICK',
-        pick: {
-          kind: 'tgt',
-          canon,
-          octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-          defaultNote: row.defaultTgtNote,
-        },
+      show({
+        kind: 'tgt',
+        canon,
+        octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
+        defaultNote: row.defaultTgtNote,
       });
     },
-    [edits, rows, dispatch],
+    [edits, rows, show],
   );
   const openSrcPick = useCallback(
     (canon: Canon) => {
       const row = rows.find((r) => r.canon === canon);
       if (!row) return;
       const note = leadNote(row) ?? playedNote(row.outcome);
-      dispatch({
-        type: 'OPEN_PICK',
-        pick: {
-          kind: 'src',
-          canon,
-          octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-          prevNote: leadNote(row),
-        },
+      show({
+        kind: 'src',
+        canon,
+        octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
+        prevNote: leadNote(row),
       });
     },
-    [rows, dispatch],
+    [rows, show],
   );
 
   const defaultCanon = useMemo(
@@ -119,13 +112,13 @@ export function useEditor(
   const resetRow = useCallback(
     (canon: Canon) => {
       count({ type: 'rowReset' });
-      dispatch({
-        type: 'RESET_ROW',
+      change({
+        type: 'resetDrum',
         canon,
         defaultNotes: sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
       });
     },
-    [sourceNotes, dispatch],
+    [sourceNotes, change],
   );
   const [sessions, setSessions] = useState(0);
   const openSession = useEffectEvent(() => count({ type: 'open', edits: { edits, srcEdits } }));

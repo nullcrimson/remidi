@@ -1,43 +1,77 @@
-import { EDITOR_START, editorReducer, type EditorAction, type EditorState } from '../../editor/editorState';
-import type { SelectionEvent } from '../../setup/selection';
-import { setupOf, type Asked, type ConvertSetup } from './convertSetup';
+import type { Assigning } from '../../editor/assigning';
+import type { EditFilter } from '../../editor/editFilter';
+import { overlayAfter, overlayStep, type EditorEvent, type Overlay } from '../../editor/overlay';
+import { pairOf, samePair, type EnginePair } from '../../engine/enginePair';
+import type { OctaveBase } from '../../engine/midiremap';
+import { step as setupStep, type Setup, type SetupEvent } from '../../setup/setup';
+import { sourceOf } from '../../setup/source';
 import type { Session } from './session';
-import { chosenOf, selectionOf, selectionReducer, type Selection, type SelectionAction } from './selectionState';
 
-/** The converter's screen: what is being converted and the view on show, and the note edits with what the editor shows over its rows. */
+/**
+ * The view on show: the converter, or the note editor with the pair it edits and the filter
+ * and source notes it opens on. The editor is only ever on show with both engines chosen.
+ */
+type View
+  = | { kind: 'convert' }
+    | { kind: 'edit'; pair: EnginePair; show: EditFilter; assigning: Assigning | null };
+
+const CONVERT: View = { kind: 'convert' };
+
+/** The converter's screen: what is being converted, how notes are named, the view on show, and what the note editor shows over its rows. */
 export interface Screen {
-  selection: Selection;
-  editor: EditorState;
+  setup: Setup;
+  oct: OctaveBase;
+  view: View;
+  overlay: Overlay | null;
 }
 
-/** A change to the screen: one of what is converted, which the note edits answer to as well, or one of the view or of the editor alone. */
-export type ScreenEvent
-  = | { of: 'setup'; event: SelectionEvent }
-    | { of: 'view'; event: Exclude<SelectionAction, SelectionEvent> }
-    | { of: 'editor'; event: EditorEvent };
+type ViewEvent
+  = | { type: 'setOct'; oct: OctaveBase }
+    | { type: 'openEditor'; show: EditFilter; assigning: Assigning | null }
+    | { type: 'closeEditor' };
 
-/** A change the note editor makes. */
-export type EditorEvent = Exclude<EditorAction, SelectionEvent>;
+type ScreenEvent = { of: 'setup'; event: SetupEvent } | { of: 'view'; event: ViewEvent } | EditorEvent;
 
 /** The screen a restored session starts on; its edits wait for the vocabulary that checks them. */
-export function screenOf(session: Session): Screen {
-  return { selection: selectionOf(session), editor: EDITOR_START };
+export function screenOf({ src, tgt, oct, channel, missing, unrecognized, presetId }: Session): Screen {
+  const setup: Setup = { src: sourceOf(src, 'restored'), tgt, channel, missing, unrecognized, presetId, edits: {}, srcEdits: {} };
+  return { setup, oct, view: CONVERT, overlay: null };
 }
 
-/** The screen after a change. */
-export function step(screen: Screen, { of, event }: ScreenEvent): Screen {
-  switch (of) {
-    case 'setup':
-      return { selection: selectionReducer(screen.selection, event), editor: editorReducer(screen.editor, event) };
-    case 'view':
-      return { ...screen, selection: selectionReducer(screen.selection, event) };
-    case 'editor':
-      return { ...screen, editor: editorReducer(screen.editor, event) };
+/** The pair `setup` converts between, once both engines are chosen. */
+const pairIn = ({ src, tgt }: Setup): EnginePair | null => pairOf(src?.id ?? null, tgt);
+
+/** The view after a change to the setup: a restored pair shows the converter, and a note editor on show follows its engines, or closes when one is no longer chosen. */
+function viewAfter(view: View, setup: Setup, event: SetupEvent): View {
+  if (view.kind === 'convert' || event.type === 'loadMapping') return CONVERT;
+  const pair = pairIn(setup);
+  if (pair === null) return CONVERT;
+  return samePair(pair, view.pair) ? view : { ...view, pair };
+}
+
+function viewStep(screen: Screen, event: ViewEvent): Screen {
+  switch (event.type) {
+    case 'setOct':
+      return { ...screen, oct: event.oct };
+    case 'openEditor': {
+      const pair = pairIn(screen.setup);
+      return pair === null ? screen : { ...screen, view: { kind: 'edit', pair, show: event.show, assigning: event.assigning } };
+    }
+    case 'closeEditor':
+      return { ...screen, view: CONVERT };
   }
 }
 
-/** The setup `screen` converts, once both of its engines are chosen. */
-export function setupOn({ selection, editor: { edits, srcEdits } }: Screen, asked: Asked): ConvertSetup | null {
-  const chosen = chosenOf(selection);
-  return chosen === null ? null : setupOf(chosen, { edits, srcEdits }, asked);
+/** The screen after a change. Closing the editor leaves its overlay, so the browser's Forward shows it again. */
+export function step(screen: Screen, { of, event }: ScreenEvent): Screen {
+  switch (of) {
+    case 'setup': {
+      const setup = setupStep(screen.setup, event);
+      return { ...screen, setup, view: viewAfter(screen.view, setup, event), overlay: overlayAfter(screen.overlay, event) };
+    }
+    case 'view':
+      return viewStep(screen, event);
+    case 'overlay':
+      return { ...screen, overlay: overlayStep(screen.overlay, event) };
+  }
 }

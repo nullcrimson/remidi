@@ -7,7 +7,7 @@ import type { OctaveBase, VoicePlan } from '../engine/midiremap';
 import { noteName } from '../engine/notes';
 import { leadNote, playedNote } from '../engine/outcome';
 import { IconButton } from '../ui/IconButton';
-import type { Pick } from './editorState';
+import type { Pick } from './overlay';
 import { OverlayAnchor } from './overlayAnchor';
 import { chip, labelText, type LabelTone } from '../ui/styles';
 import { ROW_GRID } from './rowGrid';

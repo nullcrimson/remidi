@@ -1,5 +1,5 @@
 import type { Editor } from '../src/editor/useEditor';
-import type { SrcPick, TgtPick } from '../src/editor/editorState';
+import type { SrcPick, TgtPick } from '../src/editor/overlay';
 
 /** The target picker the editor has open; fails the test when it is not that one. */
 export function shownTgtPick({ overlay }: Pick<Editor, 'overlay'>): TgtPick {
