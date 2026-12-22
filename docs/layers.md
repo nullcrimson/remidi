@@ -35,7 +35,7 @@ setting), and the loss report says all of it.
 | dev | `xtask` | the gate |
 
 A crate uses its own layer or one further in. Cargo holds the edges between crates, and
-`xtask/tests/application_line.rs` holds which may exist: nothing in `crates/` depends on a crate
+`xtask/src/application_line.rs` holds which may exist: nothing in `crates/` depends on a crate
 outside it, or on an external one that is not in that test's list. `kit` and `mapping` never name a
 MIDI file, and `midly` belongs to `convert`. The order of the modules inside a crate is in its `lib.rs`
 or `mod.rs` and is held by review. No crate re-exports another's items.
