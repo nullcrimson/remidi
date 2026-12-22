@@ -82,7 +82,7 @@ mod tests {
     #[test]
     fn the_pages_list_the_recorded_steps() {
         let recorded: BTreeMap<String, Vec<(String, String)>> =
-            serde_json::from_str(include_str!("../tests/golden/step-states.json")).unwrap();
+            serde_json::from_str(include_str!("../../tests/golden/step-states.json")).unwrap();
         let shown = |steps: [ShownStep<ConverterStep>; 3]| {
             steps
                 .map(|s| {

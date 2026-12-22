@@ -1,12 +1,10 @@
 use midiremap_daw::SITE_NAME;
 use serde_json::{json, Value};
 
+use super::texts::Texts;
 use crate::{
-    content::{Block, ContentPage, Inline},
-    converter_step::{ConverterStep, GUIDE_STEPS},
-    i18n::SectionKey,
-    routes::logo_url,
-    texts::Texts,
+    address::logo_url,
+    words::{Block, ContentPage, ConverterStep, Inline, SectionKey, GUIDE_STEPS},
 };
 
 const SCHEMA_ORG: &str = "https://schema.org";
@@ -126,7 +124,7 @@ pub fn converter_schema(description: &str, canonical: &str, site_root: &str) -> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::converter_step::ConverterStep;
+    use crate::words::ConverterStep;
 
     fn blocks(json: &str) -> Vec<Block> {
         serde_json::from_str(json).unwrap()

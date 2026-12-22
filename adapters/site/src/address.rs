@@ -2,7 +2,7 @@ use std::{borrow::Cow, fmt};
 
 use midiremap_daw::{Daw, SITE_DOMAIN};
 
-use crate::i18n::{Docs, Locale, Plain, SectionKey};
+use crate::words::{Docs, Locale, Plain, SectionKey};
 
 include!(concat!(env!("OUT_DIR"), "/routes.rs"));
 

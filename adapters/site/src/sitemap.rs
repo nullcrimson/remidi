@@ -1,10 +1,10 @@
 use askama::Template;
 
 use crate::{
-    i18n::Docs,
-    pages::Site,
-    render::RenderError,
-    routes::{alternates, drum_map_files, sitemap_url, Alternate, LocalPath},
+    address::{alternates, drum_map_files, sitemap_url, Alternate, LocalPath},
+    html::RenderError,
+    model::Site,
+    words::Docs,
 };
 
 /// A page as the sitemap lists it: its address in each locale that indexes it, each with every version.
@@ -48,9 +48,9 @@ mod tests {
 
     use super::*;
     use crate::{
-        i18n::{Locale, SectionKey},
-        pages::{EXCLUDED_IDS, TARGETS},
-        routes::{pair_href, Page, DRUM_MAPS},
+        address::{pair_href, Page, DRUM_MAPS},
+        model::{EXCLUDED_IDS, TARGETS},
+        words::{Locale, SectionKey},
     };
 
     #[test]

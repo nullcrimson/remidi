@@ -2,7 +2,7 @@
 //! not exist fails the build. `fluent-typed` only warns about a message a locale lacks, and puts
 //! direction marks round every variable, which would change the pages; `fl!` checks one language.
 
-#[path = "src/ftl_vars.rs"]
+#[path = "src/words/ftl_vars.rs"]
 mod ftl_vars;
 
 use std::{

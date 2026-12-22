@@ -1,11 +1,10 @@
 use midiremap_daw::SITE_NAME;
 
 use crate::{
-    i18n::{Docs, Locale, Messages, Plain, SectionKey},
-    meta::{drum_maps_meta, engine_meta, index_meta, section_meta, summary_meta, Meta},
-    pages::Site,
-    routes::home,
-    texts::Texts,
+    address::home,
+    html::{drum_maps_meta, engine_meta, index_meta, section_meta, summary_meta, Meta, Texts},
+    model::Site,
+    words::{Docs, Locale, Messages, Plain, SectionKey},
 };
 
 fn line(name: &str, url: &str, description: &str) -> String {

@@ -1,11 +1,10 @@
 use askama::Template;
 
+use super::{schema::converter_schema, texts::Texts};
 use crate::{
-    i18n::{Docs, Locale, Messages, Phrase, Plain},
-    pages::PairSummary,
-    routes::{alternates, home, og_image_url, Alternate, LocalPath, CONVERTER_PAGE, NOTE_MAPS},
-    schema::converter_schema,
-    texts::Texts,
+    address::{alternates, home, og_image_url, Alternate, LocalPath, CONVERTER_PAGE, NOTE_MAPS},
+    model::PairSummary,
+    words::{Docs, Locale, Messages, Phrase, Plain},
 };
 
 /// What stops the built `index.html` from being localized.
@@ -140,7 +139,7 @@ pub fn localize_shell(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::i18n::Locale;
+    use crate::words::Locale;
 
     fn popular() -> &'static [PairSummary] {
         &crate::fixtures::site().popular

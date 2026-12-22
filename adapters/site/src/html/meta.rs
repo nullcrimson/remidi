@@ -1,10 +1,10 @@
 use midiremap_daw::SITE_NAME;
 
+use super::texts::Texts;
 use crate::{
-    i18n::{Phrase, Plain, SectionKey},
-    pages::{pair_title, EnginePage, IndexPage, PairPage, PairSummary, Tally},
-    routes::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS},
-    texts::Texts,
+    address::{href, LocalPath, NavTarget, SitePath, DRUM_MAPS, NOTE_MAPS},
+    model::{pair_title, EnginePage, IndexPage, PairPage, PairSummary, Tally},
+    words::{Phrase, Plain, SectionKey},
 };
 
 pub const DESCRIPTION_MAX: usize = 155;

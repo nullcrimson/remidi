@@ -1,6 +1,6 @@
 use midiremap_kit::canon::Family;
 
-use crate::pages::{EngineRow, FamilyGroup};
+use crate::model::{EngineRow, FamilyGroup};
 
 /// One line of the note table: a family's heading or one of its rows.
 #[derive(Clone, Copy)]

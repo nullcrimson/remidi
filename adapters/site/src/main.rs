@@ -1,23 +1,13 @@
-mod content;
-mod converter_step;
+mod address;
+mod app_build;
 #[cfg(test)]
 mod fixtures;
-mod ftl_vars;
-mod i18n;
+mod html;
 mod llms;
-mod manifest;
-mod meta;
+mod model;
 mod note_map_pdf;
-mod pages;
-#[cfg(test)]
-mod parity;
-mod render;
-mod routes;
-mod schema;
-mod shell;
 mod sitemap;
-mod texts;
-mod tip;
+mod words;
 
 use std::{
     fs,
@@ -30,12 +20,11 @@ use midiremap_daw::SITE_NAME;
 use midiremap_kit::engine::Catalog;
 
 use crate::{
-    i18n::{Docs, I18nError, Locale, Messages},
-    manifest::{AppBuild, ManifestError},
-    pages::{BuildError, Site},
-    render::RenderError,
-    routes::home,
-    shell::ShellError,
+    address::home,
+    app_build::{AppBuild, ManifestError},
+    html::{RenderError, ShellError},
+    model::{BuildError, Site},
+    words::{Docs, I18nError, Locale, Messages},
 };
 
 const FILTER_JS: &str = include_str!("../static/filter.js");
@@ -86,7 +75,7 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
     let site = Site::build(Catalog::shared())?;
     let messages = Messages::load();
     let docs = Docs::load()?;
-    let pages = render::render_site(&site, &manifest, &messages, &docs)?;
+    let pages = html::render_site(&site, &manifest, &messages, &docs)?;
     let written = pages.len();
     for (rel, page) in pages {
         write(out_dir.join(rel), &page)?;
@@ -94,7 +83,7 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
     for &l in Locale::ALL {
         write(
             out_dir.join(home(l).file()),
-            &shell::localize_shell(&index_html, l, &messages, &docs, &site.popular)?,
+            &html::localize_shell(&index_html, l, &messages, &docs, &site.popular)?,
         )?;
     }
     for (path, file) in site.files() {

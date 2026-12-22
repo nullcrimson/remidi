@@ -1,4 +1,4 @@
-use crate::{content::Block, i18n::*};
+use super::{Block, Locale, SectionKey};
 
 fn shape(blocks: &[Block]) -> Vec<String> {
     blocks.iter().map(Block::shape).collect()

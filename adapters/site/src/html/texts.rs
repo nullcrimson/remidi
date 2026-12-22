@@ -4,9 +4,8 @@ use midiremap_kit::canon::Canon;
 use midiremap_mapping::Outcome;
 
 use crate::{
-    converter_step::ConverterStep,
-    i18n::{Docs, Locale, Messages, Phrase, Plain},
-    routes::{href, label, local_href, LocalPath, NavTarget, SitePath},
+    address::{href, label, local_href, LocalPath, NavTarget, SitePath},
+    words::{ConverterStep, Docs, Locale, Messages, Phrase, Plain},
 };
 
 const LIST_SEPARATOR: &str = ", ";

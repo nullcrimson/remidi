@@ -26,8 +26,8 @@ use self::{
     layout::{columns, lines, Line},
 };
 use crate::{
-    pages::{EngineLink, EngineRow, FamilyGroup, NoteRole, Site},
-    routes::SitePath,
+    address::SitePath,
+    model::{EngineLink, EngineRow, FamilyGroup, NoteRole, Site},
 };
 
 static MARK: &[u8] = include_bytes!("../../../../app/public/icon-512.png");
@@ -581,7 +581,7 @@ fn footer(surface: &mut Surface, faces: &Faces, address: &str, engines: usize) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{fixtures::site, pages::EnginePage, routes::note_map_href};
+    use crate::{address::note_map_href, fixtures::site, model::EnginePage};
 
     const ENGINES: usize = 86;
 
@@ -615,7 +615,7 @@ mod tests {
             .len()
     }
 
-    fn rows(page: &EnginePage) -> impl Iterator<Item = &crate::pages::EngineRow> {
+    fn rows(page: &EnginePage) -> impl Iterator<Item = &crate::model::EngineRow> {
         page.groups.iter().flat_map(|g| &g.rows)
     }
 

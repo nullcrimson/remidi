@@ -21,6 +21,6 @@ pub struct TipLinks {
 }
 
 pub static TIP_LINKS: LazyLock<TipLinks> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../content/tip.json"))
+    serde_json::from_str(include_str!("../../../../content/tip.json"))
         .expect("content/tip.json holds the tip links, as every page's test proves")
 });

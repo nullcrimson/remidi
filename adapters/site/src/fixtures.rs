@@ -3,8 +3,8 @@ use std::sync::LazyLock;
 use midiremap_kit::engine::Catalog;
 
 use crate::{
-    i18n::{Docs, Messages},
-    pages::Site,
+    model::Site,
+    words::{Docs, Messages},
 };
 
 static SITE: LazyLock<Site> = LazyLock::new(|| Site::build(&Catalog::builtin()).unwrap());

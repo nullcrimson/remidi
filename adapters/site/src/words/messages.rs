@@ -5,12 +5,16 @@ use fluent_bundle::{
 };
 use fluent_syntax::parser::ParserError;
 
-use crate::{
-    content::{Block, Closing},
-    ftl_vars,
-};
+use super::ftl_vars;
 
 include!(concat!(env!("OUT_DIR"), "/i18n.rs"));
+
+/// How a document page ends: on a panel with the converter's button, or on a plain link to it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Closing {
+    Panel,
+    Link,
+}
 
 /// A message with variables and the value of each. Only the constructors build.rs writes
 /// from English's messages make one, so it gives exactly the variables its message uses.
@@ -88,10 +92,12 @@ pub enum I18nError {
 }
 
 /// A value for each locale, in the order of `Locale::ALL`.
-struct PerLocale<T>(Vec<T>);
+pub(super) struct PerLocale<T>(Vec<T>);
 
 impl<T> PerLocale<T> {
-    fn try_new(value: impl FnMut(Locale) -> Result<T, I18nError>) -> Result<Self, I18nError> {
+    pub(super) fn try_new(
+        value: impl FnMut(Locale) -> Result<T, I18nError>,
+    ) -> Result<Self, I18nError> {
         Locale::ALL
             .iter()
             .copied()
@@ -100,7 +106,7 @@ impl<T> PerLocale<T> {
             .map(Self)
     }
 
-    fn get(&self, locale: Locale) -> &T {
+    pub(super) fn get(&self, locale: Locale) -> &T {
         &self.0[locale as usize]
     }
 }
@@ -253,43 +259,6 @@ impl Messages {
     }
 }
 
-/// Every locale's guide, FAQ and legal documents, by section.
-pub struct Docs(PerLocale<HashMap<SectionKey, Vec<Block>>>);
-
-impl Docs {
-    fn parse(locale: Locale, json: &str) -> Result<HashMap<SectionKey, Vec<Block>>, I18nError> {
-        let locale = locale.code();
-        let raw: HashMap<String, Vec<Block>> = serde_json::from_str(json)
-            .map_err(|source| I18nError::DocsSyntax { locale, source })?;
-        raw.into_iter()
-            .map(|(k, b)| {
-                SectionKey::ALL
-                    .iter()
-                    .find(|s| s.key() == k)
-                    .map(|&s| (s, b))
-                    .ok_or(I18nError::UnknownSection { locale, key: k })
-            })
-            .collect()
-    }
-
-    pub fn load() -> Result<Self, I18nError> {
-        PerLocale::try_new(|l| Self::parse(l, l.docs())).map(Self)
-    }
-
-    #[cfg(test)]
-    pub fn with_sections(keys: impl Fn(Locale) -> &'static [SectionKey]) -> Self {
-        Self(PerLocale::try_new(|l| Ok(keys(l).iter().map(|&k| (k, vec![])).collect())).unwrap())
-    }
-
-    pub fn blocks(&self, locale: Locale, key: SectionKey) -> Option<&[Block]> {
-        self.0.get(locale).get(&key).map(Vec::as_slice)
-    }
-
-    pub fn has(&self, locale: Locale, key: SectionKey) -> bool {
-        self.blocks(locale, key).is_some()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -435,14 +404,6 @@ mod tests {
                 file: FtlFile::Site,
                 ..
             })
-        ));
-    }
-
-    #[test]
-    fn docs_reject_an_unknown_section() {
-        assert!(matches!(
-            Docs::parse(Locale::En, r#"{ "nope": [] }"#),
-            Err(I18nError::UnknownSection { key, .. }) if key == "nope"
         ));
     }
 

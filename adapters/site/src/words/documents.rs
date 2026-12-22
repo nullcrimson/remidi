@@ -1,8 +1,11 @@
-use std::borrow::Borrow;
+use std::{borrow::Borrow, collections::HashMap};
 
 use serde::Deserialize;
 
-use crate::converter_step::ConverterStep;
+use super::{
+    converter_step::ConverterStep,
+    messages::{I18nError, Locale, PerLocale, SectionKey},
+};
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -108,15 +111,58 @@ impl Block {
     }
 }
 
-/// How a document page ends: on a panel with the converter's button, or on a plain link to it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Closing {
-    Panel,
-    Link,
-}
-
 /// A guide, FAQ or legal page in one locale.
 pub struct ContentPage<'a> {
     pub heading: &'a str,
     pub blocks: &'a [Block],
+}
+
+/// Every locale's guide, FAQ and legal documents, by section.
+pub struct Docs(PerLocale<HashMap<SectionKey, Vec<Block>>>);
+
+impl Docs {
+    fn parse(locale: Locale, json: &str) -> Result<HashMap<SectionKey, Vec<Block>>, I18nError> {
+        let locale = locale.code();
+        let raw: HashMap<String, Vec<Block>> = serde_json::from_str(json)
+            .map_err(|source| I18nError::DocsSyntax { locale, source })?;
+        raw.into_iter()
+            .map(|(k, b)| {
+                SectionKey::ALL
+                    .iter()
+                    .find(|s| s.key() == k)
+                    .map(|&s| (s, b))
+                    .ok_or(I18nError::UnknownSection { locale, key: k })
+            })
+            .collect()
+    }
+
+    pub fn load() -> Result<Self, I18nError> {
+        PerLocale::try_new(|l| Self::parse(l, l.docs())).map(Self)
+    }
+
+    #[cfg(test)]
+    pub fn with_sections(keys: impl Fn(Locale) -> &'static [SectionKey]) -> Self {
+        Self(PerLocale::try_new(|l| Ok(keys(l).iter().map(|&k| (k, vec![])).collect())).unwrap())
+    }
+
+    pub fn blocks(&self, locale: Locale, key: SectionKey) -> Option<&[Block]> {
+        self.0.get(locale).get(&key).map(Vec::as_slice)
+    }
+
+    pub fn has(&self, locale: Locale, key: SectionKey) -> bool {
+        self.blocks(locale, key).is_some()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn docs_reject_an_unknown_section() {
+        assert!(matches!(
+            Docs::parse(Locale::En, r#"{ "nope": [] }"#),
+            Err(I18nError::UnknownSection { key, .. }) if key == "nope"
+        ));
+    }
 }

@@ -53,7 +53,7 @@ const EVENTS = new Map([...TYPES].map(([event, type]) => [event, memberNames(typ
 
 /** The page kinds the site's generator prints for `{{ frame.kind }}`. */
 function pageKinds(): string[] {
-  const render = readFileSync(join(SITE, 'src', 'render.rs'), 'utf8');
+  const render = readFileSync(join(SITE, 'src', 'html', 'frame.rs'), 'utf8');
   const [, display] = render.split('Display for PageKind');
   return [...display.slice(0, display.indexOf('impl PageKind')).matchAll(/Self::\w+ => "([^"]+)"/g)].map((m) => m[1]);
 }
