@@ -47,13 +47,6 @@ pub enum I18nError {
         file: FtlFile,
         errors: Vec<FluentError>,
     },
-    #[error("locales/{locale}: '{id}' is in both {first} and {second}")]
-    DuplicateMessage {
-        locale: &'static str,
-        id: String,
-        first: FtlFile,
-        second: FtlFile,
-    },
     #[error("locales/{locale}/{file}: missing '{id}'")]
     MissingMessage {
         locale: &'static str,
@@ -103,13 +96,14 @@ struct Translation {
 /// English's ids, files and variables; the ones without variables are kept formatted.
 pub struct Messages(PerLocale<Translation>);
 
-type FoundVars<'a> = HashMap<&'a str, BTreeSet<&'a str>>;
-
-fn file_matches_english(
+fn matches_english(
     locale: &'static str,
     file: FtlFile,
-    mut found: FoundVars,
+    messages: &FluentResource,
 ) -> Result<(), I18nError> {
+    let mut found: HashMap<_, _> = ftl_vars::message_vars(messages.entries())
+        .into_iter()
+        .collect();
     for &id in MessageId::ALL.iter().filter(|id| id.file() == file) {
         let vars = found.remove(id.id()).ok_or(I18nError::MissingMessage {
             locale,
@@ -137,39 +131,17 @@ fn file_matches_english(
     }
 }
 
-fn matches_english<'a>(locale: Locale, ftl: impl Fn(FtlFile) -> &'a str) -> Result<(), I18nError> {
-    let locale = locale.code();
-    let mut owner: HashMap<&str, FtlFile> = HashMap::new();
-    let mut found = Vec::new();
-    for &file in FtlFile::ALL {
-        let vars: FoundVars = ftl_vars::message_vars(ftl(file))
-            .map_err(|errors| I18nError::FtlSyntax {
-                locale,
-                file,
-                errors,
-            })?
-            .into_iter()
-            .collect();
-        for &id in vars.keys() {
-            if let Some(first) = owner.insert(id, file) {
-                return Err(I18nError::DuplicateMessage {
-                    locale,
-                    id: id.to_owned(),
-                    first,
-                    second: file,
-                });
-            }
-        }
-        found.push((file, vars));
-    }
-    found
-        .into_iter()
-        .try_for_each(|(file, vars)| file_matches_english(locale, file, vars))
+fn parsed(locale: Locale, file: FtlFile, ftl: &str) -> Result<FluentResource, I18nError> {
+    FluentResource::try_new(ftl.to_owned()).map_err(|(_, errors)| I18nError::FtlSyntax {
+        locale: locale.code(),
+        file,
+        errors,
+    })
 }
 
-fn bundle<'a>(
+fn bundle(
     locale: Locale,
-    ftl: impl Fn(FtlFile) -> &'a str,
+    files: Vec<(FtlFile, FluentResource)>,
 ) -> Result<FluentBundle<FluentResource>, I18nError> {
     let code = locale.code();
     let tag = locale
@@ -181,16 +153,9 @@ fn bundle<'a>(
         })?;
     let mut bundle = FluentBundle::new_concurrent(vec![tag]);
     bundle.set_use_isolating(false);
-    for &file in FtlFile::ALL {
-        let res = FluentResource::try_new(ftl(file).to_owned()).map_err(|(_, errors)| {
-            I18nError::FtlSyntax {
-                locale: code,
-                file,
-                errors,
-            }
-        })?;
+    for (file, messages) in files {
         bundle
-            .add_resource(res)
+            .add_resource(messages)
             .map_err(|errors| I18nError::FtlDuplicates {
                 locale: code,
                 file,
@@ -228,10 +193,16 @@ fn placeholder_args<'a>(vars: &[&'a str]) -> FluentArgs<'a> {
 impl Messages {
     fn check<'a>(
         locale: Locale,
-        ftl: impl Fn(FtlFile) -> &'a str + Copy,
+        ftl: impl Fn(FtlFile) -> &'a str,
     ) -> Result<Translation, I18nError> {
-        matches_english(locale, ftl)?;
-        let bundle = bundle(locale, ftl)?;
+        let files = FtlFile::ALL
+            .iter()
+            .map(|&file| Ok((file, parsed(locale, file, ftl(file))?)))
+            .collect::<Result<Vec<_>, I18nError>>()?;
+        for (file, messages) in &files {
+            matches_english(locale.code(), *file, messages)?;
+        }
+        let bundle = bundle(locale, files)?;
         for &id in MessageId::ALL.iter().filter(|id| !id.vars().is_empty()) {
             format(&bundle, locale, id.id(), &placeholder_args(id.vars()))?;
         }
@@ -388,17 +359,14 @@ mod tests {
     }
 
     #[test]
-    fn load_rejects_a_message_in_both_files() {
-        let site = format!("{}nav-converter = x\n", english(FtlFile::Site));
-        let both = english_with(FtlFile::Site, &site);
+    fn load_rejects_a_message_defined_twice() {
+        let twice = format!("{}\nnav-converter = x\n", english(FtlFile::App));
         assert!(matches!(
-            Messages::check(Locale::En, both).err(),
-            Some(I18nError::DuplicateMessage {
-                id,
-                first: FtlFile::App,
-                second: FtlFile::Site,
+            Messages::check(Locale::En, english_with_app(&twice)).err(),
+            Some(I18nError::FtlDuplicates {
+                file: FtlFile::App,
                 ..
-            }) if id == "nav-converter"
+            })
         ));
     }
 

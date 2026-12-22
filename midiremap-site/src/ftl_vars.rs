@@ -1,14 +1,14 @@
 use std::collections::BTreeSet;
 
-use fluent_syntax::{ast, parser};
+use fluent_syntax::ast;
 
-/// Every message in `ftl`, in file order, with the variables its value and attributes use.
-pub fn message_vars(ftl: &str) -> Result<Vec<(&str, BTreeSet<&str>)>, Vec<parser::ParserError>> {
-    let resource = parser::parse(ftl).map_err(|(_, errs)| errs)?;
-    Ok(resource
-        .body
+/// Every message of `entries`, in file order, with the variables its value and attributes use.
+pub fn message_vars<'e, 'a: 'e>(
+    entries: impl IntoIterator<Item = &'e ast::Entry<&'a str>>,
+) -> Vec<(&'a str, BTreeSet<&'a str>)> {
+    entries
         .into_iter()
-        .filter_map(|e| match e {
+        .filter_map(|entry| match entry {
             ast::Entry::Message(m) => {
                 let mut vars = BTreeSet::new();
                 if let Some(p) = &m.value {
@@ -21,7 +21,7 @@ pub fn message_vars(ftl: &str) -> Result<Vec<(&str, BTreeSet<&str>)>, Vec<parser
             }
             _ => None,
         })
-        .collect())
+        .collect()
 }
 
 fn pattern_vars<'a>(pattern: &ast::Pattern<&'a str>, out: &mut BTreeSet<&'a str>) {

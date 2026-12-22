@@ -161,8 +161,9 @@ impl Inputs {
             .english
             .iter()
             .flat_map(|&(file, ref ftl)| {
-                ftl_vars::message_vars(ftl)
-                    .unwrap_or_else(|e| panic!("en/{}.ftl: {e:?}", file.stem()))
+                let resource = fluent_syntax::parser::parse(ftl.as_str())
+                    .unwrap_or_else(|(_, e)| panic!("en/{}.ftl: {e:?}", file.stem()));
+                ftl_vars::message_vars(&resource.body)
                     .into_iter()
                     .map(move |(id, vars)| Message {
                         id,
