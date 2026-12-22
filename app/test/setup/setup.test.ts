@@ -54,9 +54,9 @@ describe('the note edits', () => {
   });
 
   it('are the loaded mapping’s after one is loaded', () => {
-    const known = knownEdits({ edits: { 'snare1.hit': note(40) }, srcEdits: {} }, new Map([['snare1.hit', canon('snare1.hit')]]));
+    const known = knownEdits({ edits: { 'snare1.hit': note(40) }, srcEdits: { [note(60)]: 'snare1.hit' } }, new Map([['snare1.hit', canon('snare1.hit')]]));
     const { edits, srcEdits } = step(restored, { type: 'loadMapping', src: engineId('a'), tgt: engineId('b'), presetId: 'p1', known });
-    expect({ edits, srcEdits }).toEqual({ edits: { 'snare1.hit': 40 }, srcEdits: {} });
+    expect({ edits, srcEdits }).toEqual({ edits: { 'snare1.hit': 40 }, srcEdits: { 60: 'snare1.hit' } });
   });
 
   it.each<SelectionEvent>([
