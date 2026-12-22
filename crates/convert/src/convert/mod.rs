@@ -7,9 +7,9 @@ use serde::Serialize;
 pub use self::report::{FallbackTally, Loss, Report, Unmapped, UnmappedFate};
 use self::rewrite::rewrite;
 use crate::{
-    inspect::{hit_fate, summaries, PartSummary},
+    inspect::{summaries, PartSummary},
     midi::{self, Damage},
-    parts::{choose, AskReason, Choice, ConvertError, Part, PartIndex, Parts, Selection},
+    parts::{choose, AskReason, Choice, ConvertError, Known, Part, PartIndex, Selection},
 };
 
 /// A converted file, what happened to its notes, and what the file had lost before it was read.
@@ -48,9 +48,9 @@ pub struct Converted {
 pub enum Conversion {
     Done(Converted),
     /// Several parts have hits and, for the reason `why`, only the user can tell which are
-    /// the drums; `parts` lists them.
+    /// the drums; `parts` lists every one, played as the source.
     Ask {
-        parts: Parts,
+        parts: Vec<PartSummary>,
         why: AskReason,
         damage: Vec<Damage>,
     },
@@ -65,19 +65,24 @@ pub fn convert(
 ) -> Result<Conversion, ConvertError> {
     let (smf, damage) = midi::parse(midi)?.into_parts();
     let index = PartIndex::of(&smf);
-    let judge = |note| hit_fate(mapping, note);
-    let (filters, picked, offers) = match choose(&index, &selection.into(), judge) {
+    let source = Some(mapping.source());
+    let (filters, picked, offers) = match choose(&index, &selection.into(), Known::Mapping(mapping))
+    {
         Err(missing) => return Err(ConvertError::NoSuchPart(missing)),
-        Ok(Choice::Ask { parts, why }) => return Ok(Conversion::Ask { parts, why, damage }),
+        Ok(Choice::Ask { why }) => {
+            return Ok(Conversion::Ask {
+                parts: summaries(&index, source, |_| true),
+                why,
+                damage,
+            })
+        }
         Ok(Choice::Convert {
             filters,
             picked,
             offers,
         }) => (filters, picked, offers),
     };
-    let offers = summaries(&index, Some(mapping.source()), |part| {
-        offers.contains(&part)
-    });
+    let offers = summaries(&index, source, |part| offers.contains(&part));
     let (smf, report) = rewrite(smf, mapping, filters)?;
     let bytes = midi::write(&smf)?;
     Ok(Conversion::Done(Converted {

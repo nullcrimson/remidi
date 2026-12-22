@@ -2,7 +2,7 @@ use midiremap_convert::{
     convert, AskReason, Channel, ChannelScope, CodecError, Conversion, ConvertError, Converted,
     Part, PartSet, Parts, Selection,
 };
-use midiremap_kit::engine::Catalog;
+use midiremap_kit::engine::{Catalog, EngineId};
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
 use midiremap_testkit::{cc, choke, events, off, on, silent_on, tracks, Ev, DRUMS};
 use midly::num::u28;
@@ -112,7 +112,7 @@ fn auto_asks_when_several_parts_have_hits_and_none_on_channel_10() {
     let Conversion::Ask { parts, .. } = ggd_to_ezd_auto(&midi) else {
         panic!("converted without asking");
     };
-    assert_eq!(listed(parts.iter()), ["1:1", "2:1"]);
+    assert_eq!(listed(parts.iter().map(|p| &p.part)), ["1:1", "2:1"]);
 }
 
 #[test]
@@ -135,7 +135,7 @@ fn auto_asks_about_drums_split_over_tracks_on_one_channel() {
     let Conversion::Ask { parts, .. } = ggd_to_ezd_auto(&midi) else {
         panic!("converted without asking");
     };
-    assert_eq!(listed(parts.iter()), ["1:1", "2:1", "3:1"]);
+    assert_eq!(listed(parts.iter().map(|p| &p.part)), ["1:1", "2:1", "3:1"]);
 }
 
 #[test]
@@ -435,10 +435,13 @@ fn auto_asks_with_every_part_when_channel_10_holds_only_drums_the_target_lacks()
         panic!("converted without asking");
     };
     assert_eq!(
-        (listed(parts.iter()), why),
+        (listed(parts.iter().map(|p| &p.part)), why),
         (
             vec!["1:1".to_owned(), "2:10".to_owned()],
-            AskReason::ChannelTenUnplayed { dropped: 1 }
+            AskReason::ChannelTenUnplayed {
+                dropped: 1,
+                target: EngineId::from(Catalog::shared().get("ggd_invasion").unwrap())
+            }
         )
     );
 }

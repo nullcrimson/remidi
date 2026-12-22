@@ -63,7 +63,7 @@ describe('runBatch', () => {
       [{ name: 'a.mid', bytes: new Uint8Array([1]) }],
       pairSetup('s', 't'),
       'auto',
-      { remap: () => ({ kind: 'ask', parts: [{ track: 1, channel: 1 }, { track: 2, channel: 1 }], why: { kind: 'noChannelTen' }, damage: [] }), lossIsHeavy },
+      { remap: () => ({ kind: 'ask', parts: [], why: { kind: 'noChannelTen' }, damage: [] }), lossIsHeavy },
     );
     expect(result).toEqual({ ok: [], failed: [], asked: ['a.mid'], heavy: false });
   });

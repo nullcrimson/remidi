@@ -1,15 +1,10 @@
-use midiremap_kit::{
-    canon::Canon,
-    engine::{EngineId, EngineMap},
-};
-use midiremap_mapping::{Mapping, Outcome};
-use midiremap_note::Note;
+use midiremap_kit::{canon::Canon, engine::EngineMap};
 use serde::Serialize;
 
 use super::hits::NoteHits;
 use crate::{
     midi::{self, CodecError},
-    parts::{choose, AskReason, ChannelScope, Choice, HitFate, Part, PartIndex, Selection},
+    parts::{choose, AskReason, ChannelScope, Choice, Known, Part, PartIndex, Selection},
 };
 
 /// One drum a part plays as a source layout, and how many hits it gets.
@@ -42,90 +37,13 @@ pub struct PartSummary {
     pub plays: Option<Plays>,
 }
 
-/// Every part of `midi` with hits, in track and channel order, each played as `source` when
-/// one is given.
-pub fn part_summaries(
-    midi: &[u8],
-    source: Option<&EngineMap>,
-) -> Result<Vec<PartSummary>, CodecError> {
-    Ok(summaries(
-        &PartIndex::of(midi::parse(midi)?.smf()),
-        source,
-        |_| true,
-    ))
-}
-
-/// What a caller knows of the conversion it asks about: nothing, the source layout, or the
-/// whole mapping, whose source it reads.
-#[derive(Clone, Copy)]
-pub enum Known<'m, 'a> {
-    Nothing,
-    Source(&'a EngineMap),
-    Mapping(&'m Mapping<'a>),
-}
-
-impl<'a> Known<'_, 'a> {
-    fn source(self) -> Option<&'a EngineMap> {
-        match self {
-            Self::Nothing => None,
-            Self::Source(source) => Some(source),
-            Self::Mapping(mapping) => Some(mapping.source()),
-        }
-    }
-
-    /// What a conversion does with a hit on `note`, as far as this tells: played, unless a
-    /// mapping says otherwise.
-    fn judge(self, note: Note) -> HitFate {
-        match self {
-            Self::Nothing | Self::Source(_) => HitFate::Played,
-            Self::Mapping(mapping) => hit_fate(mapping, note),
-        }
-    }
-
-    /// Why a question asks, which a choice judged by [`Self::judge`] gave as `why`.
-    fn reason(self, why: AskReason) -> QuestionReason {
-        match (why, self) {
-            (AskReason::NoChannelTen, _) => QuestionReason::NoChannelTen,
-            (AskReason::ChannelTenUnplayed { dropped }, Self::Mapping(mapping)) => {
-                QuestionReason::ChannelTenUnplayed {
-                    dropped,
-                    target: EngineId::from(mapping.target()),
-                }
-            }
-            (AskReason::ChannelTenUnplayed { .. }, Self::Nothing | Self::Source(_)) => {
-                unreachable!("only a mapping judges a hit dropped")
-            }
-        }
-    }
-}
-
-/// What a conversion through `mapping` does with a hit on `note`.
-pub(crate) fn hit_fate(mapping: &Mapping, note: Note) -> HitFate {
-    match mapping.get(note) {
-        None => HitFate::Unknown,
-        Some(Outcome::Dropped { .. }) => HitFate::Dropped,
-        Some(Outcome::Direct(_) | Outcome::Fallback(_)) => HitFate::Played,
-    }
-}
-
-/// Why `Auto` asks of a file, as its question tells it: several parts have hits, none on
-/// channel 10; or channel 10's `dropped` hits on notes the source knows are all on drums
-/// `target` has none for, and other parts have hits.
-#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
-pub enum QuestionReason {
-    NoChannelTen,
-    ChannelTenUnplayed { dropped: u32, target: EngineId },
-}
-
-/// What `Auto` asks of a file: which of `parts`, each as [`part_summaries`] gives it, are the
-/// drums, and why it asks.
+/// What `Auto` asks of a file: which of `parts`, every one with hits, are the drums, and why it
+/// asks.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
 pub struct AutoQuestion {
     pub parts: Vec<PartSummary>,
-    pub why: QuestionReason,
+    pub why: AskReason,
 }
 
 /// The question `Auto` asks of `midi`, its parts played as the source `known` gives, the same
@@ -134,10 +52,10 @@ pub struct AutoQuestion {
 pub fn auto_question(midi: &[u8], known: Known) -> Result<Option<AutoQuestion>, CodecError> {
     let index = PartIndex::of(midi::parse(midi)?.smf());
     let auto = Selection::from(ChannelScope::Auto);
-    Ok(match choose(&index, &auto, |note| known.judge(note)) {
-        Ok(Choice::Ask { why, .. }) => Some(AutoQuestion {
+    Ok(match choose(&index, &auto, known) {
+        Ok(Choice::Ask { why }) => Some(AutoQuestion {
             parts: summaries(&index, known.source(), |_| true),
-            why: known.reason(why),
+            why,
         }),
         Ok(Choice::Convert { .. }) | Err(_) => None,
     })
@@ -167,11 +85,16 @@ pub(crate) fn summaries(
 
 #[cfg(test)]
 mod tests {
-    use midiremap_kit::engine::Catalog;
-    use midiremap_mapping::{MissingDrums, Overrides};
+    use midiremap_kit::engine::{Catalog, EngineId};
+    use midiremap_mapping::{Mapping, MissingDrums, Overrides};
     use midiremap_testkit::{on, tracks, DRUMS};
 
     use super::*;
+
+    fn every_part(midi: &[u8], source: Option<&EngineMap>) -> Vec<PartSummary> {
+        let index = PartIndex::of(midi::parse(midi).unwrap().smf());
+        summaries(&index, source, |_| true)
+    }
 
     #[test]
     fn a_part_summary_names_its_track_and_what_its_hits_play_as_the_source() {
@@ -193,7 +116,7 @@ mod tests {
         bytes.clear();
         named.write_std(&mut bytes).unwrap();
         let gm = Catalog::builtin();
-        let summaries = part_summaries(&bytes, gm.get("general_midi")).unwrap();
+        let summaries = every_part(&bytes, gm.get("general_midi"));
         assert_eq!(summaries.len(), 1);
         let kit = &summaries[0];
         assert_eq!(
@@ -216,7 +139,7 @@ mod tests {
     #[test]
     fn a_part_summary_without_a_source_plays_nothing() {
         let bytes = tracks(&[&[(0, 1, on(36))]]);
-        assert!(part_summaries(&bytes, None).unwrap()[0].plays.is_none());
+        assert!(every_part(&bytes, None)[0].plays.is_none());
     }
 
     #[test]
@@ -225,7 +148,7 @@ mod tests {
         let question = auto_question(&asked, Known::Nothing).unwrap().unwrap();
         let parts: Vec<String> = question.parts.iter().map(|s| s.part.to_string()).collect();
         assert_eq!(parts, ["1:1", "2:2"]);
-        assert_eq!(question.why, QuestionReason::NoChannelTen);
+        assert_eq!(question.why, AskReason::NoChannelTen);
         let drums = tracks(&[&[(0, DRUMS, on(36)), (0, 1, on(38))]]);
         assert!(auto_question(&drums, Known::Nothing).unwrap().is_none());
     }
@@ -244,7 +167,7 @@ mod tests {
             asked.map(|q| (q.parts.len(), q.why)),
             Some((
                 2,
-                QuestionReason::ChannelTenUnplayed {
+                AskReason::ChannelTenUnplayed {
                     dropped: 1,
                     target: EngineId::from(invasion)
                 }

@@ -4,13 +4,13 @@ mod part;
 mod scan;
 mod selection;
 
+pub(crate) use self::{
+    choose::{choose, hit_notes, Choice, TrackFilters},
+    scan::PartIndex,
+};
 pub use self::{
-    choose::AskReason,
+    choose::{AskReason, Known},
     error::ConvertError,
     part::{NoParts, Part, PartError, PartSet, Parts},
     selection::{ChannelScope, ChannelScopeError, Selection},
-};
-pub(crate) use self::{
-    choose::{choose, hit_notes, Choice, HitFate, TrackFilters},
-    scan::PartIndex,
 };

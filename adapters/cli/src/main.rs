@@ -6,8 +6,8 @@ use std::{
 use anyhow::{Context, Result};
 use clap::{Args, Parser, Subcommand};
 use midiremap_convert::{
-    convert, parse_preset, part_summaries, AskReason, ChannelScope, Conversion, Damage, Part,
-    PartSummary, Parts, Position, Selection,
+    convert, parse_preset, AskReason, ChannelScope, Conversion, Damage, Part, PartSummary, Parts,
+    Position, Selection,
 };
 use midiremap_kit::engine::{Catalog, EngineId, EngineMap};
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
@@ -153,7 +153,7 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
                 AskReason::NoChannelTen => {
                     "has notes on several parts and none on channel 10".to_owned()
                 }
-                AskReason::ChannelTenUnplayed { dropped } => format!(
+                AskReason::ChannelTenUnplayed { dropped, .. } => format!(
                     "has {} on channel 10 that {} has no drum for, and notes on other parts",
                     match dropped {
                         1 => "a note".to_owned(),
@@ -166,10 +166,10 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
                 "{} {reason}, so nothing was converted; name the drum parts among them with \
                  --parts, as in --parts {}:",
                 a.input.display(),
-                listed(parts.iter())
+                listed(parts.iter().map(|s| &s.part))
             );
-            for summary in part_summaries(&mid, Some(src))? {
-                eprintln!("  {}", summary_line(&summary));
+            for summary in &parts {
+                eprintln!("  {}", summary_line(summary));
             }
             print_damage(&a.input, &damage, "nothing was converted");
             return Ok(ExitCode::from(EXIT_ASK_PARTS));

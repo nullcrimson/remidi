@@ -6,8 +6,8 @@
 //! The modules use each other in one order, lowest first. Cargo holds only the edges between
 //! crates, so this order is held by review:
 //!
-//! - `midi` and `share` use no other module, and `midi` and `parts` never name a drum;
-//! - `parts` uses `midi`;
+//! - `midi` and `share` use no other module, and `midi` never names a drum;
+//! - `parts` uses `midi`, and of the drums only a mapping's answer to a note;
 //! - `inspect` uses `midi`, `parts` and `share`;
 //! - `convert` uses `inspect` and what it uses;
 //! - `sample` uses `midi`, and `preset` no other module.
@@ -26,14 +26,14 @@ pub use convert::{
     convert, Conversion, Converted, FallbackTally, Loss, Report, Unmapped, UnmappedFate,
 };
 pub use inspect::{
-    auto_question, note_hits, part_summaries, source_advice, Advised, AutoQuestion, Known, Lacks,
-    Named, NoteHits, PartSummary, PlayedDrum, Plays, QuestionReason, SourceAdvice,
+    auto_question, note_hits, source_advice, Advised, AutoQuestion, Lacks, Named, NoteHits,
+    PartSummary, PlayedDrum, Plays, SourceAdvice,
 };
 
 pub use self::{
     midi::{Bar, Channel, CodecError, Damage, Position, Tick, TrackNo},
     parts::{
-        AskReason, ChannelScope, ChannelScopeError, ConvertError, NoParts, Part, PartError,
+        AskReason, ChannelScope, ChannelScopeError, ConvertError, Known, NoParts, Part, PartError,
         PartSet, Parts, Selection,
     },
     preset::{parse_preset, LoadedPreset, PresetError, PresetName, SavedPreset, SkippedEdit},

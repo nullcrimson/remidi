@@ -533,12 +533,12 @@ proptest! {
                     AskReason::NoChannelTen => {
                         prop_assert!(drums.is_empty() && all.len() > 1, "asked about {:?}", all);
                     }
-                    AskReason::ChannelTenUnplayed { dropped } => {
+                    AskReason::ChannelTenUnplayed { dropped, .. } => {
                         prop_assert!(!drums.is_empty(), "asked about {:?}", all);
                         prop_assert_eq!(Some(dropped), unplayed);
                     }
                 }
-                prop_assert_eq!(names(&Vec::from(parts)), all);
+                prop_assert_eq!(parts.iter().map(|p| p.part.to_string()).collect::<BTreeSet<_>>(), all);
             }
         }
     }

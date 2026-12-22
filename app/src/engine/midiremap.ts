@@ -25,6 +25,7 @@ type WasmModule = typeof import('@wasm');
 
 export type {
   Advised,
+  AskReason,
   AutoQuestion,
   Canon,
   ChannelScope,
@@ -51,7 +52,6 @@ export type {
   PartSummary,
   Plays,
   Lacks,
-  QuestionReason,
   Report,
   Selection,
   SourceAdvice,

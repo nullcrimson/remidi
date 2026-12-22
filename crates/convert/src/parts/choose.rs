@@ -1,10 +1,12 @@
 use std::collections::BTreeSet;
 
+use midiremap_kit::engine::{EngineId, EngineMap};
+use midiremap_mapping::{Mapping, Outcome};
 use midiremap_note::Note;
 use serde::Serialize;
 
 use super::{
-    part::{Part, PartSet, Parts},
+    part::{Part, PartSet},
     scan::PartIndex,
     selection::{ChannelScope, Selection},
 };
@@ -45,25 +47,35 @@ impl IntoIterator for TrackFilters {
     }
 }
 
-/// What a conversion does with a hit on a note, as its caller knows it: plays it, drops it
-/// since the target has no drum for it, or meets a note the source does not know.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum HitFate {
-    Played,
-    Dropped,
-    Unknown,
+/// What a caller knows of the conversion it asks about: nothing, the source layout, or the
+/// whole mapping, whose source it reads.
+#[derive(Clone, Copy)]
+pub enum Known<'m, 'a> {
+    Nothing,
+    Source(&'a EngineMap),
+    Mapping(&'m Mapping<'a>),
+}
+
+impl<'a> Known<'_, 'a> {
+    pub(crate) fn source(self) -> Option<&'a EngineMap> {
+        match self {
+            Self::Nothing => None,
+            Self::Source(source) => Some(source),
+            Self::Mapping(mapping) => Some(mapping.source()),
+        }
+    }
 }
 
 /// Why `Auto` asks which parts of a file are the drums.
-#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub enum AskReason {
     /// Several parts have hits, none on channel 10.
     NoChannelTen,
-    /// Channel 10 has hits on notes the source knows, the conversion drops every one of them
+    /// Channel 10 has hits on notes the source knows, `target` has no drum for any of them
     /// (`dropped` hits), and other parts have hits.
-    ChannelTenUnplayed { dropped: u32 },
+    ChannelTenUnplayed { dropped: u32, target: EngineId },
 }
 
 /// What a selection comes to for one file.
@@ -77,35 +89,36 @@ pub(crate) enum Choice {
         picked: PartSet,
         offers: PartSet,
     },
-    /// Rewrites nothing: these parts have hits, and for the reason `why` only the user can
-    /// tell which are the drums.
-    Ask { parts: Parts, why: AskReason },
+    /// Rewrites nothing: for the reason `why` only the user can tell which of the file's parts
+    /// are the drums.
+    Ask { why: AskReason },
 }
 
-/// How many hits of `parts` are on notes `judge` knows, when there is one and the conversion
-/// plays none of them: every hit on a known note is dropped.
-fn all_dropped(index: &PartIndex, parts: &PartSet, judge: impl Fn(Note) -> HitFate) -> Option<u32> {
+/// Why the channel-10 parts `drums` are likely not the drums: they have hits on notes the source
+/// knows, and `mapping` drops every one of them.
+fn unplayed(index: &PartIndex, drums: &PartSet, mapping: &Mapping) -> Option<AskReason> {
     let mut dropped = 0;
-    for fate in index.notes_in(parts).map(judge) {
-        match fate {
-            HitFate::Played => return None,
-            HitFate::Dropped => dropped += 1,
-            HitFate::Unknown => {}
+    for outcome in index.notes_in(drums).filter_map(|note| mapping.get(note)) {
+        match outcome {
+            Outcome::Direct(_) | Outcome::Fallback(_) => return None,
+            Outcome::Dropped { .. } => dropped += 1,
         }
     }
-    (dropped > 0).then_some(dropped)
+    (dropped > 0).then(|| AskReason::ChannelTenUnplayed {
+        dropped,
+        target: EngineId::from(mapping.target()),
+    })
 }
 
 /// What `selection` rewrites in `index`'s file, or the picked part the file has no hit in.
 /// `Auto` takes every channel-10 part when the file has one, offering the other parts of their
-/// tracks; else its one part with hits; else it asks. It also asks, listing every part, when
-/// channel 10 has hits on notes the source knows, the conversion plays none of them, and other
-/// parts have hits: the drums are likely elsewhere. `judge` tells what the conversion does
-/// with a hit on each note.
+/// tracks; else its one part with hits; else it asks. It also asks when channel 10 has hits on
+/// notes the source knows, the conversion plays none of them, and other parts have hits: the
+/// drums are likely elsewhere. Only a `known` mapping can tell that.
 pub(crate) fn choose(
     index: &PartIndex,
     selection: &Selection,
-    judge: impl Fn(Note) -> HitFate,
+    known: Known,
 ) -> Result<Choice, Part> {
     let present = index.parts();
     let (filters, offers) = match selection {
@@ -126,16 +139,13 @@ pub(crate) fn choose(
                 present.iter().partition(|p| p.channel == Channel::DRUMS);
             if drums.is_empty() && others.len() > 1 {
                 return Ok(Choice::Ask {
-                    parts: Parts::from_set(others),
                     why: AskReason::NoChannelTen,
                 });
             }
-            let unplayed = all_dropped(index, &drums, &judge).filter(|_| !others.is_empty());
-            if let Some(dropped) = unplayed {
-                return Ok(Choice::Ask {
-                    parts: Parts::from_set(present),
-                    why: AskReason::ChannelTenUnplayed { dropped },
-                });
+            if let (Known::Mapping(mapping), false) = (known, others.is_empty()) {
+                if let Some(why) = unplayed(index, &drums, mapping) {
+                    return Ok(Choice::Ask { why });
+                }
             }
             let drum_tracks: BTreeSet<TrackNo> = drums.iter().map(|p| p.track).collect();
             let (offers, alone): (PartSet, PartSet) = others
@@ -157,11 +167,10 @@ pub(crate) fn choose(
 }
 
 /// The note of every hit of `index`'s file that a conversion with `selection` rewrites; none
-/// when it would ask, for any reason, judging every note played: no mapping is known while a
-/// source is being fitted. The notes come part by part, in part order, not in file order: the
+/// when it would ask, for any reason: no mapping is known while a source is being fitted. The notes come part by part, in part order, not in file order: the
 /// only reader, `note_hits`, counts them per note, which no order changes.
 pub(crate) fn hit_notes(index: &PartIndex, selection: &Selection) -> Result<Vec<Note>, Part> {
-    let Choice::Convert { picked, .. } = choose(index, selection, |_| HitFate::Played)? else {
+    let Choice::Convert { picked, .. } = choose(index, selection, Known::Nothing)? else {
         return Ok(Vec::new());
     };
     Ok(index.notes_in(&picked).collect())
@@ -169,35 +178,39 @@ pub(crate) fn hit_notes(index: &PartIndex, selection: &Selection) -> Result<Vec<
 
 #[cfg(test)]
 mod tests {
-    use midiremap_note::n;
+    use std::sync::LazyLock;
+
+    use midiremap_kit::engine::Catalog;
+    use midiremap_mapping::{MissingDrums, Overrides};
     use midiremap_testkit::{on, tracks, DRUMS};
 
     use super::*;
-    use crate::midi;
+    use crate::{midi, parts::Parts};
 
     const BASS: u8 = 1;
     const KICK: u8 = 36;
     const TAMBOURINE: u8 = 54;
     const STRANGER: u8 = 99;
 
-    /// Plays the kick, drops the tambourine, and knows no other note.
-    fn judge(note: Note) -> HitFate {
-        if note == n(KICK) {
-            HitFate::Played
-        } else if note == n(TAMBOURINE) {
-            HitFate::Dropped
-        } else {
-            HitFate::Unknown
-        }
-    }
+    /// General MIDI on Invasion, which plays the kick and has no tambourine; General MIDI has no
+    /// note 99.
+    static MAPPING: LazyLock<Mapping> = LazyLock::new(|| {
+        let catalog = Catalog::shared();
+        Mapping::new(
+            catalog.get("general_midi").unwrap(),
+            catalog.get("ggd_invasion").unwrap(),
+            &Overrides::default(),
+            MissingDrums::Nearest,
+        )
+    });
 
-    fn chosen(midi: &[u8], selection: &Selection, judge: impl Fn(Note) -> HitFate) -> Choice {
+    fn chosen(midi: &[u8], selection: &Selection, known: Known) -> Choice {
         let index = PartIndex::of(midi::parse(midi).unwrap().smf());
-        choose(&index, selection, judge).unwrap()
+        choose(&index, selection, known).unwrap()
     }
 
-    fn auto(midi: &[u8], judge: impl Fn(Note) -> HitFate) -> Choice {
-        chosen(midi, &ChannelScope::Auto.into(), judge)
+    fn auto(midi: &[u8], known: Known) -> Choice {
+        chosen(midi, &ChannelScope::Auto.into(), known)
     }
 
     fn names<'p>(parts: impl IntoIterator<Item = &'p Part>) -> Vec<String> {
@@ -217,36 +230,36 @@ mod tests {
     }
 
     #[test]
-    fn auto_asks_with_every_part_when_channel_10_plays_none_of_its_known_hits() {
-        let choice = auto(&kit_beside(&[TAMBOURINE, STRANGER]), judge);
-        let Choice::Ask { parts, why } = choice else {
-            panic!("converted: {choice:?}");
-        };
+    fn auto_asks_when_channel_10_plays_none_of_its_known_hits() {
+        let choice = auto(
+            &kit_beside(&[TAMBOURINE, STRANGER]),
+            Known::Mapping(&MAPPING),
+        );
+        let target = EngineId::from(MAPPING.target());
         assert_eq!(
-            (names(parts.iter()), why),
-            (
-                vec!["1:1".to_owned(), "2:10".to_owned()],
-                AskReason::ChannelTenUnplayed { dropped: 1 }
-            )
+            choice,
+            Choice::Ask {
+                why: AskReason::ChannelTenUnplayed { dropped: 1, target }
+            }
         );
     }
 
     #[test]
     fn auto_converts_channel_10_when_it_plays_one_hit() {
-        let choice = auto(&kit_beside(&[TAMBOURINE, KICK]), judge);
+        let choice = auto(&kit_beside(&[TAMBOURINE, KICK]), Known::Mapping(&MAPPING));
         assert_eq!(picked(&choice), Some(vec!["2:10".to_owned()]));
     }
 
     #[test]
     fn auto_converts_channel_10_when_its_hits_are_all_on_notes_the_source_does_not_know() {
-        let choice = auto(&kit_beside(&[STRANGER, STRANGER]), judge);
+        let choice = auto(&kit_beside(&[STRANGER, STRANGER]), Known::Mapping(&MAPPING));
         assert_eq!(picked(&choice), Some(vec!["2:10".to_owned()]));
     }
 
     #[test]
     fn auto_never_asks_of_a_file_whose_only_parts_are_on_channel_10() {
         let midi = tracks(&[&[(0, DRUMS, on(TAMBOURINE))], &[(0, DRUMS, on(TAMBOURINE))]]);
-        let choice = auto(&midi, judge);
+        let choice = auto(&midi, Known::Mapping(&MAPPING));
         assert_eq!(
             picked(&choice),
             Some(vec!["1:10".to_owned(), "2:10".to_owned()])
@@ -254,15 +267,15 @@ mod tests {
     }
 
     #[test]
-    fn auto_with_every_note_played_converts_channel_10_beside_other_parts() {
-        let choice = auto(&kit_beside(&[TAMBOURINE]), |_| HitFate::Played);
+    fn auto_without_a_mapping_converts_channel_10_beside_other_parts() {
+        let choice = auto(&kit_beside(&[TAMBOURINE]), Known::Nothing);
         assert_eq!(picked(&choice), Some(vec!["2:10".to_owned()]));
     }
 
     #[test]
-    fn auto_with_every_note_played_asks_of_several_parts_without_channel_10() {
+    fn auto_without_a_mapping_asks_of_several_parts_without_channel_10() {
         let midi = tracks(&[&[(0, BASS, on(KICK))], &[(0, 2, on(KICK))]]);
-        let choice = auto(&midi, |_| HitFate::Played);
+        let choice = auto(&midi, Known::Nothing);
         assert!(
             matches!(
                 choice,
@@ -275,33 +288,38 @@ mod tests {
         );
     }
 
-    /// What `selection` picks of a kit beside a tambourine when the judge drops every hit.
-    fn picked_dropping_all(selection: impl Into<Selection>) -> Option<Vec<String>> {
-        let choice = chosen(&kit_beside(&[TAMBOURINE]), &selection.into(), |_| {
-            HitFate::Dropped
-        });
+    /// What `selection` picks of a kit beside a tambourine the target lacks.
+    fn picked_beside_a_tambourine(selection: impl Into<Selection>) -> Option<Vec<String>> {
+        let choice = chosen(
+            &kit_beside(&[TAMBOURINE]),
+            &selection.into(),
+            Known::Mapping(&MAPPING),
+        );
         picked(&choice)
     }
 
     #[test]
-    fn all_converts_every_part_whatever_the_judge_says() {
+    fn all_converts_every_part_whatever_the_target_lacks() {
         assert_eq!(
-            picked_dropping_all(ChannelScope::All),
+            picked_beside_a_tambourine(ChannelScope::All),
             Some(vec!["1:1".to_owned(), "2:10".to_owned()])
         );
     }
 
     #[test]
-    fn one_channel_converts_its_parts_whatever_the_judge_says() {
+    fn one_channel_converts_its_parts_whatever_the_target_lacks() {
         assert_eq!(
-            picked_dropping_all("10".parse::<ChannelScope>().unwrap()),
+            picked_beside_a_tambourine("10".parse::<ChannelScope>().unwrap()),
             Some(vec!["2:10".to_owned()])
         );
     }
 
     #[test]
-    fn picked_parts_convert_whatever_the_judge_says() {
+    fn picked_parts_convert_whatever_the_target_lacks() {
         let parts = Parts::try_from(vec!["1:1".parse::<Part>().unwrap()]).unwrap();
-        assert_eq!(picked_dropping_all(parts), Some(vec!["1:1".to_owned()]));
+        assert_eq!(
+            picked_beside_a_tambourine(parts),
+            Some(vec!["1:1".to_owned()])
+        );
     }
 }

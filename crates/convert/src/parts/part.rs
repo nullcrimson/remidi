@@ -61,11 +61,6 @@ impl Parts {
         (!parts.is_empty()).then_some(Self(parts))
     }
 
-    /// `parts`, which the caller knows holds one or more.
-    pub(super) fn from_set(parts: PartSet) -> Self {
-        Self(parts)
-    }
-
     pub fn iter(&self) -> impl Iterator<Item = &Part> {
         self.0.iter()
     }
