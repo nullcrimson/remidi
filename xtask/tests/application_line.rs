@@ -1,5 +1,6 @@
 //! The application (`crates/`) names nothing around it: Cargo keeps the edges between crates,
-//! and this keeps which edges may exist.
+//! and this keeps which edges may exist. `cargo-deny` has one list for the whole graph, and cannot
+//! state one for a folder of crates.
 
 use cargo_metadata::{DependencyKind, MetadataCommand, Package};
 
@@ -16,6 +17,11 @@ const EXTERNAL: [&str; 9] = [
     "tsify",
     "wasm-bindgen",
 ];
+
+/// MIDI files are the converter's subject alone.
+fn may_use(package: &str, external: &str) -> bool {
+    EXTERNAL.contains(&external) && (external != "midly" || package == "midiremap-convert")
+}
 
 fn application() -> Vec<Package> {
     let metadata = MetadataCommand::new()
@@ -43,7 +49,7 @@ fn the_application_names_only_itself_and_the_listed_crates() {
                 .dependencies
                 .iter()
                 .filter(|dep| dep.kind != DependencyKind::Development)
-                .filter(|dep| !is_inside(&dep.name) && !EXTERNAL.contains(&dep.name.as_str()))
+                .filter(|dep| !is_inside(&dep.name) && !may_use(&package.name, &dep.name))
                 .map(|dep| format!("{} -> {}", package.name, dep.name))
         })
         .collect();

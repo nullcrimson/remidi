@@ -51,7 +51,7 @@ impl fmt::Display for DrumKind {
     }
 }
 
-/// Why a drum may go silent on a kit without it, as the owner agreed.
+/// Why a drum may go silent on a kit without it.
 #[derive(Copy, Clone, Debug)]
 pub enum DropReason {
     RimOrSidestick,
@@ -80,7 +80,7 @@ pub enum Anchor {
     MayDrop(DropReason),
 }
 
-/// The agreed rules for one canon.
+/// The rules for one drum.
 pub struct Rules {
     /// The strokes of the same drum that stand in for it, in order.
     pub own_strokes: Vec<Canon>,

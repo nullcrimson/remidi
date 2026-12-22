@@ -1,7 +1,10 @@
 import type { Linter } from 'eslint';
 import globals from 'globals';
 
-/** The folders of `src` each folder may import, besides itself and `generated`. */
+/**
+ * The folders of `src` each folder may import, besides itself and `generated`. ESLint's own rule
+ * holds them; `eslint-plugin-boundaries` would bring six packages for what these tables say.
+ */
 const ALLOWED_IMPORTS: Record<string, readonly string[]> = {
   engine: ['wasm'],
   setup: ['engine'],

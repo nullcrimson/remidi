@@ -194,7 +194,7 @@ impl Step {
     }
 
     /// Whether a partial run adds this step whenever a chosen step needs it: true for the
-    /// generated i18n types, which take a fraction of a second, and the site generator,
+    /// generated i18n types, which are quick to write, and the site generator,
     /// which cargo leaves as it is when nothing changed; the other builds a partial run
     /// takes as done.
     pub fn implied(self) -> bool {

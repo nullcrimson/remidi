@@ -1,3 +1,6 @@
+//! The converter as a command: a file, a pair and the converter's settings in, the converted file
+//! and its loss report out.
+
 use std::{
     path::{Path, PathBuf},
     process::ExitCode,

@@ -332,21 +332,6 @@ mod tests {
     }
 
     #[test]
-    fn same_drum_a_muted_conga_is_its_conga() {
-        assert_same_drum("perc.conga.high.mute", "perc.conga.high");
-    }
-
-    #[test]
-    fn same_drum_two_bongos_are_different_drums() {
-        assert_different_drums("perc.bongo.high", "perc.bongo.low");
-    }
-
-    #[test]
-    fn same_drum_a_triangle_is_not_a_cowbell() {
-        assert_different_drums("perc.triangle", "perc.cowbell");
-    }
-
-    #[test]
     fn latin_percussion_belongs_to_the_percussion_family() {
         assert_eq!(k("perc.bongo.high").family(), Family::Percussion);
     }
@@ -393,89 +378,38 @@ mod tests {
         );
     }
 
-    fn assert_same_drum(a: &str, b: &str) {
-        assert!(k(a).same_drum(k(b)), "{a} ~ {b}");
-        assert!(k(b).same_drum(k(a)), "{b} ~ {a}");
-    }
-
-    fn assert_different_drums(a: &str, b: &str) {
-        assert!(!k(a).same_drum(k(b)), "{a} !~ {b}");
-        assert!(!k(b).same_drum(k(a)), "{b} !~ {a}");
+    #[test]
+    fn strokes_of_one_drum_are_the_same_drum() {
+        for (a, b) in [
+            ("perc.conga.high.mute", "perc.conga.high"),
+            ("kick.left", "kick.main"),
+            ("snare2.rimshot", "snare2.hit"),
+            ("tom.rack4.rim", "tom.rack4.hit"),
+            ("hat.open3.bell", "hat.closed"),
+            ("aux1.open5", "aux1.closed"),
+            ("china.2.mute", "china.2.hit"),
+            ("ride.1.bell", "ride.1"),
+        ] {
+            assert!(k(a).same_drum(k(b)) && k(b).same_drum(k(a)), "{a} ~ {b}");
+        }
     }
 
     #[test]
-    fn same_drum_a_left_kick_is_the_main_kick() {
-        assert_same_drum("kick.left", "kick.main");
-    }
-
-    #[test]
-    fn same_drum_a_snare_rimshot_is_its_snare() {
-        assert_same_drum("snare2.rimshot", "snare2.hit");
-    }
-
-    #[test]
-    fn same_drum_a_tom_rim_is_its_tom() {
-        assert_same_drum("tom.rack4.rim", "tom.rack4.hit");
-    }
-
-    #[test]
-    fn same_drum_an_open_hat_bell_is_the_hi_hat() {
-        assert_same_drum("hat.open3.bell", "hat.closed");
-    }
-
-    #[test]
-    fn same_drum_an_open_aux_hat_is_its_aux_hat() {
-        assert_same_drum("aux1.open5", "aux1.closed");
-    }
-
-    #[test]
-    fn same_drum_a_muted_china_is_its_china() {
-        assert_same_drum("china.2.mute", "china.2.hit");
-    }
-
-    #[test]
-    fn same_drum_a_ride_bell_is_its_ride() {
-        assert_same_drum("ride.1.bell", "ride.1");
-    }
-
-    #[test]
-    fn same_drum_two_rack_toms_are_different_drums() {
-        assert_different_drums("tom.rack4.hit", "tom.rack3.hit");
-    }
-
-    #[test]
-    fn same_drum_two_snares_are_different_drums() {
-        assert_different_drums("snare2.hit", "snare1.hit");
-    }
-
-    #[test]
-    fn same_drum_a_china_is_not_a_crash() {
-        assert_different_drums("china.1.hit", "crash.1.hit");
-    }
-
-    #[test]
-    fn same_drum_two_crashes_are_different_drums() {
-        assert_different_drums("crash.3.hit", "crash.2.hit");
-    }
-
-    #[test]
-    fn same_drum_two_rides_are_different_drums() {
-        assert_different_drums("ride.2", "ride.1");
-    }
-
-    #[test]
-    fn same_drum_a_ride_is_not_a_crash() {
-        assert_different_drums("ride.1", "crash.1.hit");
-    }
-
-    #[test]
-    fn same_drum_an_aux_hat_is_not_the_hi_hat() {
-        assert_different_drums("aux1.closed", "hat.closed");
-    }
-
-    #[test]
-    fn same_drum_a_cowbell_is_not_a_clap() {
-        assert_different_drums("perc.cowbell", "perc.clap");
+    fn two_drums_are_not_the_same_drum() {
+        for (a, b) in [
+            ("perc.bongo.high", "perc.bongo.low"),
+            ("perc.triangle", "perc.cowbell"),
+            ("tom.rack4.hit", "tom.rack3.hit"),
+            ("snare2.hit", "snare1.hit"),
+            ("china.1.hit", "crash.1.hit"),
+            ("crash.3.hit", "crash.2.hit"),
+            ("ride.2", "ride.1"),
+            ("ride.1", "crash.1.hit"),
+            ("aux1.closed", "hat.closed"),
+            ("perc.cowbell", "perc.clap"),
+        ] {
+            assert!(!k(a).same_drum(k(b)) && !k(b).same_drum(k(a)), "{a} !~ {b}");
+        }
     }
 
     #[test]

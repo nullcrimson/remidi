@@ -50,7 +50,6 @@ pub(crate) struct PartIndex {
 }
 
 impl PartIndex {
-    /// The parts of `smf`.
     pub(crate) fn of(smf: &Smf) -> Self {
         Self {
             tracks: smf.tracks.len(),
@@ -59,7 +58,6 @@ impl PartIndex {
         }
     }
 
-    /// How many tracks the file has.
     pub(crate) fn tracks(&self) -> usize {
         self.tracks
     }

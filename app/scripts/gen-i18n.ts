@@ -8,6 +8,7 @@ type Target = { route: string } | { section: string };
 interface Structure { routes: Record<string, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
 interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs?: Record<string, string[]> }
 
+/** The variables of a message. No kept package types Fluent messages: `fluent-typescript` ended in 2021. */
 class Variables extends Visitor {
   readonly names = new Set<string>();
 

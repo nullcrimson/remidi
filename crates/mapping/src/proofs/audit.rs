@@ -4,7 +4,7 @@ use expect_test::expect_file;
 use midiremap_kit::{
     canon::{
         k,
-        rules::{kind_rank, rules, stand_in_rank, Anchor, DrumKind},
+        rules::{kind_rank, rules, stand_in_rank, Anchor},
         Canon, CymArtic,
     },
     engine::EngineMap,
@@ -16,7 +16,7 @@ use strum::VariantArray;
 use super::{all_pairs, assert_none};
 use crate::{Mapping, MissingDrums, Outcome, Overrides};
 
-/// A way a pair breaks the agreed rules, short of a wrong chain (which L1 rejects outright).
+/// A way a pair breaks the agreed rules.
 enum Gap {
     /// Plays nothing although the target has one of its anchors.
     Silent,
@@ -27,53 +27,13 @@ enum Gap {
     Worse { landed: Canon, idle: Canon },
 }
 
-/// The backlog row a gap belongs to: a doubling up of a ride by its own row, of any other drum
-/// by the kind of drum left idle; a less preferred kind by the source drum whose preference it
-/// breaks.
-fn backlog(c: Canon, gap: &Gap) -> &'static str {
-    match gap {
-        Gap::Silent => "silent",
-        Gap::Shared { .. } if DrumKind::from(c) == DrumKind::Ride => "N91",
-        Gap::Shared { idle, .. } => match DrumKind::from(*idle) {
-            DrumKind::Tom => "N61",
-            DrumKind::Crash
-            | DrumKind::China
-            | DrumKind::Splash
-            | DrumKind::Stack
-            | DrumKind::Bell
-            | DrumKind::Ride => "N70",
-            DrumKind::Kick
-            | DrumKind::Snare
-            | DrumKind::Hat
-            | DrumKind::Aux
-            | DrumKind::Perc
-            | DrumKind::Hand => "unfiled",
-        },
-        Gap::Worse { .. } => match DrumKind::from(c) {
-            DrumKind::Stack => "N63",
-            DrumKind::Ride => "N58",
-            DrumKind::Kick
-            | DrumKind::Snare
-            | DrumKind::Tom
-            | DrumKind::Hat
-            | DrumKind::Aux
-            | DrumKind::Perc
-            | DrumKind::Hand
-            | DrumKind::Crash
-            | DrumKind::China
-            | DrumKind::Splash
-            | DrumKind::Bell => "unfiled",
-        },
-    }
-}
-
 fn line(label: &str, c: Canon, gap: &Gap) -> String {
     let what = match gap {
         Gap::Silent => "silent although the target plays an anchor".to_owned(),
         Gap::Shared { landed, idle } => format!("shares {landed} while {idle} is idle"),
         Gap::Worse { landed, idle } => format!("lands on {landed} while {idle} is idle"),
     };
-    format!("{label} | {c} | {} | {what}", backlog(c, gap))
+    format!("{label} | {c} | {what}")
 }
 
 fn encoded(map: &EngineMap) -> Vec<(Canon, Note)> {
@@ -148,28 +108,8 @@ fn every_gap_of_every_builtin_pair_is_a_known_gap() {
         .flat_map_iter(|&(src, tgt)| gaps(src, tgt))
         .collect();
     let text: String = found.iter().map(|l| format!("{l}\n")).collect();
-    if std::env::var_os("UPDATE_EXPECT").is_some() {
-        expect_file!["../../tests/golden/known_gaps.txt"].assert_eq(&text);
-        return;
-    }
-    let known: BTreeSet<&str> = KNOWN_GAPS.lines().collect();
-    let now: BTreeSet<&str> = found.iter().map(String::as_str).collect();
-    let fixed: Vec<&str> = known.difference(&now).copied().collect();
-    let new: Vec<&str> = now.difference(&known).copied().collect();
-    let sample = |lines: &[&str]| lines[..lines.len().min(20)].join("\n");
-    assert!(
-        fixed.is_empty() && new.is_empty() && text == KNOWN_GAPS,
-        "known_gaps.txt is out of date; review, then rerun with UPDATE_EXPECT=1.\n{} gone, e.g.\n{}\n{} new, e.g.\n{}",
-        fixed.len(),
-        sample(&fixed),
-        new.len(),
-        sample(&new)
-    );
+    expect_file!["../../tests/golden/known_gaps.txt"].assert_eq(&text);
 }
-
-/// The gaps as last reviewed. The golden is compared line by line here, not with
-/// expect-test's diff, which does not finish on a file of ten thousand lines.
-const KNOWN_GAPS: &str = include_str!("../../tests/golden/known_gaps.txt");
 
 /// The note `t` is edited to: half the keyboard away, so it is never its own.
 fn edited_note(note: Note) -> Note {

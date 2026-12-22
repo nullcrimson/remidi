@@ -1,3 +1,9 @@
+//! The gate: every check of the project, run in as few minutes as the machine allows.
+//!
+//! The modules use each other in one order, lowest first, held by review: `step` says what the steps
+//! are and what each needs, `plan` which of them a run takes, `command` how one is started,
+//! `schedule` in what order; the command line is here.
+
 mod command;
 mod plan;
 mod schedule;

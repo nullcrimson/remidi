@@ -1,3 +1,5 @@
+// `wasm-pack` neither writes the note names nor skips the build when nothing it reads changed.
+
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

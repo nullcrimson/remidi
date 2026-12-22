@@ -1,3 +1,7 @@
+//! A file read and written by `midly`, and what it had lost. The walk over the header's chunks is
+//! here because `midly` panics on an SMPTE frame rate of -128 where overflow checks are on, and
+//! that rate has to be refused before it reads the file.
+
 use std::error::Error;
 
 use midly::Smf;

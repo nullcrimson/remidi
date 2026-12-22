@@ -1,5 +1,10 @@
 //! The files other programs read. No crate writes an Ableton rack, a Cubase drum map, a Studio One
-//! pitch list or a Reaper note-name list; the bytes go through `quick-xml` and `plist`.
+//! pitch list, a Reaper note-name list or a Logic Pro pattern; the bytes go through `quick-xml` and
+//! `plist`.
+//!
+//! The modules use each other in one order, lowest first, held by review: `credit`, `packing` and
+//! `xml` use no other module, `file` uses `credit`, and `formats`, `logic` and `ableton`, which
+//! write the files, use them all.
 
 #![warn(unreachable_pub)]
 
@@ -90,7 +95,6 @@ impl Daw {
         self.format().key
     }
 
-    /// The DAW's product name.
     pub fn name(self) -> &'static str {
         self.format().name
     }

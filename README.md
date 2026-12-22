@@ -34,8 +34,9 @@ are never uploaded.
   the target plugin, so the source's MIDI plays right with no file to convert. It comes
   from the summary row (with your note edits and settings), from a saved preset's menu, or
   ready-made with the defaults on each pair's page.
-- **Drum maps**: every engine's note names for Reaper, Cubase, Studio One and Ableton Live,
-  on [drumverter.com/drum-maps/](https://drumverter.com/drum-maps/) and each engine's page.
+- **Drum maps**: every engine's note names for Reaper, Cubase, Studio One, Ableton Live and
+  Logic Pro, and as a printable PDF, on
+  [drumverter.com/drum-maps/](https://drumverter.com/drum-maps/) and each engine's page.
 - Batch conversion, drum-channel selection, 11 languages, and a command-line tool for
   offline use. On a phone, one button sends the page on to your computer.
 

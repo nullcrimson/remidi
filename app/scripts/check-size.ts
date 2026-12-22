@@ -10,7 +10,7 @@ import type { PageScript, SiteManifest } from './siteManifest.ts';
  * compressed). Fonts count the latin files only: the subsets English pages load. `locale` is
  * the largest locale chunk: a visitor loads one language's messages, never all of them.
  * `page` is the script a static page loads: what the build lists for it in `site.json`, which
- * `js` counts too, and the list filter.
+ * `js` counts too, and the list filter. `size-limit` cannot budget the largest of several files.
  */
 export const BUDGETS = {
   wasm: 285_000,
