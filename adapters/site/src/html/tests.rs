@@ -9,16 +9,17 @@ use midiremap_kit::engine::Catalog;
 use scraper::{ElementRef, Html, Selector};
 
 use super::{
+    digest::{digest, Tables},
     meta::{fit, pair_meta, DESCRIPTION_MAX, TITLE_MAX},
     pages::pair_summary,
     tip::TIP_LINKS,
     *,
 };
 use crate::{
-    address::{home, href, pair_href, NavTarget, DRUM_MAPS, THANKS},
+    address::{home, href, NavTarget, THANKS},
     app_build::{AnalyticsScript, PageScript, SiteManifest},
     model::{Counts, PairPage, Tally},
-    words::{Locale, Phrase, Plain, SectionKey},
+    words::{Locale, Plain, SectionKey},
 };
 
 const ORIGIN: &str = "https://drumverter.com";
@@ -38,7 +39,6 @@ const STATS_TAG: &str = r#"<script defer src="https://cloud.umami.is/script.js" 
 const LOCALE_TAG: &str =
     r#"<script type="module" src="/assets/site-pages-test.js" blocking="render"></script>"#;
 const PRELOAD_TAG: &str = r#"<link rel="modulepreload" href="/assets/storage-test.js" />"#;
-const FILTER_TAG: &str = r#"<script src="/filter.js" defer></script>"#;
 const FONT_TAG: &str = r#"<link rel="preload" href="/assets/plex-test.woff2" as="font" type="font/woff2" crossorigin />"#;
 
 fn manifest() -> SiteManifest {
@@ -78,6 +78,42 @@ fn rendered() -> &'static [(String, String)] {
     &RENDERED
 }
 
+/// What the rules over every page ask of one.
+struct Facts {
+    path: &'static str,
+    titles: Vec<String>,
+    robots: Vec<String>,
+    /// Where its links lead, but for the language menu and the offer of another language.
+    links: Vec<String>,
+}
+
+/// Every page, parsed once.
+fn facts() -> &'static [Facts] {
+    static FACTS: LazyLock<Vec<Facts>> = LazyLock::new(|| {
+        let selector = |css: &str| Selector::parse(css).unwrap();
+        let (title, robots) = (selector("head > title"), selector("meta[name=robots]"));
+        let link = selector("a[href]:not(#language-menu a):not(#lang-offer a)");
+        rendered()
+            .iter()
+            .map(|(path, html)| {
+                let page = Html::parse_document(html);
+                let attr = |css: &Selector, name: &str| {
+                    page.select(css)
+                        .filter_map(|e| e.value().attr(name).map(str::to_owned))
+                        .collect()
+                };
+                Facts {
+                    path,
+                    titles: page.select(&title).map(text).collect(),
+                    robots: attr(&robots, "content"),
+                    links: attr(&link, "href"),
+                }
+            })
+            .collect()
+    });
+    &FACTS
+}
+
 #[test]
 fn the_site_serves_the_recorded_addresses() {
     let site = crate::fixtures::site();
@@ -100,6 +136,41 @@ fn the_site_serves_the_recorded_addresses() {
     let served: BTreeSet<String> = pages.chain(files).chain(note_maps).collect();
     let listed: Vec<String> = served.into_iter().map(|path| path + "\n").collect();
     expect_file!["../../tests/golden/addresses.txt"].assert_eq(&listed.concat());
+}
+
+/// One page of each kind, and what each kind looks like translated.
+const RECORDED: [(&str, Tables); 16] = [
+    ("engines/index.html", Tables::Whole),
+    ("engines/ezdrummer/index.html", Tables::Cut),
+    ("engines/ujam-heavy/index.html", Tables::Cut),
+    ("engines/ggd-invasion-halpern/index.html", Tables::Cut),
+    ("convert/ggd-invasion-to-ezdrummer/index.html", Tables::Cut),
+    (
+        "convert/general-midi-to-superior-drummer3/index.html",
+        Tables::Cut,
+    ),
+    ("faq/index.html", Tables::Cut),
+    ("how-it-works/index.html", Tables::Cut),
+    ("terms/index.html", Tables::Cut),
+    ("report-an-issue/index.html", Tables::Cut),
+    ("drum-maps/index.html", Tables::Cut),
+    ("thanks/index.html", Tables::Cut),
+    (
+        "pl/convert/ggd-invasion-to-ezdrummer/index.html",
+        Tables::Cut,
+    ),
+    ("pl/faq/index.html", Tables::Cut),
+    ("pl/engines/ezdrummer/index.html", Tables::Cut),
+    ("ja/engines/index.html", Tables::Cut),
+];
+
+#[test]
+fn one_page_of_each_kind_says_what_was_recorded() {
+    let pages: String = RECORDED
+        .iter()
+        .map(|&(path, tables)| format!("==== {path}\n{}\n", digest(page(path), tables)))
+        .collect();
+    expect_file!["../../tests/golden/pages.txt"].assert_eq(&pages);
 }
 
 #[test]
@@ -185,21 +256,6 @@ fn every_static_page_preloads_the_locale_chunks() {
     }
 }
 
-#[test]
-fn the_note_map_index_loads_the_filter_script() {
-    assert!(page("engines/index.html").contains(FILTER_TAG));
-}
-
-#[test]
-fn an_engine_page_loads_the_filter_script() {
-    assert!(page("engines/ezdrummer/index.html").contains(FILTER_TAG));
-}
-
-#[test]
-fn a_pair_page_does_not_load_the_filter_script() {
-    assert!(!page("convert/addictive-drums2-to-ezdrummer/index.html").contains(FILTER_TAG));
-}
-
 fn page(path: &str) -> &'static str {
     rendered()
         .iter()
@@ -249,51 +305,13 @@ fn templates() -> Vec<(String, String)> {
 }
 
 #[test]
-fn the_template_scan_sees_every_template() {
-    let names: Vec<_> = templates().into_iter().map(|(name, _)| name).collect();
-    for expected in ["app_head.html", "app_noscript.html", "thanks.html"] {
-        assert!(names.iter().any(|name| name == expected), "{expected}");
-    }
-    assert!(names.len() >= 14, "{names:?}");
-}
-
-#[test]
-fn templates_use_no_arbitrary_text_sizes() {
-    for (name, t) in templates() {
-        let banned = "text-[";
-        assert!(!t.contains(banned), "{name}: {banned}");
-    }
-}
-
-#[test]
-fn templates_use_no_arbitrary_radii() {
-    for (name, t) in templates() {
-        let banned = "rounded-[";
-        assert!(!t.contains(banned), "{name}: {banned}");
-    }
-}
-
-#[test]
-fn templates_use_no_text_t6() {
-    for (name, t) in templates() {
-        let banned = "text-t6";
-        assert!(!t.contains(banned), "{name}: {banned}");
-    }
-}
-
-#[test]
-fn templates_use_no_inline_style_attributes() {
-    for (name, t) in templates() {
-        let banned = "style=";
-        assert!(!t.contains(banned), "{name}: {banned}");
-    }
-}
-
-#[test]
-fn templates_use_no_style_elements() {
-    for (name, t) in templates() {
-        let banned = "<style";
-        assert!(!t.contains(banned), "{name}: {banned}");
+fn templates_stay_on_the_type_and_radius_scales_and_hold_no_styles() {
+    let templates = templates();
+    assert!(templates.len() >= 14, "{}", templates.len());
+    for (name, template) in templates {
+        for banned in ["text-[", "rounded-[", "text-t6", "style=", "<style"] {
+            assert!(!template.contains(banned), "{name}: {banned}");
+        }
     }
 }
 
@@ -386,30 +404,6 @@ fn pages_offer_a_large_icon_for_search_results() {
     }
 }
 
-#[test]
-fn footer_links_are_centred() {
-    let html = page("faq/index.html");
-    let footer = html.split("<footer").nth(1).unwrap();
-    assert!(footer.contains("justify-center"));
-}
-
-#[test]
-fn the_footer_carries_no_trademark_notice() {
-    let html = page("faq/index.html");
-    let footer = html.split("<footer").nth(1).unwrap();
-    assert!(!footer.contains("trademarks"));
-}
-
-#[test]
-fn footer_links_are_gold() {
-    let html = page("faq/index.html");
-    let footer = html.split("<footer").nth(1).unwrap();
-    assert_eq!(
-        footer.matches("<a ").count(),
-        footer.matches(r#"class="prose-link"#).count()
-    );
-}
-
 fn footer_tip_link(html: &str) -> Option<&str> {
     html.split("<footer")
         .nth(1)
@@ -449,12 +443,6 @@ fn every_footer_tip_link_counts_as_a_tip_answered_from_the_footer_of_a_static_pa
         );
         assert!(link.contains(r#"data-umami-event-site="static""#), "{path}");
     }
-}
-
-#[test]
-fn the_polish_tip_link_is_in_polish() {
-    let html = page("pl/faq/index.html");
-    assert!(footer_tip_link(html).is_some_and(|link| link.contains("Postaw mi kawę")));
 }
 
 fn thanks_pages() -> Vec<String> {
@@ -573,85 +561,6 @@ fn the_tip_ask_is_carried_hidden_once_by_every_page_with_downloads_and_no_other(
     }
 }
 
-#[test]
-fn the_tip_ask_offers_every_amount_and_any_other_each_in_a_new_tab() {
-    let html = page("engines/ggd-invasion/index.html");
-    let toast = html
-        .split(" data-tip-toast")
-        .nth(1)
-        .and_then(|rest| rest.split("</ul>").next())
-        .unwrap();
-    let hrefs: Vec<&str> = toast
-        .split(r#"<a href=""#)
-        .skip(1)
-        .filter_map(|a| a.split('"').next())
-        .collect();
-    let expected: Vec<&str> = TIP_LINKS
-        .amounts
-        .iter()
-        .map(|a| a.href.as_str())
-        .chain([TIP_LINKS.other.as_str()])
-        .collect();
-    assert_eq!(hrefs, expected);
-    assert_eq!(
-        toast.matches(r#"target="_blank" rel="noopener""#).count(),
-        expected.len()
-    );
-}
-
-#[test]
-fn the_thanks_page_marks_a_tip_in_every_locale() {
-    let pages = rendered();
-    for &l in Locale::ALL {
-        let (file, html) = thanks_page(pages, l);
-        assert!(html.contains(" data-tipped"), "{file}");
-    }
-}
-
-fn thanks_page(pages: &[(String, String)], l: Locale) -> (String, &str) {
-    let file = THANKS.in_locale(l).file();
-    let html = pages
-        .iter()
-        .find(|(p, _)| *p == file)
-        .map(|(_, h)| h.as_str())
-        .unwrap_or_else(|| panic!("{file}"));
-    (file, html)
-}
-
-#[test]
-fn the_thanks_page_is_kept_out_of_search_in_every_locale() {
-    let pages = rendered();
-    for &l in Locale::ALL {
-        let (file, html) = thanks_page(pages, l);
-        let head = head_of(html);
-        assert!(
-            head.contains(r#"<meta name="robots" content="noindex" />"#),
-            "{file}"
-        );
-    }
-}
-
-#[test]
-fn the_thanks_page_links_home_in_every_locale() {
-    let pages = rendered();
-    for &l in Locale::ALL {
-        let (file, html) = thanks_page(pages, l);
-        assert!(html.contains(&format!(r#"href="{}""#, home(l))), "{file}");
-    }
-}
-
-#[test]
-fn the_english_thanks_page_says_thank_you() {
-    assert!(page("thanks/index.html").contains(">Thank you!</h1>"));
-}
-
-#[test]
-fn the_faq_page_renders_its_section() {
-    let faq = page("faq/index.html");
-    assert!(faq.contains(">Frequently asked questions</h1>"));
-    assert!(faq.contains("Is Drumverter free?"));
-}
-
 fn select<'a>(scope: ElementRef<'a>, css: &str) -> Vec<ElementRef<'a>> {
     scope.select(&Selector::parse(css).unwrap()).collect()
 }
@@ -703,250 +612,25 @@ fn the_faq_page_carries_structured_data() {
 }
 
 #[test]
-fn the_faq_answers_link_a_conversion_table_and_the_drum_maps() {
-    let html = page("faq/index.html");
-    assert!(html.contains(r#"href="/convert/ggd-invasion-to-ezdrummer/" class="prose-link""#));
-    assert!(html.contains(r#"href="/drum-maps/" class="prose-link""#));
-    assert!(html.contains(r#"href="/report-an-issue/" class="prose-link""#));
-}
-
-#[test]
-fn the_faq_heads_its_parts_and_its_closing() {
-    assert_eq!(
-        texts(page("faq/index.html"), "main h2"),
-        ["Converting", "Privacy and cost", "Ready to convert?"]
-    );
-}
-
-#[test]
-fn the_guide_shows_every_converter_step_still_to_do() {
-    assert_eq!(
-        badges(page("how-it-works/index.html")),
-        ["current", "later", "later"]
-    );
-}
-
-#[test]
-fn the_guide_titles_its_steps_as_the_converter_does() {
-    let titles: Vec<String> = texts(page("how-it-works/index.html"), "main h2")
+fn a_pair_page_counts_each_outcome_it_has_and_marks_only_missing_kit_drums_as_danger() {
+    for p in &crate::fixtures::site().pairs {
+        let (kit, percussion) = (p.tally.kit.dropped, p.tally.percussion.dropped);
+        let expected: Vec<&str> = [
+            (true, "neutral"),
+            (p.tally.approximated() > 0, "bright"),
+            (kit > 0, "danger"),
+            (percussion > 0, "neutral"),
+        ]
         .into_iter()
-        .take(3)
+        .filter_map(|(shown, tone)| shown.then_some(tone))
         .collect();
-    assert_eq!(
-        titles,
-        [
-            "Your drum file",
-            "From one drum layout to another",
-            "Convert"
-        ]
-    );
-}
-
-#[test]
-fn the_guides_structured_data_names_the_converters_steps() {
-    let schema = structured_data(page("how-it-works/index.html"));
-    assert_eq!(schema["step"][1]["name"], "From one drum layout to another");
-}
-
-fn ends_on_the_converters_button(path: &str) {
-    let main = page(path).split("</main>").next().unwrap();
-    let panel = main.rsplit(">Ready to convert?</h2>").next().unwrap();
-    let tag = anchor_to(panel, "/");
-    assert!(tag.contains(r#"class="cta""#), "{path}");
-    assert!(opened_converter(tag), "{path}");
-}
-
-#[test]
-fn the_guide_ends_on_the_converters_button() {
-    ends_on_the_converters_button("how-it-works/index.html");
-}
-
-#[test]
-fn the_faq_ends_on_the_converters_button() {
-    ends_on_the_converters_button("faq/index.html");
-}
-
-fn ends_on_a_link_to_the_converter(path: &str) {
-    let html = page(path);
-    assert!(!html.contains(">Ready to convert?</h2>"), "{path}");
-    let main = html.split("<main").nth(1).unwrap();
-    assert!(
-        anchor_to(main, "/").contains("prose-link text-ui"),
-        "{path}"
-    );
-}
-
-#[test]
-fn the_report_an_issue_page_ends_on_a_link_to_the_converter() {
-    ends_on_a_link_to_the_converter("report-an-issue/index.html");
-}
-
-#[test]
-fn the_contact_page_ends_on_a_link_to_the_converter() {
-    ends_on_a_link_to_the_converter("contact/index.html");
-}
-
-#[test]
-fn the_terms_end_on_a_link_to_the_converter() {
-    ends_on_a_link_to_the_converter("terms/index.html");
-}
-
-#[test]
-fn the_report_an_issue_page_renders_its_section() {
-    let issue = page("report-an-issue/index.html");
-    assert!(issue.contains(r#"href="https://github.com/nullcrimson/remidi/issues""#));
-    assert!(issue.contains(r#"<a href="https://tally.so/r/J95eYd" target="_blank""#));
-}
-
-#[test]
-fn the_report_an_issue_page_carries_no_structured_data() {
-    let issue = page("report-an-issue/index.html");
-    assert!(!issue.contains("application/ld+json"));
-}
-
-#[test]
-fn the_guide_links_the_note_maps() {
-    let html = page("how-it-works/index.html");
-    let main = html
-        .split("<main")
-        .nth(1)
-        .unwrap()
-        .split("</main>")
-        .next()
-        .unwrap();
-    assert!(main.contains(r#"href="/engines/""#));
-}
-
-#[test]
-fn pair_pages_carry_an_octave_c1_switch() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"id="oct-c1""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_an_octave_c2_switch() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"id="oct-c2""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_a_show_all_switch() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"id="show-all""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_a_show_changes_switch() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"id="show-changes""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn a_general_midi_pair_page_names_the_latin_drums_its_target_lacks() {
-    let text = page_text(page("convert/general-midi-to-superior-drummer3/index.html"));
-    let lacks = text
-        .split_once("Superior Drummer 3 has no drum for ")
-        .and_then(|(_, rest)| rest.split_once('.'))
-        .map(|(drums, _)| drums)
-        .expect("the page names the drums the target lacks");
-    assert!(lacks.contains("Bongo High"), "{lacks}");
-    assert!(lacks.contains("Triangle (Mute)"), "{lacks}");
-}
-
-#[test]
-fn pair_pages_carry_exact_outcome_rows() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"data-outcome="exact""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_approximated_outcome_rows() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"data-outcome="approximated""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_octave_c1_note_names() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"data-oct="c1""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_octave_c2_note_names() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = r#"data-oct="c2""#;
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_pages_carry_a_reverse_direction_link() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let needle = "⇄ Reverse direction";
-    assert!(html.contains(needle), "{needle}");
-}
-
-#[test]
-fn pair_counts_use_the_tag_utility() {
-    for p in &crate::fixtures::site().pairs {
-        let html = page(&p.href().in_locale(Locale::En).file());
-        let shown = [
-            p.tally.approximated(),
-            p.tally.kit.dropped,
-            p.tally.percussion.dropped,
-        ]
-        .iter()
-        .filter(|&&n| n > 0)
-        .count()
-            + 1;
-        let tags = attrs(html, "span.tag", "data-tone");
-        assert_eq!(tags.len(), shown, "{}", p.slug());
-        assert_eq!(tags[0], "neutral", "{}", p.slug());
-        assert!(
-            tags.iter()
-                .all(|t| ["neutral", "bright", "danger"].contains(&t.as_str())),
-            "{}",
-            p.slug()
-        );
-        assert!(!html.contains(r#"data-tone="gold""#), "{}", p.slug());
-    }
-}
-
-#[test]
-fn a_pair_page_marks_only_missing_kit_drums_as_danger() {
-    for p in &crate::fixtures::site().pairs {
-        let tones = attrs(pair_page(p), "span.tag", "data-tone");
         assert_eq!(
-            tones.iter().any(|t| t == "danger"),
-            p.tally.kit.dropped > 0,
+            attrs(pair_page(p), "span.tag", "data-tone"),
+            expected,
             "{}",
             p.slug()
         );
     }
-}
-
-#[test]
-fn pair_pages_say_what_changes() {
-    let html = page("convert/ggd-invasion-to-ezdrummer/index.html");
-    let section = html
-        .split(">What changes</h2>")
-        .nth(1)
-        .and_then(|rest| rest.split("</section>").next())
-        .unwrap();
-    assert!(section.contains(r#"<ul class="merge-list">"#));
-    assert!(section.contains("<li><b>Crash 1</b> "));
-    assert!(section.contains(" <span>plays "));
-    assert!(section.contains(", "));
-    assert!(
-        html.find(">What changes</h2>").unwrap()
-            < html.find(">Every note, drum by drum</h2>").unwrap()
-    );
 }
 
 fn pair_page(p: &PairPage) -> &'static str {
@@ -1028,128 +712,6 @@ fn stylesheet() -> String {
     .unwrap()
 }
 
-fn badges(html: &str) -> Vec<String> {
-    attrs(html, ".step-badge", "data-state")
-}
-
-#[test]
-fn pair_pages_mark_the_engine_step_done() {
-    for p in &crate::fixtures::site().pairs {
-        let html = page(&p.href().in_locale(Locale::En).file());
-        assert_eq!(badges(html), ["current", "done", "later"], "{}", p.slug());
-        let steps = html.split(r#"<ol class="step-list""#).nth(1).unwrap();
-        let engines = steps.split("<li>").nth(2).unwrap();
-        assert!(
-            engines
-                .contains("From one drum layout to another<span class=\"sr-only\"> · done</span>"),
-            "{}",
-            p.slug()
-        );
-    }
-}
-
-#[test]
-fn pair_pages_keep_the_converter_in_reach_on_a_phone() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let row = html
-        .split(r#"<div class="sticky top-0 z-10 -my-3 bg-card py-3 sm:static">"#)
-        .nth(1)
-        .and_then(|rest| rest.split("</div>").next())
-        .unwrap();
-    let cta = anchor_to(row, "/#from=addictive_drums2&amp;to=ezdrummer");
-    assert!(opened_converter(cta));
-    assert_eq!(html.matches("sticky top-0").count(), 1);
-}
-
-#[test]
-fn index_matrix_names_the_pair_links_from_general_midi() {
-    let html = page("engines/index.html");
-    assert_eq!(html.matches(r#"aria-label="General MIDI to "#).count(), 7);
-}
-
-#[test]
-fn index_matrix_links_fifty_six_named_pairs() {
-    let html = page("engines/index.html");
-    let cells: Vec<&str> = anchors(html)
-        .into_iter()
-        .filter(|a| a.contains(r#"href="/convert/"#) && a.contains(r#"% of kit notes play""#))
-        .collect();
-    assert_eq!(cells.len(), 56);
-}
-
-#[test]
-fn index_matrix_cells_show_the_share_of_kit_notes_that_play() {
-    let html = page("engines/index.html");
-    let matrix = html
-        .split(">Every pair between the top 8</h2>")
-        .nth(1)
-        .unwrap();
-    for row in &crate::fixtures::site().index.matrix {
-        for cell in row.cells.iter().flatten() {
-            let tag = anchor_to(matrix, &cell.link.href().to_string());
-            let percent = cell.tally.kit_played_percent();
-            assert!(
-                tag.contains(&format!(r#": {percent}% of kit notes play""#)),
-                "{}",
-                cell.link.slug
-            );
-        }
-    }
-}
-
-#[test]
-fn the_index_offers_a_card_for_every_popular_pair() {
-    let html = page("engines/index.html");
-    let cards = html.split(">Popular conversions</h2>").nth(1).unwrap();
-    let cards = cards.split("</section>").next().unwrap();
-    let hrefs: Vec<String> = crate::fixtures::site()
-        .popular
-        .iter()
-        .map(|s| s.link.href().to_string())
-        .collect();
-    let linked: Vec<&str> = anchors(cards)
-        .into_iter()
-        .filter_map(|a| a.split(r#"href=""#).nth(1))
-        .filter_map(|rest| rest.split('"').next())
-        .collect();
-    assert_eq!(linked, hrefs);
-}
-
-#[test]
-fn the_index_links_the_most_used_engines_with_their_note_counts() {
-    let html = page("engines/index.html");
-    let quick = html
-        .split(r#"<ul aria-label="Most used engines" data-filtering-hides class="link-chips">"#)
-        .nth(1)
-        .and_then(|rest| rest.split("</ul>").next())
-        .unwrap();
-    for m in &crate::fixtures::site().index.hubs {
-        assert!(
-            quick.contains(&format!(
-                r#"href="{}">{}<span class="font-mono text-caption text-t5">{} notes</span>"#,
-                m.link.href(),
-                m.link.name,
-                m.notes
-            )),
-            "{}",
-            m.link.id
-        );
-    }
-}
-
-#[test]
-fn the_index_hides_its_shortcuts_while_the_filter_has_text() {
-    assert_eq!(
-        page("engines/index.html")
-            .matches(" data-filtering-hides ")
-            .count(),
-        3
-    );
-    assert!(stylesheet().contains(
-        ":root:has([data-filter='engines']:not(:placeholder-shown)) [data-filtering-hides]"
-    ));
-}
-
 fn url_of(path: &str) -> String {
     format!("/{}", path.trim_end_matches("index.html"))
 }
@@ -1207,33 +769,59 @@ fn every_page_has_one_h1() {
 }
 
 #[test]
-fn every_page_has_a_title() {
-    for (path, html) in rendered() {
-        assert!(
-            html.contains("<title>") && !html.contains("<title></title>"),
-            "{path}"
-        );
-    }
-}
-
-#[test]
-fn every_title_fits_search_results() {
-    for (path, html) in rendered() {
-        let titles = texts(html, "head > title");
-        assert_eq!(titles.len(), 1, "{path}");
-        assert!(
-            titles[0].chars().count() <= TITLE_MAX,
-            "{path}: {}",
-            titles[0]
-        );
-    }
-}
-
-#[test]
 fn every_page_has_its_canonical() {
     for (path, html) in rendered() {
         let canonical = format!(r#"<link rel="canonical" href="{ORIGIN}{}""#, url_of(path));
         assert!(html.contains(&canonical), "{path}");
+    }
+}
+
+#[test]
+fn every_page_has_one_title_that_fits_search_results() {
+    for Facts { path, titles, .. } in facts() {
+        assert_eq!(titles.len(), 1, "{path}");
+        let length = titles[0].chars().count();
+        assert!((1..=TITLE_MAX).contains(&length), "{path}: {}", titles[0]);
+    }
+}
+
+#[test]
+fn search_leaves_out_the_thanks_pages_and_the_pairs_of_unreviewed_locales() {
+    for Facts { path, robots, .. } in facts() {
+        let (locale, rest) = locale_and_rest(path);
+        let expected: &[&str] = if rest == "thanks/index.html" {
+            &["noindex"]
+        } else if rest.starts_with("convert/") && !locale.reviewed() {
+            &["noindex,follow"]
+        } else {
+            &[]
+        };
+        assert_eq!(robots, expected, "{path}");
+    }
+}
+
+/// A page links its own language, and English only where its own has no such page.
+#[test]
+fn every_page_links_pages_of_its_own_language() {
+    let served: HashSet<String> = rendered()
+        .iter()
+        .map(|(path, _)| url_of(path))
+        .chain(Locale::ALL.iter().map(|&l| home(l).to_string()))
+        .collect();
+    for Facts { path, links, .. } in facts() {
+        let (own, _) = locale_and_rest(path);
+        for href in links {
+            let target = href.split(['?', '#']).next().unwrap_or(href);
+            if !served.contains(target) {
+                continue;
+            }
+            let (linked, rest) = locale_and_rest(target.trim_start_matches('/'));
+            let translated = format!("/{}/{rest}", own.prefix());
+            assert!(
+                linked == own || (linked == Locale::En && !served.contains(&translated)),
+                "{path} links {href}"
+            );
+        }
     }
 }
 
@@ -1310,24 +898,6 @@ fn pair_summary_agrees_in_number_for_plural_counts() {
 }
 
 #[test]
-fn pair_pages_name_the_source_drum_column() {
-    let html = page("convert/ggd-invasion-to-ezdrummer/index.html");
-    assert!(html.contains(">GetGood Drums Invasion drum</th>"));
-}
-
-#[test]
-fn pair_pages_name_the_target_drum_column() {
-    let html = page("convert/ggd-invasion-to-ezdrummer/index.html");
-    assert!(html.contains(">EZdrummer 3 drum</th>"));
-}
-
-#[test]
-fn pair_pages_have_no_unnamed_drum_column() {
-    let html = page("convert/ggd-invasion-to-ezdrummer/index.html");
-    assert!(!html.contains(">Drum</th>"));
-}
-
-#[test]
 fn converter_links_carry_known_distinct_engine_ids() {
     let maps = Catalog::builtin();
     let ids: HashSet<&str> = maps.ids().collect();
@@ -1372,12 +942,6 @@ fn names_are_escaped() {
     assert!(!markup.contains("Modern & Massive"));
 }
 
-#[test]
-fn names_keep_their_accents() {
-    let mj = page("engines/solemntones-mjolnir/index.html");
-    assert!(mj.contains("Mjölnir"));
-}
-
 fn description_fits(d: String) -> bool {
     d.chars().count() <= DESCRIPTION_MAX
 }
@@ -1416,182 +980,13 @@ fn the_index_description_fits() {
 }
 
 #[test]
-fn a_polish_page_declares_polish() {
-    let html = page("pl/faq/index.html");
-    assert!(html.contains(r#"<html lang="pl">"#));
-}
-
-#[test]
-fn the_polish_faq_has_a_polish_heading() {
-    let html = page("pl/faq/index.html");
-    let messages = crate::fixtures::messages();
-    let heading = messages.get(Locale::Pl, SectionKey::Faq.heading());
-    assert_ne!(heading, messages.get(Locale::En, SectionKey::Faq.heading()));
-    assert!(html.contains(&format!(">{heading}<")));
-}
-
-#[test]
-fn the_polish_faq_has_polish_questions() {
-    let html = page("pl/faq/index.html");
-    assert!(html.contains("Czy Drumverter jest darmowy?"));
-}
-
-#[test]
-fn polish_pages_link_the_polish_faq() {
-    let html = page("pl/faq/index.html");
-    assert!(html.contains(r#"href="/pl/faq/""#));
-}
-
-#[test]
-fn polish_pages_link_the_polish_terms() {
-    let html = page("pl/faq/index.html");
-    assert!(html.contains(r#"href="/pl/terms/""#));
-}
-
-#[test]
-fn polish_pages_link_the_polish_converter() {
-    let html = page("pl/faq/index.html");
-    assert!(html.contains(r#"href="/pl/""#));
-}
-
-#[test]
 fn every_page_offers_the_language_menu() {
     for (path, html) in rendered() {
         assert!(html.contains(r#"id="language-menu""#), "{path}");
     }
 }
 
-#[test]
-fn every_language_menu_lists_polish() {
-    for (path, html) in rendered() {
-        assert!(html.contains(">Polski<"), "{path}");
-    }
-}
-
-#[test]
-fn an_engine_page_menu_links_each_language_to_the_same_page() {
-    let html = page("engines/ezdrummer/index.html");
-    assert!(html.contains(r#"href="/pl/engines/ezdrummer/" hreflang="pl""#));
-}
-
-fn polish(phrase: Phrase) -> String {
-    crate::fixtures::messages().say(Locale::Pl, phrase)
-}
-
-#[test]
-fn polish_engine_pages_have_a_polish_heading() {
-    let html = page("pl/engines/ezdrummer/index.html");
-    assert!(html.contains(&polish(Phrase::maps_engine_heading("EZdrummer 3"))));
-}
-
-#[test]
-fn polish_engine_pages_open_the_polish_converter() {
-    let html = page("pl/engines/ezdrummer/index.html");
-    assert!(html.contains(r#"href="/pl/#to=ezdrummer""#));
-}
-
-#[test]
-fn engine_pages_offer_a_drum_map_for_each_daw() {
-    let html = page("engines/ggd-invasion/index.html");
-    let reaper = anchor_to(html, "/drum-maps/files/ggd-invasion.txt");
-    assert!(reaper.contains(r#"download="GetGood Drums Invasion (Drumverter).txt""#));
-    assert!(reaper.contains(r#"aria-label="GetGood Drums Invasion drum map for Reaper""#));
-    assert!(html.contains(r#"href="/drum-maps/files/ggd-invasion.drm""#));
-    assert!(html.contains(r#"href="/drum-maps/files/ggd-invasion.pitchlist""#));
-}
-
-fn download_wrapper<'a>(html: &'a str, href: &str) -> &'a str {
-    let link = html.find(&format!(r#"href="{href}""#)).unwrap();
-    let start = html[..link].rfind("<span ").unwrap();
-    &html[start..start + html[start..].find('>').unwrap()]
-}
-
-#[test]
-fn a_drum_map_link_is_no_stats_element_so_the_browser_downloads_it() {
-    let html = page("engines/ggd-invasion/index.html");
-    let reaper = anchor_to(html, "/drum-maps/files/ggd-invasion.txt");
-    assert!(!reaper.contains("data-umami-event"));
-}
-
-#[test]
-fn a_drum_map_download_tells_the_stats_what_was_downloaded_where() {
-    let html = page("engines/ggd-invasion/index.html");
-    let cubase = download_wrapper(html, "/drum-maps/files/ggd-invasion.drm");
-    assert!(cubase.contains(r#"data-umami-event="drum-map-downloaded""#));
-    assert!(cubase.contains(r#"data-umami-event-engine="ggd_invasion""#));
-    assert!(cubase.contains(r#"data-umami-event-daw="cubase""#));
-    assert!(cubase.contains(r#"data-umami-event-page="engine""#));
-}
-
 const INVASION_TO_EZDRUMMER: &str = "convert/ggd-invasion-to-ezdrummer/index.html";
-const RACK: &str = "/drum-maps/files/racks/ggd-invasion-to-ezdrummer.adg";
-
-#[test]
-fn a_pair_page_offers_its_rack_outside_the_sticky_bar() {
-    let html = page(INVASION_TO_EZDRUMMER);
-    let rack = anchor_to(html, RACK);
-    assert!(rack.contains(r#"download="GetGood Drums Invasion to EZdrummer 3.adg""#));
-    let bar = html.find(r#"<div class="sticky top-0"#).unwrap();
-    let bar_end = bar + html[bar..].find("</div>").unwrap();
-    assert!(html.find(&format!(r#"href="{RACK}""#)).unwrap() > bar_end);
-}
-
-#[test]
-fn a_rack_link_is_no_stats_element_so_the_browser_downloads_it() {
-    assert!(!anchor_to(page(INVASION_TO_EZDRUMMER), RACK).contains("data-umami-event"));
-}
-
-#[test]
-fn a_rack_download_tells_the_stats_it_came_from_a_pair_page() {
-    let wrapper = download_wrapper(page(INVASION_TO_EZDRUMMER), RACK);
-    assert!(wrapper.contains(r#"data-umami-event="rack-downloaded""#));
-    assert!(wrapper.contains(r#"data-umami-event-where="pair""#));
-}
-
-fn assert_offers_handoff(html: &str, kind: &str) {
-    assert_eq!(attrs(html, "[data-handoff]", "data-handoff"), [kind]);
-    assert_eq!(
-        texts(html, "[data-handoff] [data-share]"),
-        ["Send this page"]
-    );
-    assert_eq!(
-        attrs(html, "[data-handoff] [data-shared][hidden]", "data-shared"),
-        ["copied", "failed"]
-    );
-    assert!(html.contains("Working on a computer? Send yourself this page."));
-}
-
-#[test]
-fn an_engine_page_offers_a_phone_a_button_that_sends_the_page_on() {
-    assert_offers_handoff(page("engines/ggd-invasion/index.html"), "engine");
-}
-
-#[test]
-fn the_drum_maps_page_offers_a_phone_a_button_that_sends_the_page_on() {
-    assert_offers_handoff(page("drum-maps/index.html"), "drum-maps");
-}
-
-#[test]
-fn a_pair_page_offers_a_phone_a_button_that_sends_the_page_on() {
-    assert_offers_handoff(page(INVASION_TO_EZDRUMMER), "pair");
-}
-
-#[test]
-fn the_button_that_sends_the_page_on_speaks_the_language_of_the_page() {
-    assert_eq!(
-        texts(
-            page("pl/engines/ggd-invasion/index.html"),
-            "[data-handoff] [data-share]"
-        ),
-        ["Wyślij tę stronę"]
-    );
-}
-
-#[test]
-fn a_page_without_downloads_offers_nothing_to_send_on() {
-    assert!(attrs(page("faq/index.html"), "[data-handoff]", "data-handoff").is_empty());
-}
-
 #[test]
 fn a_pair_page_says_dropped_drums_stay_silent_only_when_it_drops_some() {
     let silent = "stay silent; their rows show only a note name.";
@@ -1600,92 +995,10 @@ fn a_pair_page_says_dropped_drums_stay_silent_only_when_it_drops_some() {
     assert!(!page(INVASION_TO_EZDRUMMER).contains(silent));
 }
 
-#[test]
-fn polish_engine_pages_link_the_same_drum_map_files_and_the_polish_guide() {
-    let html = page("pl/engines/ggd-invasion/index.html");
-    assert!(html.contains(r#"href="/drum-maps/files/ggd-invasion.txt""#));
-    assert!(html.contains(r#"href="/pl/drum-maps/""#));
-}
-
-#[test]
-fn engine_descriptions_mention_the_drum_maps_when_they_fit() {
-    let html = page("engines/bfd3/index.html");
-    assert!(html.contains("Free Cubase, Reaper, Studio One, Ableton and Logic drum maps."));
-}
-
-#[test]
-fn an_ableton_download_tells_the_stats_daw_ableton() {
-    let html = page("engines/ggd-invasion/index.html");
-    let ableton = download_wrapper(html, "/drum-maps/files/ggd-invasion.adg");
-    assert!(ableton.contains(r#"data-umami-event-daw="ableton""#));
-}
-
-#[test]
-fn an_engine_page_links_its_note_map_pdf() {
-    let html = page("engines/ggd-invasion/index.html");
-    let href = "/drum-maps/files/ggd-invasion-note-map.pdf";
-    let stats = download_wrapper(html, href);
-    assert!(stats.contains(r#"data-umami-event="note-map-downloaded""#));
-    assert!(stats.contains(r#"data-umami-event-engine="ggd_invasion""#));
-    assert!(html.contains(&format!(
-            r#"href="{href}" download="GetGood Drums Invasion note map (Drumverter).pdf" aria-label="GetGood Drums Invasion note map (PDF)""#
-        )));
-    assert!(page("pl/engines/ggd-invasion/index.html")
-        .contains(r#"href="/drum-maps/files/ggd-invasion-note-map.pdf""#));
-}
-
-#[test]
-fn the_drum_maps_page_offers_each_note_map_pdf_beside_the_daw_files() {
-    let html = page("drum-maps/index.html");
-    let href = "/drum-maps/files/ggd-invasion-note-map.pdf";
-    let stats = download_wrapper(html, href);
-    assert!(stats.contains(r#"data-umami-event-page="drum-maps""#));
-    assert!(stats.contains(r#"data-daw="pdf""#));
-    let picked: Vec<String> = attrs(html, r#"input[name="daw"]"#, "id");
-    assert_eq!(picked.last().map(String::as_str), Some("daw-pdf"));
-    let after_logic = html
-        .split(r#"href="/drum-maps/files/ggd-invasion.pattern""#)
-        .nth(1)
-        .unwrap();
-    let next_link = after_logic.find("href=").unwrap();
-    assert!(after_logic[next_link..].starts_with(&format!(r#"href="{href}""#)));
-}
-
-#[test]
-fn every_download_chip_shows_the_download_icon() {
-    for path in ["engines/ggd-invasion/index.html", "drum-maps/index.html"] {
-        let html = Html::parse_document(page(path));
-        let chips = select(html.root_element(), ".link-chips a[download]");
-        assert!(chips.len() > Daw::ALL.len(), "{path}");
-        for chip in chips {
-            assert!(
-                !select(chip, r#"svg[aria-hidden="true"]"#).is_empty(),
-                "{}",
-                chip.html()
-            );
-        }
-    }
-}
-
-#[test]
-fn the_language_button_names_the_code_it_shows() {
-    assert!(page("drum-maps/index.html").contains(r#"aria-label="Language (EN)""#));
-    assert!(page("pl/drum-maps/index.html").contains(r#"aria-label="Język (PL)""#));
-}
-
-#[test]
-fn the_unsupported_daws_line_names_fl_studio_and_bitwig() {
-    assert!(page("drum-maps/index.html")
-        .contains("FL Studio and Bitwig Studio cannot load note-name files."));
-}
-
-#[test]
-fn every_locale_has_a_drum_maps_page() {
-    let pages = rendered();
-    for &l in Locale::ALL {
-        let file = DRUM_MAPS.in_locale(l).file();
-        assert!(pages.iter().any(|(p, _)| *p == file), "{file}");
-    }
+fn download_wrapper<'a>(html: &'a str, href: &str) -> &'a str {
+    let link = html.find(&format!(r#"href="{href}""#)).unwrap();
+    let start = html[..link].rfind("<span ").unwrap();
+    &html[start..start + html[start..].find('>').unwrap()]
 }
 
 #[test]
@@ -1713,33 +1026,6 @@ fn every_daw_has_a_picker_rule_in_the_stylesheet() {
             "{key}"
         );
     }
-}
-
-#[test]
-fn the_drum_maps_page_picks_reaper_until_another_daw_is_picked() {
-    let html = page("drum-maps/index.html");
-    let checked: Vec<String> = attrs(html, r#"input[name="daw"][checked]"#, "id");
-    assert_eq!(checked, ["daw-reaper"]);
-}
-
-#[test]
-fn the_drum_maps_page_explains_loading_in_every_daw() {
-    let explained = attrs(
-        page("drum-maps/index.html"),
-        "dl > div[data-daw]",
-        "data-daw",
-    );
-    let mut options: Vec<&str> = Daw::ALL.iter().map(|daw| daw.key()).collect();
-    options.push("pdf");
-    assert_eq!(explained, options);
-}
-
-#[test]
-fn the_drum_maps_page_shows_every_step_still_to_do() {
-    assert_eq!(
-        badges(page("drum-maps/index.html")),
-        ["current", "later", "later"]
-    );
 }
 
 #[test]
@@ -1799,16 +1085,6 @@ fn the_drum_maps_a_to_z_lists_every_engine_once_even_when_nested() {
 }
 
 #[test]
-fn a_nested_variant_link_is_dimmed() {
-    let classes = attrs(
-        page("engines/index.html"),
-        r#"#engines a[href="/engines/ggd-invasion-ggd/"]"#,
-        "class",
-    );
-    assert!(classes[0].split(' ').any(|c| c == "text-t4"), "{classes:?}");
-}
-
-#[test]
 fn the_drum_maps_page_lists_the_hub_engines_first() {
     let html = page("drum-maps/index.html");
     let groups: Vec<&str> = html.split("<li data-group>").skip(1).collect();
@@ -1828,189 +1104,12 @@ fn the_drum_maps_page_lists_the_hub_engines_first() {
     assert_eq!(first, hub_ids);
 }
 
-#[test]
-fn the_drum_maps_page_explains_each_daw() {
-    let html = page("drum-maps/index.html");
-    assert!(html.contains(">How to load a drum map</h2>"));
-    assert!(html.contains("Load note/CC names from file"));
-    assert!(html.contains("Drum Map Setup"));
-    assert!(html.contains("Pitch Names"));
-}
-
-#[test]
-fn the_note_maps_index_links_the_drum_maps_page() {
-    assert!(page("engines/index.html").contains(r#"href="/drum-maps/""#));
-}
-
-#[test]
-fn engine_pages_carry_their_breadcrumb_trail() {
-    let html = page("engines/ezdrummer/index.html");
-    assert_eq!(html.matches("application/ld+json").count(), 1);
-    assert!(html.contains(r#""@type":"BreadcrumbList""#));
-    assert!(html.contains(r#"{"@type":"ListItem","item":"https://drumverter.com/engines/","name":"Note maps","position":1}"#));
-    assert!(html.contains(r#"{"@type":"ListItem","item":"https://drumverter.com/engines/ezdrummer/","name":"EZdrummer 3","position":2}"#));
-}
-
-#[test]
-fn polish_pair_pages_carry_their_polish_breadcrumb_trail() {
-    let html = page("pl/convert/ggd-invasion-to-ezdrummer/index.html");
-    assert!(html.contains(r#""item":"https://drumverter.com/pl/engines/""#));
-    assert!(html.contains(r#"{"@type":"ListItem","item":"https://drumverter.com/pl/convert/ggd-invasion-to-ezdrummer/","name":"GetGood Drums Invasion → EZdrummer 3","position":2}"#));
-}
-
-#[test]
-fn the_note_maps_index_carries_no_breadcrumb_trail() {
-    assert!(!page("engines/index.html").contains("BreadcrumbList"));
-}
-
-#[test]
-fn polish_engine_pages_link_the_polish_note_maps() {
-    let html = page("pl/engines/ezdrummer/index.html");
-    assert!(html.contains(r#"href="/pl/engines/""#));
-}
-
-#[test]
-fn the_polish_note_map_index_links_polish_engine_pages() {
-    let html = page("pl/engines/index.html");
-    assert!(html.contains(r#"href="/pl/engines/ezdrummer/""#));
-}
-
-#[test]
-fn the_polish_note_map_index_links_polish_pair_pages() {
-    let html = page("pl/engines/index.html");
-    assert!(html.contains(r#"href="/pl/convert/"#));
-}
-
-#[test]
-fn the_polish_note_map_index_links_no_english_pair_pages() {
-    let html = page("pl/engines/index.html");
-    assert!(!html.contains(r#"href="/convert/"#));
-}
-
-#[test]
-fn the_polish_note_map_index_names_the_remaining_engines_in_polish() {
-    let messages = crate::fixtures::messages();
-    let html = page("pl/engines/index.html");
-    assert!(html.contains(messages.get(Locale::Pl, Plain::MapsMoreEngines)));
-    assert!(!html.contains(messages.get(Locale::En, Plain::MapsMoreEngines)));
-}
-
-#[test]
-fn the_polish_guide_links_the_polish_note_maps() {
-    let html = page("pl/how-it-works/index.html");
-    let main = html
-        .split("<main")
-        .nth(1)
-        .unwrap()
-        .split("</main>")
-        .next()
-        .unwrap();
-    assert!(main.contains(r#"href="/pl/engines/""#));
-}
-
-#[test]
-fn polish_pair_pages_open_the_polish_converter() {
-    let html = page("pl/convert/addictive-drums2-to-ezdrummer/index.html");
-    assert!(html.contains(r#"href="/pl/#from="#));
-}
-
-#[test]
-fn polish_pair_pages_head_their_sibling_pairs_in_polish() {
-    let html = page("pl/convert/addictive-drums2-to-ezdrummer/index.html");
-    assert!(html.contains(&polish(Phrase::maps_more_from("Addictive Drums 2"))));
-}
-
-fn alternate_link(tag: &str, path: &str) -> String {
-    format!(r#"<link rel="alternate" hreflang="{tag}" href="{ORIGIN}{path}" />"#)
-}
-
-#[test]
-fn translated_pages_list_their_english_alternate() {
-    let html = page("pl/faq/index.html");
-    let link = alternate_link("en", "/faq/");
-    assert!(html.contains(&link), "{link}");
-}
-
-#[test]
-fn translated_pages_list_their_own_alternate() {
-    let html = page("pl/faq/index.html");
-    let link = alternate_link("pl", "/pl/faq/");
-    assert!(html.contains(&link), "{link}");
-}
-
-#[test]
-fn translated_pages_list_the_default_alternate() {
-    let html = page("pl/faq/index.html");
-    let link = alternate_link("x-default", "/faq/");
-    assert!(html.contains(&link), "{link}");
-}
-
-const NOINDEX: &str = r#"<meta name="robots" content="noindex,follow" />"#;
-
 fn head_of(html: &str) -> &str {
     html.split("</head>").next().unwrap()
 }
 
 fn head(path: &str) -> &'static str {
     head_of(page(path))
-}
-
-#[test]
-fn pair_pages_of_unreviewed_locales_are_kept_out_of_search() {
-    for &l in Locale::ALL.iter().filter(|l| !l.reviewed()) {
-        let file = pair_href("addictive-drums2-to-ezdrummer")
-            .in_locale(l)
-            .file();
-        assert!(head(&file).contains(NOINDEX), "{file}");
-    }
-}
-
-#[test]
-fn pair_pages_of_reviewed_locales_stay_in_search() {
-    for &l in Locale::ALL.iter().filter(|l| l.reviewed()) {
-        let file = pair_href("addictive-drums2-to-ezdrummer")
-            .in_locale(l)
-            .file();
-        assert!(!head(&file).contains("name=\"robots\""), "{file}");
-    }
-}
-
-#[test]
-fn other_pages_of_unreviewed_locales_stay_in_search() {
-    for file in [
-        "pl/engines/ezdrummer/index.html",
-        "pl/engines/index.html",
-        "pl/drum-maps/index.html",
-        "pl/faq/index.html",
-    ] {
-        assert!(!head(file).contains("name=\"robots\""), "{file}");
-    }
-}
-
-#[test]
-fn a_pair_page_of_an_unreviewed_locale_links_only_the_reviewed_versions() {
-    let html = head("pl/convert/addictive-drums2-to-ezdrummer/index.html");
-    assert!(!html.contains(r#"hreflang="pl""#));
-    assert!(html.contains(&alternate_link(
-        "en",
-        "/convert/addictive-drums2-to-ezdrummer/"
-    )));
-}
-
-#[test]
-fn an_english_page_lists_its_polish_alternate() {
-    assert!(page("engines/ezdrummer/index.html")
-        .contains(&alternate_link("pl", "/pl/engines/ezdrummer/")));
-}
-
-#[test]
-fn a_polish_page_offers_english() {
-    assert!(page("pl/faq/index.html").contains(r#"data-offer="en""#));
-}
-
-#[test]
-fn an_english_page_offers_polish() {
-    assert!(page("faq/index.html").contains(r#"data-offer="pl""#));
 }
 
 #[test]
@@ -2032,131 +1131,8 @@ fn anchors(html: &str) -> Vec<&str> {
         .collect()
 }
 
-fn anchor_to<'a>(html: &'a str, href: &str) -> &'a str {
-    let needle = format!(r#"href="{href}""#);
-    anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains(&needle))
-        .unwrap_or_else(|| panic!("{href}"))
-}
-
 fn opened_converter(tag: &str) -> bool {
     tag.contains(r#"data-umami-event="converter-opened""#)
-}
-
-#[test]
-fn an_engine_page_tells_the_stats_which_page_kind_opened_the_converter() {
-    let html = page("engines/ezdrummer/index.html");
-    assert!(anchor_to(html, "/#to=ezdrummer").contains(r#"data-umami-event-page="engine""#));
-}
-
-#[test]
-fn an_engine_pages_convert_to_link_names_the_target_engine() {
-    let html = page("engines/ezdrummer/index.html");
-    let tag = anchor_to(html, "/#to=ezdrummer");
-    assert!(opened_converter(tag));
-    assert!(tag.contains(r#"data-umami-event-to="ezdrummer""#));
-}
-
-#[test]
-fn an_engine_pages_convert_to_link_names_no_source_engine() {
-    let html = page("engines/ezdrummer/index.html");
-    assert!(!anchor_to(html, "/#to=ezdrummer").contains("data-umami-event-from"));
-}
-
-#[test]
-fn an_engine_pages_convert_from_link_names_the_source_engine() {
-    let html = page("engines/ezdrummer/index.html");
-    let tag = anchor_to(html, "/#from=ezdrummer");
-    assert!(opened_converter(tag));
-    assert!(tag.contains(r#"data-umami-event-from="ezdrummer""#));
-}
-
-#[test]
-fn a_pair_pages_convert_link_names_both_engines() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let tag = anchor_to(html, "/#from=addictive_drums2&amp;to=ezdrummer");
-    assert!(opened_converter(tag));
-    assert!(tag.contains(r#"data-umami-event-from="addictive_drums2""#));
-    assert!(tag.contains(r#"data-umami-event-to="ezdrummer""#));
-}
-
-#[test]
-fn a_pair_pages_convert_link_says_it_is_on_a_pair_page() {
-    let html = page("convert/addictive-drums2-to-ezdrummer/index.html");
-    let tag = anchor_to(html, "/#from=addictive_drums2&amp;to=ezdrummer");
-    assert!(tag.contains(r#"data-umami-event-page="pair""#));
-}
-
-#[test]
-fn the_headers_converter_link_says_which_kind_of_page_it_is_on() {
-    let html = page("engines/index.html");
-    let tag = anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains("nav-cta"))
-        .unwrap();
-    assert!(tag.contains(r#"data-umami-event-page="index""#));
-}
-
-#[test]
-fn the_headers_converter_link_opens_the_converter() {
-    let html = page("faq/index.html");
-    let tag = anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains("nav-cta"))
-        .unwrap();
-    assert!(opened_converter(tag));
-}
-
-#[test]
-fn the_headers_other_links_do_not_open_the_converter() {
-    let html = page("faq/index.html");
-    let tag = anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains("nav-link") && tag.contains(r#"href="/engines/""#))
-        .unwrap();
-    assert!(!opened_converter(tag));
-}
-
-#[test]
-fn the_brand_link_opens_the_converter() {
-    let html = page("engines/ezdrummer/index.html");
-    let tag = anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains("brand-mark"))
-        .unwrap();
-    assert!(opened_converter(tag));
-}
-
-#[test]
-fn a_document_pages_open_converter_link_says_it_is_on_a_doc_page() {
-    let html = page("faq/index.html");
-    let tag = anchors(html)
-        .into_iter()
-        .find(|tag| tag.contains(r#"class="cta""#) && tag.contains(r#"href="/""#))
-        .unwrap();
-    assert!(tag.contains(r#"data-umami-event-page="doc""#));
-}
-
-#[test]
-fn the_thanks_pages_open_converter_link_says_it_is_on_a_doc_page() {
-    let pages = rendered();
-    let (_, html) = thanks_page(pages, Locale::En);
-    let tag = anchor_to(html, "/");
-    assert!(tag.contains(r#"data-umami-event-page="doc""#));
-}
-
-#[test]
-fn the_footer_links_do_not_open_the_converter() {
-    let html = page("faq/index.html");
-    let footer = html.split("<footer").nth(1).unwrap();
-    assert!(!anchors(footer).into_iter().any(opened_converter));
-}
-
-#[test]
-fn a_polish_engine_page_keeps_the_event_on_its_converter_link() {
-    let html = page("pl/engines/ezdrummer/index.html");
-    assert!(opened_converter(anchor_to(html, "/pl/#to=ezdrummer")));
 }
 
 #[test]
@@ -2206,21 +1182,6 @@ fn table_rows_are_one_unindented_line_each() {
     }
 }
 
-fn filter_input<'a>(html: &'a str, scope: &str) -> &'a str {
-    html.split("<input")
-        .find(|tag| tag.contains(&format!(r#"data-filter="{scope}""#)))
-        .unwrap()
-        .split('>')
-        .next()
-        .unwrap()
-}
-
-#[test]
-fn the_note_map_filter_says_it_is_on_the_index() {
-    let html = page("engines/index.html");
-    assert!(filter_input(html, "engines").contains(r#"data-page="index""#));
-}
-
 fn local_anchors(html: &str, scope: &str) -> Vec<String> {
     attrs(html, &format!(r##"{scope} a[href^="#"]"##), "href")
         .into_iter()
@@ -2264,42 +1225,4 @@ fn an_engine_with_groove_keys_says_where_they_start() {
 #[test]
 fn an_engine_without_groove_keys_says_nothing_of_grooves() {
     assert!(!page("engines/ggd-invasion/index.html").contains("own grooves"));
-}
-
-#[test]
-fn engine_pages_head_the_note_table() {
-    let html = page("engines/ezdrummer/index.html");
-    let total = crate::fixtures::site()
-        .engines
-        .iter()
-        .find(|p| p.engine.id == "ezdrummer")
-        .map(|p| p.total)
-        .unwrap();
-    let heading = html.find(&format!(">All {total} notes</h2>")).unwrap();
-    let table = html.find(r#"class="note-table""#).unwrap();
-    assert!(heading < table);
-}
-
-#[test]
-fn engine_pages_show_the_core_notes_before_the_note_table() {
-    let html = page("engines/general-midi/index.html");
-    let core = html.find(">The notes you will use most</h2>").unwrap();
-    let list = &html[core..];
-    assert!(list.contains(r#"<ul class="core-notes"><li><span>Kick</span> 36 · "#));
-    assert!(core < html.find(r#"class="note-table""#).unwrap());
-}
-
-#[test]
-fn engine_pages_dim_the_extra_notes() {
-    let html = page("engines/ezdrummer/index.html");
-    assert!(html.contains(r#"<tr data-q="35 "#));
-    let extra = html.split(r#"<tr data-q="35 "#).nth(1).unwrap();
-    assert!(extra.split('>').next().unwrap().ends_with(" data-extra"));
-    assert!(html.contains("Dimmed rows are extra notes"));
-}
-
-#[test]
-fn an_engine_page_filter_says_it_is_on_an_engine_page() {
-    let html = page("engines/ezdrummer/index.html");
-    assert!(filter_input(html, "drums").contains(r#"data-page="engine""#));
 }

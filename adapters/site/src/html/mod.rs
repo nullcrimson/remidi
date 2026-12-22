@@ -1,6 +1,8 @@
 //! The site as pages: each page's markup from a template, with its title, structured data and
 //! frame, and the converter's own page in each language.
 
+#[cfg(test)]
+mod digest;
 mod frame;
 mod meta;
 mod pages;
