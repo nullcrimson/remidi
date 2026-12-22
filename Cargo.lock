@@ -1143,6 +1143,7 @@ dependencies = [
  "midiremap-note",
  "midiremap-testkit",
  "pdf-extract",
+ "rayon",
  "roxmltree",
  "scraper",
  "serde",
