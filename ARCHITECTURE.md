@@ -1235,7 +1235,7 @@ the converter's empty file step (`convert/PhoneHandoff.tsx`), offer "Send this p
 the sheet fails other than by the visitor closing it, and else the page shows the address to
 copy by hand; the converter's address is built from the engines chosen
 (`converterAddress` in `convert/preselect.ts`, beside the reader of the same fragment). The
-templates' `phone_handoff(page)` boxes are wired by `core/pageHandoff.ts`, which throws on a
+templates' `phone_handoff` boxes are wired by `core/pageHandoff.ts`, which throws on a
 page `HANDOFF_PAGES` does not know (`test/siteEvents.test.ts` pins the templates' names to
 it). `src/staticPagesEntry.ts` (an entry over `staticPages.ts` and
 `core/pageHandoff.ts`) stores the

@@ -15,14 +15,14 @@ use krilla::{
     surface::Surface,
     Data, Document,
 };
-use midiremap_core::{SITE_DOMAIN, SITE_NAME};
+use midiremap_core::{OctaveBase, SITE_DOMAIN, SITE_NAME};
 
 use self::{
     face::{Face, Faces},
     layout::{columns, lines, Line},
 };
 use crate::{
-    pages::{EngineLink, EngineRow, FamilyGroup, NoteCell, NoteRole, Site},
+    pages::{EngineLink, EngineRow, FamilyGroup, NoteRole, Site},
     routes::SitePath,
 };
 
@@ -478,7 +478,7 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
                     names,
                     c1_right,
                     baseline,
-                    &cell.name_c1(),
+                    &cell.note.name(OctaveBase::C1),
                 );
                 text_right(
                     surface,
@@ -488,7 +488,7 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
                     names,
                     c2_right,
                     baseline,
-                    &cell.name_c2(),
+                    &cell.note.name(OctaveBase::C2),
                 );
                 rect(surface, HAIRLINE, x, y + LINE_H - 0.75, COLUMN_W, 0.75);
             }
@@ -639,8 +639,16 @@ mod tests {
         let text = text(&pdf(page));
         assert_rows_in_order(page, &text);
         for row in rows(page) {
-            assert!(text.contains(&row.cell.name_c1()), "{}", row.cell.name_c1());
-            assert!(text.contains(&row.cell.name_c2()), "{}", row.cell.name_c2());
+            assert!(
+                text.contains(&row.cell.note.name(OctaveBase::C1)),
+                "{}",
+                row.cell.note.name(OctaveBase::C1)
+            );
+            assert!(
+                text.contains(&row.cell.note.name(OctaveBase::C2)),
+                "{}",
+                row.cell.note.name(OctaveBase::C2)
+            );
         }
     }
 

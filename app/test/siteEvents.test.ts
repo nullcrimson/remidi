@@ -106,12 +106,13 @@ describe('the events the static pages send', () => {
     expect(valuesOf(TYPES.get('converter-opened')!, 'page').sort()).toEqual(pageKinds().sort());
   });
 
-  it('names on every handoff line of the templates a page page-shared knows', () => {
-    const named = TEMPLATES.flatMap(({ name, text }) =>
-      [...text.matchAll(/macros::phone_handoff\("([^"]*)"\)/g)].map((m) => ({ name, page: m[1] })),
-    );
-    expect(named).not.toEqual([]);
-    expect(named.filter(({ page }) => !(HANDOFF_PAGES as readonly string[]).includes(page)).map(({ name, page }) => `${name}: ${page}`)).toEqual([]);
+  it('shows the handoff line only on pages page-shared knows', () => {
+    const kinds = TEMPLATES
+      .filter(({ text }) => text.includes('macros::phone_handoff('))
+      .map(({ name }) => name.replace('.html', '').replaceAll('_', '-'));
+    expect(kinds).not.toEqual([]);
+    expect(kinds.filter((kind) => !pageKinds().includes(kind))).toEqual([]);
+    expect(kinds.filter((kind) => !(HANDOFF_PAGES as readonly string[]).includes(kind))).toEqual([]);
   });
 
   it('sends only parameters of its event from the static scripts', () => {

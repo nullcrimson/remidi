@@ -1,5 +1,5 @@
 use askama::Template;
-use midiremap_core::Daw;
+use midiremap_core::{Daw, OctaveBase};
 
 use crate::{
     content::{Block, Closing, ContentPage},
@@ -10,7 +10,7 @@ use crate::{
         content_meta, drum_maps_meta, engine_meta, index_meta, pair_meta, section_meta, with_midi,
         Meta,
     },
-    pages::{EnginePage, IndexPage, NoteCell, NoteRole, PairPage, PairSummary, Site, Tally},
+    pages::{EnginePage, IndexPage, NoteRole, PairPage, PairSummary, Site, Tally},
     routes::{
         alternates, home, href, og_image_url, page_in, Alternate, LocalPath, NavTarget, Page,
         SitePath, DRUM_MAPS, DRUM_MAPS_PAGE, FOOTER, NAV, NOTE_MAPS, NOTE_MAPS_PAGE, THANKS,

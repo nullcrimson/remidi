@@ -21,7 +21,7 @@
     <h2 class="font-display text-title font-semibold text-t1">{{ texts.get(Plain::MapsDawHeading) }}</h2>
     <p class="text-ui/relaxed text-t3">{{ texts.say(Phrase::maps_daw_intro(page.engine.name.as_str())) }}</p>
     <ul class="link-chips">{% for d in page.engine.drum_maps() %}<li>{% call macros::drum_map_download(page.engine, d) %}{% endcall %}</li>{% endfor %}<li>{% call macros::note_map_download(page.engine) %}{% endcall %}</li></ul>
-    {% call macros::phone_handoff("engine") %}{% endcall %}
+    {% call macros::phone_handoff() %}{% endcall %}
     <p class="text-label text-t5"><a href="{{ texts.path(DRUM_MAPS) }}" class="prose-link">{{ texts.get(Plain::MapsDawHow) }}</a></p>
   </aside>
 </div>
@@ -60,7 +60,7 @@
 <thead class="sr-only"><tr><th scope="col">{{ texts.get(Plain::MapsColumnNote) }}</th><th scope="col">{{ texts.get(Plain::MapsColumnDrum) }}</th></tr></thead>
 <tbody>
 {% for r in g.rows -%}
-<tr data-q="{{ r.cell.search() }}"{% if r.role == NoteRole::Extra %} data-extra{% endif %}><td>{% call macros::note_label(r.cell) %}{% endcall %}</td><td>{{ r.cell.entry.label() }}</td></tr>
+<tr data-q="{{ r.search() }}"{% if r.role == NoteRole::Extra %} data-extra{% endif %}><td>{% call macros::note_label(r.cell) %}{% endcall %}</td><td>{{ r.cell.entry.label() }}</td></tr>
 {% endfor -%}
 </tbody>
 </table>

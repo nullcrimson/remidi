@@ -155,35 +155,6 @@ impl PairLink {
     }
 }
 
-/// A drum on its note, as a table cell shows it.
-pub trait NoteCell {
-    fn name_c1(&self) -> String;
-    fn name_c2(&self) -> String;
-    /// Lower-case text the engine page filter matches against.
-    fn search(&self) -> String;
-}
-
-impl NoteCell for Drum {
-    fn name_c1(&self) -> String {
-        self.note.name(OctaveBase::C1)
-    }
-
-    fn name_c2(&self) -> String {
-        self.note.name(OctaveBase::C2)
-    }
-
-    fn search(&self) -> String {
-        format!(
-            "{} {} {} {}",
-            self.note,
-            self.name_c1(),
-            self.name_c2(),
-            self.entry.label()
-        )
-        .to_lowercase()
-    }
-}
-
 /// Rows of one drum family, a table of its own on the page.
 pub struct FamilyGroup<R> {
     pub family: Family,
@@ -220,6 +191,15 @@ pub enum NoteRole {
 pub struct EngineRow {
     pub cell: Drum,
     pub role: NoteRole,
+}
+
+impl EngineRow {
+    /// Lower-case text the engine page filter matches against.
+    pub fn search(&self) -> String {
+        let Drum { note, entry } = &self.cell;
+        let [c1, c2] = [OctaveBase::C1, OctaveBase::C2].map(|base| note.name(base));
+        format!("{note} {c1} {c2} {}", entry.label()).to_lowercase()
+    }
 }
 
 pub struct PairRow {
