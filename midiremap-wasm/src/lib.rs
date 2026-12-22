@@ -237,7 +237,7 @@ pub fn remap_rack(
         missing,
         unrecognized,
     )?;
-    Ok(rack_file(&mapping, preset.as_ref()).into_ts()?)
+    Ok(rack_file(&mapping, preset.as_ref().map(PresetName::as_str)).into_ts()?)
 }
 
 fn voice_rows(

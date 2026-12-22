@@ -6,7 +6,7 @@ use std::{
 use expect_test::expect_file;
 use midiremap_core::{
     convert, rack_file, Catalog, ChannelScope, Daw, FileStem, Mapping, MissingDrums, Note,
-    Overrides, Packing, PresetName, Unrecognized,
+    Overrides, Packing, Unrecognized,
 };
 use midiremap_testkit::{every_note, every_note_keys};
 use rayon::prelude::*;
@@ -125,10 +125,6 @@ fn unedited(src: &str, tgt: &str, unrecognized: Unrecognized) -> Mapping<'static
 
 fn rack_xml(mapping: &Mapping) -> String {
     rack_file(mapping, None).xml
-}
-
-fn preset(name: &str) -> PresetName {
-    serde_json::from_value(serde_json::Value::from(name)).unwrap()
 }
 
 fn converted(mapping: &Mapping) -> BTreeMap<u8, u8> {
@@ -363,7 +359,7 @@ fn a_rack_file_is_named_after_the_pair() {
 fn a_preset_rack_file_is_named_after_the_preset() {
     let file = rack_file(
         &unedited("ggd_invasion", "ezdrummer", Unrecognized::Remove),
-        Some(&preset("Kit: toms/2")),
+        Some("Kit: toms/2"),
     );
     assert_eq!(file.file_name, "Kit- toms-2.adg");
 }
@@ -372,7 +368,7 @@ fn a_preset_rack_file_is_named_after_the_preset() {
 fn a_preset_name_that_cleans_to_nothing_falls_back_to_the_pair() {
     let file = rack_file(
         &unedited("ggd_invasion", "ezdrummer", Unrecognized::Remove),
-        Some(&preset("...")),
+        Some("..."),
     );
     assert_eq!(file.file_name, "GetGood Drums Invasion to EZdrummer 3.adg");
 }

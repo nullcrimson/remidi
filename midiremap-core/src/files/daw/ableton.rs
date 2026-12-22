@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use super::{file::FileStem, packing::Packing};
 use crate::{
-    files::{PresetName, SITE_DOMAIN},
+    files::SITE_DOMAIN,
     xml::{self, nest, Indent, Xml},
 };
 
@@ -46,20 +46,19 @@ pub struct RackFile {
     pub dropped: usize,
 }
 
-/// The remap rack for `mapping`, named after `preset` when it gives a file name, else
-/// after the mapping's engines.
-pub fn rack_file(mapping: &Mapping, preset: Option<&PresetName>) -> RackFile {
+/// The remap rack for `mapping`, named `name` when that gives a file name, else after the
+/// mapping's engines.
+pub fn rack_file(mapping: &Mapping, name: Option<&str>) -> RackFile {
     RackFile {
-        file_name: rack_file_name(mapping, preset),
+        file_name: rack_file_name(mapping, name),
         xml: remap_rack(mapping),
         packing: ADG_PACKING,
         dropped: mapping.dropped_drums().count(),
     }
 }
 
-fn rack_file_name(mapping: &Mapping, preset: Option<&PresetName>) -> String {
-    preset
-        .and_then(|p| FileStem::parse(p.as_str()))
+fn rack_file_name(mapping: &Mapping, name: Option<&str>) -> String {
+    name.and_then(FileStem::parse)
         .unwrap_or_else(|| {
             FileStem::parse(&format!(
                 "{} to {}",

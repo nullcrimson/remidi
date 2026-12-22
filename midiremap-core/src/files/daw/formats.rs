@@ -2,7 +2,6 @@ use std::io;
 
 use midiremap_kit::engine::EngineMap;
 use midiremap_note::Note;
-use midiremap_smf::midi::{channel_wire, Channel};
 
 use crate::{
     files::{credited, SITE_DOMAIN},
@@ -10,6 +9,9 @@ use crate::{
 };
 
 const UNNAMED: &str = "---";
+
+/// Channel 10, where drums play, as Cubase counts it: from zero.
+const CUBASE_DRUM_CHANNEL: u8 = 9;
 
 fn named_notes(map: &EngineMap) -> Vec<(Note, String)> {
     map.source_notes()
@@ -92,7 +94,7 @@ pub(super) fn cubase(map: &EngineMap) -> String {
                     item(w, |w| {
                         int(w, "INote", n.get())?;
                         int(w, "ONote", n.get())?;
-                        int(w, "Channel", channel_wire(Channel::DRUMS).as_int())?;
+                        int(w, "Channel", CUBASE_DRUM_CHANNEL)?;
                         value(w, "float", "Length", "200")?;
                         int(w, "Mute", 0)?;
                         int(w, "DisplayNote", n.get())?;
