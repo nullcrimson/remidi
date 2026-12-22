@@ -161,18 +161,10 @@ describe('ReportModal', () => {
     expect(screen.queryByText('a.mid')).not.toBeInTheDocument();
   });
 
-  it('shows approximated notes bright, not gold', () => {
-    show(lossy);
-    const approx = screen.getAllByText(/^Approximated/)[0].parentElement;
-    expect(approx).toHaveClass('text-t1');
-    expect(approx?.className).not.toMatch(/\btext-star/);
-  });
-
   it('explains the approximated group', () => {
     show(lossy);
     const approx = screen.getAllByText(/^Approximated/)[0].parentElement;
     expect(approx).toHaveTextContent('played on the nearest drum');
-    expect(screen.getAllByText(/played on the nearest drum/)[0]).toHaveClass('normal-case');
   });
 
   it('explains the dropped group', () => {

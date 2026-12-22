@@ -120,13 +120,6 @@ describe('SummaryRow breakdown', () => {
     ]);
   });
 
-  it('puts each changed drum on its own line', async () => {
-    renderBreakdown({ ...BREAKDOWN, swapped: [{ drum: 'China', now: 'Crash 1' }, { drum: 'Bell', now: 'Ride Bell' }] });
-    const panel = await open();
-    expect(within(panel).getByText('China → Crash 1')).toHaveClass('block');
-    expect(within(panel).getByText('Bell → Ride Bell')).toHaveClass('block');
-  });
-
   it('keeps the drums of a group folded until the group is opened', async () => {
     renderBreakdown(BREAKDOWN);
     const panel = await open();

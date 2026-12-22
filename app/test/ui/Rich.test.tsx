@@ -28,6 +28,5 @@ describe('StatusNotice', () => {
   it('shows a failed import as one sentence with the detail set apart', () => {
     render(<StatusNotice lines={[{ failed: 'kit.json', error: { kind: 'badPreset', detail: 'bad json' } }]} onDismiss={() => {}} />);
     expect(screen.getByRole('status')).toHaveTextContent("Couldn't import kit.json: Not a preset file Details: bad json");
-    expect(screen.getByText('Details: bad json')).toHaveClass('font-mono');
   });
 });

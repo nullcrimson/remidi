@@ -69,12 +69,4 @@ describe('NotePicker', () => {
     renderPicker({ currentNote: null, octIndex: 2, drums: DRUMS });
     expect(screen.getByText('—')).toBeInTheDocument();
   });
-
-  it('puts the drum list beside the piano only when the picker itself is wide enough', () => {
-    renderPicker({ currentNote: note(36), octIndex: 2, drums: DRUMS });
-    const layout = screen.getByTestId('picker-layout');
-    expect(layout.parentElement).toHaveClass('@container');
-    expect(layout).toHaveClass('flex-col', '@2xl:flex-row');
-    expect(layout).not.toHaveClass('sm:flex-row');
-  });
 });

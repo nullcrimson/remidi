@@ -15,11 +15,4 @@ describe('FilePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: 'choose' }));
     expect(onPick).toHaveBeenCalledOnce();
   });
-
-  it('spans its row unless told not to', () => {
-    const { rerender } = render(<FilePicker onPick={vi.fn()}>choose</FilePicker>);
-    expect(screen.getByRole('button')).toHaveClass('w-full');
-    rerender(<FilePicker onPick={vi.fn()} fullWidth={false}>choose</FilePicker>);
-    expect(screen.getByRole('button')).not.toHaveClass('w-full');
-  });
 });

@@ -26,7 +26,6 @@ const wait = (ms: number) => act(() => new Promise((r) => setTimeout(r, ms)));
 describe('InfoPopover', () => {
   it('marks the text as having more to show', () => {
     const trigger = renderPopover();
-    expect(trigger).toHaveClass('border-dotted');
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 

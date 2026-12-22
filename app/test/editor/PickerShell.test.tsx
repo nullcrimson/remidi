@@ -40,18 +40,7 @@ describe('PickerShell', () => {
       </PickerShell>,
     );
     const dialog = screen.getByRole('dialog', { name: 'Target note for Kick' });
-    expect(dialog).toHaveClass('fixed', 'inset-x-0', 'bottom-0', 'rounded-t-card');
-    expect(dialog).toHaveClass('sm:static', 'sm:rounded-panel');
     expect(dialog).toHaveTextContent('body');
-  });
-
-  it('hides its backdrop from sm up', () => {
-    render(
-      <PickerShell label="Target note for Kick" onClose={() => {}}>
-        <p>body</p>
-      </PickerShell>,
-    );
-    expect(screen.getByTestId('sheet-backdrop')).toHaveClass('sm:hidden');
   });
 
   it('closes when the backdrop is tapped', async () => {

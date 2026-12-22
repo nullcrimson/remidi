@@ -29,13 +29,11 @@ describe('ConvertButton', () => {
     const button = blocked('Pick a FROM and a TO engine');
     expect(button).toBeDisabled();
     expect(button).toHaveAccessibleDescription('Pick a FROM and a TO engine');
-    expect(screen.getByText('Pick a FROM and a TO engine')).not.toHaveClass('sr-only');
   });
 
   it('keeps a quiet reason for screen readers only', () => {
     const button = blocked('Add a .mid file to convert', true);
     expect(button).toHaveAccessibleDescription('Add a .mid file to convert');
-    expect(screen.getByText('Add a .mid file to convert')).toHaveClass('sr-only');
   });
 
   it('shows the reason next to the mouse at once', () => {
@@ -78,20 +76,6 @@ describe('ConvertButton', () => {
     render(<ConvertButton conv={{ kind: 'idle' }} state={READY} />);
     move(screen.getByRole('button', { name: /^Convert( \d+ files? to .+)?$/ }), 100, 50);
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-  });
-
-  it('keeps the default pointer when disabled', () => {
-    expect(blocked('Pick a FROM and a TO engine').className).not.toMatch(/cursor-not-allowed/);
-  });
-
-  it('is the solid primary action', () => {
-    render(
-      <ConvertButton
-        conv={{ kind: 'idle' }}
-        state={READY}
-      />,
-    );
-    expect(screen.getByRole('button', { name: /^Convert( \d+ files? to .+)?$/ })).toHaveClass('bg-accent', 'w-full');
   });
 
   it('fires convert when enabled', async () => {

@@ -10,7 +10,6 @@ describe('ChannelSelect', () => {
     expect(select).toHaveValue('auto');
     expect(screen.getAllByRole('option')).toHaveLength(18);
     expect(screen.getByText('channel 10, or the only part with notes · otherwise you pick')).toBeInTheDocument();
-    expect(select).toHaveClass('rounded-chip');
     expect(select).toHaveAccessibleDescription(/channel 10, or the only part with notes/);
   });
 

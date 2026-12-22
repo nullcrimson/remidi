@@ -64,6 +64,21 @@ test('every control is big enough to tap', async ({ page }) => {
   expect(await smallTargets(page)).toEqual([]);
 });
 
+/** iOS zooms the page into a focused text field whose letters are smaller than this. */
+const NO_ZOOM = 16;
+
+test('no text field is small enough for iOS to zoom into', async ({ page }) => {
+  const lettersOf = (name: string | RegExp, role: 'combobox' | 'textbox') =>
+    page.getByRole(role, { name }).evaluate((field) => parseFloat(getComputedStyle(field).fontSize));
+  await openPair(page);
+  await engineCard(page, 'TO').tap();
+  expect(await lettersOf('Filter TO engines', 'combobox')).toBeGreaterThanOrEqual(NO_ZOOM);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /Edit individual notes/ }).tap();
+  await page.getByRole('button', { name: 'Advanced — reassign source notes' }).tap();
+  expect(await lettersOf('Add source note', 'textbox')).toBeGreaterThanOrEqual(NO_ZOOM);
+});
+
 test('the note picker opens as a sheet at the bottom of the screen', async ({ page }) => {
   await openPair(page);
   await page.getByRole('button', { name: /Edit individual notes/ }).tap();

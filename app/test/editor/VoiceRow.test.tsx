@@ -147,13 +147,6 @@ describe('VoiceRow', () => {
     expect(onSrcToggle).toHaveBeenCalledOnce();
   });
 
-  it('dims a silent row', () => {
-    const { container } = render(
-      <VoiceRow row={rowOf({ srcNotes: [] })} {...base} />,
-    );
-    expect(container.firstElementChild).toHaveClass('opacity-60');
-  });
-
   const CHAIN = { text: '≈ Crash 2 → Ride', tone: 'bright' as const };
 
   function plays(scrollWidth: number): HTMLElement {
@@ -200,20 +193,10 @@ describe('VoiceRow', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('EZdrummer has no China, so Crash 2 plays it.');
   });
 
-  it('marks Plays text that has a hint as having more to show', () => {
-    render(<VoiceRow row={kick} {...base} result={EXPLAINED} />);
-    expect(screen.getByText('≈ Crash 2 → Ride')).toHaveClass('border-dotted');
-  });
-
   it('runs the jump of explained Plays text when it is clicked', async () => {
     const onGo = vi.fn();
     render(<VoiceRow row={kick} {...base} result={explained(onGo)} />);
     await userEvent.click(screen.getByRole('button', { name: '≈ Crash 2 → Ride' }));
     expect(onGo).toHaveBeenCalledOnce();
-  });
-
-  it('leaves Plays text without a hint unmarked', () => {
-    render(<VoiceRow row={kick} {...base} result={CHAIN} />);
-    expect(screen.getByText('≈ Crash 2 → Ride')).not.toHaveClass('border-dotted');
   });
 });

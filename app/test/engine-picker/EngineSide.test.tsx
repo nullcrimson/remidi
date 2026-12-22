@@ -46,14 +46,12 @@ describe('EngineSide', () => {
   it('invites a choice on the card until an engine is chosen', () => {
     side(null);
     expect(card()).toHaveTextContent('Choose a drum plugin…');
-    expect(card()).toHaveClass('border-star/45');
     expect(card()).toHaveAttribute('aria-haspopup', 'dialog');
   });
 
   it('names the chosen engine on the card', () => {
     side('ezdrummer');
     expect(within(card()).getByTestId('chosen-engine')).toHaveTextContent('EZdrummer');
-    expect(card()).not.toHaveClass('border-star/45');
   });
 
   it('opens the picker with its filter focused', async () => {

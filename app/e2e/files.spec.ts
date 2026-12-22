@@ -101,6 +101,7 @@ test('the sample groove adds its file and moves on to the TO engine', async ({ p
   await pickEngine(page, 'FROM', 'invasion', 'GetGood Drums Invasion');
   await press(sample(page));
   await expect(page.getByText('sample-GGD.mid', { exact: true })).toBeVisible();
+  await expect(sample(page)).toBeHidden();
   await expect(engineCard(page, 'TO')).toBeFocused();
 });
 

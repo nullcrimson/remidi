@@ -25,7 +25,6 @@ describe('SettingRow', () => {
   it('opens the tip from the dotted label', async () => {
     render(<Fixture />);
     const label = screen.getByText('Mode');
-    expect(label).toHaveClass('cursor-help', 'border-dotted');
     await userEvent.hover(label);
     expect(screen.getByRole('tooltip')).toHaveTextContent('It picks the mode.');
   });

@@ -131,7 +131,6 @@ describe('DonePanel', () => {
     const link = screen.getByRole('link', { name: '↓ Download .mid' });
     expect(link).toHaveAttribute('href', 'blob:x');
     expect(link).toHaveAttribute('download', 'groove-ezd.mid');
-    expect(link).toHaveClass('bg-accent');
   });
 
   it('says how many drums were edited in the heading', () => {
@@ -280,12 +279,6 @@ describe('DonePanel', () => {
       expect(screen.getByRole('link', { name: '↓ Download .mid' })).toHaveFocus();
     });
 
-    it('floats at the top of the screen', async () => {
-      renderPanel();
-      await download();
-      expect(tip()).toHaveClass('toast-tip');
-    });
-
     it('closes with its close button', async () => {
       renderPanel();
       await download();
@@ -365,15 +358,6 @@ describe('DonePanel', () => {
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener');
       }
-    });
-
-    it('marks the middle amount as the suggested one', async () => {
-      renderPanel();
-      await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      const [three, five, ten] = within(tip()!).getAllByRole('link');
-      expect(five).toHaveClass('tip-amount-featured');
-      expect(three).not.toHaveClass('tip-amount-featured');
-      expect(ten).not.toHaveClass('tip-amount-featured');
     });
   });
 

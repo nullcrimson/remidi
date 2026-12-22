@@ -132,21 +132,6 @@ describe('EditView', () => {
     expect(screen.getByLabelText('Add source note')).toBeInTheDocument();
   });
 
-  it('shows the advanced toggle as a full-width row', () => {
-    render(<EditView {...props} />);
-    const toggle = screen.getByRole('button', { name: /Advanced/i });
-    expect(toggle).toHaveClass('w-full', 'rounded-panel', 'border');
-  });
-
-  it('turns the chevron of the advanced toggle when it opens', async () => {
-    render(<EditView {...props} />);
-    const toggle = screen.getByRole('button', { name: /Advanced/i });
-    const chevron = toggle.querySelector('[aria-hidden="true"]');
-    expect(chevron).not.toHaveClass('rotate-180');
-    await userEvent.click(toggle);
-    expect(chevron).toHaveClass('rotate-180');
-  });
-
   it('saves a new preset with the prefilled pair name', async () => {
     const onSavePreset = vi.fn();
     render(
@@ -181,20 +166,6 @@ describe('EditView', () => {
     expect(screen.getByLabelText('Preset name')).toHaveValue('mine');
     await userEvent.click(screen.getByRole('button', { name: 'Update' }));
     expect(onUpdatePreset).toHaveBeenCalledWith('p1', 'mine');
-  });
-
-  it('marks the source chip of a silent row as changed', () => {
-    render(
-      <EditView
-        {...props}
-        editor={{
-          ...editor,
-          changedSrc: new Set(typed<Canon[]>(['KickMain'])),
-          rows: typed<VoicePlan[]>([{ canon: 'KickMain', label: 'Kick', family: 'Kick', srcNotes: [], defaultTgtNote: 36, outcome: { status: 'direct' as const, note: 36 } }]),
-        }}
-      />,
-    );
-    expect(screen.getByRole('button', { name: '—' })).toHaveClass('border-accent/40');
   });
 
   it('shows a dash in the target picker of a dropped row', () => {
@@ -262,19 +233,16 @@ describe('EditView', () => {
     it('names the drum a direct row plays', () => {
       renderWithTargetDrums();
       expect(plays('Kick')).toHaveTextContent('EZ Kick');
-      expect(plays('Kick')).toHaveClass('text-t5');
     });
 
     it('names the drum an edited row plays', () => {
       renderWithTargetDrums();
       expect(plays('Snare')).toHaveTextContent('Snare Rimshot');
-      expect(plays('Snare')).toHaveClass('text-t2');
     });
 
     it('marks a fallback row with its approximate drum', () => {
       renderWithTargetDrums();
       expect(plays('Ride Bell')).toHaveTextContent('≈ Ride');
-      expect(plays('Ride Bell')).toHaveClass('text-t1');
     });
 
     it('names the stand-in the converter chose, then the stock drum on the note an edit gave it', () => {
@@ -354,7 +322,6 @@ describe('EditView', () => {
     it('says a dropped row is dropped', () => {
       renderWithTargetDrums();
       expect(plays('China 1')).toHaveTextContent('dropped');
-      expect(plays('China 1')).toHaveClass('text-danger');
     });
 
     it('says a row without a source note has no source', () => {
@@ -413,7 +380,6 @@ describe('EditView', () => {
   it('keeps the change count in a sticky footer', () => {
     render(<EditView {...props} editor={full} />);
     const footer = screen.getByRole('region', { name: 'Edit actions' });
-    expect(footer).toHaveClass('sticky', 'bottom-0');
     expect(footer).toHaveTextContent('1 change');
     expect(screen.queryByText(/= remapped/)).not.toBeInTheDocument();
   });

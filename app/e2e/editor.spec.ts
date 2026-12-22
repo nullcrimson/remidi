@@ -22,6 +22,15 @@ test('a target note picked in the editor is written to the file without pressing
   expect(await convertAndDownload(page)).toEqual([40]);
 });
 
+test('the change count stays in view from the first drum to the last', async ({ page }) => {
+  await openPair(page);
+  await openEditor(page);
+  const actions = page.getByRole('region', { name: 'Edit actions' });
+  await expect(actions).toBeInViewport({ ratio: 1 });
+  await page.locator('[data-row]').last().scrollIntoViewIfNeeded();
+  await expect(actions).toBeInViewport({ ratio: 1 });
+});
+
 test('an editor row gives the drum name and the Plays text the same width, with the note chips between', async ({ page, isMobile }) => {
   test.skip(isMobile, 'on a narrow screen the Plays text has a line of its own');
   await openPair(page);

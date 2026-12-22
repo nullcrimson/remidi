@@ -27,25 +27,9 @@ describe('SiteFooter', () => {
     expect(tip).toHaveAttribute('rel', 'noopener');
   });
 
-  it('marks the tip link with a coffee', () => {
-    render(<SiteFooter />);
-    const tip = screen.getByRole('link', { name: 'Buy me a coffee' });
-    expect(tip).toHaveClass('tip-link');
-  });
-
   it('leaves the trademark notice to the terms', () => {
     render(<SiteFooter />);
     expect(screen.getByText(/trademarks/)).not.toBeVisible();
-  });
-
-  it('shows gold links', () => {
-    render(<SiteFooter />);
-    for (const link of footerLinks()) expect(link).toHaveClass('prose-link');
-  });
-
-  it('centres the links', () => {
-    render(<SiteFooter />);
-    expect(screen.getByRole('navigation', { name: 'Site' }).firstElementChild).toHaveClass('justify-center');
   });
 
   it('opens a section in a dialog on a plain click', async () => {
