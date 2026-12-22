@@ -37,16 +37,6 @@ pub enum SourceAdvice {
     },
 }
 
-impl SourceAdvice {
-    /// What the advice says of the engine it names, when it names one.
-    pub fn named(&self) -> Option<&Named> {
-        match self {
-            Self::Fits | Self::Unknown => None,
-            Self::LooksLikeTarget(named) | Self::Suggest { named, .. } => Some(named),
-        }
-    }
-}
-
 /// What the advice says when it names an engine: `missing` of `hits` are hits the source does
 /// not recognize; `recognized` are the hits the engine named recognizes; `ask` is what the
 /// source lacks when Convert asks before converting.
@@ -194,11 +184,12 @@ mod tests {
     ) -> Option<Lacks> {
         let hits = hits_of(&[(36, kicks), (38, snares), (42, hats)]);
         let advised = advise(vec![engine("a", own), candidate], &hits, "a", None);
-        advised
-            .advice()
-            .named()
-            .expect("a source missing hits beside a full kit is told of an engine")
-            .ask
+        match advised.advice() {
+            SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. } => named.ask,
+            SourceAdvice::Fits | SourceAdvice::Unknown => {
+                panic!("a source missing hits beside a full kit is told of an engine")
+            }
+        }
     }
 
     #[test]

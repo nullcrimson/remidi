@@ -455,7 +455,7 @@ pub fn sample_file(engine: &str) -> Result<Vec<u8>, WasmError> {
 
 #[cfg(test)]
 mod tests {
-    use midiremap_core::{ChannelScope, Converted};
+    use midiremap_core::{ChannelScope, Converted, SourceAdvice};
     use midiremap_testkit::{drums, on, played};
 
     use super::*;
@@ -581,7 +581,12 @@ mod tests {
 
     #[test]
     fn the_typescript_channel_scope_lists_exactly_the_scopes() {
-        let scopes: Vec<String> = ChannelScope::all()
+        let channels = (1..=16).map(|channel: u8| channel.to_string());
+        let scopes: Vec<String> = ["auto", "all"]
+            .map(str::to_owned)
+            .into_iter()
+            .chain(channels)
+            .map(|text| text.parse::<ChannelScope>().unwrap())
             .map(|scope| format!("\"{scope}\""))
             .collect();
         let declared = <ChannelScope as Tsify>::DECL;
@@ -620,7 +625,7 @@ mod tests {
     }
 
     fn converted_unrecognized(unrecognized: Unrecognized) -> Converted {
-        convert_file(
+        let conversion = convert_file(
             &Catalog::builtin(),
             &drums(&[(0, on(99))]),
             "ggd_invasion",
@@ -632,9 +637,11 @@ mod tests {
                 unrecognized,
             },
         )
-        .unwrap()
-        .done()
-        .unwrap()
+        .unwrap();
+        match conversion {
+            Conversion::Done(converted) => converted,
+            Conversion::Ask { .. } => panic!("the conversion asked which parts are the drums"),
+        }
     }
 
     #[test]
@@ -694,10 +701,12 @@ mod tests {
     }
 
     fn missed(advised: &Advised) -> Option<(u32, u32)> {
-        advised
-            .advice()
-            .named()
-            .map(|named| (named.missing, named.hits))
+        match advised.advice() {
+            SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. } => {
+                Some((named.missing, named.hits))
+            }
+            SourceAdvice::Fits | SourceAdvice::Unknown => None,
+        }
     }
 
     #[test]

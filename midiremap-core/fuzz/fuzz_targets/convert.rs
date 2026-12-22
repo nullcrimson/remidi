@@ -11,7 +11,15 @@ use midly::Smf;
 
 static ENGINES: LazyLock<Vec<&EngineMap>> = LazyLock::new(|| Catalog::shared().engines().collect());
 
-static SCOPES: LazyLock<Vec<ChannelScope>> = LazyLock::new(|| ChannelScope::all().collect());
+static SCOPES: LazyLock<Vec<ChannelScope>> = LazyLock::new(|| {
+    let channels = (1..=16).map(|channel: u8| channel.to_string());
+    ["auto", "all"]
+        .map(str::to_owned)
+        .into_iter()
+        .chain(channels)
+        .map(|text| text.parse().expect("a scope's text parses"))
+        .collect()
+});
 
 fn engine(pick: u8) -> &'static EngineMap {
     ENGINES[usize::from(pick) % ENGINES.len()]

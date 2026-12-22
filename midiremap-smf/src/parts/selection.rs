@@ -99,30 +99,21 @@ impl<'de> Deserialize<'de> for ChannelScope {
     }
 }
 
-impl ChannelScope {
-    /// Every scope: `Auto`, `All`, then each channel in order.
-    pub fn all() -> impl Iterator<Item = Self> {
-        [Self::Auto, Self::All]
-            .into_iter()
-            .chain(ChannelIdx::all().map(|channel| Self::Only(Channel::from_idx(channel))))
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn there_are_eighteen_scopes_starting_with_auto_and_all() {
-        let texts: Vec<String> = ChannelScope::all().map(|s| s.to_string()).collect();
-        assert_eq!(texts.len(), 18);
-        assert_eq!(texts[..3], ["auto", "all", "1"]);
-        assert_eq!(texts[17], "16");
-    }
-
-    #[test]
     fn every_scope_parses_back_from_its_text() {
-        assert!(ChannelScope::all().all(|scope| scope.to_string().parse() == Ok(scope)));
+        let channels = (1..=16).map(|channel: u8| channel.to_string());
+        for text in ["auto", "all"]
+            .map(str::to_owned)
+            .into_iter()
+            .chain(channels)
+        {
+            let scope: ChannelScope = text.parse().unwrap();
+            assert_eq!(scope.to_string(), text);
+        }
     }
 
     #[test]

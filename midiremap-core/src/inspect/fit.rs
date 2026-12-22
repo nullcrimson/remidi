@@ -376,7 +376,7 @@ mod tests {
         let tgt = catalog.get("ezdrummer").unwrap();
         let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
         let report = convert(&midi, &mapping, ChannelScope::Auto)
-            .map(|c| c.done().expect("converted"))
+            .map(crate::convert::tests::done)
             .unwrap()
             .report;
         let missed = SourceFit::of(&hits, src)

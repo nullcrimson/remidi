@@ -131,11 +131,6 @@ impl Canon {
         }
     }
 
-    /// Whether this drum is a rung of the main hi-hat's ladder, loose or open, in any zone.
-    pub fn is_main_hat_rung(self) -> bool {
-        self.rung().is_some()
-    }
-
     /// The main hi-hat open to `level`.
     pub(crate) fn open_main_hat(level: OpenLevel) -> Canon {
         Canon(Slot::Hat(HatOpen::Rung(Rung::Level(level)), HatZone::Plain))

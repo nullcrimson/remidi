@@ -8,6 +8,8 @@ use midly::{
     MetaMessage, TrackEvent, TrackEventKind,
 };
 
+pub mod support;
+
 const QUARTER: u32 = PPQ as u32;
 const MICROS_PER_QUARTER_90BPM: u32 = 60_000_000 / 90;
 
@@ -94,7 +96,7 @@ fn every_note_of_the_richest_kit_lands_on_every_target_as_recorded() {
             outcome_line(
                 tgt_id,
                 &convert(&midi, &mapping, ChannelScope::Auto)
-                    .map(|c| c.done().expect("converted"))
+                    .map(support::done)
                     .unwrap(),
             )
         })
@@ -116,7 +118,7 @@ fn same_engine_conversion_is_all_direct() {
         &Mapping::new(src, src, &Overrides::default(), MissingDrums::Nearest),
         ChannelScope::Auto,
     )
-    .map(|c| c.done().expect("converted"))
+    .map(support::done)
     .unwrap();
 
     assert_eq!(hit_keys(&out.bytes).len(), notes.len());

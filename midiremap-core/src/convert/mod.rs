@@ -56,16 +56,6 @@ pub enum Conversion {
     },
 }
 
-impl Conversion {
-    /// The converted file, when the conversion did not ask.
-    pub fn done(self) -> Option<Converted> {
-        match self {
-            Self::Done(converted) => Some(converted),
-            Self::Ask { .. } => None,
-        }
-    }
-}
-
 /// Converts a standard MIDI file through `mapping`, rewriting what `selection` selects; a
 /// picked part the file has no hit in is an error.
 pub fn convert(
@@ -100,7 +90,7 @@ pub fn convert(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use midiremap_kit::{canon::k, engine::Catalog};
     use midiremap_mapping::{MissingDrums, Overrides, Unrecognized};
     use midiremap_note::n;
@@ -109,6 +99,14 @@ mod tests {
     use midly::{num::u7, MidiMessage};
 
     use super::*;
+
+    /// The converted file of a conversion that did not ask.
+    pub(crate) fn done(conversion: Conversion) -> Converted {
+        match conversion {
+            Conversion::Done(converted) => converted,
+            Conversion::Ask { .. } => panic!("the conversion asked which parts are the drums"),
+        }
+    }
 
     fn convert_ids(mid: &[u8], src_id: &str, tgt_id: &str) -> Converted {
         convert_ids_with(mid, src_id, tgt_id, MissingDrums::Nearest)
@@ -128,7 +126,7 @@ mod tests {
             &Mapping::new(src, tgt, &Overrides::default(), missing),
             ChannelScope::Auto,
         )
-        .map(|c| c.done().expect("converted"))
+        .map(done)
         .unwrap()
     }
 
@@ -142,7 +140,7 @@ mod tests {
             &Mapping::new(src, tgt, &overrides, MissingDrums::Nearest),
             ChannelScope::Auto,
         )
-        .map(|c| c.done().expect("converted"))
+        .map(done)
         .unwrap()
     }
 
@@ -207,7 +205,7 @@ mod tests {
         )
         .with_unrecognized(Unrecognized::Keep);
         convert(mid, &mapping, ChannelScope::Auto)
-            .map(|c| c.done().expect("converted"))
+            .map(done)
             .unwrap()
     }
 
@@ -380,7 +378,7 @@ mod tests {
             MissingDrums::Nearest,
         );
         let out = convert(&drums(&[(0, off(24))]), &mapping, ChannelScope::All)
-            .map(|c| c.done().expect("converted"))
+            .map(done)
             .unwrap();
         assert_eq!(events(&out.bytes, 0), [(0, DRUMS, off(36))]);
     }
@@ -452,7 +450,7 @@ mod tests {
         )
         .with_unrecognized(unrecognized);
         convert(mid, &mapping, ChannelScope::Auto)
-            .map(|c| c.done().expect("converted"))
+            .map(done)
             .unwrap()
     }
 

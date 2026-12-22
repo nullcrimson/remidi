@@ -876,7 +876,7 @@ mod tests {
     };
 
     use flate2::read::GzDecoder;
-    use midiremap_core::{convert, ChannelScope};
+    use midiremap_core::{convert, ChannelScope, Conversion};
     use midiremap_testkit::{drums, engine_json, hit_keys, off, on};
 
     use super::*;
@@ -1778,9 +1778,10 @@ mod tests {
             mapping,
             ChannelScope::Auto,
         )
-        .unwrap()
-        .done()
-        .expect("a drum-channel file converts");
+        .unwrap();
+        let Conversion::Done(out) = out else {
+            panic!("a drum-channel file converts")
+        };
         hit_keys(&out.bytes).first().copied()
     }
 

@@ -384,7 +384,10 @@ fn balanced(track: &[(u64, TrackEventKind)]) -> bool {
 
 /// The conversion of `midi`, or `None` when `Auto` asks which parts are the drums.
 fn converted(midi: &[u8], mapping: &Mapping, scope: ChannelScope) -> Option<Converted> {
-    convert(midi, mapping, scope).unwrap().done()
+    match convert(midi, mapping, scope).unwrap() {
+        Conversion::Done(converted) => Some(converted),
+        Conversion::Ask { .. } => None,
+    }
 }
 
 type Counts = (

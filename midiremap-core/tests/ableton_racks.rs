@@ -12,6 +12,7 @@ use midiremap_testkit::{every_note, every_note_keys};
 use rayon::prelude::*;
 use roxmltree::{Document, Node};
 
+pub mod support;
 mod xml_path;
 
 const ENGINES: [&str; 5] = [
@@ -133,7 +134,7 @@ fn preset(name: &str) -> PresetName {
 fn converted(mapping: &Mapping) -> BTreeMap<u8, u8> {
     every_note_keys(
         &convert(&every_note(), mapping, ChannelScope::Auto)
-            .map(|c| c.done().expect("converted"))
+            .map(support::done)
             .unwrap()
             .bytes,
     )

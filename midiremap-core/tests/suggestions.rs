@@ -25,10 +25,7 @@ const IDS_PER_LINE: usize = 8;
 /// hits it read and lost.
 fn converted(file: &[u8], src: &EngineMap, tgt: &EngineMap) -> (Vec<u8>, Loss) {
     let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-    let done = convert(file, &mapping, ChannelScope::Auto)
-        .expect("a groove parses")
-        .done()
-        .expect("a groove on the drum channel converts");
+    let done = support::done(convert(file, &mapping, ChannelScope::Auto).expect("a groove parses"));
     (done.bytes, done.report.loss())
 }
 
@@ -335,8 +332,11 @@ fn judge<'c>(
     broken: &mut Vec<String>,
 ) -> Judged<'c> {
     let advised = source_advice(catalog, &truth.hits, src, Some(tgt));
-    let named = advised.advice().named();
-    if named.is_some_and(|named| named.recognized + named.missing <= named.hits) {
+    if matches!(
+        advised.advice(),
+        SourceAdvice::LooksLikeTarget(named) | SourceAdvice::Suggest { named, .. }
+            if named.recognized + named.missing <= named.hits
+    ) {
         broken.push(format!("P2: {} for {}", src.id(), truth.engine.id()));
     }
     match advised.advice() {

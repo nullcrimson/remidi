@@ -4,6 +4,8 @@ use midiremap_core::{convert, Catalog, ChannelScope, EngineMap, Mapping, Missing
 use midiremap_testkit::{every_note, every_note_keys};
 use rayon::prelude::*;
 
+pub mod support;
+
 const NO_EDITS: &str = r#"{"edits":{},"srcEdits":{}}"#;
 const OVERRIDES: &str = r#"{
     "edits": { "kick.main": 34 },
@@ -50,7 +52,7 @@ fn assert_preview_matches_conversion(ov_json: &str, missing: MissingDrums) {
                 &Mapping::new(src, tgt, &ov, missing),
                 ChannelScope::Auto,
             )
-            .map(|c| c.done().expect("converted"))
+            .map(support::done)
             .unwrap();
             assert_eq!(
                 every_note_keys(&converted.bytes),

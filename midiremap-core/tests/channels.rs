@@ -5,6 +5,8 @@ use midiremap_core::{
 use midiremap_testkit::{cc, choke, events, off, on, silent_on, tracks, Ev, DRUMS};
 use midly::num::u28;
 
+pub mod support;
+
 const BASS: u8 = 1;
 
 fn ggd_to_ezd(midi: &[u8], selection: impl Into<Selection>) -> Result<Converted, ConvertError> {
@@ -15,7 +17,7 @@ fn ggd_to_ezd(midi: &[u8], selection: impl Into<Selection>) -> Result<Converted,
         &Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest),
         selection,
     )
-    .map(|c| c.done().expect("converted"))
+    .map(support::done)
 }
 
 fn ggd_to_ezd_auto(midi: &[u8]) -> Conversion {
@@ -442,9 +444,12 @@ fn auto_asks_with_every_part_when_channel_10_holds_only_drums_the_target_lacks()
 #[test]
 fn auto_converts_channel_10_beside_a_kit_when_the_target_plays_it() {
     let midi = kit_on_channel_1_beside_a_tambourine();
-    let out = auto_between(&midi, "general_midi", "ezdrummer", Unrecognized::Remove)
-        .done()
-        .expect("converted");
+    let out = support::done(auto_between(
+        &midi,
+        "general_midi",
+        "ezdrummer",
+        Unrecognized::Remove,
+    ));
     assert_eq!((out.report.converted(), out.report.untouched()), (1, 40));
     assert_eq!(listed(&out.picked), ["2:10"]);
 }
@@ -456,9 +461,12 @@ fn auto_converts_a_kit_read_with_a_source_that_knows_none_of_its_notes() {
         &[(0, BASS, on(40)), (0, BASS, on(43))],
     ]);
     for unrecognized in [Unrecognized::Remove, Unrecognized::Keep] {
-        let out = auto_between(&midi, "general_midi", "ggd_invasion", unrecognized)
-            .done()
-            .expect("converted");
+        let out = support::done(auto_between(
+            &midi,
+            "general_midi",
+            "ggd_invasion",
+            unrecognized,
+        ));
         let unknown: u32 = out.report.unmapped_source().map(|(_, u)| u.hits).sum();
         assert_eq!(
             (listed(&out.picked), unknown, out.report.untouched()),
