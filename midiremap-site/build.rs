@@ -353,7 +353,7 @@ fn phrases(messages: &[Message]) -> String {
             let params = list(
                 m.vars
                     .iter()
-                    .map(|v| format!("{}: impl Into<Arg<'a>>", v.to_snake_case())),
+                    .map(|v| format!("{}: impl Into<FluentValue<'a>>", v.to_snake_case())),
             );
             let args = list(
                 m.vars

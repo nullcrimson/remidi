@@ -12,39 +12,6 @@ use crate::{
 
 include!(concat!(env!("OUT_DIR"), "/i18n.rs"));
 
-/// The value of one of a message's variables.
-pub struct Arg<'a>(FluentValue<'a>);
-
-impl<'a> From<&'a str> for Arg<'a> {
-    fn from(text: &'a str) -> Self {
-        Self(text.into())
-    }
-}
-
-impl<'a> From<&'a String> for Arg<'a> {
-    fn from(text: &'a String) -> Self {
-        Self(text.as_str().into())
-    }
-}
-
-impl From<String> for Arg<'_> {
-    fn from(text: String) -> Self {
-        Self(text.into())
-    }
-}
-
-impl From<usize> for Arg<'_> {
-    fn from(number: usize) -> Self {
-        Self(number.into())
-    }
-}
-
-impl From<&usize> for Arg<'_> {
-    fn from(number: &usize) -> Self {
-        Self((*number).into())
-    }
-}
-
 /// A message with variables and the value of each. Only the constructors build.rs writes
 /// from English's messages make one, so it gives exactly the variables its message uses.
 pub struct Phrase<'a> {
@@ -53,13 +20,10 @@ pub struct Phrase<'a> {
 }
 
 impl<'a> Phrase<'a> {
-    fn new<const N: usize>(id: MessageId, args: [(&'static str, Arg<'a>); N]) -> Self {
+    fn new<const N: usize>(id: MessageId, args: [(&'static str, FluentValue<'a>); N]) -> Self {
         Self {
             id,
-            args: args
-                .into_iter()
-                .map(|(name, Arg(value))| (name, value))
-                .collect(),
+            args: args.into_iter().collect(),
         }
     }
 }
