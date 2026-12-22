@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.site-bin
-          key: site-dev-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', 'midiremap-*/**', 'crates/**', 'adapters/**', 'engines/**', 'locales/**', 'content/**', 'app/public/icon-512.png') }}
+          key: site-dev-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'rust-toolchain.toml', 'crates/**', 'adapters/**', 'engines/**', 'locales/**', 'content/**', 'app/public/icon-512.png') }}
 
       - uses: ./.github/actions/app-with-wasm
 
