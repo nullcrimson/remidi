@@ -1,6 +1,5 @@
 import { drumLabels, standInText, type DrumLabels, type StandInName } from './drums';
-import type { Canon, Drum, Note, Outcome, VoicePlan } from './midiremap';
-import type { OctaveBase } from './notes';
+import type { Canon, Drum, Note, OctaveBase, Outcome, VoicePlan } from './midiremap';
 
 /** The note a drum plays on, or `null` when it is dropped. */
 export const playedNote = (outcome: Outcome): Note | null =>
@@ -29,7 +28,7 @@ export function playedOn(rows: VoicePlan[], targetDrums: Drum[], oct: OctaveBase
 }
 
 /** What plays a drum that is not dropped: the drum on its note, or the stand-in `canon` by the parts of its name. */
-export type Playing
+type Playing
   = | { kind: 'direct'; text: string }
     | { kind: 'standIn'; canon: Canon; name: StandInName };
 

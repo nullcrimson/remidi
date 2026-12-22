@@ -30,7 +30,7 @@ export interface Notice {
 }
 
 /** What the editor shows over its rows: an open picker, or the notice a pick left behind. */
-export type Overlay = Pick | Notice;
+type Overlay = Pick | Notice;
 
 export interface EditorState extends Overrides {
   overlay: Overlay | null;

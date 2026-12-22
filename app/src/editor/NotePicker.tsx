@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import type { Drum, Family, Note } from '../core/midiremap';
-import { noteName, type OctaveBase } from '../core/notes';
+import type { Drum, Family, Note, OctaveBase } from '../core/midiremap';
+import { noteName } from '../core/notes';
 import { DrumList } from './DrumList';
 import type { PickVia } from './editorTally';
 import { KeyboardPane } from './KeyboardPane';

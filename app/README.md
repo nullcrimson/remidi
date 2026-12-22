@@ -154,7 +154,7 @@ on a phone and click elsewhere.
   `convertWorker.ts`, `workerProtocol.ts`, `batch.ts` (conversion in a module Web Worker with its own WASM instance;
   a worker that dies after answering is replaced, one that cannot start or dies before
   answering leaves conversion to the main thread, a batch is stopped through its
-  `AbortSignal`), `useConverter.ts` (its `Conv` `done` arm carries the pair it converted with), `useFileIntake.ts`, `useDropGuard.ts`, `session.ts` (the setup a reload brings back: engines, settings, unsaved
+  `AbortSignal`), `useConverter.ts` (its `Conv` `done` arm carries the pair it converted with), `useFileIntake.ts`, `session.ts` (the setup a reload brings back: engines, settings, unsaved
   edits; `EMPTY_SESSION` states the starting settings), `preselect.ts` (the engines a link names), `planBreakdown.ts`
   (the groups behind the "N of M drums have a match; K move to new notes" pop-up, and the
   `matchedOf`/`totalOf` counts it shows), `rack.ts` (`saveRack`: one Ableton

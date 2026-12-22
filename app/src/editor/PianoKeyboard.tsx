@@ -1,5 +1,5 @@
-import type { Note } from '../core/midiremap';
-import { noteInOctave, noteName, type OctaveBase } from '../core/notes';
+import type { Note, OctaveBase } from '../core/midiremap';
+import { noteInOctave, noteName } from '../core/notes';
 
 const WHITE = [
   { s: 0, l: 'C' },

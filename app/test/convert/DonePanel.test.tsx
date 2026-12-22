@@ -36,6 +36,17 @@ const REPORT_CONTEXT: ReportContext = {
   channel: 'auto',
 };
 
+/** What a conversion that needs nothing more from the visitor hands the panel. */
+const NOTHING_MORE = {
+  editedDrums: 0,
+  offers: [],
+  onAlsoConvert: () => {},
+  fixes: null,
+  readAs: null,
+  waiting: [],
+  onShowWaiting: () => {},
+};
+
 const result = (name: string, url: string): FileResult => ({
   name,
   url,
@@ -74,6 +85,7 @@ function renderPanel({
     <>
       <ConverterTip onFocusMain={() => {}} />
       <DonePanel
+        {...NOTHING_MORE}
         results={results}
         failures={failures}
         heavy={heavy}
@@ -160,6 +172,7 @@ describe('DonePanel', () => {
     const onShowWaiting = vi.fn();
     render(
       <DonePanel
+        {...NOTHING_MORE}
         results={[result('groove-ezd.mid', 'blob:x')] as Converted['results']}
         failures={[]}
         heavy={false}

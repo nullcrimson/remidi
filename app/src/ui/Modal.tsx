@@ -5,7 +5,7 @@ import { useDialog } from './useDialog';
 import { IconButton } from './IconButton';
 
 /** Where the dialog sits: centred on every screen, or a sheet rising from the bottom on a phone and centred from `sm` up. */
-export type ModalLayout = 'centred' | 'sheet';
+type ModalLayout = 'centred' | 'sheet';
 
 interface ModalProps {
   open: boolean;

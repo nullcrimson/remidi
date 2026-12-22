@@ -44,13 +44,13 @@ export function DonePanel({
   onConvertMore,
   updates,
   onDropMissing,
-  editedDrums = 0,
-  offers = [],
-  onAlsoConvert = () => {},
-  fixes = null,
-  readAs = null,
-  waiting = [],
-  onShowWaiting = () => {},
+  editedDrums,
+  offers,
+  onAlsoConvert,
+  fixes,
+  readAs,
+  waiting,
+  onShowWaiting,
 }: {
   results: Converted['results'];
   failures: FailedFile[];
@@ -66,13 +66,13 @@ export function DonePanel({
   onConvertMore: () => void;
   updates: UpdateCheck;
   onDropMissing?: () => void;
-  editedDrums?: number;
-  offers?: Offer[];
-  onAlsoConvert?: (offer: Offer) => void;
-  fixes?: SourceFixes | null;
-  readAs?: { back: WayBack | null } | null;
-  waiting?: string[];
-  onShowWaiting?: (file: string) => void;
+  editedDrums: number;
+  offers: Offer[];
+  onAlsoConvert: (offer: Offer) => void;
+  fixes: SourceFixes | null;
+  readAs: { back: WayBack | null } | null;
+  waiting: string[];
+  onShowWaiting: (file: string) => void;
 }) {
   const t = useT();
   const headingRef = useRef<HTMLHeadingElement>(null);

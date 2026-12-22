@@ -21,7 +21,6 @@ import { stepStates } from './convert/stepState';
 import { sourceStage, sourceSurface } from './convert/sourceSurface';
 import { isConverted } from './convert/useConverter';
 import { CONVERTER_STEPS } from './locale/docs';
-import { useDropGuard } from './convert/useDropGuard';
 import { useConversionReport } from './report/useConversionReport';
 import { useEditedSummary } from './editor/useEditedSummary';
 import { useEditorSession } from './convert/useEditorSession';
@@ -43,7 +42,6 @@ import type { Runtime } from './convert/runtime';
 
 export default function App({ runtime }: { runtime: Runtime }) {
   const t = useT();
-  useDropGuard();
   const remapper = useRemapper(runtime);
   const { editor, view, pair, conversion: { conv } } = remapper;
   const focus = useFocusIntent();

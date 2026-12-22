@@ -1,7 +1,7 @@
 import type { Message } from '../generated/i18n';
 import type { SavedMapping } from '../presets/mappings';
-import type { Canon, Drum, Note, Overrides, VoicePlan } from '../core/midiremap';
-import { noteName, type OctaveBase } from '../core/notes';
+import type { Canon, Drum, Note, OctaveBase, Overrides, VoicePlan } from '../core/midiremap';
+import { noteName } from '../core/notes';
 import type { Vocabulary } from '../core/canon';
 import { knownEdits, sameEdits } from '../core/overrides';
 import { playedNote } from '../core/outcome';

@@ -116,9 +116,9 @@ function EmptyFiles({
 export function FileIntake({
   files,
   failures,
-  waiting = new Set(),
-  skipped = [],
-  replaced = [],
+  waiting,
+  skipped,
+  replaced,
   onFiles,
   onRemove,
   onClear,
@@ -133,9 +133,9 @@ export function FileIntake({
   onTrySample?: () => void;
   files: LoadedFile[];
   failures: FailedFile[];
-  waiting?: ReadonlySet<string>;
-  skipped?: string[];
-  replaced?: string[];
+  waiting: ReadonlySet<string>;
+  skipped: string[];
+  replaced: string[];
   onFiles: OnFiles;
   onRemove: (name: string) => void;
   onClear: () => void;

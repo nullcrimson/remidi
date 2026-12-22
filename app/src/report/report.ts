@@ -1,17 +1,17 @@
 import type { FileResult } from '../core/files';
-import type { Canon, Drum, Note, Report, CanonEntry, UnmappedFate } from '../core/midiremap';
+import type { Canon, CanonEntry, Drum, Note, OctaveBase, Report, UnmappedFate } from '../core/midiremap';
 import { drumLabels, standInText } from '../core/drums';
 import { byCanon, canonLabels } from '../core/canon';
-import { byNote, noteName, type OctaveBase } from '../core/notes';
+import { byNote, noteName } from '../core/notes';
 
 /** A drum the target lacks and that was left out. */
-export interface DroppedEntry {
+interface DroppedEntry {
   label: string;
   count: number;
   canon: Canon;
 }
 /** A drum the target lacks and that played on another note, named by `sub`. */
-export interface ApproximatedEntry {
+interface ApproximatedEntry {
   label: string;
   sub: string;
   count: number;

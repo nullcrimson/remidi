@@ -12,8 +12,6 @@ import type { SelectionEvent } from '../core/selection';
 import { useEngineData } from './useEngineData';
 import { leadNote, playedNote } from '../core/outcome';
 
-export type { Notice, Pick } from './editorState';
-
 const DEFAULT_PICK_OCTAVE = 2;
 
 export function useEditor(

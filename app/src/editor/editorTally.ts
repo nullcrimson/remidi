@@ -8,7 +8,7 @@ export type PickVia = 'keyboard' | 'list';
 export type CloseHow = StatEvents['editor-closed']['how'];
 
 /** What one editing session of the note editor has done so far, and the edits it opened with. */
-export interface Tally {
+interface Tally {
   keyboard: number;
   list: number;
   filtered: boolean;
@@ -18,7 +18,7 @@ export interface Tally {
 
 export const EMPTY_TALLY: Tally = { keyboard: 0, list: 0, filtered: false, resets: 0, opening: { edits: {}, srcEdits: {} } };
 
-export type TallyAction
+type TallyAction
   = | { type: 'open'; edits: Overrides }
     | { type: 'pick'; via: PickVia }
     | { type: 'filter' }

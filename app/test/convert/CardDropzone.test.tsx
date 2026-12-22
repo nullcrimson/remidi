@@ -5,7 +5,21 @@ import { CardDropzone } from '../../src/convert/CardDropzone';
 const mid = () => new File([new Uint8Array([1, 2])], 'a.mid', { type: 'audio/midi' });
 const txt = () => new File([new Uint8Array([9])], 'note.txt', { type: 'text/plain' });
 
+/** Whether the page stopped the browser from acting on an event of `type`, which would open a dropped file. */
+function stopped(type: string): boolean {
+  const event = new Event(type, { cancelable: true });
+  window.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
 describe('CardDropzone', () => {
+  it('keeps the browser from opening a file dropped anywhere, for as long as it is mounted', () => {
+    const { unmount } = render(<CardDropzone onFiles={() => {}}><div>body</div></CardDropzone>);
+    expect([stopped('dragover'), stopped('drop')]).toEqual([true, true]);
+    unmount();
+    expect([stopped('dragover'), stopped('drop')]).toEqual([false, false]);
+  });
+
   it('shows the overlay while dragging', () => {
     render(
       <CardDropzone onFiles={() => {}}>

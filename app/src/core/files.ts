@@ -36,7 +36,7 @@ export interface PresetText {
 }
 
 /** The names of the files the browser could not read, MIDI files and preset files apart. */
-export interface UnreadableFiles {
+interface UnreadableFiles {
   mid: string[];
   presets: string[];
 }

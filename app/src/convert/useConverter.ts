@@ -25,7 +25,7 @@ export function isConverted(conv: Conv): conv is Converted {
 }
 
 /** What a run of the converter came to, when it was not stopped: a batch that returned, or the call failing as a whole. */
-export type ConvertOutcome
+type ConvertOutcome
   = | { kind: 'done'; ok: FileResult[]; failed: FailedFile[] }
     | { kind: 'failed'; error: AppError };
 

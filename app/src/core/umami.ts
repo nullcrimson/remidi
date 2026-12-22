@@ -9,7 +9,7 @@ import type { ToastClose } from './toastClose';
 import type { Applied, PageAge } from './update';
 
 /** The kinds of error the events name: the app's own. */
-export type ErrorKind = AppError['kind'];
+type ErrorKind = AppError['kind'];
 
 /** The engine the advice suggested, as the events send it: its id, empty for none, or `advice-failed` when the advice failed. */
 export type SuggestedProp = EngineId | '' | 'advice-failed';
@@ -125,10 +125,10 @@ export interface StatEvents {
 }
 
 /** Every event name. */
-export type StatEvent = keyof StatEvents;
+type StatEvent = keyof StatEvents;
 
 /** The events only the static pages send. */
-export type StaticOnlyEvent = 'converter-opened' | 'maps-filtered' | 'drum-map-downloaded' | 'note-map-downloaded' | 'language-offered' | 'language-offer-answered';
+type StaticOnlyEvent = 'converter-opened' | 'maps-filtered' | 'drum-map-downloaded' | 'note-map-downloaded' | 'language-offered' | 'language-offer-answered';
 
 /** The events the app sends through `track`. */
 export type AppEvent = Exclude<StatEvent, StaticOnlyEvent>;

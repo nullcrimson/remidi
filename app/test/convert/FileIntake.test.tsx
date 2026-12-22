@@ -4,10 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { FileIntake } from '../../src/convert/FileIntake';
 import type { OnFiles } from '../../src/core/files';
 
+/** No file waits for its drum parts, was skipped or replaced another. */
+const ALL_ADDED = { waiting: new Set<string>(), skipped: [], replaced: [] };
+
 describe('FileIntake', () => {
   it('shows the prompt when empty', () => {
     render(
-      <FileIntake files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
+      <FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
     );
     expect(screen.getByText(/drop one or more .mid files/i)).toBeInTheDocument();
     expect(
@@ -18,7 +21,7 @@ describe('FileIntake', () => {
   it('shows a choose-files button that opens the file picker', async () => {
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
     render(
-      <FileIntake files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
+      <FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
     );
     const picker = screen.getByRole('button', { name: /Drop one or more \.mid files anywhere Choose files$/ });
     expect(screen.getByText('Choose files')).toHaveClass('border-accent/45');
@@ -28,7 +31,7 @@ describe('FileIntake', () => {
   });
 
   const empty = (onFiles: OnFiles = () => {}) => (
-    <FileIntake files={[]} failures={[]} onFiles={onFiles} onRemove={() => {}} onClear={() => {}} />
+    <FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={onFiles} onRemove={() => {}} onClear={() => {}} />
   );
   const midi = (name: string, bytes: number[]) => new File([new Uint8Array(bytes)], name, { type: 'audio/midi' });
 
@@ -63,9 +66,9 @@ describe('FileIntake', () => {
   it('opens the same file input from + add more as from the empty card', async () => {
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {});
     const props = { failures: [], onFiles: () => {}, onRemove: () => {}, onClear: () => {} };
-    const { rerender } = render(<FileIntake files={[]} {...props} />);
+    const { rerender } = render(<FileIntake {...ALL_ADDED} files={[]} {...props} />);
     const kept = screen.getByTestId('file-input');
-    rerender(<FileIntake files={[{ bytes: new Uint8Array(1), name: 'one.mid' }]} {...props} />);
+    rerender(<FileIntake {...ALL_ADDED} files={[{ bytes: new Uint8Array(1), name: 'one.mid' }]} {...props} />);
     await userEvent.click(screen.getByRole('button', { name: '+ add more' }));
     expect(screen.getByTestId('file-input')).toBe(kept);
     expect(click.mock.contexts).toHaveLength(1);
@@ -74,7 +77,7 @@ describe('FileIntake', () => {
   });
 
   it('offers the sample groove, disabled with a hint saying to pick a FROM engine first', () => {
-    render(<FileIntake files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />);
+    render(<FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />);
     const sample = screen.getByRole('button', { name: 'Try it with a sample groove' });
     expect(sample).toBeDisabled();
     expect(sample).toHaveAccessibleDescription('Pick a FROM engine first');
@@ -82,7 +85,7 @@ describe('FileIntake', () => {
 
   it('adds the sample groove when it is offered and pressed', async () => {
     const trySample = vi.fn();
-    render(<FileIntake files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} onTrySample={trySample} />);
+    render(<FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} onTrySample={trySample} />);
     const sample = screen.getByRole('button', { name: 'Try it with a sample groove' });
     expect(sample).not.toHaveAccessibleDescription();
     await userEvent.click(sample);
@@ -92,6 +95,7 @@ describe('FileIntake', () => {
   it('keeps the preset line out of the way once files are added', () => {
     render(
       <FileIntake
+        {...ALL_ADDED}
         files={[{ bytes: new Uint8Array(1), name: 'a.mid' }]}
         failures={[]}
         onFiles={() => {}}
@@ -105,10 +109,10 @@ describe('FileIntake', () => {
 
   it('keeps the empty card on the page once files are added, out of reach, with the notice under the chips', () => {
     const props = { failures: [], onFiles: () => {}, onRemove: () => {}, onClear: () => {} };
-    const { rerender } = render(<FileIntake files={[]} {...props} />);
+    const { rerender } = render(<FileIntake {...ALL_ADDED} files={[]} {...props} />);
     const card = screen.getByText(/Preset files you exported/).parentElement!;
     expect(card).not.toHaveAttribute('inert');
-    rerender(<FileIntake files={[{ bytes: new Uint8Array(1), name: 'a.mid' }]} {...props} notice={<p>notice</p>} />);
+    rerender(<FileIntake {...ALL_ADDED} files={[{ bytes: new Uint8Array(1), name: 'a.mid' }]} {...props} notice={<p>notice</p>} />);
     expect(screen.getByText(/Preset files you exported/).parentElement).toBe(card);
     expect(card).toHaveAttribute('inert');
     expect(screen.getByText('notice')).toBeVisible();
@@ -117,6 +121,7 @@ describe('FileIntake', () => {
   it('names files that were skipped for not being MIDI', () => {
     render(
       <FileIntake
+        {...ALL_ADDED}
         files={[{ bytes: new Uint8Array(1), name: 'a.mid' }]}
         failures={[]}
         skipped={['notes.txt', 'cover.png']}
@@ -133,6 +138,7 @@ describe('FileIntake', () => {
   it('names the files a file added under their name replaced', () => {
     render(
       <FileIntake
+        {...ALL_ADDED}
         files={[{ bytes: new Uint8Array(1), name: 'kick.mid' }]}
         failures={[]}
         replaced={['kick.mid']}

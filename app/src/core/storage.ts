@@ -12,7 +12,7 @@ type StorageArea = 'local' | 'session';
 const areaOf = (area: StorageArea): Storage => (area === 'local' ? localStorage : sessionStorage);
 
 /** What a read found: the browser refused it, or the value, null when nothing is stored. */
-export type StoredRead = 'blocked' | { value: string | null };
+type StoredRead = 'blocked' | { value: string | null };
 
 /** Reads a value and tells a blocked storage from an empty one. */
 export function readStoredStrict(key: StorageKey, area: StorageArea = 'local'): StoredRead {

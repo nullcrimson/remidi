@@ -1,6 +1,5 @@
 import type { Message } from '../generated/i18n';
-import type { Canon, Drum, MissingDrums, VoicePlan } from './midiremap';
-import type { OctaveBase } from './notes';
+import type { Canon, Drum, MissingDrums, OctaveBase, VoicePlan } from './midiremap';
 import { optionsOf } from './options';
 import { isPlayed, movesToOtherDrum, playedOn, type PlayedOn } from './outcome';
 

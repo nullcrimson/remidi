@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useT } from '../locale/localeContext';
 import { channelLabel } from '../core/channel';
-import type { ChannelScope, MissingDrums, Unrecognized } from '../core/midiremap';
+import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
 import { MISSING_LABEL } from '../core/missing';
-import { octaveName, type OctaveBase } from '../core/notes';
+import { octaveName } from '../core/notes';
 import { UNRECOGNIZED_LABEL } from '../core/unrecognized';
 
 /**

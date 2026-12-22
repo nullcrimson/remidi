@@ -1,5 +1,4 @@
-import type { Note } from '../core/midiremap';
-import type { OctaveBase } from '../core/notes';
+import type { Note, OctaveBase } from '../core/midiremap';
 import { OctaveTabs } from './OctaveTabs';
 import { PianoKeyboard } from './PianoKeyboard';
 

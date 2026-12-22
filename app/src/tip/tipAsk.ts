@@ -6,7 +6,7 @@ import type { StatEvents, TipSite } from '../core/umami';
 export type TipAnswer = StatEvents['tip-answered']['answer'];
 
 /** What a tip amount is called in the events. */
-export type TipAmount = Exclude<TipAnswer, 'closed'>;
+type TipAmount = Exclude<TipAnswer, 'closed'>;
 
 /** The tip amounts in euros, whole, in the reader's language: the one format of every tip ask. */
 export const tipEuros = (langTag: string) =>

@@ -14,7 +14,7 @@ interface Preselection {
 }
 
 /** The part of a page address that can name engines to preselect. */
-export interface Address {
+interface Address {
   search: string;
   hash: string;
 }

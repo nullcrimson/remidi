@@ -20,7 +20,7 @@ import type { Picks } from './useConverter';
 export type PartQuestion = AutoQuestion & { file: string };
 
 /** What a conversion would read that decides whether `auto` asks: the engines, the edits and the settings. */
-export interface QuestionSetup {
+interface QuestionSetup {
   src: EngineId | null;
   tgt: EngineId | null;
   overrides: Overrides;
@@ -35,7 +35,7 @@ export interface Offer {
   withOffers: PickedParts;
 }
 
-export interface PartQuestions {
+interface PartQuestions {
   /** Each file `auto` would ask about, in file order. */
   asked: PartQuestion[];
   /** The files whose parts could not be read, and why: converting them fails the same way. */

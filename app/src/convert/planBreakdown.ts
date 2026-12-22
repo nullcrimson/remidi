@@ -1,6 +1,5 @@
-import type { Drum, VoicePlan } from '../core/midiremap';
+import type { Drum, OctaveBase, VoicePlan } from '../core/midiremap';
 import { swapList } from '../core/missing';
-import type { OctaveBase } from '../core/notes';
 import { isPlayed, leadNote, movesToOtherDrum, playedNote, playedOn, type PlayedOn } from '../core/outcome';
 
 /** Every drum of the plan in exactly one group: what the conversion does to it. */

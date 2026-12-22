@@ -13,7 +13,7 @@ export interface Left {
  * How the source came to be chosen: named by the link, restored from the last session, picked,
  * or taken as a suggestion, with what was left behind (`null` when no pair was chosen yet).
  */
-export type SrcVia = 'link' | 'restored' | 'picked' | { kind: 'suggested'; from: Left | null };
+type SrcVia = 'link' | 'restored' | 'picked' | { kind: 'suggested'; from: Left | null };
 
 /** How a source came to be chosen, as the events name it. */
 export type SrcViaKind = Extract<SrcVia, string> | Extract<SrcVia, { kind: string }>['kind'];

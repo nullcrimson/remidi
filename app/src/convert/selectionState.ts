@@ -1,5 +1,4 @@
-import type { ChannelScope, EngineId, MissingDrums, Unrecognized } from '../core/midiremap';
-import type { OctaveBase } from '../core/notes';
+import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
 import { pairOf, type EnginePair } from '../core/enginePair';
 import { sourceOf, type SelectionEvent, type SourceSwitch, type Src } from '../core/selection';
 import type { Assigning } from '../editor/assigning';
@@ -29,7 +28,7 @@ export interface Selection {
 }
 
 /** A change to the selection: one of what is converted, or one of the screen's own. */
-export type SelectionAction
+type SelectionAction
   = | SelectionEvent
     | { type: 'SRC_FROM_LINK' }
     | { type: 'SET_OCT'; oct: OctaveBase }

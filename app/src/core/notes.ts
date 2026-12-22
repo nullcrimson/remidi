@@ -1,8 +1,6 @@
 import naming from '../wasm/note_naming.json';
 import type { Note, NoteNamings, OctaveBase } from './midiremap';
 
-export type { OctaveBase };
-
 const NAMING: NoteNamings = naming;
 const NOTE_COUNT = NAMING.c1.names.length;
 const SEMITONES = 12;

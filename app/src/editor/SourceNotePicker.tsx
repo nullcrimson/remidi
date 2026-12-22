@@ -1,6 +1,6 @@
 import { useT } from '../locale/localeContext';
-import type { Note } from '../core/midiremap';
-import { noteName, type OctaveBase } from '../core/notes';
+import type { Note, OctaveBase } from '../core/midiremap';
+import { noteName } from '../core/notes';
 import { KeyboardPane } from './KeyboardPane';
 import { PickerHeader } from './PickerHeader';
 import { PickerShell } from './PickerShell';

@@ -1,8 +1,7 @@
 import { CHANNELS } from '../core/channel';
 import { parseEngineId } from '../core/enginePair';
-import type { ChannelScope, EngineId, MissingDrums, Unrecognized } from '../core/midiremap';
+import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
 import { MISSING_OPTIONS } from '../core/missing';
-import type { OctaveBase } from '../core/notes';
 import { UNRECOGNIZED_OPTIONS } from '../core/unrecognized';
 import { readStored, removeStored, writeStored } from '../core/storage';
 import { parseEdits, parseSrcEdits, type StoredEdits } from '../core/overrides';

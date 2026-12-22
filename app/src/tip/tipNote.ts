@@ -6,7 +6,7 @@ import { focusedElement } from '../ui/focusReturn';
 import { askAfterDownload } from './tipAsk';
 
 /** A tip ask on screen: the element that had focus when the download raised it, to take focus back on close. */
-export interface TipAsked {
+interface TipAsked {
   opener: HTMLElement | null;
 }
 

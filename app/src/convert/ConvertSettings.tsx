@@ -1,8 +1,7 @@
 import type { FocusRef } from '../ui/useFocusIntent';
-import type { ChannelScope, MissingDrums, Unrecognized } from '../core/midiremap';
+import type { ChannelScope, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
 import { track } from '../core/stats';
 import type { PlayedOn } from '../core/outcome';
-import type { OctaveBase } from '../core/notes';
 import { ChannelSelect } from './ChannelSelect';
 import { MissingDrumsSetting } from './MissingDrumsSetting';
 import { OctaveToggle } from './OctaveToggle';
@@ -30,7 +29,7 @@ export function ConvertSettings({
   channelRef: FocusRef;
   missing: MissingDrums;
   missingHint: string;
-  missingSwaps?: PlayedOn[];
+  missingSwaps: PlayedOn[];
   onMissingDetail?: () => void;
   onMissing: (missing: MissingDrums) => void;
   unrecognized: Unrecognized;

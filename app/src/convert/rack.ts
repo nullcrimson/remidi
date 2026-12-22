@@ -20,7 +20,7 @@ interface RackSettings {
 }
 
 /** What an Ableton rack is made from: the open mapping of step 2, or a saved preset with its checked edits. */
-export type RackRequest = RackSettings & (
+type RackRequest = RackSettings & (
   | { where: 'summary'; edits: Overrides; presetName?: PresetName }
   | { where: 'preset'; edits: KnownEdits; presetName: PresetName }
 );

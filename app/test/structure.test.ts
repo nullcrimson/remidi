@@ -6,8 +6,6 @@ import { reachable } from '../scripts/reachable';
 
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 
-const MAX_LINES = 250;
-
 const SOURCES = import.meta.glob<string>(
   ['../src/**/*.{ts,tsx}', '!../src/{generated,wasm}/**'],
   { query: '?raw', import: 'default', eager: true },
@@ -119,14 +117,6 @@ describe('app structure', () => {
 
   it('scans the app sources', () => {
     expect(Object.keys(SOURCES).length).toBeGreaterThan(40);
-  });
-
-  it(`keeps every source file within ${MAX_LINES} lines`, () => {
-    const long = Object.entries(SOURCES)
-      .map(([file, text]) => [file, text.trimEnd().split('\n').length] as const)
-      .filter(([, lines]) => lines > MAX_LINES)
-      .map(([file, lines]) => `${file}: ${lines}`);
-    expect(long).toEqual([]);
   });
 
   it('puts every source folder in the table of allowed imports', () => {

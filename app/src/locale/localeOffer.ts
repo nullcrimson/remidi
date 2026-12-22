@@ -3,7 +3,7 @@ import { asLocale } from './localeCode';
 import type { Locale } from '../generated/localeCodes';
 
 /** Where the static pages' language offer stands: shown on a page and not yet answered, or answered. */
-export type LocaleOffer = { kind: 'shown'; to: Locale; page: string } | { kind: 'answered' };
+type LocaleOffer = { kind: 'shown'; to: Locale; page: string } | { kind: 'answered' };
 
 const ANSWERED = 'answered';
 const DISMISSED_BEFORE_IGNORING_COUNTED = 'dismissed';

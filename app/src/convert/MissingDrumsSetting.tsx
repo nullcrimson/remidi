@@ -10,13 +10,13 @@ import { TextButton } from '../ui/TextButton';
 export function MissingDrumsSetting({
   value,
   hint,
-  swaps = [],
+  swaps,
   onOpenEditor,
   onChange,
 }: {
   value: MissingDrums;
   hint: string;
-  swaps?: PlayedOn[];
+  swaps: PlayedOn[];
   onOpenEditor?: () => void;
   onChange: (missing: MissingDrums) => void;
 }) {

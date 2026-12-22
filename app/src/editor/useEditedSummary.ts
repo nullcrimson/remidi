@@ -2,7 +2,7 @@ import type { Message } from '../generated/i18n';
 import { useMemo } from 'react';
 import { editLines, presetMatch, previewLines, sourceDefaults, type PresetMatch } from './editSummary';
 import type { SavedMapping } from '../presets/mappings';
-import type { OctaveBase } from '../core/notes';
+import type { OctaveBase } from '../core/midiremap';
 import type { Editor } from './useEditor';
 
 /** How many drums differ from the default mapping, a preview of them, and the open preset. */

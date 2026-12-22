@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { vocabularyOf } from '../core/canon';
-import type { ChannelScope, Engine, EngineId, Midiremap, MissingDrums, Unrecognized } from '../core/midiremap';
-import type { OctaveBase } from '../core/notes';
+import type { ChannelScope, Engine, EngineId, Midiremap, MissingDrums, OctaveBase, Unrecognized } from '../core/midiremap';
 import { pairOf } from '../core/enginePair';
 import { track } from '../core/stats';
 import { knownEdits, type StoredEdits } from '../core/overrides';
@@ -22,8 +21,6 @@ import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import { useEditor } from '../editor/useEditor';
 import { useEngineCatalog } from '../engines/useEngineCatalog';
-
-export type { Conv } from './useConverter';
 
 const NO_ENGINES: Engine[] = [];
 

@@ -1,5 +1,5 @@
-import type { Canon, Drum, Note } from './midiremap';
-import { noteName, type OctaveBase } from './notes';
+import type { Canon, Drum, Note, OctaveBase } from './midiremap';
+import { noteName } from './notes';
 
 /**
  * What plays a drum the target lacks: the stand-in the converter chose, and what the target

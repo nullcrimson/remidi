@@ -1064,8 +1064,7 @@ test in that file fails on any import outside it.
   editor's parts live in `editor/`; the pickers share `PickerHeader.tsx` (the title line)
   and the note pickers `KeyboardPane.tsx` (the octave tabs over the piano). A file made in memory reaches the
   browser through `core/download.ts` `saveBlob`, which frees its address after ten
-  seconds; the accepted file extensions are listed once, in `core/files.ts`. A structure test keeps every source file under `src`
-  within 250 lines; the style test keeps arbitrary text sizes and radii, raw
+  seconds; the accepted file extensions are listed once, in `core/files.ts`. The style test keeps arbitrary text sizes and radii, raw
   `rgba(` and `shadow-[` out of `src` (shadows are `@theme` tokens in `index.css`).
 
 Edit preview and downloaded output share one source of truth: the editor's rows
