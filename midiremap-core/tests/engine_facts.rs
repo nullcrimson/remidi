@@ -1,6 +1,6 @@
 use midiremap_core::{
-    note_hits, source_advice, Canon, Catalog, ChannelScope, EngineMap, Lacks, Named, NoteHits,
-    SourceAdvice,
+    note_hits, source_advice, Canon, Catalog, ChannelScope, EngineMap, Lacks, Mapping,
+    MissingDrums, Named, NoteHits, SourceAdvice,
 };
 use midiremap_testkit::played;
 use support::{k, n};
@@ -2840,6 +2840,19 @@ fn metal_mania_plays_its_cymbals_where_its_mapping_page_puts_them() {
     assert_eq!(decoded(mm, 112), Some(k("bell.1.hit")));
     assert_eq!(decoded(mm, 120), Some(k("aux1.closed.edge")));
     assert_eq!(decoded(mm, 125), Some(k("aux1.open1.tip")));
+}
+
+#[test]
+fn a_normal_ride_lands_on_the_ride_of_superior_drummer3() {
+    let catalog = Catalog::builtin();
+    let mapping = Mapping::new(
+        catalog.get("general_midi").unwrap(),
+        catalog.get("superior_drummer3").unwrap(),
+        &Default::default(),
+        MissingDrums::Nearest,
+    );
+    let (_, ride) = mapping.played().find(|(note, _)| note.get() == 51).unwrap();
+    assert_eq!(ride.note(), Some(n(51)));
 }
 
 #[test]

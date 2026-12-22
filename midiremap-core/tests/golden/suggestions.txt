@@ -1,11 +1,11 @@
-kit grooves, target superior_drummer3: pairs 25600, source fits 4634, unknown 132, target named 4916 (right 306, knows only some 0), engines suggested 15918 (right 783, wrong 15135), questions naming an engine 4974 (right 252), questions naming the target 1295 (right 50), the source lacks kick and snare 3756, kick 1127, snare 1386, own source heavy loss 0
+kit grooves, target superior_drummer3: pairs 25600, source fits 4634, unknown 132, target named 4916 (right 306, knows only some 0), engines suggested 15918 (right 783, wrong 15135), questions naming an engine 4974 (right 252), questions naming the target 1301 (right 56), the source lacks kick and snare 3756, kick 1127, snare 1392, own source heavy loss 0
   wrong: a note read as another family: 10832
   wrong: same family on every note, another drum or articulation: 4303
   suggested general_midi: right 482, wrong 11214
   suggested ggd_invasion: right 149, wrong 2176
   suggested bfd3: right 152, wrong 1321
   suggested addictive_drums2: right 0, wrong 424
-kit grooves, target general_midi: pairs 25600, source fits 4697, unknown 132, target named 11696 (right 370, knows only some 0), engines suggested 9075 (right 739, wrong 8336), questions naming an engine 3324 (right 193), questions naming the target 2931 (right 109), the source lacks kick and snare 3755, kick 1125, snare 1375, own source heavy loss 0
+kit grooves, target general_midi: pairs 25600, source fits 4697, unknown 132, target named 11696 (right 370, knows only some 0), engines suggested 9075 (right 739, wrong 8336), questions naming an engine 3330 (right 199), questions naming the target 2931 (right 109), the source lacks kick and snare 3755, kick 1125, snare 1381, own source heavy loss 0
   wrong: a note read as another family: 4252
   wrong: same family on every note, another drum or articulation: 4084
   suggested ezdrummer: right 304, wrong 3420
@@ -13,7 +13,7 @@ kit grooves, target general_midi: pairs 25600, source fits 4697, unknown 132, ta
   suggested ggd_invasion: right 148, wrong 2161
   suggested addictive_drums2: right 0, wrong 285
   suggested guitar_pro: right 136, wrong 0
-full grooves, target superior_drummer3: pairs 25600, source fits 2565, unknown 138, target named 4982 (right 0, knows only some 0), engines suggested 17915 (right 1892, wrong 16023), questions naming an engine 4396 (right 345), questions naming the target 891 (right 0), the source lacks kick and snare 3110, kick 1191, snare 986, own source heavy loss 2
+full grooves, target superior_drummer3: pairs 25600, source fits 2565, unknown 138, target named 4982 (right 0, knows only some 0), engines suggested 17915 (right 1892, wrong 16023), questions naming an engine 4397 (right 345), questions naming the target 891 (right 0), the source lacks kick and snare 3110, kick 1191, snare 987, own source heavy loss 2
   wrong: a note read as another family: 13491
   wrong: same family on every note, another drum or articulation: 2374
   wrong: the file is the target's own layout: 158
@@ -28,7 +28,7 @@ full grooves, target superior_drummer3: pairs 25600, source fits 2565, unknown 1
   suggested mixwave_fang: right 158, wrong 0
   suggested dw_soundworks: right 157, wrong 0
   suggested mixwave_wackerman: right 157, wrong 0
-full grooves, target general_midi: pairs 25600, source fits 2666, unknown 138, target named 5980 (right 477, knows only some 0), engines suggested 16816 (right 1412, wrong 15404), questions naming an engine 3904 (right 241), questions naming the target 1347 (right 104), the source lacks kick and snare 3089, kick 1189, snare 973, own source heavy loss 0
+full grooves, target general_midi: pairs 25600, source fits 2666, unknown 138, target named 5980 (right 477, knows only some 0), engines suggested 16816 (right 1412, wrong 15404), questions naming an engine 3905 (right 241), questions naming the target 1347 (right 104), the source lacks kick and snare 3089, kick 1189, snare 974, own source heavy loss 0
   wrong: a note read as another family: 14209
   wrong: same family on every note, another drum or articulation: 1195
   suggested ezdrummer: right 158, wrong 9861
@@ -2030,10 +2030,11 @@ superior_drummer3 (37 hits on 16 notes)
   fits <-
     bfd_player ezdrummer ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
   target ask right <-
-    alanvista_royotoms ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern ggd_classicrock
-    ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_metal ggd_metal_halpern ggd_modernfusion ggd_modernfusion_halpern ggd_numetal
-    ggd_numetal_halpern ggd_poppunk ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  target right <- the other 131
+    alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
+    ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
+    ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
+    ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  target right <- the other 125
 ugritone (28 hits on 13 notes)
   fits <-
     addictive_drums2 alesis_command bfd3 bfd_eco bfd_player eastwest_prodrummer efnote ezdrummer
@@ -4075,10 +4076,11 @@ ssd5 (37 hits on 16 notes)
     ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk ggd_poppunk_halpern odeholm_alt
 superior_drummer3 (37 hits on 16 notes)
   ezdrummer ask right <-
-    alanvista_royotoms ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern ggd_classicrock
-    ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_metal ggd_metal_halpern ggd_modernfusion ggd_modernfusion_halpern ggd_numetal
-    ggd_numetal_halpern ggd_poppunk ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  ezdrummer right <- the other 130
+    alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
+    ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
+    ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
+    ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  ezdrummer right <- the other 124
   fits <-
     bfd_player ezdrummer ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
 ugritone (28 hits on 13 notes)
