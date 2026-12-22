@@ -159,15 +159,12 @@ pub fn note_map_pdf(
         CONTENT_W,
     );
     let title_baseline = MARGIN_TOP + MARK_SIZE + 30.0 + title_size * 0.8;
-    let rule_y = title_baseline + 12.0 + SUBLINE_LEADING * len_f32(subline.len());
+    let rule_y = title_baseline + 12.0 + SUBLINE_LEADING * subline.len() as f32;
     let first_top = rule_y + 2.25 + 21.0;
     let later_top = MARGIN_TOP + MARK_SIZE + 24.0;
-    let note_h = NOTE_LEADING * len_f32(guide.len() + 1);
+    let note_h = NOTE_LEADING * (guide.len() + 1) as f32;
     let table_bottom = FOOTER_RULE_Y - 12.0 - note_h - 10.0;
-    let capacity = |top: f32| {
-        let lines = ((table_bottom - top - TABLE_HEADER_H) / LINE_H).floor();
-        format!("{lines:.0}").parse().unwrap_or(1)
-    };
+    let capacity = |top: f32| ((table_bottom - top - TABLE_HEADER_H) / LINE_H).max(1.0) as usize;
     let all = lines(groups);
     let pages = columns(
         &all,
@@ -218,7 +215,7 @@ pub fn note_map_pdf(
                         0.0,
                         SUBTLE,
                         MARGIN_X,
-                        title_baseline + 19.0 + SUBLINE_LEADING * len_f32(k),
+                        title_baseline + 19.0 + SUBLINE_LEADING * k as f32,
                         line,
                     );
                 }
@@ -254,10 +251,6 @@ pub fn note_map_pdf(
         page.finish();
     }
     document.finish()
-}
-
-fn len_f32(n: usize) -> f32 {
-    u16::try_from(n).map_or(f32::MAX, f32::from)
 }
 
 fn fill(color: u32) -> Fill {
@@ -425,7 +418,7 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
     caps(surface, Some(c2_right), 0.0, "C-2");
     rect(surface, INK, x, top + 12.0, COLUMN_W, 0.75);
     for (k, line) in column.iter().enumerate() {
-        let y = top + TABLE_HEADER_H + LINE_H * len_f32(k);
+        let y = top + TABLE_HEADER_H + LINE_H * k as f32;
         match line {
             Line::Family(family) => {
                 let baseline = y + 11.5;
@@ -515,7 +508,7 @@ fn column_left(side: usize, alone: bool) -> f32 {
     if alone {
         (PAGE_W - COLUMN_W) / 2.0
     } else {
-        MARGIN_X + len_f32(side) * (COLUMN_W + COLUMN_GAP)
+        MARGIN_X + side as f32 * (COLUMN_W + COLUMN_GAP)
     }
 }
 
@@ -538,7 +531,7 @@ fn reading_guide(surface: &mut Surface, faces: &Faces, top: f32, guide: &[GuideL
         "HOW TO READ THIS MAP",
     );
     for (k, line) in guide.iter().enumerate() {
-        let baseline = top + 7.0 + NOTE_LEADING * len_f32(k + 1);
+        let baseline = top + 7.0 + NOTE_LEADING * (k + 1) as f32;
         let mut x = MARGIN_X;
         for &(weight, run) in *line {
             let face = face(faces, weight);
