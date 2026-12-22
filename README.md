@@ -54,7 +54,6 @@ for translators and for developers.
 | `midiremap-kit` | The drum side: canonical drums, fallback chains, tom and cymbal spreads, the engine maps |
 | `midiremap-smf` | The MIDI side: reading and writing MIDI files, channels, a file's parts and what a selection picks |
 | `midiremap-note` | A MIDI note number and its names |
-| `midiremap-idx` | A 1-based position, shared by both sides |
 | `midiremap-cli` | Offline `convert` / `list` command |
 | `midiremap-wasm` | Browser bindings used by the app |
 | `midiremap-site` | Static pages: per-engine note maps, pair tables, drum-map files and pair racks, FAQ and guide |

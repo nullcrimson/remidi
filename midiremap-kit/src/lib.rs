@@ -5,8 +5,8 @@
 //! The folders use each other in one order, lowest first. Cargo holds only the edges between
 //! crates, so this order is held by review:
 //!
-//! - `non_blank` uses no other folder;
-//! - `canon` uses no other folder;
+//! - `idx` and `non_blank` use no other folder;
+//! - `canon` uses `idx`;
 //! - `spread` uses `canon`;
 //! - `engine` uses `canon`, `spread` and `non_blank`.
 
@@ -14,5 +14,6 @@
 
 pub mod canon;
 pub mod engine;
+mod idx;
 pub mod non_blank;
 pub mod spread;

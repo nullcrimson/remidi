@@ -41,10 +41,9 @@ Twelve crates, a web app, and embedded engine presets:
 |-------|------|------------|
 | `midiremap-core` | Pure engine. No I/O beyond parsing bytes handed to it. What a file plays, the conversion, the files for other programs, and the facade: the one crate the CLI, the WASM and the site depend on. | kit, mapping, note, smf, `midly`, `plist`, `quick-xml`, `uuid`, `serde`, `serde_bytes`, `serde_json`, `strum`, `thiserror` (`flate2` behind the feature `gzip`; `tsify` and `wasm-bindgen` behind the feature `ts`) |
 | `midiremap-mapping` | One engine pair compiled into where each note and drum lands, and the all-pairs proofs. | kit, note, `serde`, `strum`, `thiserror` |
-| `midiremap-kit` | The drum vocabulary (`canon`), the spreads (`spread`), each engine's note table and the catalog (`engine`), `NonBlank`. | idx, note, `serde`, `serde_json`, `strum`, `thiserror` (`toml` at build time and behind `testing`) |
-| `midiremap-smf` | A MIDI file as bytes, tracks and channels (`midi`), and its parts (`parts`). | idx, note, `midly`, `serde`, `thiserror` |
+| `midiremap-kit` | The drum vocabulary (`canon`), the spreads (`spread`), each engine's note table and the catalog (`engine`), `NonBlank`. | note, `serde`, `serde_json`, `strum`, `thiserror` (`toml` at build time and behind `testing`) |
+| `midiremap-smf` | A MIDI file as bytes, tracks and channels (`midi`), and its parts (`parts`). | note, `midly`, `serde`, `thiserror` |
 | `midiremap-note` | `Note`, `OctaveBase` and note names. | `serde`, `strum`, `thiserror` |
-| `midiremap-idx` | `Idx<MAX>`, a 1-based position in `1..=MAX`. | `serde`, `thiserror` |
 | `midiremap-cli` | Offline `convert` / `list` binary. | core, `clap`, `anyhow` |
 | `midiremap-wasm` | Browser bindings for the web app. | core (feature `ts`), `wasm-bindgen`, `tsify`, `serde`, `serde_bytes`, `console_error_panic_hook` |
 | `app/` | Vite + React + TypeScript converter UI over the WASM bindings. | Vite, React, Tailwind, Vitest |
@@ -59,13 +58,12 @@ a file; the CLI, WASM, and app layers own all real-world I/O and presentation.
 
 ## Core crates
 
-The engine is six crates: two sides and one crate on top of them. The **drum side**
+The engine is five crates: two sides and one crate on top of them. The **drum side**
 (`midiremap-kit`: `canon`, `spread`, `engine`; `midiremap-mapping`) knows drums and notes and
 never names `midly` or a MIDI event. The **MIDI side** (`midiremap-smf`: `midi`, `parts`)
 knows files, tracks and channels and never names a drum. **`midiremap-core`** (`inspect`,
-`convert`, `files`, `xml`) is the only crate that uses both. Under them all sit two
-one-concept crates, `midiremap-idx` and `midiremap-note`; `NonBlank` lives in kit, its first
-user.
+`convert`, `files`, `xml`) is the only crate that uses both. Under them all sits
+`midiremap-note`; `NonBlank` and `Idx` live in kit.
 
 ```
           midiremap-cli   midiremap-wasm   midiremap-site
@@ -74,18 +72,17 @@ user.
                         /       |       \
           midiremap-mapping     |     midiremap-smf      (midi, parts; midly)
                    |            |        /     \
-             midiremap-kit -----+       /       \        (non_blank, canon, spread, engine)
-               /        \              /         \
-   midiremap-idx <-------\------------+           |
+             midiremap-kit -----+               \        (idx, non_blank, canon, spread, engine)
+                        \                         \
                           +---- midiremap-note ---+
 ```
 
 | Crate | Uses (workspace) | Dev-dependencies (workspace) |
 |---|---|---|
-| `midiremap-idx`, `midiremap-note` | nothing | none |
-| `midiremap-kit` | idx, note | note (`testing`), testkit |
+| `midiremap-note` | nothing | none |
+| `midiremap-kit` | note | note (`testing`), testkit |
 | `midiremap-mapping` | kit, note | kit (`testing`), note (`testing`) |
-| `midiremap-smf` | idx, note | note (`testing`) |
+| `midiremap-smf` | note | note (`testing`) |
 | `midiremap-core` | kit, mapping, note, smf | kit (`testing`), note (`testing`), testkit |
 
 Cargo holds these edges: kit cannot name the mapping, smf cannot name a drum, kit and the
@@ -95,7 +92,7 @@ is written in the rustdoc of each crate's `lib.rs` and held by review:
 
 | Crate | Order, lowest first |
 |---|---|
-| `midiremap-kit` | `non_blank`; `canon` → `spread` → `engine` |
+| `midiremap-kit` | `idx`, `non_blank`; `canon` → `spread` → `engine` |
 | `midiremap-smf` | `midi` → `parts` |
 | `midiremap-core` | `xml`; `inspect` → `convert`; `files` (uses `xml`, not `inspect` or `convert`) |
 
@@ -106,16 +103,16 @@ into a file; the one exception is `canon::rules`, which only the proofs read.
 **Features.** `midiremap-note` and `midiremap-kit` have a feature `testing` that adds test
 helpers and nothing else (`n`; `k`, `canon::rules`, `engine::from_toml` and the kit
 accessors the proofs read). Only dev-dependencies enable it, so no shipped build has it.
-Each engine crate but idx has a feature `ts` (the `tsify` derives); core's `ts` forwards to
+Each engine crate has a feature `ts` (the `tsify` derives); core's `ts` forwards to
 kit, mapping, note and smf.
 
 ```
-midiremap-idx/src/lib.rs     ── Idx<MAX>: a 1-based position in 1..=MAX
 midiremap-note/src/lib.rs    ── Note (0..=127), OctaveBase, note names
 
 midiremap-kit/build.rs       ── engines/*.toml → one embedded JSON table
 midiremap-kit/src/
    lib.rs          ── the four folders, public; their order in its rustdoc
+   idx.rs          ── Idx<MAX>: a 1-based position in 1..=MAX
    non_blank.rs    ── NonBlank: a string that is not blank
    canon/          ── Canon (opaque), Canon::all, the named drums, CORE_KIT, same_drum
       ├── slot.rs        ── Slot, its part enums and positions (TomPos, CymSlot, Rung, OpenLevel, …)
@@ -214,8 +211,7 @@ anyhow and the WASM joins it into one message (`outer: inner`).
   module's `note_naming` and writes the result to `app/src/wasm/note_naming.json`, which
   `core/notes.ts` imports, so the app names notes before the module has loaded and holds
   no naming rule of its own.
-- `Idx<const MAX: u8>` (`midiremap-idx`, shared by `canon` and `Channel`, which must not see
-  each other) holds a 1-based position that is always in `1..=MAX` (`SnareIdx = Idx<2>`,
+- `Idx<const MAX: u8>` (kit's `idx.rs`) holds a 1-based position that is always in `1..=MAX` (`SnareIdx = Idx<2>`,
   `RackIdx = Idx<8>`, `FloorIdx = Idx<4>`, `OpenLevel = Idx<6>`, …). Every valid range is
   written once, as a type, so an out-of-range slot cannot be constructed.
 - `NonBlank` (kit's `non_blank.rs`): a string that is not blank, for an engine's short name
