@@ -4,9 +4,9 @@ import type { EngineId } from '../engine/midiremap';
 import { knownEdits } from '../setup/overrides';
 import type { Left, SelectionEvent, SourceSwitch } from '../setup/selection';
 import { track } from '../stats/stats';
-import { leftBy, setupAfter, type Asked, type ConvertSetup } from './selection/convertSetup';
+import { leftBy, type Asked, type ConvertSetup } from './selection/convertSetup';
 import type { Offer } from './parts/partQuestions';
-import type { ChosenSelection } from './selection/selectionState';
+import { setupOn, step, type Screen } from './selection/screen';
 import type { TrackedRun } from './useTrackedRun';
 
 /**
@@ -16,9 +16,9 @@ import type { TrackedRun } from './useTrackedRun';
  * or back to the pair a suggestion left, with that pair's edits and preset, its question taken
  * as answered. A switch's run converts the setup the next screen shows.
  */
-export function convertActions({ setup, selection, run, ready, emit, answered, markAsked, vocabulary, alsoPick }: {
+export function convertActions({ setup, screen, run, ready, emit, answered, markAsked, vocabulary, alsoPick }: {
   setup: ConvertSetup;
-  selection: ChosenSelection;
+  screen: Screen;
   run: TrackedRun;
   ready: LoadedFile[];
   emit: (event: SelectionEvent) => void;
@@ -28,7 +28,8 @@ export function convertActions({ setup, selection, run, ready, emit, answered, m
   alsoPick: (offer: Offer) => LoadedFile[];
 }) {
   const switchTo = (event: SourceSwitch, asked: Asked) => {
-    const next = setupAfter(selection, setup.overrides, event, asked);
+    const next = setupOn(step(screen, { of: 'setup', event }), asked);
+    if (next === null) throw new Error(`${event.type} left an engine unchosen`);
     emit(event);
     return run(next);
   };

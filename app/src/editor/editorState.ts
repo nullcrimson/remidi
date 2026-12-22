@@ -41,7 +41,7 @@ export function pickOf(overlay: Overlay | null): Pick | null {
   return overlay === null || overlay.kind === 'notice' ? null : overlay;
 }
 
-type EditorAction
+export type EditorAction
   = | SelectionEvent
     | { type: 'OPEN_PICK'; pick: Pick }
     | { type: 'SET_PICK_OCT'; pick: Pick; octIndex: number }
@@ -79,12 +79,6 @@ function withSourceNote(state: EditorState, pick: SrcPick, note: Note): SrcEdits
 
 function loaded(edits: Edits, srcEdits: SrcEdits): EditorState {
   return { edits, srcEdits, overlay: null };
-}
-
-/** The edits after `event`, as the editor changes them: a new pair clears them, a restored one brings its own. */
-export function overridesAfter(overrides: Overrides, event: SelectionEvent): Overrides {
-  const { edits, srcEdits } = editorReducer({ ...EDITOR_START, ...overrides }, event);
-  return { edits, srcEdits };
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {

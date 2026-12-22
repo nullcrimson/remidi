@@ -38,8 +38,6 @@ const editor = typed<Editor>({
   clearSrcCanon: vi.fn(),
   closePick: vi.fn(),
   reset: vi.fn(),
-  load: vi.fn(),
-  onSelection: vi.fn(),
 });
 
 const props = {

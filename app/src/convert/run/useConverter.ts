@@ -7,7 +7,6 @@ import type { ChannelScope, Part } from '../../engine/midiremap';
 import { keyFor, type ConvertSetup } from '../selection/convertSetup';
 import { mergedFiles } from './mergedFiles';
 import { asksForParts, pickedParts, type PickedParts } from '../../setup/part';
-import type { SelectionEvent } from '../../setup/selection';
 import { withoutMidExtension, type FileResult, type LoadedFile } from '../../setup/files';
 
 export type Conv
@@ -58,7 +57,7 @@ export function withPicks(files: LoadedFile[], picks: Picks, channel: ChannelSco
 export const IDLE = { kind: 'idle' } as const satisfies Conv;
 
 type Action
-  = | SelectionEvent
+  = | { type: 'SETUP_CHANGED' }
     | { type: 'ADD_FILES'; files: LoadedFile[]; skipped: string[] }
     | { type: 'REMOVE_FILE'; name: string }
     | { type: 'CLEAR_FILES' }
@@ -99,14 +98,7 @@ function reducer(state: State, action: Action): State {
       const picks = parts === undefined ? others : { ...others, [action.name]: parts };
       return { ...state, picks, conv: { kind: 'idle' } };
     }
-    case 'chooseSrc':
-    case 'chooseTgt':
-    case 'swap':
-    case 'preselect':
-    case 'loadMapping':
-    case 'setChannel':
-    case 'setMissing':
-    case 'setUnrecognized':
+    case 'SETUP_CHANGED':
       return { ...state, conv: { kind: 'idle' } };
     case 'CONVERT_START':
       return { ...state, conv: { kind: 'running', key: action.key } };
@@ -171,9 +163,9 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
     stop();
     dispatch({ type: 'SET_PARTS', name, parts });
   }, [stop]);
-  const onSelection = useCallback((event: SelectionEvent) => {
+  const reset = useCallback(() => {
     stop();
-    dispatch(event);
+    dispatch({ type: 'SETUP_CHANGED' });
   }, [stop]);
 
   const convert = useCallback(
@@ -230,7 +222,7 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
     addFiles,
     removeFile,
     clearFiles,
-    onSelection,
+    reset,
     convert,
   };
 }

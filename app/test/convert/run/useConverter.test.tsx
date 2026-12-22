@@ -102,7 +102,7 @@ describe('useConverter', () => {
   it('stops the running batch when the selection changes', () => {
     const { converter, signals } = stoppable();
     const { result } = converting(converter);
-    act(() => result.current.onSelection({ type: 'swap', via: 'picked' }));
+    act(() => result.current.reset());
     expect(signals[0].aborted).toBe(true);
   });
 

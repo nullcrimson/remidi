@@ -1,7 +1,6 @@
 import type { ChannelScope, Overrides, PairSetup } from '../../engine/midiremap';
-import { viaKind, type Left, type SourceSwitch, type SrcViaKind } from '../../setup/selection';
-import { overridesAfter } from '../../editor/editorState';
-import { switchedSelection, type ChosenSelection } from './selectionState';
+import { viaKind, type Left, type SrcViaKind } from '../../setup/selection';
+import type { ChosenSelection } from './selectionState';
 
 /** What the question before converting led to: not asked, converted anyway, or switched to a suggestion or the other way. */
 export type Asked = 'none' | 'anyway' | 'switched';
@@ -26,14 +25,6 @@ export function keyFor({ pair, channel, missing, unrecognized, overrides }: Conv
 export function setupOf(selection: ChosenSelection, overrides: Overrides, asked: Asked): ConvertSetup {
   const { src, tgt, channel, missing, unrecognized, presetId } = selection;
   return { pair: { src: src.id, tgt }, overrides, channel, missing, unrecognized, presetId, via: viaKind(src.via), asked };
-}
-
-/**
- * The setup after `event`, as the selection and the editor change `selection` and `overrides`
- * on it: a new pair clears the edits and the preset, a restored one brings its own.
- */
-export function setupAfter(selection: ChosenSelection, overrides: Overrides, event: SourceSwitch, asked: Asked): ConvertSetup {
-  return setupOf(switchedSelection(selection, event), overridesAfter(overrides, event), asked);
 }
 
 /** What taking a suggestion from `setup` leaves behind, for the way back. */

@@ -8,9 +8,9 @@ import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
 import { sourceOf, suggestedFrom, type SelectionEvent } from '../setup/selection';
 import { loadSession, saveSession } from './selection/session';
-import { chosenOf, selectionOf, selectionReducer } from './selection/selectionState';
+import { screenOf, setupOn, step, type EditorEvent } from './selection/screen';
 import { IDLE, useConverter, withPicks, type Conv } from './run/useConverter';
-import { keyFor, leftBy, setupOf } from './selection/convertSetup';
+import { keyFor, leftBy } from './selection/convertSetup';
 import { convertActions, type ConvertActions } from './convertActions';
 import { usePartQuestions, type Offer } from './parts/partQuestions';
 import { useSourceAdvice } from './source/useSourceAdvice';
@@ -36,30 +36,26 @@ const UNREADY: ConvertRun = { kind: 'unready', conv: IDLE };
  * Screen state for the converter. The last setup (engines, settings, unsaved edits) is
  * restored from the session and saved on every change; once the catalog loads, a link's
  * engine pair wins and anything this version no longer knows is dropped. Until then the
- * editor is empty and the session keeps its stored edits. Every change to
- * what is converted is one {@link SelectionEvent}, handed to the selection, the editor and
- * the converter alike.
+ * editor is empty and the session keeps its stored edits. A change to what is converted is one
+ * {@link SelectionEvent}, which also takes the run on show away.
  */
 export function useRemapper({ load, converter: batches }: Runtime) {
   const [session] = useState(loadSession);
-  const [selection, dispatch] = useReducer(selectionReducer, session, selectionOf);
-  const { src: source, tgt, oct, channel, missing, unrecognized, view, presetId } = selection;
+  const [screen, dispatch] = useReducer(step, session, screenOf);
+  const { src: source, tgt, oct, channel, missing, unrecognized, view, presetId } = screen.selection;
   const src = source?.id ?? null;
   const restore = useRef<(list: Engine[], core: Midiremap) => void>(() => {});
   const onCatalogReady = useCallback((list: Engine[], core: Midiremap) => restore.current(list, core), []);
   const catalog = useEngineCatalog(load, onCatalogReady);
   const pair = useMemo(() => pairOf(src, tgt), [src, tgt]);
-  const editor = useEditor(catalog.status === 'ready' ? catalog.core : null, pair, missing);
-  const { edits, srcEdits, vocabulary, load: loadEditor, onSelection: editorSees } = editor;
+  const edit = useCallback((event: EditorEvent) => dispatch({ of: 'editor', event }), []);
+  const editor = useEditor(screen.editor, edit, catalog.status === 'ready' ? catalog.core : null, pair, missing);
+  const { edits, srcEdits, vocabulary } = editor;
   const overrides = useMemo(() => ({ edits, srcEdits }), [edits, srcEdits]);
-  const shown = useMemo(() => {
-    const chosen = chosenOf(selection);
-    return chosen === null ? null : { selection: chosen, setup: setupOf(chosen, overrides, 'none') };
-  }, [selection, overrides]);
-  const current = shown?.setup ?? null;
+  const current = useMemo(() => setupOn(screen, 'none'), [screen]);
   const settingsKey = current === null ? '' : keyFor(current);
   const converter = useConverter(batches, settingsKey);
-  const { onSelection: converterSees, convert: runConvert } = converter;
+  const { reset: takeRunAway, convert: runConvert } = converter;
   const picked = useMemo(() => withPicks(converter.files, converter.picks, channel), [converter.files, converter.picks, channel]);
   const { advised, settled: adviceSettled } = useSourceAdvice(batches, picked, channel, src, tgt);
   const core = catalog.status === 'ready' ? catalog.core : null;
@@ -80,11 +76,10 @@ export function useRemapper({ load, converter: batches }: Runtime) {
 
   const emit = useCallback(
     (event: SelectionEvent) => {
-      dispatch(event);
-      editorSees(event);
-      converterSees(event);
+      dispatch({ of: 'setup', event });
+      takeRunAway();
     },
-    [editorSees, converterSees],
+    [takeRunAway],
   );
 
   const chooseSrc = useCallback((id: EngineId) => emit({ type: 'chooseSrc', id, via: 'picked' }), [emit]);
@@ -93,14 +88,14 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const setChannel = useCallback((c: ChannelScope) => emit({ type: 'setChannel', channel: c }), [emit]);
   const setMissing = useCallback((m: MissingDrums) => emit({ type: 'setMissing', missing: m }), [emit]);
   const setUnrecognized = useCallback((u: Unrecognized) => emit({ type: 'setUnrecognized', unrecognized: u }), [emit]);
-  const setOct = useCallback((o: OctaveBase) => dispatch({ type: 'SET_OCT', oct: o }), []);
+  const setOct = useCallback((o: OctaveBase) => dispatch({ of: 'view', event: { type: 'SET_OCT', oct: o } }), []);
   const openEditor = useCallback(
-    (show: EditFilter, assigning: Assigning | null) => dispatch({ type: 'OPEN_EDITOR', show, assigning }),
+    (show: EditFilter, assigning: Assigning | null) => dispatch({ of: 'view', event: { type: 'OPEN_EDITOR', show, assigning } }),
     [],
   );
-  const closeEditor = useCallback(() => dispatch({ type: 'CLOSE_EDITOR' }), []);
+  const closeEditor = useCallback(() => dispatch({ of: 'view', event: { type: 'CLOSE_EDITOR' } }), []);
   const setPreset = useCallback(
-    (id: string | null) => dispatch({ type: 'SET_PRESET', presetId: id }),
+    (id: string | null) => dispatch({ of: 'view', event: { type: 'SET_PRESET', presetId: id } }),
     [],
   );
 
@@ -119,11 +114,10 @@ export function useRemapper({ load, converter: batches }: Runtime) {
         emit({ type: 'preselect', src: sourceOf(nextSrc, picked?.src ? 'link' : 'restored'), tgt: nextTgt });
         return;
       }
-      if (picked?.src) dispatch({ type: 'SRC_FROM_LINK' });
-      const kept = knownEdits(session, vocabularyOf(loaded.canonCatalog()));
-      loadEditor(kept);
+      if (picked?.src) dispatch({ of: 'view', event: { type: 'SRC_FROM_LINK' } });
+      edit({ type: 'LOAD', known: knownEdits(session, vocabularyOf(loaded.canonCatalog())) });
     };
-  }, [session, emit, loadEditor]);
+  }, [session, emit, edit]);
 
   useEffect(() => {
     const unsaved: StoredEdits = catalog.status === 'ready' ? { edits, srcEdits } : session;
@@ -157,13 +151,13 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const ready = useMemo(() => picked.filter((f) => !questions.waiting.has(f.name)), [picked, questions.waiting]);
   const { files: queued, picks, setParts } = converter;
   const actions = useMemo(() => {
-    if (shown === null) return null;
+    if (current === null) return null;
     const alsoPick = (offer: Offer) => {
       setParts(offer.file, offer.withOffers);
       return withPicks(queued, { ...picks, [offer.file]: offer.withOffers }, channel);
     };
-    return convertActions({ ...shown, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
-  }, [shown, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
+    return convertActions({ setup: current, screen, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
+  }, [current, screen, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
   const conversion: ConvertRun = actions === null ? UNREADY : { kind: 'ready', actions, conv: converter.conv };
 
   return {

@@ -1,6 +1,6 @@
 import type { ChannelScope, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../../engine/midiremap';
 import { pairOf, type EnginePair } from '../../engine/enginePair';
-import { sourceOf, type SelectionEvent, type SourceSwitch, type Src } from '../../setup/selection';
+import { sourceOf, type SelectionEvent, type Src } from '../../setup/selection';
 import type { Assigning } from '../../editor/assigning';
 import type { EditFilter } from '../../editor/editFilter';
 import type { Session } from './session';
@@ -28,7 +28,7 @@ export interface Selection {
 }
 
 /** A change to the selection: one of what is converted, or one of the screen's own. */
-type SelectionAction
+export type SelectionAction
   = | SelectionEvent
     | { type: 'SRC_FROM_LINK' }
     | { type: 'SET_OCT'; oct: OctaveBase }
@@ -51,26 +51,14 @@ export function chosenOf(selection: Selection): ChosenSelection | null {
   return src === null || tgt === null ? null : { ...selection, src, tgt };
 }
 
-/** A source switch on `state`: a source chosen, the pair swapped, or a pair restored; a selection with both engines chosen keeps both. */
-function switched(state: ChosenSelection, event: SourceSwitch): ChosenSelection;
-function switched(state: Selection, event: SourceSwitch): Selection;
-function switched(state: Selection, event: SourceSwitch): Selection {
-  switch (event.type) {
-    case 'chooseSrc':
-      return { ...state, src: { id: event.id, via: event.via }, presetId: null };
-    case 'swap':
-      return { ...state, src: sourceOf(state.tgt, event.via), tgt: state.src?.id ?? null, presetId: null };
-    case 'loadMapping':
-      return { ...state, src: { id: event.src, via: 'picked' }, tgt: event.tgt, view: CONVERT, presetId: event.presetId };
-  }
-}
-
 function step(state: Selection, action: SelectionAction): Selection {
   switch (action.type) {
     case 'chooseSrc':
+      return { ...state, src: { id: action.id, via: action.via }, presetId: null };
     case 'swap':
+      return { ...state, src: sourceOf(state.tgt, action.via), tgt: state.src?.id ?? null, presetId: null };
     case 'loadMapping':
-      return switched(state, action);
+      return { ...state, src: { id: action.src, via: 'picked' }, tgt: action.tgt, view: CONVERT, presetId: action.presetId };
     case 'chooseTgt':
       return { ...state, tgt: action.id, presetId: null };
     case 'preselect':
@@ -109,10 +97,4 @@ export function selectionReducer(state: Selection, action: SelectionAction): Sel
   const next = step(state, action);
   const view = followed(state, next);
   return view === next.view ? next : { ...next, view };
-}
-
-/** Applies a source switch to a selection with both engines chosen, which keeps both chosen. */
-export function switchedSelection(state: ChosenSelection, event: SourceSwitch): ChosenSelection {
-  const next = switched(state, event);
-  return { ...next, view: followed(state, next) };
 }
