@@ -2,19 +2,19 @@ use std::collections::{BTreeMap, VecDeque};
 
 use midiremap_mapping::{Mapping, Outcome};
 use midiremap_note::Note;
-use midiremap_smf::{
-    midi::{
-        is_closed, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick, Touch,
-        END_OF_TRACK,
-    },
-    parts::TrackFilters,
-};
 use midly::{
     num::{u28, u7},
     MidiMessage, Smf, Track, TrackEvent, TrackEventKind,
 };
 
 use super::report::{Report, Tally, UnmappedFate};
+use crate::{
+    midi::{
+        is_closed, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick, Touch,
+        END_OF_TRACK,
+    },
+    parts::TrackFilters,
+};
 
 /// The ticks since the last event written, which the next one written carries so that
 /// timing does not shift when events are removed.
@@ -433,13 +433,13 @@ pub(crate) fn rewrite<'a>(
 mod tests {
     use midiremap_kit::engine::Catalog;
     use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
-    use midiremap_smf::midi::{channel_from_wire, note_from_key, note_key};
     use midly::{
         num::{u14, u4},
         MetaMessage, PitchBend,
     };
 
     use super::*;
+    use crate::midi::{channel_from_wire, note_from_key, note_key};
 
     fn bytes() -> impl Iterator<Item = u7> + Clone {
         (0..=127).map(u7::from_int_lossy)

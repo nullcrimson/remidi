@@ -148,11 +148,10 @@ pub(super) fn first_above<'e>(
 #[cfg(test)]
 mod tests {
     use midiremap_mapping::{Mapping, MissingDrums, Overrides};
-    use midiremap_smf::parts::ChannelScope;
     use midiremap_testkit::{engine_json, on, played, tracks, DRUMS};
 
     use super::*;
-    use crate::{convert::convert, inspect::note_hits};
+    use crate::{convert::convert, inspect::note_hits, parts::ChannelScope};
 
     const KICK: &str = "kick.main";
     const SNARE: &str = "snare1.hit";

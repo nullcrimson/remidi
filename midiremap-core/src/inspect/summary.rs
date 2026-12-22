@@ -4,13 +4,13 @@ use midiremap_kit::{
 };
 use midiremap_mapping::{Mapping, Outcome};
 use midiremap_note::Note;
-use midiremap_smf::{
-    midi::{self, CodecError},
-    parts::{choose, AskReason, ChannelScope, Choice, HitFate, Part, PartIndex, Selection},
-};
 use serde::Serialize;
 
 use super::hits::NoteHits;
+use crate::{
+    midi::{self, CodecError},
+    parts::{choose, AskReason, ChannelScope, Choice, HitFate, Part, PartIndex, Selection},
+};
 
 /// One drum a part plays as a source layout, and how many hits it gets.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]

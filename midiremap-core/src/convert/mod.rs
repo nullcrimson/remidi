@@ -2,15 +2,15 @@ mod report;
 mod rewrite;
 
 use midiremap_mapping::Mapping;
-use midiremap_smf::{
-    midi::{self, Damage},
-    parts::{choose, AskReason, Choice, ConvertError, Part, PartIndex, Parts, Selection},
-};
 use serde::Serialize;
 
 pub use self::report::{FallbackTally, Loss, Report, Unmapped, UnmappedFate};
 use self::rewrite::rewrite;
-use crate::inspect::{hit_fate, summaries, PartSummary};
+use crate::{
+    inspect::{hit_fate, summaries, PartSummary},
+    midi::{self, Damage},
+    parts::{choose, AskReason, Choice, ConvertError, Part, PartIndex, Parts, Selection},
+};
 
 /// A converted file, what happened to its notes, and what the file had lost before it was read.
 #[derive(Serialize)]
@@ -94,11 +94,11 @@ pub(crate) mod tests {
     use midiremap_kit::{canon::k, engine::Catalog};
     use midiremap_mapping::{MissingDrums, Overrides, Unrecognized};
     use midiremap_note::n;
-    use midiremap_smf::parts::ChannelScope;
     use midiremap_testkit::{choke, drums, events, hit_keys, off, on, DRUMS};
     use midly::{num::u7, MidiMessage};
 
     use super::*;
+    use crate::parts::ChannelScope;
 
     /// The converted file of a conversion that did not ask.
     pub(crate) fn done(conversion: Conversion) -> Converted {

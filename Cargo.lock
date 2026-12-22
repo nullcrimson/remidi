@@ -1009,7 +1009,6 @@ dependencies = [
  "midiremap-kit",
  "midiremap-mapping",
  "midiremap-note",
- "midiremap-smf",
  "midiremap-testkit",
  "midly",
  "plist",
@@ -1093,20 +1092,6 @@ dependencies = [
  "skrifa",
  "tempfile",
  "thiserror",
-]
-
-[[package]]
-name = "midiremap-smf"
-version = "0.1.0"
-dependencies = [
- "midiremap-note",
- "midiremap-testkit",
- "midly",
- "serde",
- "serde_json",
- "thiserror",
- "tsify",
- "wasm-bindgen",
 ]
 
 [[package]]

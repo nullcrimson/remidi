@@ -52,7 +52,6 @@ for translators and for developers.
 | `midiremap-core` | The engine's one entry for every caller: converting a file, the loss report, what a file plays, the preset file, Ableton racks and DAW drum maps; it re-exports the public names of the crates below |
 | `midiremap-mapping` | One engine pair compiled: where every drum and every source note lands, with the all-pairs proofs |
 | `midiremap-kit` | The drum side: canonical drums, fallback chains, tom and cymbal spreads, the engine maps |
-| `midiremap-smf` | The MIDI side: reading and writing MIDI files, channels, a file's parts and what a selection picks |
 | `midiremap-note` | A MIDI note number and its names |
 | `midiremap-cli` | Offline `convert` / `list` command |
 | `midiremap-wasm` | Browser bindings used by the app |

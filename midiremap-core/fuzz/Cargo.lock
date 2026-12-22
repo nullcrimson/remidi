@@ -155,7 +155,6 @@ dependencies = [
  "midiremap-kit",
  "midiremap-mapping",
  "midiremap-note",
- "midiremap-smf",
  "midly",
  "plist",
  "quick-xml",
@@ -206,16 +205,6 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "strum",
- "thiserror",
-]
-
-[[package]]
-name = "midiremap-smf"
-version = "0.1.0"
-dependencies = [
- "midiremap-note",
- "midly",
- "serde",
  "thiserror",
 ]
 

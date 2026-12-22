@@ -2,12 +2,13 @@ use std::iter::once;
 
 use midiremap_kit::{canon::Canon, engine::EngineMap};
 use midiremap_mapping::{resolve_on, MissingDrums};
-use midiremap_smf::midi::{self, Channel};
 use midly::{
     num::{u15, u24, u7},
     Format, Header, MetaMessage, MidiMessage, Smf, Timing, TrackEventKind,
 };
 use strum::VariantArray;
+
+use crate::midi::{self, Channel};
 
 const TICKS_PER_BEAT: u16 = 480;
 const TICKS_PER_STEP: u32 = TICKS_PER_BEAT as u32 / 2;
@@ -108,11 +109,13 @@ mod tests {
     use std::collections::BTreeSet;
 
     use midiremap_kit::engine::Catalog;
-    use midiremap_smf::parts::ChannelScope;
     use midiremap_testkit::{engine_json, events, hit_keys, hits, DRUMS};
 
     use super::*;
-    use crate::inspect::{note_hits, source_advice, SourceAdvice};
+    use crate::{
+        inspect::{note_hits, source_advice, SourceAdvice},
+        parts::ChannelScope,
+    };
 
     const HITS_PER_GROOVE: u32 = 1 + 6 + 4 + 15;
 

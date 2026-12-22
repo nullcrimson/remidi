@@ -137,11 +137,10 @@ fn asks(own: &Fit, candidate: &Fit, missed: Share) -> Option<Lacks> {
 
 #[cfg(test)]
 mod tests {
-    use midiremap_smf::parts::ChannelScope;
     use midiremap_testkit::{engine_json, played};
 
     use super::*;
-    use crate::inspect::note_hits;
+    use crate::{inspect::note_hits, parts::ChannelScope};
 
     const KICK: &str = "kick.main";
     const SNARE: &str = "snare1.hit";

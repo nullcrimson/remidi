@@ -9,7 +9,6 @@ publish = false
 midiremap-kit = { path = "../midiremap-kit" }
 midiremap-mapping = { path = "../midiremap-mapping" }
 midiremap-note = { path = "../midiremap-note" }
-midiremap-smf = { path = "../midiremap-smf" }
 flate2 = "1"
 midly = { version = "0.5", default-features = false, features = ["alloc", "std"] }
 plist = { version = "1.10", default-features = false }
@@ -30,7 +29,6 @@ ts = [
     "midiremap-kit/ts",
     "midiremap-mapping/ts",
     "midiremap-note/ts",
-    "midiremap-smf/ts",
 ]
 
 [dev-dependencies]

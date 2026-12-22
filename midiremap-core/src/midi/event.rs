@@ -8,7 +8,7 @@ use super::channel::Channel;
 
 /// How a file writes the release of a note: a note-off, or a note-on without velocity.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum Release {
+pub(crate) enum Release {
     NoteOff,
     SilentNoteOn,
 }
@@ -16,7 +16,7 @@ pub enum Release {
 /// What a note event does to its note: sounds it (a note-on with a velocity), releases it,
 /// or chokes it (poly aftertouch).
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum Touch {
+pub(crate) enum Touch {
     Hit,
     Release(Release),
     Choke,
@@ -24,7 +24,7 @@ pub enum Touch {
 
 /// A MIDI event about one note on one channel, with its velocity (a choke's pressure).
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub struct NoteEvent {
+pub(crate) struct NoteEvent {
     pub channel: Channel,
     pub note: Note,
     pub vel: u7,
@@ -33,7 +33,7 @@ pub struct NoteEvent {
 
 impl NoteEvent {
     /// The note event `kind` is, when it is one.
-    pub fn of(kind: &TrackEventKind) -> Option<Self> {
+    pub(crate) fn of(kind: &TrackEventKind) -> Option<Self> {
         let TrackEventKind::Midi { channel, message } = *kind else {
             return None;
         };
@@ -56,7 +56,7 @@ impl NoteEvent {
     }
 
     /// The event as a MIDI file stores it.
-    pub fn kind(self) -> TrackEventKind<'static> {
+    pub(crate) fn kind(self) -> TrackEventKind<'static> {
         let (key, vel) = (note_key(self.note), self.vel);
         let message = match self.touch {
             Touch::Hit | Touch::Release(Release::SilentNoteOn) => MidiMessage::NoteOn { key, vel },
@@ -71,29 +71,29 @@ impl NoteEvent {
 }
 
 /// The channel and note of `kind` when it sounds a note: a note-on with a velocity.
-pub fn hit(kind: &TrackEventKind) -> Option<(Channel, Note)> {
+pub(crate) fn hit(kind: &TrackEventKind) -> Option<(Channel, Note)> {
     NoteEvent::of(kind)
         .filter(|event| event.touch == Touch::Hit)
         .map(|event| (event.channel, event.note))
 }
 
 /// The channel a MIDI file stores as `wire`, counted from zero.
-pub fn channel_from_wire(wire: u4) -> Channel {
+pub(crate) fn channel_from_wire(wire: u4) -> Channel {
     Channel(wire)
 }
 
 /// The channel as a MIDI file stores it, counted from zero.
-pub fn channel_wire(channel: Channel) -> u4 {
+pub(crate) fn channel_wire(channel: Channel) -> u4 {
     channel.0
 }
 
 /// The note a MIDI file stores as `key`.
-pub fn note_from_key(key: u7) -> Note {
+pub(crate) fn note_from_key(key: u7) -> Note {
     Note::ALL[usize::from(key.as_int())]
 }
 
 /// The key a MIDI file stores `note` as.
-pub fn note_key(note: Note) -> u7 {
+pub(crate) fn note_key(note: Note) -> u7 {
     u7::from_int_lossy(note.get())
 }
 

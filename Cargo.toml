@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["midiremap-note", "midiremap-kit", "midiremap-mapping", "midiremap-smf", "midiremap-core", "midiremap-cli", "midiremap-wasm", "midiremap-site", "midiremap-testkit", "xtask"]
+members = ["midiremap-note", "midiremap-kit", "midiremap-mapping", "midiremap-core", "midiremap-cli", "midiremap-wasm", "midiremap-site", "midiremap-testkit", "xtask"]
 
 [profile.wasm]
 inherits = "release"
@@ -17,9 +17,6 @@ opt-level = 2
 opt-level = 2
 
 [profile.dev.package.midiremap-mapping]
-opt-level = 2
-
-[profile.dev.package.midiremap-smf]
 opt-level = 2
 
 [profile.dev]

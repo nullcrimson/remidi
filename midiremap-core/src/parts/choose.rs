@@ -12,7 +12,7 @@ use crate::midi::{Channel, ChannelFilter, TrackNo};
 
 /// One filter per track of the file it was made for, in track order.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TrackFilters(Vec<ChannelFilter>);
+pub(crate) struct TrackFilters(Vec<ChannelFilter>);
 
 impl TrackFilters {
     fn uniform(index: &PartIndex, filter: ChannelFilter) -> Self {
@@ -48,7 +48,7 @@ impl IntoIterator for TrackFilters {
 /// What a conversion does with a hit on a note, as its caller knows it: plays it, drops it
 /// since the target has no drum for it, or meets a note the source does not know.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum HitFate {
+pub(crate) enum HitFate {
     Played,
     Dropped,
     Unknown,
@@ -68,7 +68,7 @@ pub enum AskReason {
 
 /// What a selection comes to for one file.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Choice {
+pub(crate) enum Choice {
     /// Rewrites what `filters` accept, which are the parts with hits in `picked`; leaves
     /// `offers` as they are: parts beside channel-10 hits in their track that nothing says
     /// are drums.
@@ -102,7 +102,7 @@ fn all_dropped(index: &PartIndex, parts: &PartSet, judge: impl Fn(Note) -> HitFa
 /// channel 10 has hits on notes the source knows, the conversion plays none of them, and other
 /// parts have hits: the drums are likely elsewhere. `judge` tells what the conversion does
 /// with a hit on each note.
-pub fn choose(
+pub(crate) fn choose(
     index: &PartIndex,
     selection: &Selection,
     judge: impl Fn(Note) -> HitFate,
@@ -160,7 +160,7 @@ pub fn choose(
 /// when it would ask, for any reason, judging every note played: no mapping is known while a
 /// source is being fitted. The notes come part by part, in part order, not in file order: the
 /// only reader, `note_hits`, counts them per note, which no order changes.
-pub fn hit_notes(index: &PartIndex, selection: &Selection) -> Result<Vec<Note>, Part> {
+pub(crate) fn hit_notes(index: &PartIndex, selection: &Selection) -> Result<Vec<Note>, Part> {
     let Choice::Convert { picked, .. } = choose(index, selection, |_| HitFate::Played)? else {
         return Ok(Vec::new());
     };

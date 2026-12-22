@@ -32,10 +32,11 @@ impl fmt::Display for TrackNo {
 }
 
 /// The event that closes every track of a file.
-pub const END_OF_TRACK: TrackEventKind<'static> = TrackEventKind::Meta(MetaMessage::EndOfTrack);
+pub(crate) const END_OF_TRACK: TrackEventKind<'static> =
+    TrackEventKind::Meta(MetaMessage::EndOfTrack);
 
 /// Whether `track` ends with its End-of-Track, as a whole track does.
-pub fn is_closed(track: &[TrackEvent]) -> bool {
+pub(crate) fn is_closed(track: &[TrackEvent]) -> bool {
     track.last().is_some_and(|ev| ev.kind == END_OF_TRACK)
 }
 
@@ -44,7 +45,9 @@ pub fn is_closed(track: &[TrackEvent]) -> bool {
 /// # Panics
 ///
 /// When a tick is below the one before it, or the gap between them does not fit a delta.
-pub fn track_at<'a>(events: impl IntoIterator<Item = (u32, TrackEventKind<'a>)>) -> Track<'a> {
+pub(crate) fn track_at<'a>(
+    events: impl IntoIterator<Item = (u32, TrackEventKind<'a>)>,
+) -> Track<'a> {
     let mut last = 0;
     events
         .into_iter()
