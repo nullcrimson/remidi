@@ -203,10 +203,12 @@ pub fn note_map_pdf(
             let top = if index == 0 {
                 text(
                     &mut surface,
-                    &faces.display_bold,
-                    title_size,
-                    -0.02,
-                    INK,
+                    &Style {
+                        face: &faces.display_bold,
+                        size: title_size,
+                        tracking: -0.02,
+                        color: INK,
+                    },
                     MARGIN_X,
                     title_baseline,
                     &engine.name,
@@ -214,10 +216,12 @@ pub fn note_map_pdf(
                 for (k, line) in subline.iter().enumerate() {
                     text(
                         &mut surface,
-                        &faces.sans,
-                        SUBLINE_SIZE,
-                        0.0,
-                        SUBTLE,
+                        &Style {
+                            face: &faces.sans,
+                            size: SUBLINE_SIZE,
+                            tracking: 0.0,
+                            color: SUBTLE,
+                        },
                         MARGIN_X,
                         title_baseline + 19.0 + SUBLINE_LEADING * k as f32,
                         line,
@@ -266,41 +270,31 @@ fn fill(color: u32) -> Fill {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn text(
-    surface: &mut Surface,
-    face: &Face,
+/// How a line of text is set.
+struct Style<'a> {
+    face: &'a Face,
     size: f32,
+    /// The space added after each glyph, in em.
     tracking: f32,
     color: u32,
-    x: f32,
-    baseline: f32,
-    line: &str,
-) {
-    surface.set_fill(Some(fill(color)));
+}
+
+fn text(surface: &mut Surface, style: &Style, x: f32, baseline: f32, line: &str) {
+    surface.set_fill(Some(fill(style.color)));
     surface.draw_glyphs(
         Point::from_xy(x, baseline),
-        &face.glyphs(line, tracking),
-        face.font(),
+        &style.face.glyphs(line, style.tracking),
+        style.face.font(),
         line,
-        size,
+        style.size,
         false,
     );
 }
 
-#[allow(clippy::too_many_arguments)]
-fn text_right(
-    surface: &mut Surface,
-    face: &Face,
-    size: f32,
-    tracking: f32,
-    color: u32,
-    right: f32,
-    baseline: f32,
-    line: &str,
-) {
-    let x = right - face.width(line, size, tracking) + tracking * size;
-    text(surface, face, size, tracking, color, x, baseline, line);
+fn text_right(surface: &mut Surface, style: &Style, right: f32, baseline: f32, line: &str) {
+    let x =
+        right - style.face.width(line, style.size, style.tracking) + style.tracking * style.size;
+    text(surface, style, x, baseline, line);
 }
 
 /// The size, at most `size`, at which `line` sets within `width`.
@@ -365,20 +359,24 @@ fn header(surface: &mut Surface, faces: &Faces, mark: &Image, label: &str, page:
     let baseline = MARGIN_TOP + 15.5;
     text(
         surface,
-        &faces.display_semibold,
-        11.25,
-        0.01,
-        INK,
+        &Style {
+            face: &faces.display_semibold,
+            size: 11.25,
+            tracking: 0.01,
+            color: INK,
+        },
         MARGIN_X + MARK_SIZE + 7.5,
         baseline,
         SITE_NAME,
     );
     text_right(
         surface,
-        &faces.mono,
-        8.25,
-        0.12,
-        MUTED,
+        &Style {
+            face: &faces.mono,
+            size: 8.25,
+            tracking: 0.12,
+            color: MUTED,
+        },
         page.width() - MARGIN_X,
         baseline - 1.0,
         label,
@@ -391,35 +389,17 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
     let c2_right = x + COLUMN_W;
     let c1_right = c2_right - NAME_W - CELL_GAP;
     let drum_w = c1_right - NAME_W - CELL_GAP - drum_x;
-    let caps = |surface: &mut Surface, right: Option<f32>, left: f32, label: &str| {
-        let baseline = top + 8.0;
-        match right {
-            Some(right) => text_right(
-                surface,
-                &faces.mono,
-                CAPS_SIZE,
-                0.1,
-                MUTED,
-                right,
-                baseline,
-                label,
-            ),
-            None => text(
-                surface,
-                &faces.mono,
-                CAPS_SIZE,
-                0.1,
-                MUTED,
-                left,
-                baseline,
-                label,
-            ),
-        }
+    let caps = Style {
+        face: &faces.mono,
+        size: CAPS_SIZE,
+        tracking: 0.1,
+        color: MUTED,
     };
-    caps(surface, Some(number_right), 0.0, "NO.");
-    caps(surface, None, drum_x, "DRUM");
-    caps(surface, Some(c1_right), 0.0, "C-1");
-    caps(surface, Some(c2_right), 0.0, "C-2");
+    let caps_baseline = top + 8.0;
+    text_right(surface, &caps, number_right, caps_baseline, "NO.");
+    text(surface, &caps, drum_x, caps_baseline, "DRUM");
+    text_right(surface, &caps, c1_right, caps_baseline, "C-1");
+    text_right(surface, &caps, c2_right, caps_baseline, "C-2");
     rect(surface, INK, x, top + 12.0, COLUMN_W, 0.75);
     for (k, line) in column.iter().enumerate() {
         let y = top + TABLE_HEADER_H + LINE_H * k as f32;
@@ -429,10 +409,12 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
                 dot(surface, ACCENT, x + 2.25, baseline - 3.0, 2.25);
                 text(
                     surface,
-                    &faces.display_semibold,
-                    8.25,
-                    0.06,
-                    INK,
+                    &Style {
+                        face: &faces.display_semibold,
+                        size: 8.25,
+                        tracking: 0.06,
+                        color: INK,
+                    },
                     x + 9.0,
                     baseline,
                     &family.label().to_uppercase(),
@@ -447,10 +429,12 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
                 let cell = &row.cell;
                 text_right(
                     surface,
-                    &faces.mono_medium,
-                    ROW_SIZE,
-                    0.0,
-                    ink,
+                    &Style {
+                        face: &faces.mono_medium,
+                        size: ROW_SIZE,
+                        tracking: 0.0,
+                        color: ink,
+                    },
                     number_right,
                     baseline,
                     &cell.note.to_string(),
@@ -459,30 +443,36 @@ fn table(surface: &mut Surface, faces: &Faces, x: f32, top: f32, column: &[Line<
                 let size = fit(&faces.sans, label, ROW_SIZE, 0.0, drum_w);
                 text(
                     surface,
-                    &faces.sans,
-                    size,
-                    0.0,
-                    ink,
+                    &Style {
+                        face: &faces.sans,
+                        size,
+                        tracking: 0.0,
+                        color: ink,
+                    },
                     drum_x,
                     baseline,
                     label,
                 );
                 text_right(
                     surface,
-                    &faces.mono,
-                    NAME_SIZE,
-                    0.0,
-                    names,
+                    &Style {
+                        face: &faces.mono,
+                        size: NAME_SIZE,
+                        tracking: 0.0,
+                        color: names,
+                    },
                     c1_right,
                     baseline,
                     &cell.note.name(OctaveBase::C1),
                 );
                 text_right(
                     surface,
-                    &faces.mono,
-                    NAME_SIZE,
-                    0.0,
-                    names,
+                    &Style {
+                        face: &faces.mono,
+                        size: NAME_SIZE,
+                        tracking: 0.0,
+                        color: names,
+                    },
                     c2_right,
                     baseline,
                     &cell.note.name(OctaveBase::C2),
@@ -526,10 +516,12 @@ fn face(faces: &Faces, weight: Weight) -> &Face {
 fn reading_guide(surface: &mut Surface, faces: &Faces, top: f32, guide: &[GuideLine]) {
     text(
         surface,
-        &faces.mono,
-        CAPS_SIZE,
-        0.1,
-        DIM,
+        &Style {
+            face: &faces.mono,
+            size: CAPS_SIZE,
+            tracking: 0.1,
+            color: DIM,
+        },
         MARGIN_X,
         top + 7.0,
         "HOW TO READ THIS MAP",
@@ -539,7 +531,18 @@ fn reading_guide(surface: &mut Surface, faces: &Faces, top: f32, guide: &[GuideL
         let mut x = MARGIN_X;
         for &(weight, run) in *line {
             let face = face(faces, weight);
-            text(surface, face, NOTE_SIZE, 0.0, DIM, x, baseline, run);
+            text(
+                surface,
+                &Style {
+                    face,
+                    size: NOTE_SIZE,
+                    tracking: 0.0,
+                    color: DIM,
+                },
+                x,
+                baseline,
+                run,
+            );
             x += face.width(run, NOTE_SIZE, 0.0);
         }
     }
@@ -552,20 +555,24 @@ fn footer(surface: &mut Surface, faces: &Faces, address: &str, engines: usize) -
     const ADDRESS_SIZE: f32 = 7.9;
     text(
         surface,
-        &faces.mono,
-        ADDRESS_SIZE,
-        0.0,
-        INK,
+        &Style {
+            face: &faces.mono,
+            size: ADDRESS_SIZE,
+            tracking: 0.0,
+            color: INK,
+        },
         MARGIN_X,
         baseline,
         address,
     );
     text_right(
         surface,
-        &faces.sans,
-        7.5,
-        0.0,
-        MUTED,
+        &Style {
+            face: &faces.sans,
+            size: 7.5,
+            tracking: 0.0,
+            color: MUTED,
+        },
         PAGE_W - MARGIN_X,
         baseline,
         &format!("Free drum MIDI converter for {engines} engines"),
