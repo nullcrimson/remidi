@@ -4,10 +4,14 @@ import type { Remapper } from './useRemapper';
 import type { EditFilter } from '../editor/editFilter';
 import { missingHint, swapList } from '../setup/missing';
 import { useT } from '../locale/localeContext';
-import { ConvertSettings } from './settings/ConvertSettings';
+import { track } from '../stats/stats';
+import { ChannelSelect } from './settings/ChannelSelect';
+import { MissingDrumsSetting } from './settings/MissingDrumsSetting';
+import { OctaveToggle } from './settings/OctaveToggle';
 import { SettingsFold } from './settings/SettingsFold';
+import { UnrecognizedSetting } from './settings/UnrecognizedSetting';
 
-/** The conversion settings, folded under the line that names their values. */
+/** The octave convention, drum channel, missing-drums and unrecognized-notes settings, folded under the line that names their values. */
 export function PlanSettings({
   remapper,
   editor,
@@ -33,20 +37,44 @@ export function PlanSettings({
       missing={remapper.missing}
       unrecognized={remapper.unrecognized}
     >
-      <ConvertSettings
-        oct={remapper.oct}
-        onOct={remapper.setOct}
-        channel={remapper.channel}
-        onChannel={remapper.setChannel}
-        channelRef={channelRef}
-        missing={remapper.missing}
-        missingHint={t(missingHint(remapper.missing, editor.rows))}
-        missingSwaps={swapList(editor.rows, editor.targetDrums, remapper.oct)}
-        onMissingDetail={() => onOpenEditor('missing', 'issues')}
-        onMissing={remapper.setMissing}
-        unrecognized={remapper.unrecognized}
-        onUnrecognized={remapper.setUnrecognized}
-      />
+      <div className="
+        grid grid-cols-1 gap-5.5
+        sm:grid-cols-2
+      "
+      >
+        <OctaveToggle
+          value={remapper.oct}
+          onChange={(value) => {
+            track('setting-changed', { setting: 'octave', value });
+            remapper.setOct(value);
+          }}
+        />
+        <ChannelSelect
+          ref={channelRef}
+          value={remapper.channel}
+          onChange={(value) => {
+            track('setting-changed', { setting: 'channel', value: value === 'auto' || value === 'all' ? value : 'one' });
+            remapper.setChannel(value);
+          }}
+        />
+        <MissingDrumsSetting
+          value={remapper.missing}
+          hint={t(missingHint(remapper.missing, editor.rows))}
+          swaps={swapList(editor.rows, editor.targetDrums, remapper.oct)}
+          onOpenEditor={() => onOpenEditor('missing', 'issues')}
+          onChange={(value) => {
+            track('setting-changed', { setting: 'missing', value });
+            remapper.setMissing(value);
+          }}
+        />
+        <UnrecognizedSetting
+          value={remapper.unrecognized}
+          onChange={(value) => {
+            track('setting-changed', { setting: 'unrecognized', value });
+            remapper.setUnrecognized(value);
+          }}
+        />
+      </div>
     </SettingsFold>
   );
 }
