@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DonePanel } from '../../../src/convert/done/DonePanel';
 import { ConverterTip } from '../../../src/tip/ConverterTip';
+import { noteDownload } from '../../../src/tip/tipNote';
 import { NO_UPDATES } from '../../../src/browser/update';
 
 import { recordDownloads } from '../../downloads';
@@ -98,7 +99,7 @@ function renderPanel({
         onPickSource={onPickSource}
         onAssignNotes={onAssignNotes}
         onConvertMore={onConvertMore}
-        updates={NO_UPDATES}
+        onDownloaded={() => noteDownload('converted', NO_UPDATES)}
         onDropMissing={onDropMissing}
         editedDrums={editedDrums}
       />
@@ -185,7 +186,7 @@ describe('DonePanel', () => {
         onPickSource={vi.fn()}
         onAssignNotes={vi.fn()}
         onConvertMore={vi.fn()}
-        updates={NO_UPDATES}
+        onDownloaded={vi.fn()}
         waiting={['split.mid', 'band.mid']}
         onShowWaiting={onShowWaiting}
       />,

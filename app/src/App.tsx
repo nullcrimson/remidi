@@ -37,6 +37,7 @@ import { downloadPreset } from './presets/presetFile';
 import { useT } from './locale/localeContext';
 import type { Notice, NoticeLine } from './ui/notice';
 import { rackDownloads } from './convert/rack';
+import { noteDownload } from './tip/tipNote';
 import { ToastSlot } from './ToastSlot';
 import type { FocusTarget } from './convert/focusTarget';
 import type { Runtime } from './convert/run/runtime';
@@ -88,7 +89,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
     setNotice(null);
     request('main');
   };
-  const racks = rackDownloads(remapper, openPreset, setNotice, runtime.updates);
+  const racks = rackDownloads(remapper, openPreset, setNotice, () => noteDownload('rack', runtime.updates));
   const sourceNotice = <SourceAdviceNotice remapper={remapper} surface={surface} sentenceRef={focus.ref('sourceNotice')} onUsed={() => request('from')} />;
   const slot = <ToastSlot updates={runtime.updates} tips={view.kind !== 'edit'} files={remapper.files.length > 0} presetsUnsaved={saved.unsaved} onFocusMain={() => request('main')} />;
   const dropping = (page: ReactElement) => <CardDropzone onFiles={dropFiles}>{slot}{page}</CardDropzone>;
@@ -181,7 +182,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
 
         <ConvertStepEnd
           remapper={remapper}
-          updates={runtime.updates}
+          onDownloaded={() => noteDownload('converted', runtime.updates)}
           surface={surface}
           reportView={reportView}
           editedDrums={edited.count}

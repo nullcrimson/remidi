@@ -12,8 +12,6 @@ import { lossShares } from '../../report/lossProps';
 import type { Converted } from '../run/useConverter';
 import { zipFiles } from './zip';
 import { Button } from '../../ui/Button';
-import { noteDownload } from '../../tip/tipNote';
-import type { UpdateCheck } from '../../browser/update';
 import { tag } from '../../ui/styles';
 import { DoneBadge, type DoneTone } from './DoneBadge';
 import { fileStatus, outcomeTags } from './doneSummary';
@@ -41,7 +39,7 @@ export function DonePanel({
   onPickSource,
   onAssignNotes,
   onConvertMore,
-  updates,
+  onDownloaded,
   onDropMissing,
   editedDrums,
   offers,
@@ -63,7 +61,7 @@ export function DonePanel({
   onPickSource: () => void;
   onAssignNotes: (notes: Note[]) => void;
   onConvertMore: () => void;
-  updates: UpdateCheck;
+  onDownloaded: () => void;
   onDropMissing?: () => void;
   editedDrums: number;
   offers: Offer[];
@@ -78,7 +76,7 @@ export function DonePanel({
   useEffect(() => headingRef.current?.focus(), []);
   const markSaved = (how: 'single' | 'file' | 'zip') => {
     track('downloaded', { files: how === 'zip' ? results.length : 1, how });
-    noteDownload('converted', updates);
+    onDownloaded();
   };
   const single = results.length === 1;
   const downloadZip = () => {

@@ -5,7 +5,6 @@ import { engineName, namesOf, pairName } from '../engine/enginePair';
 import type { EngineId, Note } from '../engine/midiremap';
 import { share, shareBucket } from '../stats/share';
 import { buildTag } from '../browser/build';
-import type { UpdateCheck } from '../browser/update';
 import { track } from '../stats/stats';
 import { suggestedEngine } from './source/sourceOffer';
 import { SourceQuestion } from './source/SourceQuestion';
@@ -76,7 +75,7 @@ function reportContext(remapper: Remapper, conv: Converted, view: ReportView, la
  */
 export function ConvertStepEnd({
   remapper,
-  updates,
+  onDownloaded,
   surface,
   reportView,
   editedDrums,
@@ -89,7 +88,7 @@ export function ConvertStepEnd({
   onQuestionClosed,
 }: {
   remapper: Remapper;
-  updates: UpdateCheck;
+  onDownloaded: () => void;
   surface: SourceSurface;
   reportView: ReportView;
   editedDrums: number;
@@ -123,7 +122,7 @@ export function ConvertStepEnd({
         onDropMissing={onDropMissing}
         editedDrums={editedDrums}
         onConvertMore={onConvertMore}
-        updates={updates}
+        onDownloaded={onDownloaded}
         offers={remapper.questions.offers}
         onAlsoConvert={(offer) => void actions.alsoConvert(offer)}
         fixes={doneFixes(remapper, actions, nameOf)}

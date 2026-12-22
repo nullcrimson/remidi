@@ -9,8 +9,6 @@ import { toAppError } from '../engine/errors';
 import { packed } from './packing';
 import { track } from '../stats/stats';
 import { skippedNotice } from '../presets/presetImport';
-import { noteDownload } from '../tip/tipNote';
-import type { UpdateCheck } from '../browser/update';
 
 interface RackSettings extends Omit<PairSetup, 'overrides'> {
   targetName: string;
@@ -37,9 +35,9 @@ function skippedLines(rack: RackRequest): NoticeLine[] {
 
 /**
  * Saves the Ableton rack `rack` asks for and returns the notice that says how to load it, or
- * why it could not be made; the download counts toward the tip ask unless `updates` holds it back.
+ * why it could not be made; `onDownloaded` hears of a rack that was saved.
  */
-export function saveRack(core: Midiremap, rack: RackRequest, updates: UpdateCheck): NoticeLine[] {
+export function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () => void): NoticeLine[] {
   const { pair, edits, missing, unrecognized, presetName } = rack;
   const overrides = { edits: edits.edits, srcEdits: edits.srcEdits };
   let file: RackFile;
@@ -50,19 +48,19 @@ export function saveRack(core: Midiremap, rack: RackRequest, updates: UpdateChec
   }
   saveBlob(packed(file.packing, file.xml), file.fileName);
   track('rack-downloaded', { where: rack.where, edited: editCount(edits) > 0 });
-  noteDownload('rack', updates);
+  onDownloaded();
   return [savedLine(file, rack.targetName), ...skippedLines(rack)];
 }
 
-/** What the rack downloads read from the converter: the catalog, the open pair and its edits, the settings, and the watch for a newer build. */
+/** What the rack downloads read from the converter: the catalog, the open pair and its edits, and the settings. */
 type RackSource = Pick<Remapper, 'catalog' | 'pair' | 'editor' | 'engines' | 'missing' | 'unrecognized'>;
 
 /**
  * The two rack downloads: the open mapping's, whose notice shows under the summary row, and a
  * saved preset's, made from that preset alone, whose notice shows above the saved mappings.
- * Each counts toward the tip ask unless `updates` holds it back.
+ * `onDownloaded` hears of each one saved.
  */
-export function rackDownloads(source: RackSource, openPreset: SavedMapping | undefined, show: (notice: Notice) => void, updates: UpdateCheck) {
+export function rackDownloads(source: RackSource, openPreset: SavedMapping | undefined, show: (notice: Notice) => void, onDownloaded: () => void) {
   const core = source.catalog.status === 'ready' ? source.catalog.core : null;
   const { pair, editor, engines, missing, unrecognized } = source;
   return {
@@ -76,7 +74,7 @@ export function rackDownloads(source: RackSource, openPreset: SavedMapping | und
         missing,
         unrecognized,
         presetName: openPreset?.name,
-      }, updates);
+      }, onDownloaded);
       show({ lines, at: 'summary', pair });
     },
     preset: (m: SavedMapping) => {
@@ -89,7 +87,7 @@ export function rackDownloads(source: RackSource, openPreset: SavedMapping | und
         missing,
         unrecognized,
         presetName: m.name,
-      }, updates);
+      }, onDownloaded);
       show({ lines, at: 'engines' });
     },
   };
