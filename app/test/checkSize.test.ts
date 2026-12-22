@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { BUDGETS, chunksLoadedBy, kindOf, overBudget, pageBytes, totals } from '../scripts/check-size';
+import { BUDGETS, kindOf, overBudget, pageBytes, totals } from '../scripts/check-size';
 
 const gz = (n: number) => gzipSync(new Uint8Array(n).fill(7), { level: 9 }).length;
 const bytes = (n: number) => new Uint8Array(n).map((_, i) => (i * 7919) % 251);
@@ -63,34 +63,10 @@ describe('asset size budgets', () => {
   });
 });
 
-describe('what a static page loads', () => {
-  const text = (source: string) => new TextEncoder().encode(source);
-  const chunks: Record<string, string> = {
-    'site-pages-a.js': 'import{a}from"./language-b.js";a()',
-    'language-b.js': 'import"./deep-c.js";export const a=()=>{}',
-    'deep-c.js': 'export{}',
-    'index-d.js': 'import"./language-b.js"',
-  };
-  const read = (name: string) => text(chunks[name]);
-  const size = (name: string) => gzipSync(read(name), { level: 9 }).length;
-
-  it('follows a chunk to the chunks it imports', () => {
-    expect(chunksLoadedBy('site-pages-a.js', (name) => chunks[name])).toEqual(['site-pages-a.js', 'language-b.js', 'deep-c.js']);
-  });
-
-  it('lists a chunk two others import once', () => {
-    const twice = { 'a.js': 'import"./b.js";import"./c.js"', 'b.js': 'import"./c.js"', 'c.js': '' };
-    expect(chunksLoadedBy('a.js', (name) => twice[name as keyof typeof twice])).toEqual(['a.js', 'b.js', 'c.js']);
-  });
-
-  it('counts the language script, its chunks and the list filter, gzipped', () => {
-    const filter = text('filter();');
-    expect(pageBytes(Object.keys(chunks), read, filter)).toBe(
-      size('site-pages-a.js') + size('language-b.js') + size('deep-c.js') + gzipSync(filter, { level: 9 }).length,
-    );
-  });
-
-  it('refuses a build without the language script of static pages', () => {
-    expect(() => pageBytes(['index-d.js'], read, text(''))).toThrow('no language script');
-  });
+it('counts for a static page its script, the chunks that imports and the list filter, gzipped', () => {
+  const files: Record<string, Uint8Array> = { '/assets/a.js': bytes(500), '/assets/b.js': bytes(300), '/filter.js': bytes(200) };
+  const size = (address: string) => gzipSync(files[address], { level: 9 }).length;
+  expect(pageBytes({ src: '/assets/a.js', preload: ['/assets/b.js'] }, (address) => files[address])).toBe(
+    size('/assets/a.js') + size('/assets/b.js') + size('/filter.js'),
+  );
 });
