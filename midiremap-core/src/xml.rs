@@ -1,24 +1,24 @@
-//! The one XML writer: every XML file the core, and the site, write goes through it.
+//! The one XML writer: every XML file the core writes goes through it.
 
 use std::io;
 
 use quick_xml::{
-    events::{BytesDecl, BytesText, Event},
+    events::{BytesDecl, Event},
     Writer,
 };
 
-pub type Xml = Writer<Vec<u8>>;
+pub(crate) type Xml = Writer<Vec<u8>>;
 
 /// How a document indents each level.
 #[derive(Clone, Copy, Debug)]
-pub enum Indent {
+pub(crate) enum Indent {
     Tab,
     Spaces(usize),
 }
 
 /// An XML document: the declaration naming `encoding`, then what `body` writes, each level
 /// indented by `indent`, ending in a newline.
-pub fn document(
+pub(crate) fn document(
     indent: Indent,
     encoding: &str,
     body: impl FnOnce(&mut Xml) -> io::Result<()>,
@@ -38,7 +38,7 @@ pub fn document(
 }
 
 /// An element with `attributes` holding what `inner` writes.
-pub fn element<'a>(
+pub(crate) fn element<'a>(
     w: &mut Xml,
     tag: &str,
     attributes: impl IntoIterator<Item = (&'a str, &'a str)>,
@@ -51,7 +51,7 @@ pub fn element<'a>(
 }
 
 /// An element without attributes holding what `inner` writes.
-pub fn nest(
+pub(crate) fn nest(
     w: &mut Xml,
     tag: &str,
     inner: impl FnOnce(&mut Xml) -> io::Result<()>,
@@ -60,7 +60,7 @@ pub fn nest(
 }
 
 /// An element with `attributes` and nothing inside.
-pub fn empty<'a>(
+pub(crate) fn empty<'a>(
     w: &mut Xml,
     tag: &str,
     attributes: impl IntoIterator<Item = (&'a str, &'a str)>,
@@ -68,12 +68,5 @@ pub fn empty<'a>(
     w.create_element(tag)
         .with_attributes(attributes)
         .write_empty()
-        .map(drop)
-}
-
-/// An element without attributes holding `text`, escaped.
-pub fn text(w: &mut Xml, tag: &str, text: &str) -> io::Result<()> {
-    w.create_element(tag)
-        .write_text_content(BytesText::new(text))
         .map(drop)
 }

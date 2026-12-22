@@ -711,7 +711,7 @@ whether those notes are written.
   note's chain has no device and is named "Unknown, plays Kick" after the target drum on
   its number, or "Unknown, kept" when there is none.
 - They write their XML with the core's one XML writer (`xml`: `document`, `element`, `nest`,
-  `empty`, `text`), which the site's sitemap uses too. The tests read the files back with
+  `empty`). The tests read the files back with
   `roxmltree`. `FileStem` (`files/daw/file.rs`) cleans a name into a file name every system
   accepts. `Packing { Text | Gzip }` (`files/daw/packing.rs`) says how a file is stored;
   `Packing::pack` packs it for the site; the app packs with `fflate`.

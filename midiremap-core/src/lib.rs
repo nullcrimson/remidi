@@ -17,7 +17,7 @@ mod convert;
 mod files;
 mod inspect;
 mod share;
-pub mod xml;
+mod xml;
 
 pub use convert::{
     convert, Conversion, Converted, FallbackTally, Loss, Report, Unmapped, UnmappedFate,

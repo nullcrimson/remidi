@@ -1,44 +1,35 @@
-use midiremap_core::xml::{self, empty, nest, Indent};
+use askama::Template;
 
 use crate::{
     i18n::Docs,
     pages::Site,
-    routes::{alternates, drum_map_files, sitemap_url},
+    render::RenderError,
+    routes::{alternates, drum_map_files, sitemap_url, Alternate, LocalPath},
 };
 
+/// A page as the sitemap lists it: its address in each locale that indexes it, each with every version.
+struct IndexedPage {
+    addresses: Vec<LocalPath>,
+    versions: Vec<Alternate>,
+}
+
+#[derive(Template)]
+#[template(path = "sitemap.xml")]
+struct Sitemap {
+    pages: Vec<IndexedPage>,
+}
+
 /// Every indexed page's address, each with `xhtml:link`s to its indexed versions.
-pub fn sitemap(site: &Site, docs: &Docs) -> String {
-    xml::document(Indent::Spaces(2), "UTF-8", |w| {
-        xml::element(
-            w,
-            "urlset",
-            [
-                ("xmlns", "http://www.sitemaps.org/schemas/sitemap/0.9"),
-                ("xmlns:xhtml", "http://www.w3.org/1999/xhtml"),
-            ],
-            |w| {
-                site.pages().iter().try_for_each(|page| {
-                    let links = alternates(page, docs);
-                    page.versions(docs).try_for_each(|(_, path)| {
-                        nest(w, "url", |w| {
-                            xml::text(w, "loc", &path.url())?;
-                            links.iter().try_for_each(|link| {
-                                empty(
-                                    w,
-                                    "xhtml:link",
-                                    [
-                                        ("rel", "alternate"),
-                                        ("hreflang", link.tag),
-                                        ("href", link.url().as_str()),
-                                    ],
-                                )
-                            })
-                        })
-                    })
-                })
-            },
-        )
-    })
+pub fn sitemap(site: &Site, docs: &Docs) -> Result<String, RenderError> {
+    let pages = site
+        .pages()
+        .iter()
+        .map(|page| IndexedPage {
+            addresses: page.versions(docs).map(|(_, path)| path).collect(),
+            versions: alternates(page, docs),
+        })
+        .collect();
+    Ok(Sitemap { pages }.render()?)
 }
 
 pub fn robots() -> String {
@@ -77,7 +68,7 @@ mod tests {
 
     fn sitemap_xml() -> &'static str {
         static XML: LazyLock<String> =
-            LazyLock::new(|| sitemap(crate::fixtures::site(), crate::fixtures::docs()));
+            LazyLock::new(|| sitemap(crate::fixtures::site(), crate::fixtures::docs()).unwrap());
         &XML
     }
 
