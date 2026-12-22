@@ -1168,6 +1168,7 @@ version = "0.1.0"
 dependencies = [
  "askama",
  "clap",
+ "expect-test",
  "flate2",
  "fluent-bundle",
  "fluent-syntax",

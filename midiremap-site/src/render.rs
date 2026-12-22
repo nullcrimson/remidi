@@ -518,8 +518,12 @@ fn render_sections(
 
 #[cfg(test)]
 mod tests {
-    use std::{collections::HashSet, sync::LazyLock};
+    use std::{
+        collections::{BTreeSet, HashSet},
+        sync::LazyLock,
+    };
 
+    use expect_test::expect_file;
     use midiremap_core::Catalog;
     use scraper::{ElementRef, Html, Selector};
 
@@ -585,6 +589,30 @@ mod tests {
             render_site(crate::fixtures::site(), &manifest(), messages, docs).unwrap()
         });
         &RENDERED
+    }
+
+    #[test]
+    fn the_site_serves_the_recorded_addresses() {
+        let site = crate::fixtures::site();
+        let elsewhere: Vec<String> = Locale::ALL
+            .iter()
+            .filter(|&&l| l != Locale::En)
+            .map(|&l| home(l).file().replace("index.html", ""))
+            .collect();
+        let pages = rendered()
+            .iter()
+            .map(|(file, _)| file.clone())
+            .chain([home(Locale::En).file()])
+            .filter(|file| !elsewhere.iter().any(|l| file.starts_with(l.as_str())))
+            .map(|file| format!("/{}", file.trim_end_matches("index.html")));
+        let files = site.files().map(|(path, _)| path.to_string());
+        let note_maps = site
+            .engines
+            .iter()
+            .map(|page| page.engine.note_map().href.to_string());
+        let served: BTreeSet<String> = pages.chain(files).chain(note_maps).collect();
+        let listed: Vec<String> = served.into_iter().map(|path| path + "\n").collect();
+        expect_file!["../tests/golden/addresses.txt"].assert_eq(&listed.concat());
     }
 
     #[test]
