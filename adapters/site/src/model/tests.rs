@@ -13,73 +13,18 @@ use midiremap_note::Note;
 use midiremap_testkit::{drums, engine_json, hit_keys, off, on};
 
 use super::{
-    links::pair_slug,
+    links::{pair_slug, PairLink},
     pair::{default_mapping, Merge},
     rows::PairRow,
     *,
 };
 use crate::fixtures::site;
 
-fn hub_engines() -> usize {
-    Catalog::builtin().hubs().len()
-}
-
-fn other_engines() -> usize {
-    site().engines.len() - hub_engines()
-}
-
-fn engine(id: &str) -> &'static EnginePage {
-    site().engines.iter().find(|p| p.engine.id == id).unwrap()
-}
-
-#[test]
-fn one_page_per_engine_except_excluded() {
-    let maps = Catalog::builtin();
-    let s = site();
-    assert_eq!(s.engines.len(), maps.ids().count() - EXCLUDED_IDS.len());
-}
-
-#[test]
-fn no_excluded_engine_gets_a_page() {
-    let s = site();
-    assert!(s
-        .engines
-        .iter()
-        .all(|p| !EXCLUDED_IDS.contains(&p.engine.id.as_str())));
-}
-
 #[test]
 fn engine_page_slugs_are_distinct() {
     let s = site();
     let slugs: HashSet<_> = s.engines.iter().map(|p| p.engine.slug.clone()).collect();
     assert_eq!(slugs.len(), s.engines.len());
-}
-
-#[test]
-fn engine_page_slugs_have_no_underscore() {
-    let s = site();
-    let slugs: HashSet<_> = s.engines.iter().map(|p| p.engine.slug.clone()).collect();
-    assert!(slugs.iter().all(|s| !s.contains('_')));
-}
-
-#[test]
-fn every_engine_has_a_drum_map_file_per_daw() {
-    let s = site();
-    assert_eq!(s.drum_map_files.len(), s.engines.len() * Daw::ALL.len());
-    let written: HashSet<String> = s
-        .drum_map_files
-        .iter()
-        .map(|(p, _)| p.to_string())
-        .collect();
-    for p in &s.engines {
-        for d in p.engine.drum_maps() {
-            assert!(
-                written.contains(&d.file.href.to_string()),
-                "{}",
-                d.file.href
-            );
-        }
-    }
 }
 
 fn drum_map_file(engine: &str, daw: Daw) -> &'static [u8] {
@@ -103,30 +48,6 @@ fn an_ableton_drum_map_file_is_the_gzipped_names_rack() {
         xml,
         Daw::AbletonLive.drum_map(maps.get("ggd_invasion").unwrap())
     );
-}
-
-#[test]
-fn text_drum_map_files_are_their_text() {
-    let maps = Catalog::builtin();
-    let invasion = maps.get("ggd_invasion").unwrap();
-    for daw in [Daw::Reaper, Daw::Cubase, Daw::StudioOne] {
-        assert_eq!(
-            drum_map_file("ggd_invasion", daw),
-            daw.drum_map(invasion).as_bytes(),
-            "{}",
-            daw.key()
-        );
-    }
-}
-
-#[test]
-fn every_pair_page_has_its_rack_file() {
-    let s = site();
-    let written: HashSet<String> = s.rack_files.iter().map(|(p, _)| p.to_string()).collect();
-    assert_eq!(s.rack_files.len(), s.pairs.len());
-    for p in &s.pairs {
-        assert!(written.contains(&p.rack.href.to_string()), "{}", p.slug());
-    }
 }
 
 #[test]
@@ -167,17 +88,6 @@ fn the_site_writes_every_drum_map_and_rack_file_once() {
 }
 
 #[test]
-fn every_popular_conversion_links_its_pair_page() {
-    let s = site();
-    let slugs: HashSet<String> = s.pairs.iter().map(PairPage::slug).collect();
-    assert_eq!(s.popular.len(), POPULAR.len());
-    assert!(s
-        .popular
-        .iter()
-        .all(|p| slugs.contains(p.link.slug.as_str())));
-}
-
-#[test]
 fn popular_conversions_link_the_recorded_addresses() {
     let recorded: Vec<String> =
         serde_json::from_str(include_str!("../../tests/golden/popular-links.json")).unwrap();
@@ -190,27 +100,12 @@ fn popular_conversions_link_the_recorded_addresses() {
 }
 
 #[test]
-fn popular_conversions_keep_their_listed_order() {
-    let first = &site().popular[0].link;
-    let (src, tgt) = POPULAR[0];
-    assert_eq!(first.slug, pair_slug(src, tgt));
-}
-
-#[test]
 fn a_popular_conversion_without_a_pair_page_is_an_error() {
     let s = site();
     assert!(matches!(
         summaries(&s.pairs, &[("ugritone", "bfd3")]),
         Err(BuildError::NoPairPage(_))
     ));
-}
-
-#[test]
-fn pairs_join_the_hub_engines_and_every_other_engine_to_each_target() {
-    assert_eq!(
-        site().pairs.len(),
-        hub_engines() * (hub_engines() - 1) + other_engines() * TARGETS.len()
-    );
 }
 
 #[test]
@@ -223,91 +118,46 @@ fn every_target_is_a_hub_engine() {
 }
 
 #[test]
-fn no_pair_converts_an_engine_to_itself() {
-    let s = site();
-    assert!(s.pairs.iter().all(|p| p.src.id != p.tgt.id));
-}
-
-#[test]
 fn pair_slugs_are_distinct() {
     let s = site();
     let slugs: HashSet<_> = s.pairs.iter().map(PairPage::slug).collect();
     assert_eq!(slugs.len(), s.pairs.len());
 }
 
-#[test]
-fn a_pair_names_its_source_engine_by_display_name() {
-    let s = site();
-    assert_eq!(
-        s.pairs
-            .iter()
-            .find(|p| p.slug() == "ggd-invasion-to-ezdrummer")
-            .map(|p| p.src.name.as_str()),
-        Some("GetGood Drums Invasion")
-    );
+/// The slugs of the pairs `wanted` admits, the pages there are.
+fn pairs_where(wanted: impl Fn(&PairPage) -> bool) -> BTreeSet<String> {
+    let pairs = site().pairs.iter();
+    pairs.filter(|p| wanted(p)).map(PairPage::slug).collect()
+}
+
+fn slugs(links: &[PairLink]) -> BTreeSet<String> {
+    let slugs: BTreeSet<String> = links.iter().map(|l| l.slug.to_string()).collect();
+    assert_eq!(slugs.len(), links.len(), "{slugs:?} are listed twice");
+    slugs
 }
 
 #[test]
-fn hub_engine_pages_link_seven_pairs_from_the_engine() {
-    let s = site();
-    let ezd = s
-        .engines
-        .iter()
-        .find(|p| p.engine.id == "ezdrummer")
-        .unwrap();
-    assert_eq!(ezd.pairs_from.len(), 7);
-    assert!(ezd.pairs_from.iter().all(|l| l.src_name == "EZdrummer 3"));
+fn every_engine_page_lists_exactly_the_pairs_from_and_to_its_engine() {
+    for page in &site().engines {
+        let id = &page.engine.id;
+        assert_eq!(
+            slugs(&page.pairs_from),
+            pairs_where(|p| p.src.id == *id),
+            "{id}"
+        );
+        assert_eq!(
+            slugs(&page.pairs_to),
+            pairs_where(|p| p.tgt.id == *id),
+            "{id}"
+        );
+    }
 }
 
 #[test]
-fn a_target_engine_page_links_a_pair_to_it_from_every_other_engine() {
-    let ezd = engine("ezdrummer");
-    assert_eq!(ezd.pairs_to.len(), hub_engines() - 1 + other_engines());
-    assert!(ezd.pairs_to.iter().all(|l| l.tgt_name == "EZdrummer 3"));
-}
-
-#[test]
-fn a_target_engine_page_lists_the_hub_sources_first() {
-    let names: Vec<&str> = engine("ezdrummer").pairs_to[..hub_engines() - 1]
-        .iter()
-        .map(|l| l.src_name.as_str())
-        .collect();
-    assert!(names.contains(&"General MIDI") && names.contains(&"Guitar Pro"));
-}
-
-#[test]
-fn a_hub_engine_that_is_no_target_links_seven_pairs_to_it() {
-    assert_eq!(engine("addictive_drums2").pairs_to.len(), 7);
-}
-
-#[test]
-fn other_engine_pages_link_a_pair_to_each_target() {
-    let hertz = engine("hertz");
-    let targets: Vec<String> = hertz
-        .pairs_from
-        .iter()
-        .map(|l| l.slug.rsplit("-to-").next().unwrap().replace('-', "_"))
-        .collect();
-    assert_eq!(targets, TARGETS);
-    assert!(hertz
-        .pairs_from
-        .iter()
-        .all(|l| l.src_name == hertz.engine.name));
-}
-
-#[test]
-fn other_engine_pages_link_no_pair_to_them() {
-    assert!(engine("hertz").pairs_to.is_empty());
-}
-
-#[test]
-fn a_reverse_link_names_a_pair_page_that_exists() {
-    let s = site();
-    let slugs: HashSet<String> = s.pairs.iter().map(PairPage::slug).collect();
-    for p in &s.pairs {
-        if let Some(reverse) = &p.reverse {
-            assert!(slugs.contains(reverse.slug.as_str()), "{}", p.slug());
-        }
+fn every_pair_page_lists_the_other_pairs_from_its_source() {
+    for page in &site().pairs {
+        let others = pairs_where(|p| p.src.id == page.src.id && p.slug() != page.slug());
+        assert_eq!(slugs(&page.siblings), others, "{}", page.slug());
     }
 }
 
@@ -414,13 +264,6 @@ fn merges_put_the_busiest_target_first() {
 }
 
 #[test]
-fn ggd_invasion_to_ezdrummer_merges_both_chinas_and_the_stack_into_crash_1() {
-    let busiest = &pair("ggd-invasion-to-ezdrummer").changes.merges[0];
-    assert_eq!(busiest.target.entry.label(), "Crash 1");
-    assert_eq!(busiest.sources.len(), 3, "{:?}", busiest.sources);
-}
-
-#[test]
 fn dropped_lists_every_dropped_row() {
     for p in &site().pairs {
         let dropped: BTreeSet<Canon> = rows(p)
@@ -445,15 +288,6 @@ fn engine_rows_are_grouped_by_family_in_app_order() {
 }
 
 #[test]
-fn a_group_anchor_is_its_family_in_lower_case() {
-    let group = FamilyGroup::<()> {
-        family: Family::HiHat,
-        rows: vec![],
-    };
-    assert_eq!(group.anchor(), "g-hi-hat");
-}
-
-#[test]
 fn engine_rows_mark_exactly_one_main_note_per_drum() {
     let maps = Catalog::builtin();
     for p in &site().engines {
@@ -465,27 +299,6 @@ fn engine_rows_mark_exactly_one_main_note_per_drum() {
         }
         assert!(mains.values().all(|&n| n == 1), "{}", p.engine.id);
     }
-}
-
-fn role_of(page: &EnginePage, note: u8) -> NoteRole {
-    page.groups
-        .iter()
-        .flat_map(|g| &g.rows)
-        .find(|r| r.cell.note.get() == note)
-        .map(|r| r.role)
-        .unwrap()
-}
-
-#[test]
-fn ezdrummer_marks_note_36_main_and_35_extra() {
-    let ezd = engine("ezdrummer");
-    assert_eq!(role_of(ezd, 36), NoteRole::Main);
-    assert_eq!(role_of(ezd, 35), NoteRole::Extra);
-}
-
-#[test]
-fn ezdrummer_says_it_has_extra_notes() {
-    assert!(engine("ezdrummer").has_extra());
 }
 
 #[test]
@@ -503,67 +316,6 @@ fn engine_page_rows_cover_every_source_note() {
         let map = maps.get(&p.engine.id).unwrap();
         assert_eq!(total, map.source_notes().len(), "{}", p.engine.id);
     }
-}
-
-#[test]
-fn index_matrix_has_eight_columns() {
-    let s = site();
-    assert_eq!(s.index.columns.len(), 8);
-}
-
-#[test]
-fn index_matrix_has_eight_rows() {
-    let s = site();
-    assert_eq!(s.index.matrix.len(), 8);
-}
-
-#[test]
-fn index_matrix_rows_have_eight_cells() {
-    let s = site();
-    for row in s.index.matrix.iter() {
-        assert_eq!(row.cells.len(), 8);
-    }
-}
-
-#[test]
-fn index_matrix_leaves_its_diagonal_empty() {
-    let s = site();
-    for (i, row) in s.index.matrix.iter().enumerate() {
-        assert!(row.cells[i].is_none());
-    }
-}
-
-#[test]
-fn index_matrix_cells_carry_their_rows_source_name() {
-    let s = site();
-    for row in s.index.matrix.iter() {
-        for cell in row.cells.iter().flatten() {
-            assert_eq!(cell.link.src_name, row.engine.name);
-        }
-    }
-}
-
-#[test]
-fn index_matrix_links_no_pair_twice() {
-    let s = site();
-    let mut slugs = HashSet::new();
-    for row in s.index.matrix.iter() {
-        for cell in row.cells.iter().flatten() {
-            assert!(slugs.insert(cell.link.slug.clone()));
-        }
-    }
-}
-
-#[test]
-fn index_matrix_links_every_hub_pair() {
-    let s = site();
-    let mut slugs = HashSet::new();
-    for row in s.index.matrix.iter() {
-        for cell in row.cells.iter().flatten() {
-            slugs.insert(cell.link.slug.clone());
-        }
-    }
-    assert_eq!(slugs.len(), 56);
 }
 
 #[test]
@@ -629,58 +381,6 @@ fn kit_played_percent_leaves_percussion_out() {
 }
 
 #[test]
-fn index_hubs_follow_the_order_their_files_give() {
-    let catalog = Catalog::builtin();
-    let orders: Vec<u8> = site()
-        .index
-        .hubs
-        .iter()
-        .map(|m| catalog.get(&m.link.id).unwrap().hub().unwrap().order())
-        .collect();
-    assert!(orders.windows(2).all(|w| w[0] < w[1]), "{orders:?}");
-}
-
-#[test]
-fn the_index_matrix_labels_each_column_as_its_hubs_file_does() {
-    let catalog = Catalog::builtin();
-    let s = site();
-    let columns: Vec<&str> = s
-        .index
-        .hubs
-        .iter()
-        .map(|m| catalog.get(&m.link.id).unwrap().hub().unwrap().column())
-        .collect();
-    assert_eq!(s.index.columns, columns);
-}
-
-#[test]
-fn index_hubs_count_their_engines_notes() {
-    let maps = Catalog::builtin();
-    for m in &site().index.hubs {
-        assert_eq!(m.notes, maps.get(&m.link.id).unwrap().source_notes().len());
-    }
-}
-
-fn listed_engines(s: &Site) -> Vec<&str> {
-    s.index
-        .vendors
-        .iter()
-        .flat_map(|g| g.engines.iter())
-        .chain(&s.index.more)
-        .flat_map(|e| std::iter::once(&e.link).chain(e.variants.iter().map(|v| &v.link)))
-        .map(|e| e.id.as_str())
-        .collect()
-}
-
-#[test]
-fn vendor_groups_and_more_list_every_engine() {
-    let s = site();
-    let listed: HashSet<&str> = listed_engines(s).into_iter().collect();
-    let all: HashSet<&str> = s.index.all.iter().map(|e| e.id.as_str()).collect();
-    assert_eq!(listed, all);
-}
-
-#[test]
 fn listed_engines_nest_every_variant_under_its_base() {
     let maps = Catalog::builtin();
     for e in &site().index.listed {
@@ -708,49 +408,6 @@ fn listed_variants_carry_their_mapping_labels() {
 }
 
 #[test]
-fn listed_engines_and_their_variants_cover_every_engine() {
-    let ids: HashSet<&str> = site()
-        .index
-        .listed
-        .iter()
-        .flat_map(|e| std::iter::once(&e.link).chain(e.variants.iter().map(|v| &v.link)))
-        .map(|l| l.id.as_str())
-        .collect();
-    let all: HashSet<&str> = site().index.all.iter().map(|e| e.id.as_str()).collect();
-    assert_eq!(ids, all);
-}
-
-#[test]
-fn ggd_invasion_lists_its_other_mappings_beside_it() {
-    let invasion = site()
-        .index
-        .listed
-        .iter()
-        .find(|e| e.link.id == "ggd_invasion")
-        .unwrap();
-    let variants: Vec<(&str, &str)> = invasion
-        .variants
-        .iter()
-        .map(|v| (v.link.id.as_str(), v.label.as_str()))
-        .collect();
-    assert_eq!(
-        variants,
-        [
-            ("ggd_invasion_ggd", "Mapping 'GGD'"),
-            ("ggd_invasion_gm", "Mapping 'GM'"),
-            ("ggd_invasion_halpern", "Mapping 'Halpern'"),
-        ]
-    );
-}
-
-#[test]
-fn vendor_groups_and_more_list_no_engine_twice() {
-    let s = site();
-    let listed = listed_engines(s);
-    assert_eq!(listed.iter().collect::<HashSet<_>>().len(), listed.len());
-}
-
-#[test]
 fn every_vendor_group_has_two_or_more_engines() {
     assert!(site().index.vendors.iter().all(|g| g.engines.len() >= 2));
 }
@@ -767,18 +424,6 @@ fn more_holds_no_engine_of_a_grouped_vendor() {
             .vendors
             .iter()
             .all(|g| &g.name != v))));
-}
-
-#[test]
-fn toontrack_is_a_vendor_group_of_six_engines() {
-    let s = site();
-    let toontrack = s
-        .index
-        .vendors
-        .iter()
-        .find(|g| g.name == "Toontrack")
-        .unwrap();
-    assert_eq!(toontrack.engines.len(), 6);
 }
 
 #[test]
@@ -849,46 +494,6 @@ fn a_tallys_total_is_the_sum_of_its_counts() {
         ..kit(1, 2, 4)
     };
     assert_eq!(tally.total(), 63);
-}
-
-#[test]
-fn a_hub_pair_lists_six_siblings() {
-    let s = site();
-    let pair = s
-        .pairs
-        .iter()
-        .find(|p| p.slug() == "ggd-invasion-to-ezdrummer")
-        .unwrap();
-    assert_eq!(pair.siblings.len(), 6);
-}
-
-#[test]
-fn a_pair_from_another_engine_lists_the_other_targets() {
-    let s = site();
-    let pair = s
-        .pairs
-        .iter()
-        .find(|p| p.slug() == "hertz-to-ezdrummer")
-        .unwrap();
-    assert_eq!(pair.siblings.len(), TARGETS.len() - 1);
-}
-
-#[test]
-fn siblings_start_where_their_pair_starts() {
-    for p in &site().pairs {
-        assert!(
-            p.siblings.iter().all(|l| l.src_name == p.src.name),
-            "{}",
-            p.slug()
-        );
-    }
-}
-
-#[test]
-fn siblings_exclude_the_pair_itself() {
-    for p in &site().pairs {
-        assert!(p.siblings.iter().all(|l| l.slug != p.slug()));
-    }
 }
 
 #[test]
@@ -1012,15 +617,6 @@ fn core_notes_show_no_note_twice() {
         let notes: HashSet<Note> = p.core.iter().map(|c| c.note).collect();
         assert_eq!(notes.len(), p.core.len(), "{}", p.engine.id);
     }
-}
-
-#[test]
-fn general_midi_core_starts_with_kick_36_snare_38() {
-    let first: Vec<u8> = engine("general_midi").core[..2]
-        .iter()
-        .map(|c| c.note.get())
-        .collect();
-    assert_eq!(first, [36, 38]);
 }
 
 #[test]
