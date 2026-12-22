@@ -14,57 +14,47 @@ export function skippedNotice(name: string, skipped: number): Message | null {
   return { id: 'preset-skipped', args: { name, count: skipped } };
 }
 
-/** What importing one preset file left: its notice line, the edits it skipped and whether it was refused. */
-interface FileOutcome {
-  line: NoticeLine;
-  skipped: number;
-  refused: 0 | 1;
-}
-
-/** What importing preset files left: one notice line per file, the edits skipped and the files refused. */
+/** What reading preset files gave: the presets to add, one notice line per file, the edits skipped and the files refused. */
 export interface ImportResult {
+  presets: PresetContent[];
   lines: NoticeLine[];
   skipped: number;
   failed: number;
 }
 
 /**
- * Imports preset files through `parse` and `save`, returning one line per file for the
- * notice. Names are made unique against `existing` and earlier files in the batch.
+ * Reads preset files through `parse` into presets to add to `existing`, up to the cap. Names are
+ * made unique against `existing` and earlier files in the batch.
  */
 export function importPresets(
   files: PresetText[],
   existing: SavedMapping[],
   parse: (json: string) => LoadedPreset,
-  save: (p: PresetContent) => string | null,
 ): ImportResult {
-  const taken = existing.map((m) => m.name);
-  let count = existing.length;
-  const outcomes = files.map((file): FileOutcome => {
+  const result: ImportResult = { presets: [], lines: [], skipped: 0, failed: 0 };
+  const refuse = (line: NoticeLine) => {
+    result.lines.push(line);
+    result.failed += 1;
+  };
+  for (const file of files) {
     let preset: LoadedPreset;
     try {
       preset = parse(file.text);
     } catch (err) {
-      return { line: { failed: file.name, error: toAppError(err) }, skipped: 0, refused: 1 };
+      refuse({ failed: file.name, error: toAppError(err) });
+      continue;
     }
-    if (count >= MAPPINGS_CAP) {
-      return { line: atCap(file.name), skipped: 0, refused: 1 };
+    if (existing.length + result.presets.length >= MAPPINGS_CAP) {
+      refuse(atCap(file.name));
+      continue;
     }
-    const name = uniqueName(preset.name, taken);
-    if (!save({ name, src: preset.src, tgt: preset.tgt, edits: preset.edits, srcEdits: preset.srcEdits })) {
-      return { line: atCap(file.name), skipped: 0, refused: 1 };
-    }
-    taken.push(name);
-    count += 1;
+    const name = uniqueName(preset.name, [...existing, ...result.presets].map((p) => p.name));
     const skipped = preset.skipped.length;
-    const message: Message = skipped > 0
-      ? { id: 'import-done-skipped', args: { name, count: skipped } }
-      : { id: 'import-done', args: { name } };
-    return { line: { message }, skipped, refused: 0 };
-  });
-  return {
-    lines: outcomes.map((o) => o.line),
-    skipped: outcomes.reduce((sum, o) => sum + o.skipped, 0),
-    failed: outcomes.reduce((sum, o) => sum + o.refused, 0),
-  };
+    result.presets.push({ name, src: preset.src, tgt: preset.tgt, edits: preset.edits, srcEdits: preset.srcEdits });
+    result.lines.push({
+      message: skipped > 0 ? { id: 'import-done-skipped', args: { name, count: skipped } } : { id: 'import-done', args: { name } },
+    });
+    result.skipped += skipped;
+  }
+  return result;
 }

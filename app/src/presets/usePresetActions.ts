@@ -33,15 +33,17 @@ export function usePresetActions(
     track('preset-loaded');
     apply(m);
   };
-  const reportSaved = (how: StatEvents['preset-saved']['how']) => (stored: boolean) =>
+  const reportSaved = (how: StatEvents['preset-saved']['how'], stored: boolean) =>
     track('preset-saved', { how, stored, edits: editCount(setup) });
   return {
     open: (id: string | null) => saved.mappings.find((m) => m.id === id),
     save: (pair: EnginePair, name: PresetName) => {
-      const id = saved.save({ name, ...pair, edits, srcEdits }, reportSaved('new'));
-      if (id) setPreset(id);
+      const preset = saved.save({ name, ...pair, edits, srcEdits });
+      if (preset === null) return;
+      reportSaved('new', preset.kept);
+      setPreset(preset.id);
     },
-    update: (id: string, name: PresetName) => saved.update(id, { name, edits, srcEdits }, reportSaved('update')),
+    update: (id: string, name: PresetName) => reportSaved('update', saved.update(id, { name, edits, srcEdits })),
     duplicate: (m: SavedMapping) =>
       saved.save({
         name: uniqueName(m.name, saved.mappings.map((other) => other.name)),

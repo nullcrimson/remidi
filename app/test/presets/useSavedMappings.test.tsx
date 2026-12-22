@@ -145,6 +145,39 @@ describe('useSavedMappings', () => {
     });
   });
 
+  describe('adding imported presets', () => {
+    const files = [{ ...base, name: presetName('first') }, { ...base, name: presetName('second') }];
+
+    it('stores them all in one write, the last file on top', () => {
+      const { result } = renderHook(() => useSavedMappings());
+      const set = vi.spyOn(localStorage, 'setItem');
+      try {
+        act(() => result.current.add(files));
+        expect(set).toHaveBeenCalledOnce();
+      } finally {
+        set.mockRestore();
+      }
+      expect(stored().map((m) => m.name)).toEqual(['second', 'first']);
+    });
+
+    it('adds only up to the cap', () => {
+      const { result } = renderHook(() => useSavedMappings());
+      act(() => result.current.add(Array.from({ length: MAPPINGS_CAP - 1 }, () => base)));
+      act(() => result.current.add(files));
+      expect(stored()).toHaveLength(MAPPINGS_CAP);
+      expect(stored()[0].name).toBe('first');
+    });
+
+    it('writes nothing when no file gave a preset, so an entry it cannot read stays put', () => {
+      const raw = JSON.stringify([{ id: 'x', name: 'broken' }]);
+      localStorage.setItem(MAPPINGS_KEY, raw);
+      const { result } = renderHook(() => useSavedMappings());
+      act(() => result.current.add([]));
+      expect(localStorage.getItem(MAPPINGS_KEY)).toBe(raw);
+      expect(localStorage.getItem(QUARANTINE_KEY)).toBeNull();
+    });
+  });
+
   it('picks up presets another tab saved', () => {
     const { result } = renderHook(() => useSavedMappings());
     const other = renderHook(() => useSavedMappings());
@@ -177,9 +210,9 @@ describe('useSavedMappings', () => {
 
   it('returns the id of a saved preset', () => {
     const { result } = renderHook(() => useSavedMappings());
-    let id: string | null = null;
+    let id: string | undefined;
     act(() => {
-      id = result.current.save(base);
+      id = result.current.save(base)?.id;
     });
     expect(id).toBe(result.current.mappings[0].id);
   });

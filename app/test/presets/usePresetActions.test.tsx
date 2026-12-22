@@ -23,8 +23,9 @@ function arrange(skipped = 0, mappings = [kit]) {
   const saved: SavedMappings = {
     mappings,
     atCap: false,
-    save: vi.fn(() => 'new-id'),
-    update: vi.fn(),
+    save: vi.fn(() => ({ id: 'new-id', kept: true })),
+    add: vi.fn(),
+    update: vi.fn(() => true),
     rename: vi.fn(),
     remove: vi.fn(),
     unsaved: false,
@@ -51,7 +52,7 @@ describe('usePresetActions', () => {
       tgt: 'ezdrummer',
       edits: { 'china.1.hit': 52 },
       srcEdits: { 60: null },
-    }, expect.any(Function));
+    });
   });
 
   it('marks a newly saved preset open', () => {
@@ -67,7 +68,7 @@ describe('usePresetActions', () => {
       name: 'Renamed',
       edits: { 'china.1.hit': 52 },
       srcEdits: { 60: null },
-    }, expect.any(Function));
+    });
   });
 
   it('duplicates a preset as a copy', () => {

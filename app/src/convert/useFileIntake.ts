@@ -23,7 +23,7 @@ export interface IntakeSetup {
   storeFiles: (files: LoadedFile[], skipped: string[]) => void;
   src: string | null;
   tgt: string | null;
-  saved: Pick<SavedMappings, 'mappings' | 'save'>;
+  saved: Pick<SavedMappings, 'mappings' | 'add'>;
   notify: (lines: NoticeLine[]) => void;
   focus: (target: FocusTarget) => void;
 }
@@ -44,7 +44,7 @@ export function useFileIntake({
   focus,
   via,
 }: IntakeSetup & { via: StatEvents['midi-added']['via'] }): OnFiles {
-  const { mappings, save } = saved;
+  const { mappings, add } = saved;
   const { locale } = useLocale().translator;
   return useCallback<OnFiles>(
     (files, skipped, presets = [], unreadable = { mid: [], presets: [] }) => {
@@ -53,14 +53,16 @@ export function useFileIntake({
       if (presets.length > 0) {
         void load()
           .then(
-            (core) => importPresets(presets, mappings, core.parsePresetFile, save),
+            (core) => importPresets(presets, mappings, core.parsePresetFile),
             (err: unknown): ImportResult => ({
+              presets: [],
               lines: presets.map((p): NoticeLine => ({ failed: p.name, error: wasmUnavailable(err) })),
               skipped: 0,
               failed: presets.length,
             }),
           )
-          .then(({ lines, skipped, failed }) => {
+          .then(({ presets: imported, lines, skipped, failed }) => {
+            add(imported);
             track('preset-imported', { files: presets.length, skipped, failed });
             notify([...unread, ...lines]);
           });
@@ -73,6 +75,6 @@ export function useFileIntake({
       track('midi-added', { files: files.length, via, unreadable: unreadable.mid.length });
       focus(src === null ? 'from' : tgt === null ? 'to' : 'convert');
     },
-    [load, storeFiles, src, tgt, mappings, save, notify, focus, via, locale],
+    [load, storeFiles, src, tgt, mappings, add, notify, focus, via, locale],
   );
 }
