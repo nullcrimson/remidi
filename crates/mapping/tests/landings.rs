@@ -54,8 +54,8 @@ type Drums = (
 
 #[rustfmt::skip]
 const DRUMS: &[Drums] = &[
-    ("guitar_pro", "ggd_bennygreb", Nearest, &[("hat.open2", Some(48))], "a level the source does not play lands by its side of the main"),
-    ("guitar_pro", "ggd_bennygreb", Drop, &[("hat.closed", Some(43)), ("hat.open1", Some(46)), ("hat.open2", Some(48)), ("hat.pedal", Some(53))], "the same hat stands in even when missing drums are left out"),
+    ("guitar_pro", "ggd_bennygreb", Nearest, &[("hat.open2", Some(50))], "a level the source does not play lands by its side of the main"),
+    ("guitar_pro", "ggd_bennygreb", Drop, &[("hat.closed", Some(43)), ("hat.open1", Some(48)), ("hat.open2", Some(50)), ("hat.pedal", Some(53))], "the same hat stands in even when missing drums are left out"),
     ("guitar_pro", "bogren_krimh", Nearest, &[("tom.rack1.hit", Some(33)), ("tom.rack2.hit", Some(34)), ("tom.rack3.hit", Some(34)), ("tom.rack4.hit", Some(37)), ("tom.floor1.hit", Some(35)), ("tom.floor2.hit", Some(36))], "toms spread over every tom"),
     ("guitar_pro", "bogren_krimh", Drop, &[("tom.rack1.hit", Some(33)), ("tom.rack2.hit", Some(34)), ("tom.rack3.hit", None), ("tom.rack4.hit", None), ("tom.floor1.hit", Some(37)), ("tom.floor2.hit", Some(35))], "Drop keeps toms on their names"),
     ("alesis_command", "ggd_numetal_ggd", Nearest, &[("crash.1.hit", Some(58)), ("crash.2.hit", Some(61))], "crashes spread over crashes 2 and 3"),

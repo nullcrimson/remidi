@@ -2,6 +2,7 @@ id = "ggd_bennygreb"
 name = "GGD Benny Greb (Default Mapping 'Benny')"
 short_name = "GGD Benny Greb"
 vendor = "GetGood Drums"
+open_hat_level = 2
 notes = [
   { note = 8, canon = "hat.open4.bell" },
   { note = 9, canon = "hat.open4.bell", primary = true },
