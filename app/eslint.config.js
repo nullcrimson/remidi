@@ -39,6 +39,7 @@ export default tseslint.config(
       'better-tailwindcss': { entryPoint: 'src/index.css' },
     },
     rules: {
+      '@typescript-eslint/no-non-null-assertion': 'error',
       'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['mr-scroll'] }],
       'better-tailwindcss/enforce-canonical-classes': 'warn',
       'no-restricted-properties': ['error', { object: 'location', property: 'pathname', message: 'Read the locale from src/locale/locale.ts.' }],

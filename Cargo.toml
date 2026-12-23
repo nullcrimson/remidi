@@ -2,6 +2,9 @@
 resolver = "2"
 members = ["crates/*", "adapters/*", "dev/*", "xtask"]
 
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
 [profile.wasm]
 inherits = "release"
 lto = true
