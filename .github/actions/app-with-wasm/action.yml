@@ -28,7 +28,8 @@ runs:
       id: wb
       shell: bash
       run: |
-        ver=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | grep '^version' | head -1 | sed -E 's/version = "(.+)"/\1/')
+        id=$(cargo pkgid wasm-bindgen)
+        ver=${id##*@}
         echo "wasm-bindgen version: $ver"
         echo "v=$ver" >> "$GITHUB_OUTPUT"
 
