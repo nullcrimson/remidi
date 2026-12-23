@@ -40,7 +40,7 @@ pub enum Damage {
         events_read: usize,
     },
     /// The file says it has `declared` tracks, and only `read` could be read.
-    TracksMissing { declared: u16, read: usize },
+    TracksMissing { declared: usize, read: usize },
 }
 
 /// A file as read, and what it had lost.
@@ -63,12 +63,17 @@ impl<'a> Parsed<'a> {
 }
 
 pub(crate) fn parse(bytes: &[u8]) -> Result<Parsed<'_>, CodecError> {
-    let smf = Smf::parse(bytes).map_err(|e| CodecError::Parse(Box::new(e)))?;
-    let damage = damage(bytes, &smf);
+    let unreadable = |e: midly::Error| CodecError::Parse(Box::new(e));
+    let (header, tracks) = midly::parse(bytes).map_err(unreadable)?;
+    let (declared, _) = tracks.size_hint();
+    let tracks = tracks.collect_tracks().map_err(unreadable)?;
+    let smf = Smf { header, tracks };
+    let damage = damage(&smf, declared);
     Ok(Parsed { smf, damage })
 }
 
-fn damage(bytes: &[u8], smf: &Smf) -> Vec<Damage> {
+/// What `smf`, whose header declares `declared` tracks, had lost.
+fn damage(smf: &Smf, declared: usize) -> Vec<Damage> {
     let meter = Meter::new(smf);
     let cut = smf.tracks.iter().enumerate().filter_map(|(index, track)| {
         let last_tick = meter::ticks(track)
@@ -81,16 +86,8 @@ fn damage(bytes: &[u8], smf: &Smf) -> Vec<Damage> {
         })
     });
     let read = smf.tracks.len();
-    let missing = declared_tracks(bytes)
-        .filter(|&declared| usize::from(declared) > read)
-        .map(|declared| Damage::TracksMissing { declared, read });
+    let missing = (declared > read).then_some(Damage::TracksMissing { declared, read });
     cut.chain(missing).collect()
-}
-
-/// The number of tracks the file's header declares.
-fn declared_tracks(bytes: &[u8]) -> Option<u16> {
-    let (_, tracks) = midly::parse(bytes).ok()?;
-    u16::try_from(tracks.size_hint().0).ok()
 }
 
 pub(crate) fn write(smf: &Smf) -> Result<Vec<u8>, CodecError> {

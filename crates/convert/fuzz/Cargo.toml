@@ -25,5 +25,8 @@ bench = false
 
 [workspace]
 
+# Cargo names the overflow checks to rustc only when they differ from the debug assertions, which
+# cargo-fuzz turns on for every crate.
 [profile.release.package.midly]
+debug-assertions = true
 overflow-checks = false
