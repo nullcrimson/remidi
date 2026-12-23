@@ -40,15 +40,7 @@
 <div class="sticky top-0 z-10 -my-3 flex flex-col gap-3 bg-card py-3">
   <nav aria-label="{{ texts.get(Plain::MapsGroupsLabel) }}" class="link-chips">{% for g in page.groups %}<a href="#{{ g.anchor() }}">{{ g.family }}<span class="font-mono text-caption text-t5">{{ g.rows.len() }}</span></a>{% endfor %}</nav>
   <div class="flex flex-wrap items-center gap-3">
-    <input
-      type="search"
-      hidden
-      data-filter="drums"
-      data-page="{{ frame.kind }}"
-      aria-label="{{ texts.get(Plain::MapsFilterDrumsLabel) }}"
-      placeholder="{{ texts.get(Plain::MapsFilterDrumsPlaceholder) }}"
-      class="min-w-0 grow rounded-chip border border-field-border bg-field px-2 py-1.25 font-mono text-body text-t2 transition-colors outline-none placeholder:text-t5 focus:border-accent/40 sm:text-label pointer-coarse:py-2.5"
-    />
+    {% call macros::filter_input("drums", texts.get(Plain::MapsFilterDrumsLabel), texts.get(Plain::MapsFilterDrumsPlaceholder)) %}{% endcall %}
     {% call macros::octave_choice("ml-auto inline-flex gap-1") %}{% endcall %}
   </div>
 </div>
