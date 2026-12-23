@@ -1,6 +1,6 @@
-//! A file read and written by `midly`, and what it had lost. The walk over the header's chunks is
-//! here because `midly` panics on an SMPTE frame rate of -128 where overflow checks are on, and
-//! that rate has to be refused before it reads the file.
+//! A file read and written by `midly`, and what it had lost. `midly` negates the header's SMPTE
+//! frame rate, so a rate of -128 panics where overflow checks are on: the dev profile here and the
+//! fuzz workspace's release profile turn them off for `midly`, which then refuses the rate itself.
 
 use std::error::Error;
 
@@ -12,16 +12,10 @@ use super::{
     track::{is_closed, TrackNo},
 };
 
-const MTHD_TRACKS: usize = 2;
-const MTHD_DIVISION: usize = 4;
-const SMPTE_MINUS_128: u8 = 0x80;
-
 #[derive(thiserror::Error, Debug)]
 pub enum CodecError {
     #[error("MIDI parse error")]
     Parse(#[source] Box<dyn Error + Send + Sync>),
-    #[error("invalid SMPTE frame rate -128")]
-    SmpteRate,
     #[error("removed notes leave a gap longer than a MIDI delta time can hold")]
     DeltaOverflow,
     #[error("MIDI write error")]
@@ -69,9 +63,6 @@ impl<'a> Parsed<'a> {
 }
 
 pub(crate) fn parse(bytes: &[u8]) -> Result<Parsed<'_>, CodecError> {
-    if has_smpte_rate_minus_128(bytes) {
-        return Err(CodecError::SmpteRate);
-    }
     let smf = Smf::parse(bytes).map_err(|e| CodecError::Parse(Box::new(e)))?;
     let damage = damage(bytes, &smf);
     Ok(Parsed { smf, damage })
@@ -98,51 +89,8 @@ fn damage(bytes: &[u8], smf: &Smf) -> Vec<Damage> {
 
 /// The number of tracks the file's header declares.
 fn declared_tracks(bytes: &[u8]) -> Option<u16> {
-    let smf = smf_body(bytes)?;
-    chunks(smf, Chunking::Smf).find_map(|(id, data)| {
-        let count = data.get(MTHD_TRACKS..MTHD_DIVISION)?;
-        (id == b"MThd").then(|| u16::from_be_bytes([count[0], count[1]]))
-    })
-}
-
-fn has_smpte_rate_minus_128(bytes: &[u8]) -> bool {
-    smf_body(bytes).is_some_and(|smf| {
-        chunks(smf, Chunking::Smf)
-            .any(|(id, data)| id == b"MThd" && data.get(MTHD_DIVISION) == Some(&SMPTE_MINUS_128))
-    })
-}
-
-fn smf_body(bytes: &[u8]) -> Option<&[u8]> {
-    if !bytes.starts_with(b"RIFF") {
-        return Some(bytes);
-    }
-    let (_, riff) = chunks(bytes, Chunking::Riff).next()?;
-    let inner = riff.strip_prefix(b"RMID")?;
-    chunks(inner, Chunking::Riff).find_map(|(id, data)| (id == b"data").then_some(data))
-}
-
-#[derive(Clone, Copy)]
-enum Chunking {
-    Smf,
-    Riff,
-}
-
-fn chunks(mut raw: &[u8], chunking: Chunking) -> impl Iterator<Item = (&[u8; 4], &[u8])> {
-    std::iter::from_fn(move || {
-        let (id, rest) = raw.split_first_chunk::<4>()?;
-        let (len, rest) = rest.split_first_chunk::<4>()?;
-        let len = usize::try_from(match chunking {
-            Chunking::Smf => u32::from_be_bytes(*len),
-            Chunking::Riff => u32::from_le_bytes(*len),
-        })
-        .ok()?;
-        let (data, rest) = rest.split_at_checked(len).unwrap_or((rest, &[]));
-        raw = match chunking {
-            Chunking::Riff if len % 2 == 1 => rest.get(1..).unwrap_or_default(),
-            _ => rest,
-        };
-        Some((id, data))
-    })
+    let (_, tracks) = midly::parse(bytes).ok()?;
+    u16::try_from(tracks.size_hint().0).ok()
 }
 
 pub(crate) fn write(smf: &Smf) -> Result<Vec<u8>, CodecError> {
@@ -189,20 +137,20 @@ mod tests {
     #[test]
     fn an_smpte_rate_of_minus_128_is_an_error() {
         let bad = smf(b"\x80\xe0");
-        assert!(matches!(parse(&bad), Err(CodecError::SmpteRate)));
+        assert!(matches!(parse(&bad), Err(CodecError::Parse(_))));
     }
 
     #[test]
     fn an_smpte_rate_of_minus_128_inside_a_riff_wrapper_is_an_error() {
         let bad = smf(b"\x80\xe0");
-        assert!(matches!(parse(&riff(&bad)), Err(CodecError::SmpteRate)));
+        assert!(matches!(parse(&riff(&bad)), Err(CodecError::Parse(_))));
     }
 
     #[test]
-    fn a_later_header_with_an_smpte_rate_of_minus_128_is_an_error() {
+    fn a_later_header_with_an_unreadable_rate_is_passed_over() {
         let good = smf(b"\xe7\x28");
         let later = [good.as_slice(), b"MThd\0\0\0\x06\0\0\0\x01\x80\xe0"].concat();
-        assert!(parse(&later).is_err());
+        assert_eq!(damage_of(&later), []);
     }
 
     #[test]

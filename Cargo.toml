@@ -45,6 +45,7 @@ opt-level = 2
 
 [profile.dev.package.midly]
 opt-level = 2
+overflow-checks = false
 
 [profile.dev.package.quick-xml]
 opt-level = 2

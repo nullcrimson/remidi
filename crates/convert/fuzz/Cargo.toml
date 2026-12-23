@@ -24,3 +24,6 @@ doc = false
 bench = false
 
 [workspace]
+
+[profile.release.package.midly]
+overflow-checks = false
