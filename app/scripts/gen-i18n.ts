@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 interface LocaleEntry { code: string; prefix: string; langTag: string; nativeName: string; fonts: string | null }
 type Target = { route: string } | { section: string };
 interface Structure { routes: Record<string, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
-interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs?: Record<string, string[]> }
+interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs: Record<string, string[]> }
 
 /** The variables of a message. No kept package types Fluent messages: `fluent-typescript` ended in 2021. */
 class Variables extends Visitor {
@@ -35,7 +35,7 @@ export function parseSources(s: Sources): Sources & { args: Record<string, strin
     if ('section' in t && !keys.has(t.section)) throw new Error(`structure.json: unknown section '${t.section}'`);
     if ('route' in t && !Object.hasOwn(s.structure.routes, t.route)) throw new Error(`structure.json: unknown route '${t.route}'`);
   }
-  for (const [code, sections] of Object.entries(s.docs ?? {})) {
+  for (const [code, sections] of Object.entries(s.docs)) {
     const unknown = sections.find((k) => !keys.has(k));
     if (unknown !== undefined) throw new Error(`docs/${code}.json: unknown section '${unknown}'`);
   }
@@ -47,11 +47,12 @@ const union = (xs: string[]) => xs.map((x) => `'${x}'`).join(' | ');
 export function generate(s: ReturnType<typeof parseSources>): { ts: string; codes: string; css: string } {
   const ids = Object.keys(s.args);
   const keys = s.structure.sections.map((x) => x.key);
-  const header = ids.some((id) => s.args[id].length > 0) ? 'import type { FluentVariable } from \'@fluent/bundle\';\n\n' : '';
   const codes = `export type Locale = ${union(s.locales.map((l) => l.code))};
 export const LOCALE_CODES: readonly Locale[] = ${JSON.stringify(s.locales.map((l) => l.code))};
 `;
-  const ts = `${header}import type { Locale } from './localeCodes.ts';
+  const ts = `import type { FluentVariable } from '@fluent/bundle';
+
+import type { Locale } from './localeCodes.ts';
 
 export { LOCALE_CODES, type Locale } from './localeCodes.ts';
 export const LOCALES: Record<Locale, { prefix: string; langTag: string; nativeName: string }> = ${JSON.stringify(Object.fromEntries(s.locales.map(({ code, prefix, langTag, nativeName }) => [code, { prefix, langTag, nativeName }])))};
@@ -61,7 +62,7 @@ export function parseLocale(segment: string): Locale | undefined {
 
 export type SectionKey = ${union(keys)};
 export const SECTION_KEYS: readonly SectionKey[] = ${JSON.stringify(keys)};
-export const TRANSLATED_SECTIONS: Record<Locale, readonly SectionKey[]> = ${JSON.stringify(Object.fromEntries(s.locales.map((l) => [l.code, s.docs?.[l.code] ?? []])))};
+export const TRANSLATED_SECTIONS: Record<Locale, readonly SectionKey[]> = ${JSON.stringify(Object.fromEntries(s.locales.map((l) => [l.code, s.docs[l.code]])))};
 export const SECTION_SLUGS: Record<SectionKey, string> = ${JSON.stringify(Object.fromEntries(s.structure.sections.map((x) => [x.key, x.slug])))};
 export type SitePath = \`/\${string}\`;
 export type RouteName = ${union(Object.keys(s.structure.routes))};

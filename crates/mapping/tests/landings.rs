@@ -25,6 +25,12 @@ const NOTES: &[Notes] = &[
     ("general_midi", "mixwave_duplantier", &[(46, 83)], "open 5, as its General MIDI preset plays it"),
     ("general_midi", "mixwave_duplantier2", &[(46, 46)], "edge open 3"),
     ("general_midi", "hertz2", &[(42, 42), (46, 27)], "the closed tip, not its choke"),
+    ("general_midi", "superior_drummer3", &[(49, 49), (57, 57), (52, 52), (55, 55)], "its own notes, two crashes that sound apart in the default kit"),
+    ("general_midi", "ezdrummer", &[(49, 49), (57, 57), (52, 86), (55, 55)], "the china on the third crash of the default kit"),
+    ("general_midi", "ezdrummer2", &[(49, 49), (57, 57), (52, 52), (55, 55)], "its own notes"),
+    ("general_midi", "ezx_metal_mania", &[(49, 49), (57, 57)], "its own notes"),
+    ("ezdrummer", "superior_drummer3", &[(49, 49), (50, 50), (57, 57), (58, 58)], "the crashes the two plugins share, choked too"),
+    ("general_midi", "superior_drummer3", &[(51, 51)], "the ride, not cymbal 3's crash on 29"),
     ("general_midi", "bfd3", &[(50, 38), (48, 35), (47, 35), (45, 35), (43, 31), (41, 31)], "tom slots its default kit fills"),
     ("bogren_krimh", "ggd_halpern", &[(46, 54)], "open 2, as its General MIDI map plays it"),
     ("bogren_krimh", "ggd_halpern_ggd", &[(46, 52)], "open 2, as its General MIDI map plays it"),
@@ -53,8 +59,8 @@ type Drums = (
 
 #[rustfmt::skip]
 const DRUMS: &[Drums] = &[
-    ("guitar_pro", "ggd_bennygreb", Nearest, &[("hat.open2", Some(48))], "a level the source does not play lands by its side of the main"),
-    ("guitar_pro", "ggd_bennygreb", Drop, &[("hat.closed", Some(43)), ("hat.open1", Some(46)), ("hat.open2", Some(48)), ("hat.pedal", Some(53))], "the same hat stands in even when missing drums are left out"),
+    ("guitar_pro", "ggd_bennygreb", Nearest, &[("hat.open2", Some(50))], "a level the source does not play lands by its side of the main"),
+    ("guitar_pro", "ggd_bennygreb", Drop, &[("hat.closed", Some(43)), ("hat.open1", Some(48)), ("hat.open2", Some(50)), ("hat.pedal", Some(53))], "the same hat stands in even when missing drums are left out"),
     ("guitar_pro", "bogren_krimh", Nearest, &[("tom.rack1.hit", Some(33)), ("tom.rack2.hit", Some(34)), ("tom.rack3.hit", Some(34)), ("tom.rack4.hit", Some(37)), ("tom.floor1.hit", Some(35)), ("tom.floor2.hit", Some(36))], "toms spread over every tom"),
     ("guitar_pro", "bogren_krimh", Drop, &[("tom.rack1.hit", Some(33)), ("tom.rack2.hit", Some(34)), ("tom.rack3.hit", None), ("tom.rack4.hit", None), ("tom.floor1.hit", Some(37)), ("tom.floor2.hit", Some(35))], "Drop keeps toms on their names"),
     ("alesis_command", "ggd_numetal_ggd", Nearest, &[("crash.1.hit", Some(58)), ("crash.2.hit", Some(61))], "crashes spread over crashes 2 and 3"),

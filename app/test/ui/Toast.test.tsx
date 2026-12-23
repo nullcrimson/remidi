@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { ToastClose } from '../../src/ui/toastClose';
+import type { ToastClose } from '../../src/ui/Toast';
 import { Toast } from '../../src/ui/Toast';
 
 function Shown({ onClose, answered }: { onClose: (hadFocus: boolean, how: ToastClose) => void; answered: (hadFocus: boolean) => void }) {

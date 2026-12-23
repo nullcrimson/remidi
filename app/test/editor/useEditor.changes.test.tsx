@@ -50,6 +50,16 @@ describe('editor changes', () => {
     expect(sorted(result.current.editor.changed)).toEqual([]);
   });
 
+  it('takes the note a drum lost its stand-in on, in a picker opened before', async () => {
+    vi.mocked(stub.plan).mockImplementation((src, tgt, ov, missing) =>
+      fakePlan(src, tgt, ov).map((row) => (missing === 'drop' ? { ...row, defaultTgtNote: null } : row)));
+    const result = await ready();
+    act(() => result.current.editor.openPick(canon('kick.main')));
+    act(() => result.current.setMissing('drop'));
+    act(() => result.current.editor.chooseNote(shownTgtPick(result.current.editor), note(36)));
+    expect(result.current.editor.edits).toEqual({ 'kick.main': 36 });
+  });
+
   it('counts a target edit', async () => {
     const result = await ready();
     act(() => result.current.editor.openPick(canon('kick.main')));

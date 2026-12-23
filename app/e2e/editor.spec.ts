@@ -183,7 +183,7 @@ test('a target note picked from the drum list is written to the file', async ({ 
   await addFiles(page, kickFile());
   await openEditor(page);
   await press(targetNote(page, 'Kick'));
-  await press(kickPicker(page).getByRole('button', { name: 'Crash 2 C#3', exact: true }));
+  await press(kickPicker(page).getByRole('button', { name: 'Crash 1 C#3', exact: true }));
   await expect(kickPicker(page)).toBeHidden();
   await expect(targetNote(page, 'Kick')).toHaveText('C#3');
   await expect(page.getByText('1 change', { exact: true })).toBeVisible();

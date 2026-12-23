@@ -98,10 +98,10 @@ html lang="en"
         span | 30 exact · 17 approximated
       a href="/convert/ggd-invasion-to-superior-drummer3/"
         span | GetGood Drums Invasion → Superior Drummer 3
-        span | 28 exact · 19 approximated
+        span | 27 exact · 20 approximated
       a href="/convert/guitar-pro-to-superior-drummer3/"
         span | Guitar Pro → Superior Drummer 3
-        span | 29 exact · 6 approximated · …
+        span | 27 exact · 8 approximated · …
           span | 47 percussion not in Superior Drummer 3
       … 9 more li
     section data-filtering-hides
@@ -623,16 +623,16 @@ html lang="en"
         caption | Cymbals · 53
         th scope="col" | Note
         th scope="col" | Drum
-        tr data-q="27 d#1 d#0 crash 2 bow tip"
+        tr data-q="27 d#1 d#0 crash 1 bow tip"
           td | 27 · … …
             span data-oct="c1" | D#1
             span data-oct="c2" | D#0
-          td | Crash 2 Bow Tip
-        tr data-extra data-q="28 e1 e0 crash 2"
+          td | Crash 1 Bow Tip
+        tr data-extra data-q="28 e1 e0 crash 1"
           td | 28 · … …
             span data-oct="c1" | E1
             span data-oct="c2" | E0
-          td | Crash 2
+          td | Crash 1
         tr data-extra data-q="29 f1 f0 ride bow tip"
           td | 29 · … …
             span data-oct="c1" | F1
@@ -1356,21 +1356,21 @@ html lang="en"
       label | … C-2
         input id="oct-c2" name="octave" type="radio"
     h2 | What changes
-    li | … 86 · … … …
+    li | … 49 · … … …
       b | Crash 1
-      span data-oct="c1" | D6
-      span data-oct="c2" | D5
+      span data-oct="c1" | C#3
+      span data-oct="c2" | C#2
       span | plays China 1, China 2, Stack 1
     li | … 36 · … … …
       b | Kick
       span data-oct="c1" | C2
       span data-oct="c2" | C1
       span | plays Kick (Alt), Kick (Left)
-    li | … 53 · … … …
-      b | Ride Bell
-      span data-oct="c1" | F3
-      span data-oct="c2" | F2
-      span | plays Bell 1, Bell 2
+    li | … 50 · … … …
+      b | Crash 1 (Mute)
+      span data-oct="c1" | D3
+      span data-oct="c2" | D2
+      span | plays China 1 (Mute), China 2 (Mute)
     … 9 more li
     h2 | Every note, drum by drum
     th scope="col" | GetGood Drums Invasion note
@@ -1568,9 +1568,9 @@ html lang="en"
         span data-oct="c2" | E2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | exact
     tr data-outcome="exact"
@@ -1579,9 +1579,9 @@ html lang="en"
         span data-oct="c2" | F2
       td | Crash 1 (Mute)
       td aria-hidden="true" | →
-      td | 83 · … …
-        span data-oct="c1" | B5
-        span data-oct="c2" | B4
+      td | 50 · … …
+        span data-oct="c1" | D3
+        span data-oct="c2" | D2
       td | Crash 1 (Mute)
       td | exact
     … 20 more tr
@@ -1638,7 +1638,7 @@ html lang="en"
   meta content="default-src 'self'" http-equiv="Content-Security-Policy"
   meta content="width=device-width, initial-scale=1.0" name="viewport"
   title | Convert General MIDI to Superior Drummer 3 | Drumverter
-  meta content="Convert General MIDI drum MIDI to Superior Drummer 3: 15 notes map exactly, 6 approximated, 28 with no equivalent. Free in-browser converter." name="description"
+  meta content="Convert General MIDI drum MIDI to Superior Drummer 3: 14 notes map exactly, 7 approximated, 28 with no equivalent. Free in-browser converter." name="description"
   link href="https://drumverter.com/convert/general-midi-to-superior-drummer3/" rel="canonical"
   link href="https://drumverter.com/convert/general-midi-to-superior-drummer3/" hreflang="en" rel="alternate"
   link href="https://drumverter.com/ru/convert/general-midi-to-superior-drummer3/" hreflang="ru" rel="alternate"
@@ -1653,7 +1653,7 @@ html lang="en"
   meta content="website" property="og:type"
   meta content="Drumverter" property="og:site_name"
   meta content="Convert General MIDI to Superior Drummer 3 | Drumverter" property="og:title"
-  meta content="Convert General MIDI drum MIDI to Superior Drummer 3: 15 notes map exactly, 6 approximated, 28 with no equivalent. Free in-browser converter." property="og:description"
+  meta content="Convert General MIDI drum MIDI to Superior Drummer 3: 14 notes map exactly, 7 approximated, 28 with no equivalent. Free in-browser converter." property="og:description"
   meta content="https://drumverter.com/convert/general-midi-to-superior-drummer3/" property="og:url"
   meta content="https://drumverter.com/og-image.png" property="og:image"
   meta content="1200" property="og:image:width"
@@ -1707,7 +1707,7 @@ html lang="en"
       a href="/engines/" | Note maps
       span aria-hidden="true" | /
     h1 | Convert General MIDI to Superior Drummer 3
-    p | Of 49 General MIDI notes, 15 map exactly to Superior Drummer 3, 6 are approximated with the closest available drum, and 28 have no equivalent.
+    p | Of 49 General MIDI notes, 14 map exactly to Superior Drummer 3, 7 are approximated with the closest available drum, and 28 have no equivalent.
     ol aria-label="Convert in three steps"
       li | … Your drum file
         span aria-hidden="true" data-state="current" | 1
@@ -1729,14 +1729,14 @@ html lang="en"
       p data-shared="failed" hidden role="status"
         span | Copy this address:
         span data-address
-    span data-tone="neutral" | 15 exact
-    span data-tone="bright" | 6 approximated
+    span data-tone="neutral" | 14 exact
+    span data-tone="bright" | 7 approximated
     span data-tone="neutral" | 28 percussion not in Superior Drummer 3
     span aria-hidden="true"
     div aria-label="Rows" role="radiogroup"
       label | … All 49
         input checked id="show-all" name="rows" type="radio"
-      label | … Changes 34
+      label | … Changes 35
         input id="show-changes" name="rows" type="radio"
     div aria-label="Octave naming" role="radiogroup"
       label | … C-1
@@ -1744,16 +1744,16 @@ html lang="en"
       label | … C-2
         input id="oct-c2" name="octave" type="radio"
     h2 | What changes
+    li | … 51 · … … …
+      b | Ride Bow Tip
+      span data-oct="c1" | D#3
+      span data-oct="c2" | D#2
+      span | plays Ride, Ride 2
     li | … 25 · … … …
       b | Hi-Hat Open 2 Edge
       span data-oct="c1" | C#1
       span data-oct="c2" | C#0
       span | plays Hi-Hat Open 1
-    li | … 29 · … … …
-      b | Ride
-      span data-oct="c1" | F1
-      span data-oct="c2" | F0
-      span | plays Ride 2
     li | … 38 · … … …
       b | Snare
       span data-oct="c1" | D2
@@ -1949,22 +1949,22 @@ html lang="en"
         span data-oct="c2" | C#2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | exact
-    tr data-outcome="exact"
+    tr data-outcome="approximated"
       td | 51 · … …
         span data-oct="c1" | D#3
         span data-oct="c2" | D#2
       td | Ride
       td aria-hidden="true" | →
-      td | 29 · … …
-        span data-oct="c1" | F1
-        span data-oct="c2" | F0
-      td | Ride
-      td | exact
+      td | 51 · … …
+        span data-oct="c1" | D#3
+        span data-oct="c2" | D#2
+      td | Ride Bow Tip
+      td | approximated
     tr data-outcome="exact"
       td | 52 · … …
         span data-oct="c1" | E3
@@ -2004,9 +2004,9 @@ html lang="en"
         span data-oct="c2" | A2
       td | Crash 2
       td aria-hidden="true" | →
-      td | 49 · … …
-        span data-oct="c1" | C#3
-        span data-oct="c2" | C#2
+      td | 57 · … …
+        span data-oct="c1" | A3
+        span data-oct="c2" | A2
       td | Crash 2
       td | exact
     tr data-outcome="approximated"
@@ -2015,10 +2015,10 @@ html lang="en"
         span data-oct="c2" | B2
       td | Ride 2
       td aria-hidden="true" | →
-      td | 29 · … …
-        span data-oct="c1" | F1
-        span data-oct="c2" | F0
-      td | Ride
+      td | 51 · … …
+        span data-oct="c1" | D#3
+        span data-oct="c2" | D#2
+      td | Ride Bow Tip
       td | approximated
     th colspan="6" scope="rowgroup" | Percussion
     tr data-outcome="dropped"
@@ -3028,21 +3028,21 @@ html lang="pl"
       label | … C-2
         input id="oct-c2" name="octave" type="radio"
     h2 | Co się zmienia
-    li | … 86 · … … …
+    li | … 49 · … … …
       b | Crash 1
-      span data-oct="c1" | D6
-      span data-oct="c2" | D5
+      span data-oct="c1" | C#3
+      span data-oct="c2" | C#2
       span | zastępuje: China 1, China 2, Stack 1
     li | … 36 · … … …
       b | Kick
       span data-oct="c1" | C2
       span data-oct="c2" | C1
       span | zastępuje: Kick (Alt), Kick (Left)
-    li | … 53 · … … …
-      b | Ride Bell
-      span data-oct="c1" | F3
-      span data-oct="c2" | F2
-      span | zastępuje: Bell 1, Bell 2
+    li | … 50 · … … …
+      b | Crash 1 (Mute)
+      span data-oct="c1" | D3
+      span data-oct="c2" | D2
+      span | zastępuje: China 1 (Mute), China 2 (Mute)
     … 9 more li
     h2 | Wszystkie nuty, instrument po instrumencie
     th scope="col" | Nuta GetGood Drums Invasion
@@ -3240,9 +3240,9 @@ html lang="pl"
         span data-oct="c2" | E2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | dokładny
     tr data-outcome="exact"
@@ -3251,9 +3251,9 @@ html lang="pl"
         span data-oct="c2" | F2
       td | Crash 1 (Mute)
       td aria-hidden="true" | →
-      td | 83 · … …
-        span data-oct="c1" | B5
-        span data-oct="c2" | B4
+      td | 50 · … …
+        span data-oct="c1" | D3
+        span data-oct="c2" | D2
       td | Crash 1 (Mute)
       td | dokładny
     … 20 more tr
@@ -3651,16 +3651,16 @@ html lang="pl"
         caption | Cymbals · 53
         th scope="col" | Nuta
         th scope="col" | Instrument
-        tr data-q="27 d#1 d#0 crash 2 bow tip"
+        tr data-q="27 d#1 d#0 crash 1 bow tip"
           td | 27 · … …
             span data-oct="c1" | D#1
             span data-oct="c2" | D#0
-          td | Crash 2 Bow Tip
-        tr data-extra data-q="28 e1 e0 crash 2"
+          td | Crash 1 Bow Tip
+        tr data-extra data-q="28 e1 e0 crash 1"
           td | 28 · … …
             span data-oct="c1" | E1
             span data-oct="c2" | E0
-          td | Crash 2
+          td | Crash 1
         tr data-extra data-q="29 f1 f0 ride bow tip"
           td | 29 · … …
             span data-oct="c1" | F1
@@ -3816,10 +3816,10 @@ html lang="ja"
         span | 一致 30 · 置き換え 17
       a href="/ja/convert/ggd-invasion-to-superior-drummer3/"
         span | GetGood Drums Invasion → Superior Drummer 3
-        span | 一致 28 · 置き換え 19
+        span | 一致 27 · 置き換え 20
       a href="/ja/convert/guitar-pro-to-superior-drummer3/"
         span | Guitar Pro → Superior Drummer 3
-        span | 一致 29 · 置き換え 6 · …
+        span | 一致 27 · 置き換え 8 · …
           span | Superior Drummer 3にないパーカッション 47
       … 9 more li
     section data-filtering-hides

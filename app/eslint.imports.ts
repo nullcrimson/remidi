@@ -19,7 +19,7 @@ const ALLOWED_IMPORTS: Record<string, readonly string[]> = {
   presets: ['browser', 'engine', 'locale', 'setup', 'stats', 'ui'],
   report: ['engine', 'locale', 'setup', 'site', 'stats', 'ui'],
   editor: ['engine', 'locale', 'presets', 'setup', 'stats', 'ui'],
-  convert: ['browser', 'editor', 'engine', 'engine-picker', 'locale', 'presets', 'report', 'setup', 'site', 'stats', 'tip', 'ui'],
+  convert: ['browser', 'editor', 'engine', 'engine-picker', 'locale', 'presets', 'report', 'setup', 'stats', 'ui'],
 };
 
 /** The parts of `convert` each part may import; none imports the files beside the parts, which put them together. */

@@ -2,6 +2,7 @@ id = "ggd_modernmassive"
 name = "GGD Modern & Massive (Default Mapping 'Halpern')"
 short_name = "GGD Modern & Massive"
 vendor = "GetGood Drums"
+open_hat_level = 2
 notes = [
   { note = 24, canon = "kick.main", primary = true },
   { note = 26, canon = "snare1.hit", primary = true },

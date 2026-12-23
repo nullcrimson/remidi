@@ -149,8 +149,9 @@ notes = [
 - `hub = { standing = "standard" | "major", column = "SD3", order = 4 }` makes the engine a hub of the
   site: it gets a page to and from every other hub, and ranks first among equal source suggestions.
 
-A new engine moves the source-advice golden (`crates/convert/tests/golden/suggestions.txt`): review its
-diff and accept it with `UPDATE_EXPECT=1 cargo test -p midiremap-convert --test suggestions`.
+A new or changed engine moves recorded files of `convert`, `mapping` and the site: run
+`UPDATE_EXPECT=1 cargo test --workspace` and review their diff. A new id is also added by hand to
+`crates/kit/tests/golden/engine_ids.txt`.
 
 ## Licence
 

@@ -3,6 +3,7 @@ import type { OnFiles } from './files/takeFiles';
 import type { FocusRef } from '../ui/useFocusIntent';
 import { FileIntake } from './files/FileIntake';
 import { PartPicker } from './PartPicker';
+import { failuresOf } from './run/useConverter';
 import { PhoneHandoff } from './PhoneHandoff';
 import type { Remapper } from './useRemapper';
 
@@ -23,11 +24,12 @@ export function FileStep({
   pickerRef: FocusRef;
   notice?: ReactElement;
 }) {
+  const failed = failuresOf(remapper.conversion.conv);
   return (
     <div className="flex flex-col gap-3">
       <FileIntake
         files={remapper.files}
-        failures={[...remapper.failures, ...remapper.questions.unreadable.filter((u) => !remapper.failures.some((f) => f.name === u.name))]}
+        failures={[...failed, ...remapper.questions.unreadable.filter((u) => !failed.some((f) => f.name === u.name))]}
         waiting={remapper.questions.waiting}
         skipped={remapper.skipped}
         replaced={remapper.replaced}

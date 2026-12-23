@@ -27,7 +27,7 @@ export function NotePicker({
   families: readonly Family[];
   onSetOct: (octIndex: number) => void;
   onPickNote: (note: Note) => void;
-  onPickVia?: (via: PickVia) => void;
+  onPickVia: (via: PickVia) => void;
   onClose: () => void;
 }) {
   const t = useT();
@@ -57,7 +57,7 @@ export function NotePicker({
               currentNote={currentNote}
               base={base}
               onPickNote={(note) => {
-                onPickVia?.('list');
+                onPickVia('list');
                 onPickNote(note);
               }}
             />
@@ -73,7 +73,7 @@ export function NotePicker({
               base={base}
               onSetOct={onSetOct}
               onPickNote={(note) => {
-                onPickVia?.('keyboard');
+                onPickVia('keyboard');
                 onPickNote(note);
               }}
             />

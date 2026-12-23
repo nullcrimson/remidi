@@ -1,9 +1,8 @@
-import type { Locale, RouteName, SectionKey } from '../generated/i18n';
-
 /**
  * @file What the events carry is a contract with the counts already kept, so every value is
  * written out here and no type of the app is: renaming a word in the app cannot change what is sent.
  */
+import type { Locale, RouteName, SectionKey } from '../generated/i18n';
 
 type ErrorKind
   = | 'unknownEngine'

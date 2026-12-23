@@ -1,9 +1,11 @@
 /** @file One fixed slot with no stack and no timer: a toast library does not fit the size budget for that. */
 
 import { useId, type ReactNode } from 'react';
-import type { ToastClose } from './toastClose';
 import { useT } from '../locale/localeContext';
 import { IconButton } from './IconButton';
+
+/** How a toast was closed: its close button, or Escape while focus was inside it. */
+export type ToastClose = 'button' | 'escape';
 
 const TONE = {
   tip: 'toast-tip',

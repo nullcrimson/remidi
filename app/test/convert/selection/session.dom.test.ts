@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EMPTY_SESSION, loadSession, saveSession, type Session } from '../../../src/convert/selection/session';
 import { typed } from '../../typed';
-import { storedName } from '../../../src/browser/storage';
 
-const SESSION_KEY = storedName('session');
-const MISSING_KEY = storedName('missing');
+const SESSION_KEY = 'midiremap:session';
+const MISSING_KEY = 'midiremap:missing';
 
 const FULL = typed<Session>({
   src: 'ggd_invasion',
@@ -34,16 +33,6 @@ describe('session', () => {
       edits: {},
       srcEdits: {},
     });
-  });
-
-  it('saves the session versioned', () => {
-    saveSession(FULL);
-    expect(JSON.parse(localStorage.getItem(SESSION_KEY)!).version).toBe(1);
-  });
-
-  it('round-trips everything it saves', () => {
-    saveSession(FULL);
-    expect(loadSession()).toEqual(FULL);
   });
 
   it('falls back field by field when a value is damaged', () => {

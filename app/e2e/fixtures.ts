@@ -45,7 +45,7 @@ export const test = base.extend<{ pageErrors: string[]; foreignRequests: string[
 });
 
 /** A note: channel counted 1..=16, key, ticks it lasts, ticks after the previous note. */
-export interface Hit {
+interface Hit {
   channel: number;
   key: number;
   length?: number;

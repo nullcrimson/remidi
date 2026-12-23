@@ -18,7 +18,7 @@ const NO_VOCABULARY: { canonOptions: CanonEntry[]; families: Family[] } = { cano
 const NO_DRUMS: { targetDrums: Drum[]; sourceNotes: Drum[] } = { targetDrums: [], sourceNotes: [] };
 
 /**
- * What the core knows about the chosen pair and its drums, read once the converter has
+ * What is known of the chosen pair and its drums, read once the converter has
  * loaded (`core` is null until then): the target's playable drums, the source's notes,
  * the drum vocabulary (as a list for the pickers and by key for stored edits) and the
  * family order. When a lookup fails, the lists are empty and `error` says why.

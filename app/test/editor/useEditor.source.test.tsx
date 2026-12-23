@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRemapper } from '../../src/convert/useRemapper';
 import { RUNTIME } from '../runtime';
-import type { Overrides, VoicePlan } from '../../src/engine/midiremap';
+import type { Drum, Overrides, VoicePlan } from '../../src/engine/midiremap';
 import * as stub from '../stubs/wasm';
 import { canon, engineId, note, typed } from '../typed';
 import { shownSrcPick } from '../picks';
@@ -27,7 +27,9 @@ function fakePlan(_src: string, _tgt: string, ov?: Overrides | null) {
 
 beforeEach(() => {
   vi.mocked(stub.engine_drums).mockReturnValue([]);
-  vi.mocked(stub.engine_notes).mockReturnValue([]);
+  vi.mocked(stub.engine_notes).mockReturnValue(typed<Drum[]>(
+    Object.entries(DEFAULTS).map(([n, c]) => ({ note: Number(n), canon: c, label: LABELS[c], family: 'Kick' })),
+  ));
   vi.mocked(stub.canon_catalog).mockReturnValue([]);
   vi.mocked(stub.plan).mockImplementation(fakePlan);
 });
@@ -52,14 +54,22 @@ describe('picking a drum’s source note', () => {
     expect(srcNotesOf(result.current.editor.rows, 'kick.main')).toEqual([27]);
   });
 
-  it('restores the default when it is picked again', async () => {
+  it('leaves a note given to another drum under the open picker with that drum', async () => {
+    const result = await ready();
+    act(() => result.current.editor.openSrcPick(canon('kick.main')));
+    act(() => result.current.editor.setSrcCanon(note(24), canon('snare1.hit')));
+    act(() => result.current.editor.chooseSrcNote(shownSrcPick(result.current.editor), note(27)));
+    expect(result.current.editor.srcEdits).toEqual({ 24: 'snare1.hit', 27: 'kick.main' });
+  });
+
+  it('counts no edit once the default is picked again', async () => {
     const result = await ready();
     act(() => result.current.editor.openSrcPick(canon('kick.main')));
     act(() => result.current.editor.chooseSrcNote(shownSrcPick(result.current.editor), note(27)));
     act(() => result.current.editor.openSrcPick(canon('kick.main')));
     act(() => result.current.editor.chooseSrcNote(shownSrcPick(result.current.editor), note(24)));
     expect(srcNotesOf(result.current.editor.rows, 'kick.main')).toEqual([24]);
-    expect(Object.keys(result.current.editor.srcEdits)).not.toContain('27');
+    expect(result.current.editor.srcEdits).toEqual({});
   });
 
   it('says which drum a picked note was taken from', async () => {

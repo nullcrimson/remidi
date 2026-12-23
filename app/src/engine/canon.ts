@@ -1,9 +1,9 @@
 import type { Canon, CanonEntry } from './midiremap';
 
-/** The drums this version of the core knows, by the key each is stored under. */
+/** The drums this version knows, by the key each is stored under. */
 export type Vocabulary = ReadonlyMap<string, Canon>;
 
-/** The vocabulary of the core's drum catalog. */
+/** The vocabulary of the drum catalog. */
 export function vocabularyOf(drums: CanonEntry[]): Vocabulary {
   return new Map(drums.map((d) => [d.canon, d.canon]));
 }

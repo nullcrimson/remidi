@@ -7,19 +7,18 @@ export type PickVia = 'keyboard' | 'list';
 /** How an editing session closed. */
 export type CloseHow = 'done' | 'back' | 'history';
 
-/** What one editing session of the note editor has done so far, and the edits it opened with. */
+/** What one editing session of the note editor has done so far. */
 interface Tally {
   keyboard: number;
   list: number;
   filtered: boolean;
   resets: number;
-  opening: Overrides;
 }
 
-export const EMPTY_TALLY: Tally = { keyboard: 0, list: 0, filtered: false, resets: 0, opening: { edits: {}, srcEdits: {} } };
+export const EMPTY_TALLY: Tally = { keyboard: 0, list: 0, filtered: false, resets: 0 };
 
 type TallyAction
-  = | { type: 'open'; edits: Overrides }
+  = | { type: 'open' }
     | { type: 'pick'; via: PickVia }
     | { type: 'filter' }
     | { type: 'rowReset' };
@@ -27,7 +26,7 @@ type TallyAction
 export function tallyReducer(tally: Tally, action: TallyAction): Tally {
   switch (action.type) {
     case 'open':
-      return { ...EMPTY_TALLY, opening: action.edits };
+      return EMPTY_TALLY;
     case 'pick':
       return { ...tally, [action.via]: tally[action.via] + 1 };
     case 'filter':
@@ -42,8 +41,8 @@ function changedCount<V>(then: Record<string, V>, now: Record<string, V>): numbe
   return [...keys].filter((key) => then[key] !== now[key]).length;
 }
 
-/** The properties of the event that closes a session: what changed since it opened, and the tally. */
-export function closingProps(how: CloseHow, { edits, srcEdits }: Overrides, { opening, keyboard, list, filtered, resets }: Tally): StatEvents['editor-closed'] {
+/** The properties of the event that closes a session: what changed since it opened with the edits `opening`, and the tally. */
+export function closingProps(how: CloseHow, opening: Overrides, { edits, srcEdits }: Overrides, { keyboard, list, filtered, resets }: Tally): StatEvents['editor-closed'] {
   return {
     how,
     targets: changedCount(opening.edits, edits),

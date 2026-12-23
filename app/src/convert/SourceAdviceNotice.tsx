@@ -22,7 +22,7 @@ import type { Remapper } from './useRemapper';
 export function SourceAdviceNotice({ remapper, surface, sentenceRef, onUsed }: {
   remapper: Remapper;
   surface: SourceSurface;
-  sentenceRef?: FocusRef;
+  sentenceRef: FocusRef;
   onUsed: () => void;
 }) {
   const t = useT();

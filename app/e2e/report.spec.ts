@@ -91,7 +91,7 @@ test('Pick a target opens that drum\'s note picker in view', async ({ page }) =>
   await press(report.getByRole('button', { name: 'Pick a target →' }));
   const picker = page.getByRole('dialog', { name: 'Target note for China 1' });
   await seen(picker);
-  await press(picker.getByRole('button', { name: 'Crash 2 C#3', exact: true }));
+  await press(picker.getByRole('button', { name: 'Crash 1 C#3', exact: true }));
   await expect(targetNote(page, 'China 1')).toHaveText('C#3');
   await leaveEditor(page);
   await convert(page);

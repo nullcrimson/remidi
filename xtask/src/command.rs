@@ -218,24 +218,20 @@ pub fn run(step: Step, cx: &Context) -> Run {
     programs(step, cx).at(step.urgency())
 }
 
+/// The format check of the workspace `manifest` names, by the pinned nightly.
+fn format_check(cx: &Context, manifest: &[&str]) -> Invocation {
+    let toolchain = format!("+{}", cx.nightly);
+    let check = ["--all", "--", "--check", "--config", "newline_style=Auto"];
+    Invocation::cargo(&[&[toolchain.as_str(), "fmt"], manifest, &check].concat())
+}
+
 /// The programs `step` runs. The unit tests take every core, the browser tests three
 /// quarters: at every core their page loads ran past the time limit.
 fn programs(step: Step, cx: &Context) -> Run {
     let one = |inv| Run::InTurn(vec![inv]);
     let quick = cx.mode == Mode::Quick;
     match step {
-        Step::Fmt => {
-            let toolchain = format!("+{}", cx.nightly);
-            one(Invocation::cargo(&[
-                &toolchain,
-                "fmt",
-                "--all",
-                "--",
-                "--check",
-                "--config",
-                "newline_style=Auto",
-            ]))
-        }
+        Step::Fmt => one(format_check(cx, &[])),
         Step::Clippy => both_passes(
             step,
             "clippy",
@@ -243,18 +239,7 @@ fn programs(step: Step, cx: &Context) -> Run {
         ),
         Step::CargoTest => both_passes(step, "test", &["--locked", "--lib", "--bins", "--tests"]),
         Step::Fuzz => {
-            let toolchain = format!("+{}", cx.nightly);
-            let format = Invocation::cargo(&[
-                &toolchain,
-                "fmt",
-                "--manifest-path",
-                FUZZ_MANIFEST,
-                "--all",
-                "--",
-                "--check",
-                "--config",
-                "newline_style=Auto",
-            ]);
+            let format = format_check(cx, &["--manifest-path", FUZZ_MANIFEST]);
             let lint = cargo_passes(step, |_| {
                 vec![
                     "clippy",

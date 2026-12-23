@@ -4,6 +4,10 @@
 //! are and what each needs, `plan` which of them a run takes, `command` how one is started,
 //! `schedule` in what order; the command line is here.
 
+// Not in `tests/`: an integration test has Cargo rebuild `xtask.exe`, which Windows refuses while it
+// runs the gate.
+#[cfg(test)]
+mod application_line;
 mod command;
 mod plan;
 mod schedule;

@@ -10,7 +10,7 @@ export function octaveName(base: OctaveBase): string {
   return NAMING[base].names[0];
 }
 
-/** The value as a `Note` when it is the number of a note the core names, else null. */
+/** The value as a `Note` when it is the number of a note the converter names, else null. */
 export function parseNote(value: unknown): Note | null {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < NOTE_COUNT
     ? (value as Note)
@@ -31,14 +31,10 @@ export function noteName(n: Note, base: OctaveBase): string {
   return NAMING[base].names[n];
 }
 
-const octaveOf = (n: number): number => Math.floor(n / SEMITONES) - 1;
-
-export function octaveIndexOf(n: Note): number {
-  return octaveOf(n);
-}
+export const octaveIndexOf = (n: number): number => Math.floor(n / SEMITONES) - 1;
 
 /** Every octave that holds a note, lowest first; the last one may be partly filled. */
-export const OCTAVE_INDICES: readonly number[] = Array.from({ length: octaveOf(NOTE_COUNT - 1) - octaveOf(0) + 1 }, (_, i) => octaveOf(0) + i);
+export const OCTAVE_INDICES: readonly number[] = Array.from({ length: octaveIndexOf(NOTE_COUNT - 1) - octaveIndexOf(0) + 1 }, (_, i) => octaveIndexOf(0) + i);
 
 export function noteInOctave(octIndex: number, semitone: number): Note | null {
   return parseNote((octIndex + 1) * SEMITONES + semitone);

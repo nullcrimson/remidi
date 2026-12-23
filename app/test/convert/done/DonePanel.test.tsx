@@ -8,8 +8,7 @@ import { NO_UPDATES } from '../../../src/browser/update';
 
 import { recordDownloads } from '../../downloads';
 import type { FailedFile } from '../../../src/convert/run/batch';
-import type { Converted } from '../../../src/convert/run/useConverter';
-import type { FileResult } from '../../../src/setup/files';
+import type { Converted, ResultFile } from '../../../src/convert/run/useConverter';
 import type { Unrecognized } from '../../../src/engine/midiremap';
 import type { ReportGroups, ReportView } from '../../../src/report/report';
 import { reportLink, type ReportContext } from '../../../src/report/reportLink';
@@ -48,7 +47,7 @@ const NOTHING_MORE = {
   onShowWaiting: () => {},
 };
 
-const result = (name: string, url: string): FileResult => ({
+const result = (name: string, url: string): ResultFile => ({
   name,
   url,
   bytes: new Uint8Array([1]),
@@ -533,7 +532,7 @@ describe('DonePanel damaged files', () => {
   beforeEach(cleanup);
 
   it('names the damaged file as it was added, not as it was saved', () => {
-    const damaged: FileResult = {
+    const damaged: ResultFile = {
       ...result('cut-ezd.mid', 'blob:y'),
       input: { name: 'cut.mid', bytes: new Uint8Array([1]) },
       damage: [{ kind: 'tracksMissing', declared: 3, read: 2 }],
@@ -543,7 +542,7 @@ describe('DonePanel damaged files', () => {
   });
 
   it('says where each track of a damaged file stops', () => {
-    const damaged: FileResult = {
+    const damaged: ResultFile = {
       ...result('cut-ezd.mid', 'blob:y'),
       damage: [
         { kind: 'trackCut', track: 2, at: { bar: 17 }, eventsRead: 300 },

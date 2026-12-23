@@ -18,15 +18,15 @@ export function SummaryRow({
   edited,
   breakdown,
   names,
-  muted = false,
+  muted,
 }: {
   onEdit: (show?: EditFilter) => void;
   onRack: () => void;
-  editRef?: FocusRef;
+  editRef: FocusRef;
   edited?: EditedState;
   breakdown: PlanBreakdown;
   names: EngineNames;
-  muted?: boolean;
+  muted: boolean;
 }) {
   const t = useT();
   const matched = matchedOf(breakdown);

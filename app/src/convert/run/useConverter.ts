@@ -3,29 +3,58 @@ import type { Converter } from './converter';
 import type { BatchResult, FailedFile } from './batch';
 import type { EnginePair } from '../../engine/enginePair';
 import { toAppError, type AppError } from '../../engine/errors';
-import type { ChannelScope, Part } from '../../engine/midiremap';
+import type { ChannelScope, EngineId, Part } from '../../engine/midiremap';
 import { keyFor, type ConvertSetup } from '../selection/convertSetup';
 import { mergedFiles } from './mergedFiles';
 import { asksForParts, pickedParts, type PickedParts } from '../../setup/part';
 import { withoutMidExtension, type FileResult, type LoadedFile } from '../../setup/files';
 
+/** A result on show, with the address its download link opens. */
+export interface ResultFile extends FileResult {
+  url: string;
+}
+
 export type Conv
   = | { kind: 'idle' }
     | { kind: 'running' }
-    | { kind: 'done'; pair: EnginePair; results: FileResult[]; failures: FailedFile[]; heavy: boolean }
+    | { kind: 'done'; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
     | { kind: 'error'; failures: FailedFile[]; error: AppError };
 
 /** A finished run that converted at least one file. */
-export type Converted = Extract<Conv, { kind: 'done' }> & { results: [FileResult, ...FileResult[]] };
+export type Converted = Extract<Conv, { kind: 'done' }> & { results: [ResultFile, ...ResultFile[]] };
 
 /** Whether `conv` finished with at least one converted file. */
 export function isConverted(conv: Conv): conv is Converted {
   return conv.kind === 'done' && conv.results.length > 0;
 }
 
+const NO_RESULTS: ResultFile[] = [];
+const NO_FAILURES: FailedFile[] = [];
+
+/**
+ * The names the converted `inputs` are saved under: `beat-ezdrummer.mid`, and `beat-ezdrummer-2.mid`
+ * where an earlier one has that name, as `beat.mid` and `beat.midi` would share it.
+ */
+function savedNames(inputs: LoadedFile[], tgt: EngineId): string[] {
+  const taken = new Set<string>();
+  return inputs.map((input) => {
+    const stem = `${withoutMidExtension(input.name)}-${tgt}`;
+    let name = `${stem}.mid`;
+    for (let n = 2; taken.has(name); n += 1) name = `${stem}-${n}.mid`;
+    taken.add(name);
+    return name;
+  });
+}
+
+/** The files `conv` converted. */
+export const resultsOf = (conv: Conv): ResultFile[] => (conv.kind === 'done' ? conv.results : NO_RESULTS);
+
+/** The files `conv` could not convert. */
+export const failuresOf = (conv: Conv): FailedFile[] => (conv.kind === 'done' || conv.kind === 'error' ? conv.failures : NO_FAILURES);
+
 /** What a run of the converter came to, when it was not stopped: a batch that returned, or the call failing as a whole. */
 type ConvertOutcome
-  = | { kind: 'done'; ok: FileResult[]; failed: FailedFile[] }
+  = | { kind: 'done'; ok: ResultFile[]; failed: FailedFile[] }
     | { kind: 'failed'; error: AppError };
 
 type Stored = Exclude<Conv, { kind: 'idle' }> & { key: string };
@@ -43,6 +72,13 @@ interface State {
 }
 
 const NO_PICKS: Picks = {};
+
+/** `picks` after `parts` are chosen for the file `name`. */
+export function withPick(picks: Picks, name: string, parts: Part[]): Picks {
+  const { [name]: _previous, ...others } = picks;
+  const chosen = pickedParts(parts);
+  return chosen === undefined ? others : { ...others, [name]: chosen };
+}
 
 /** `files` with the parts picked for each attached, when the channel is one parts are picked under. */
 export function withPicks(files: LoadedFile[], picks: Picks, channel: ChannelScope): LoadedFile[] {
@@ -63,7 +99,7 @@ type Action
     | { type: 'CLEAR_FILES' }
     | { type: 'SET_PARTS'; name: string; parts: Part[] }
     | { type: 'CONVERT_START'; key: string }
-    | { type: 'CONVERT_DONE'; key: string; pair: EnginePair; results: FileResult[]; failures: FailedFile[]; heavy: boolean }
+    | { type: 'CONVERT_DONE'; key: string; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
     | { type: 'CONVERT_ERROR'; key: string; failures: FailedFile[]; error: AppError };
 
 const INITIAL: State = { files: [], skipped: [], replaced: [], picks: NO_PICKS, conv: { kind: 'idle' } };
@@ -92,12 +128,8 @@ function reducer(state: State, action: Action): State {
     }
     case 'CLEAR_FILES':
       return INITIAL;
-    case 'SET_PARTS': {
-      const { [action.name]: _previous, ...others } = state.picks;
-      const parts = pickedParts(action.parts);
-      const picks = parts === undefined ? others : { ...others, [action.name]: parts };
-      return { ...state, picks, conv: { kind: 'idle' } };
-    }
+    case 'SET_PARTS':
+      return { ...state, picks: withPick(state.picks, action.name, action.parts), conv: { kind: 'idle' } };
     case 'SETUP_CHANGED':
       return { ...state, conv: { kind: 'idle' } };
     case 'CONVERT_START':
@@ -188,27 +220,21 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
         return { kind: 'failed', error };
       }
       if (run.signal.aborted) return null;
-      const ok: FileResult[] = batch.ok.map(({ input, bytes, report, damage, picked, offers }) => ({
-        name: `${withoutMidExtension(input.name)}-${pair.tgt}.mid`,
-        url: URL.createObjectURL(new Blob([bytes], { type: 'audio/midi' })),
-        bytes,
-        report,
-        damage,
-        input,
-        picked,
-        offers,
+      const names = savedNames(batch.ok.map((file) => file.input), pair.tgt);
+      const ok: ResultFile[] = batch.ok.map((file, i) => ({
+        ...file,
+        name: names[i],
+        url: URL.createObjectURL(new Blob([file.bytes], { type: 'audio/midi' })),
       }));
       const asked: FailedFile[] = batch.asked.map((name) => ({ name, error: { kind: 'needsParts' } }));
       const bad = [...batch.failed, ...asked];
-      if (ok.length > 0 || bad.length === 0) dispatch({ type: 'CONVERT_DONE', key, pair, results: ok, failures: bad, heavy: batch.heavy });
+      // The card names a file that waits for its parts itself, with the way to its question.
+      if (ok.length > 0 || bad.length === 0) dispatch({ type: 'CONVERT_DONE', key, pair, results: ok, failures: batch.failed, heavy: batch.heavy });
       else dispatch({ type: 'CONVERT_ERROR', key, failures: bad, error: bad[0].error });
       return { kind: 'done', ok, failed: bad };
     },
     [converter, files, picks, stop],
   );
-
-  const results = conv.kind === 'done' ? conv.results : [];
-  const failures = conv.kind === 'done' || conv.kind === 'error' ? conv.failures : [];
 
   return {
     files,
@@ -217,8 +243,6 @@ export function useConverter(converter: Pick<Converter, 'convert'>, settingsKey:
     picks,
     setParts,
     conv,
-    results,
-    failures,
     addFiles,
     removeFile,
     clearFiles,

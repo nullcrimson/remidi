@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Offered } from '../../../src/convert/source/sourceOffer';
 import { sourceStage, sourceSurface } from '../../../src/convert/source/sourceSurface';
-import type { Conv } from '../../../src/convert/run/useConverter';
+import type { Conv, ResultFile } from '../../../src/convert/run/useConverter';
 import type { QuestionState } from '../../../src/convert/source/useSourceQuestion';
-import type { FileResult } from '../../../src/setup/files';
 import { enginePair, typed } from '../../typed';
 
 const OFFERED = typed<Offered>({ kind: 'suggest', missing: 3, hits: 10, engine: 'ggd_mm', recognized: 10, ask: 'kick', source: 'ggd_invasion' });
-const RESULT = typed<FileResult>({ name: 'a-ezd.mid', url: 'blob:a', bytes: new Uint8Array(), report: { unmappedSource: {}, fallbackUsed: {}, dropped: {}, untouched: 0, converted: 1, merged: 0, read: 1, lost: 0 }, damage: [], input: { name: 'a.mid', bytes: new Uint8Array() }, picked: [], offers: [] });
+const RESULT = typed<ResultFile>({ name: 'a-ezd.mid', url: 'blob:a', bytes: new Uint8Array(), report: { unmappedSource: {}, fallbackUsed: {}, dropped: {}, untouched: 0, converted: 1, merged: 0, read: 1, lost: 0 }, damage: [], input: { name: 'a.mid', bytes: new Uint8Array() }, picked: [], offers: [] });
 const DONE: Conv = { kind: 'done', pair: enginePair('ggd_invasion', 'ezdrummer'), results: [RESULT], failures: [], heavy: false };
 const IDLE: Conv = { kind: 'idle' };
 

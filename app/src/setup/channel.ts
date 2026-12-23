@@ -28,7 +28,7 @@ export const CHANNELS: Option<ChannelScope>[] = ([...Object.keys(NAMED), ...Obje
   .map((value) => ({ value, label: channelLabel(value) }));
 
 /** A channel scope as the events name it: auto, all, or one channel. */
-function channelKind(channel: ChannelScope): 'auto' | 'all' | 'one' {
+export function channelKind(channel: ChannelScope): 'auto' | 'all' | 'one' {
   return channel === 'auto' || channel === 'all' ? channel : 'one';
 }
 

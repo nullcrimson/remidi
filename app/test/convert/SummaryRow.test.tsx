@@ -27,6 +27,8 @@ function renderRow(edited?: Partial<EditedState>) {
       onEdit={() => {}}
       breakdown={BREAKDOWN}
       onRack={() => {}}
+      editRef={() => {}}
+      muted={false}
       names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }}
       edited={edited && { count: 2, lines: LINES, preset: { kind: 'none' }, onReview, ...edited }}
     />,
@@ -89,12 +91,20 @@ describe('SummaryRow breakdown', () => {
       <SummaryRow
         onEdit={onEdit}
         onRack={() => {}}
+        editRef={() => {}}
+        muted={false}
         breakdown={breakdown}
         names={{ source: 'GetGood Drums', target: 'EZdrummer 3' }}
       />,
     );
     return onEdit;
   }
+
+  it('opens the note editor', async () => {
+    const onEdit = renderBreakdown(BREAKDOWN);
+    await userEvent.click(screen.getByText(/Edit individual notes/));
+    expect(onEdit).toHaveBeenCalledOnce();
+  });
 
   async function open() {
     await userEvent.hover(screen.getByRole('button', { name: /GetGood Drums drums have a match in EZdrummer 3/ }));

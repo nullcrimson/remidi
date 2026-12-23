@@ -32,12 +32,6 @@ impl Inline {
 }
 
 #[derive(Deserialize)]
-pub struct Note {
-    pub title: String,
-    pub body: String,
-}
-
-#[derive(Deserialize)]
 pub struct Qa {
     pub q: String,
     pub a: Vec<Inline>,
@@ -79,7 +73,6 @@ pub enum Block {
     List(Vec<Vec<Inline>>),
     Faq(Vec<Qa>),
     H(String),
-    Note(Note),
 }
 
 #[cfg(test)]
@@ -111,7 +104,6 @@ impl Block {
                     .join("|")
             ),
             Block::H(_) => "h".to_owned(),
-            Block::Note(_) => "note".to_owned(),
         }
     }
 }

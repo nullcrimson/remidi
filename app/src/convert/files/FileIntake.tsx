@@ -54,11 +54,11 @@ function EmptyFiles({
   skippedLine,
   handoff,
 }: {
-  handoff?: ReactElement;
+  handoff: ReactElement;
   kept: boolean;
   onPick: () => void;
   onTrySample?: () => void;
-  pickerRef?: FocusRef;
+  pickerRef: FocusRef;
   skippedLine: ReactElement | false;
 }) {
   const t = useT();
@@ -129,7 +129,7 @@ function EmptyFiles({
       >
         {t({ id: 'files-presets' })}
       </p>
-      {handoff && <div className={hidden}>{handoff}</div>}
+      <div className={hidden}>{handoff}</div>
       {!kept && skippedLine}
     </div>
   );
@@ -156,8 +156,8 @@ export function FileIntake({
   handoff,
 }: {
   notice?: ReactElement;
-  handoff?: ReactElement;
-  pickerRef?: FocusRef;
+  handoff: ReactElement;
+  pickerRef: FocusRef;
   onTrySample?: () => void;
   files: LoadedFile[];
   failures: FailedFile[];

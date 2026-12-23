@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_LINK_CHARS, REPORT_LIST_CHARS, reportLink, type ReportContext } from '../../src/report/reportLink';
+import { REPORT_LIST_CHARS, reportLink, type ReportContext } from '../../src/report/reportLink';
 import { engineId } from '../typed';
 
 const CONTEXT: ReportContext = {
@@ -55,9 +55,9 @@ describe('reportLink', () => {
     expect(encoded(items.slice(0, kept.length + 1))).toBeGreaterThan(REPORT_LIST_CHARS);
   });
 
-  it('every list at its cut keeps the link under MAX_LINK_CHARS', () => {
+  it('every list at its cut keeps the link under 2,000 characters', () => {
     const long = Array.from({ length: 300 }, (_, i) => `crash.${i}.hit>china.${i}.hit é`);
     const link = reportLink({ ...CONTEXT, unrecognizedNotes: long, droppedDrums: long, approximatedDrums: long });
-    expect(link.length).toBeLessThan(MAX_LINK_CHARS);
+    expect(link.length).toBeLessThan(2000);
   });
 });

@@ -6,6 +6,7 @@ import type { SavedMapping } from './mappings';
 import { ChipMenu, type ChipMenuItem } from './ChipMenu';
 import { ChipRename } from './ChipRename';
 import { engineCode } from '../engine/engineCode';
+import { editCount } from '../setup/overrides';
 import { track } from '../stats/stats';
 
 const CHIP_BOX = 'flex items-stretch overflow-hidden rounded-panel border border-hairline bg-field';
@@ -42,8 +43,6 @@ export function SavedMappingChip({
   const t = useT();
   const [renaming, setRenaming] = useState(false);
   const mainRef = useRef<HTMLButtonElement>(null);
-
-  const overrideCount = Object.keys(mapping.edits).length + Object.keys(mapping.srcEdits).length;
 
   const endRename = (name: PresetName | null) => {
     flushSync(() => {
@@ -100,7 +99,7 @@ export function SavedMappingChip({
         type="button"
         disabled={!known}
         onClick={() => onLoad(mapping)}
-        title={known ? t({ id: 'chip-overrides', args: { count: overrideCount } }) : t({ id: 'chip-unavailable' })}
+        title={known ? t({ id: 'chip-overrides', args: { count: editCount(mapping) } }) : t({ id: 'chip-unavailable' })}
         className="
           flex min-w-0 items-center gap-2 py-1.5 pr-2 pl-2.5 text-left text-ui
           enabled:hover:bg-white/3

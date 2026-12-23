@@ -17,7 +17,7 @@ export function MissingDrumsSetting({
   value: MissingDrums;
   hint: string;
   swaps: PlayedOn[];
-  onOpenEditor?: () => void;
+  onOpenEditor: () => void;
   onChange: (missing: MissingDrums) => void;
 }) {
   const t = useT();
@@ -39,7 +39,7 @@ export function MissingDrumsSetting({
           </li>
         ))}
       </ul>
-      {onOpenEditor && <TextButton tone="link" onClick={onOpenEditor}>{t({ id: 'detail-edit' })}</TextButton>}
+      <TextButton tone="link" onClick={onOpenEditor}>{t({ id: 'detail-edit' })}</TextButton>
     </InfoPopover>
   );
   return (

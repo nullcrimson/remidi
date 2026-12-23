@@ -19,6 +19,7 @@ ts = ["dep:tsify", "dep:wasm-bindgen", "midiremap-note/ts"]
 testing = []
 
 [dev-dependencies]
+midiremap-kit = { path = ".", features = ["testing"] }
 midiremap-note = { path = "../note", features = ["testing"] }
 midiremap-testkit = { path = "../../dev/testkit" }
 toml = "1.1"

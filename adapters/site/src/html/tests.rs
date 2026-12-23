@@ -1,11 +1,12 @@
 use std::{
-    collections::{BTreeSet, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
     sync::LazyLock,
 };
 
 use expect_test::expect_file;
 use midiremap_daw::Daw;
 use midiremap_kit::engine::Catalog;
+use rayon::prelude::*;
 use scraper::{ElementRef, Html, Selector};
 
 use super::{
@@ -78,6 +79,18 @@ fn rendered() -> &'static [(String, String)] {
     &RENDERED
 }
 
+/// An element's attributes, by name.
+type Attrs = HashMap<String, String>;
+
+fn attrs_of(element: ElementRef) -> Attrs {
+    let attrs = element.value().attrs();
+    attrs.map(|(k, v)| (k.to_owned(), v.to_owned())).collect()
+}
+
+fn has(attrs: &Attrs, name: &str, value: &str) -> bool {
+    attrs.get(name).is_some_and(|v| v == value)
+}
+
 /// What the rules over every page ask of one.
 struct Facts {
     path: &'static str,
@@ -85,6 +98,21 @@ struct Facts {
     robots: Vec<String>,
     /// Where its links lead, but for the language menu and the offer of another language.
     links: Vec<String>,
+    /// The labels the page marks as current.
+    current: Vec<String>,
+    /// Whether the header, and the footer's links, are kept out of search snippets.
+    snippet_free: [bool; 2],
+    /// The last link of the footer, and its words.
+    footer_end: Option<(Attrs, String)>,
+    /// How many tip cups the header has, and the one after everything else in it.
+    cups: usize,
+    cup: Option<Attrs>,
+    has_language_trigger: bool,
+    drum_maps: Vec<Attrs>,
+    /// The links that open the converter in the page's language.
+    converter_links: Vec<Attrs>,
+    /// The table groups: whether the filter hides one with the exact rows, and its heading.
+    groups: Vec<(bool, String)>,
 }
 
 /// Every page, parsed once.
@@ -93,10 +121,21 @@ fn facts() -> &'static [Facts] {
         let selector = |css: &str| Selector::parse(css).unwrap();
         let (title, robots) = (selector("head > title"), selector("meta[name=robots]"));
         let link = selector("a[href]:not(#language-menu a):not(#lang-offer a)");
+        let current = selector("[aria-current=page]");
+        let quiet = ["[data-nosnippet] header", "footer [data-nosnippet] nav"].map(selector);
+        let footer_link = selector("footer li:last-child a");
+        let (cup, last_cup) = (
+            selector("header .tip-head"),
+            selector("header ul > li:last-child > a.tip-head"),
+        );
+        let trigger = selector("header #language-trigger");
+        let drum_map = selector("[data-umami-event=drum-map-downloaded]");
+        let (group, heading) = (selector("tbody"), selector("th[scope=rowgroup]"));
         rendered()
-            .iter()
+            .par_iter()
             .map(|(path, html)| {
                 let page = Html::parse_document(html);
+                let converter = home(locale_and_rest(path).0).to_string();
                 let attr = |css: &Selector, name: &str| {
                     page.select(css)
                         .filter_map(|e| e.value().attr(name).map(str::to_owned))
@@ -107,6 +146,38 @@ fn facts() -> &'static [Facts] {
                     titles: page.select(&title).map(text).collect(),
                     robots: attr(&robots, "content"),
                     links: attr(&link, "href"),
+                    current: page
+                        .select(&current)
+                        .map(|e| text(e).trim().to_owned())
+                        .collect(),
+                    snippet_free: quiet
+                        .each_ref()
+                        .map(|css| page.select(css).next().is_some()),
+                    footer_end: page
+                        .select(&footer_link)
+                        .next_back()
+                        .map(|e| (attrs_of(e), text(e).trim().to_owned())),
+                    cups: page.select(&cup).count(),
+                    cup: page.select(&last_cup).next_back().map(attrs_of),
+                    has_language_trigger: page.select(&trigger).next().is_some(),
+                    drum_maps: page.select(&drum_map).map(attrs_of).collect(),
+                    converter_links: page
+                        .select(&link)
+                        .map(attrs_of)
+                        .filter(|a| {
+                            a["href"]
+                                .strip_prefix(&converter)
+                                .is_some_and(|rest| rest.is_empty() || rest.starts_with('#'))
+                        })
+                        .collect(),
+                    groups: page
+                        .select(&group)
+                        .map(|e| {
+                            let heading = e.select(&heading).next().map(text);
+                            let exact = e.value().attr("data-outcome") == Some("exact");
+                            (exact, heading.unwrap_or_default())
+                        })
+                        .collect(),
                 }
             })
             .collect()
@@ -315,14 +386,6 @@ fn templates_stay_on_the_type_and_radius_scales_and_hold_no_styles() {
     }
 }
 
-fn current_nav(html: &str) -> Vec<String> {
-    html.split("aria-current=\"page\"")
-        .skip(1)
-        .filter_map(|rest| rest.split('>').nth(1))
-        .map(|label| label.split('<').next().unwrap_or("").trim().to_string())
-        .collect()
-}
-
 fn locale_and_rest(path: &str) -> (Locale, &str) {
     let locale = Locale::ALL
         .iter()
@@ -347,7 +410,7 @@ fn every_page_labels_its_navigation_landmarks() {
 #[test]
 fn header_marks_the_current_section() {
     let messages = crate::fixtures::messages();
-    for (path, html) in rendered() {
+    for Facts { path, current, .. } in facts() {
         let (locale, rest) = locale_and_rest(path);
         let expected: Vec<&str> = if rest.starts_with("engines/") || rest.starts_with("convert/") {
             vec![messages.get(locale, Plain::NavNoteMaps)]
@@ -360,35 +423,14 @@ fn header_marks_the_current_section() {
         } else {
             vec![]
         };
-        assert_eq!(current_nav(html), expected, "{path}");
+        assert_eq!(*current, expected, "{path}");
     }
 }
 
 #[test]
-fn the_header_stays_out_of_search_snippets() {
-    for (path, html) in rendered() {
-        let body = html.split("<body").nth(1).unwrap();
-        let before_header = body.split("<header").next().unwrap();
-        assert!(
-            before_header.contains("<div data-nosnippet>"),
-            "{path}: header"
-        );
-    }
-}
-
-#[test]
-fn the_footer_stays_out_of_search_snippets() {
-    for (path, html) in rendered() {
-        let body = html.split("<body").nth(1).unwrap();
-        let footer = body.split("<footer").nth(1).unwrap();
-        assert!(
-            footer
-                .split("<nav")
-                .next()
-                .unwrap()
-                .contains("<div data-nosnippet>"),
-            "{path}: footer"
-        );
+fn the_header_and_the_footer_stay_out_of_search_snippets() {
+    for page in facts() {
+        assert_eq!(page.snippet_free, [true, true], "{}", page.path);
     }
 }
 
@@ -404,45 +446,28 @@ fn pages_offer_a_large_icon_for_search_results() {
     }
 }
 
-fn footer_tip_link(html: &str) -> Option<&str> {
-    html.split("<footer")
-        .nth(1)
-        .and_then(|footer| footer.split("<li>").last())
-        .and_then(|li| li.split("</a>").next())
-}
-
 #[test]
-fn every_footer_ends_with_a_tip_link_opening_in_a_new_tab() {
-    let tip = format!(
-        r#"<a href="{}" target="_blank" rel="noopener" "#,
-        TIP_LINKS.other
-    );
-    for (path, html) in rendered() {
-        assert!(
-            footer_tip_link(html).is_some_and(|link| link.contains(&tip)),
-            "{path}"
-        );
+fn every_footer_ends_with_a_tip_link_opening_in_a_new_tab_counted_from_the_footer() {
+    for page in facts() {
+        let (link, _) = page.footer_end.as_ref().unwrap();
+        assert!(is_tip_link(link, "footer"), "{}: {link:?}", page.path);
     }
 }
 
-#[test]
-fn every_footer_tip_link_counts_as_a_tip_answered_from_the_footer_of_a_static_page() {
-    for (path, html) in rendered() {
-        let link = footer_tip_link(html).unwrap_or_default();
-        assert!(
-            link.contains(r#"data-umami-event="tip-answered""#),
-            "{path}"
-        );
-        assert!(
-            link.contains(r#"data-umami-event-answer="other""#),
-            "{path}"
-        );
-        assert!(
-            link.contains(r#"data-umami-event-where="footer""#),
-            "{path}"
-        );
-        assert!(link.contains(r#"data-umami-event-site="static""#), "{path}");
-    }
+/// Whether `link` opens the tip page in a new tab and counts as a tip answered from `place` of a
+/// static page.
+fn is_tip_link(link: &Attrs, place: &str) -> bool {
+    [
+        ("href", TIP_LINKS.other.as_str()),
+        ("target", "_blank"),
+        ("rel", "noopener"),
+        ("data-umami-event", "tip-answered"),
+        ("data-umami-event-answer", "other"),
+        ("data-umami-event-where", place),
+        ("data-umami-event-site", "static"),
+    ]
+    .iter()
+    .all(|(name, value)| has(link, name, value))
 }
 
 fn thanks_pages() -> Vec<String> {
@@ -452,25 +477,11 @@ fn thanks_pages() -> Vec<String> {
         .collect()
 }
 
-fn other_pages() -> impl Iterator<Item = &'static (String, String)> {
+fn other_pages() -> impl Iterator<Item = &'static Facts> {
     let thanks = thanks_pages();
-    rendered()
+    facts()
         .iter()
-        .filter(move |(path, _)| !thanks.contains(path))
-}
-
-fn header(html: &str) -> &str {
-    html.split("<header")
-        .nth(1)
-        .and_then(|rest| rest.split("</header>").next())
-        .unwrap_or_default()
-}
-
-fn header_tip_cup(html: &str) -> Option<&str> {
-    let header = header(html);
-    let at = header.find(r#"class="tip-head""#)?;
-    let start = header[..at].rfind("<a ")?;
-    header[start..].split("</a>").next()
+        .filter(move |page| !thanks.iter().any(|t| t == page.path))
 }
 
 #[test]
@@ -482,48 +493,28 @@ fn the_thanks_pages_carry_no_tip_cup_in_the_top_bar() {
 
 #[test]
 fn every_other_top_bar_ends_its_nav_with_one_tip_cup_after_the_language_menu() {
-    for (path, html) in other_pages() {
-        let header = header(html);
-        assert_eq!(header.matches("tip-head").count(), 1, "{path}");
-        let language = header.find(r#"id="language-trigger""#);
-        let cup = header.find("tip-head");
-        assert!(language.is_some() && cup > language, "{path}");
-        let after_cup = header[cup.unwrap_or_default()..]
-            .split_once("</a>")
-            .and_then(|(_, rest)| rest.trim_start().strip_prefix("</li>"))
-            .map(str::trim_start);
+    for page in other_pages() {
+        assert_eq!(page.cups, 1, "{}", page.path);
         assert!(
-            after_cup.is_some_and(|rest| rest.starts_with("</ul>")),
-            "{path}"
+            page.has_language_trigger && page.cup.is_some(),
+            "{}",
+            page.path
         );
     }
 }
 
 #[test]
-fn every_tip_cup_opens_the_tip_page_in_a_new_tab_counted_from_the_header() {
-    let href = format!(r#"href="{}""#, TIP_LINKS.other);
-    for (path, html) in other_pages() {
-        let cup = header_tip_cup(html).unwrap_or_default();
-        assert!(cup.contains(&href), "{path}");
-        assert!(cup.contains(r#"target="_blank""#), "{path}");
-        assert!(cup.contains(r#"rel="noopener""#), "{path}");
-        assert!(cup.contains(r#"data-umami-event="tip-answered""#), "{path}");
-        assert!(cup.contains(r#"data-umami-event-answer="other""#), "{path}");
-        assert!(cup.contains(r#"data-umami-event-where="header""#), "{path}");
-        assert!(cup.contains(r#"data-umami-event-site="static""#), "{path}");
-    }
-}
-
-#[test]
-fn every_tip_cup_is_named_and_titled_with_the_footer_tip_link_words() {
-    for (path, html) in other_pages() {
-        let words = footer_tip_link(html)
-            .and_then(|link| link.rsplit('>').next())
-            .unwrap_or_default();
-        assert!(!words.is_empty(), "{path}");
-        let cup = header_tip_cup(html).unwrap_or_default();
-        assert!(cup.contains(&format!(r#"aria-label="{words}""#)), "{path}");
-        assert!(cup.contains(&format!(r#"title="{words}""#)), "{path}");
+fn every_tip_cup_is_a_tip_link_named_with_the_words_of_the_footers() {
+    for page in other_pages() {
+        let cup = page.cup.as_ref().unwrap();
+        let (_, words) = page.footer_end.as_ref().unwrap();
+        assert!(is_tip_link(cup, "header"), "{}: {cup:?}", page.path);
+        assert!(!words.is_empty(), "{}", page.path);
+        assert!(
+            has(cup, "aria-label", words) && has(cup, "title", words),
+            "{}: {cup:?}",
+            page.path
+        );
     }
 }
 
@@ -679,28 +670,15 @@ fn a_pair_page_names_the_drums_the_target_lacks_only_when_it_drops_some() {
 
 #[test]
 fn an_all_exact_group_hides_with_the_exact_rows() {
+    let pages: HashMap<&str, &Facts> = facts().iter().map(|page| (page.path, page)).collect();
     for p in &crate::fixtures::site().pairs {
-        let html = page(&p.link.href().in_locale(Locale::En).file());
-        let groups: Vec<(bool, &str)> = html
-            .split("<tbody")
-            .skip(1)
-            .map(|rest| {
-                let (open, body) = rest.split_once('>').unwrap();
-                (open == r#" data-outcome="exact""#, body)
-            })
+        let expected: Vec<(bool, String)> = p
+            .groups
+            .iter()
+            .map(|g| (g.all_exact(), g.family.to_string()))
             .collect();
-        assert_eq!(groups.len(), p.groups.len(), "{}", p.link.slug);
-        for ((hidden, body), g) in groups.iter().zip(&p.groups) {
-            assert_eq!(*hidden, g.all_exact(), "{}: {}", p.link.slug, g.family);
-            assert!(
-                body.starts_with(&format!(
-                    "\n<tr><th scope=\"rowgroup\" colspan=\"6\">{}</th></tr>",
-                    g.family
-                )),
-                "{}",
-                p.link.slug
-            );
-        }
+        let path = p.link.href().in_locale(Locale::En).file();
+        assert_eq!(pages[path.as_str()].groups, expected, "{path}");
     }
 }
 
@@ -1010,12 +988,6 @@ fn a_pair_page_says_dropped_drums_stay_silent_only_when_it_drops_some() {
     assert!(!page(INVASION_TO_EZDRUMMER).contains(silent));
 }
 
-fn download_wrapper<'a>(html: &'a str, href: &str) -> &'a str {
-    let link = html.find(&format!(r#"href="{href}""#)).unwrap();
-    let start = html[..link].rfind("<span ").unwrap();
-    &html[start..start + html[start..].find('>').unwrap()]
-}
-
 #[test]
 fn the_drum_maps_page_offers_every_engine_in_every_format() {
     let html = page("drum-maps/index.html");
@@ -1025,8 +997,11 @@ fn the_drum_maps_page_offers_every_engine_in_every_format() {
             .count(),
         site.drum_map_files.len() + site.index.hubs.len() * Daw::ALL.len()
     );
-    assert!(download_wrapper(html, "/drum-maps/files/ssd5.drm")
-        .contains(r#"data-umami-event-page="drum-maps""#));
+    let page = facts().iter().find(|p| p.path == "drum-maps/index.html");
+    let maps = &page.unwrap().drum_maps;
+    assert!(maps
+        .iter()
+        .all(|map| has(map, "data-umami-event-page", "drum-maps")));
 }
 
 #[test]
@@ -1045,16 +1020,14 @@ fn every_daw_has_a_picker_rule_in_the_stylesheet() {
 
 #[test]
 fn every_drum_map_download_names_its_daw() {
-    for (path, html) in rendered() {
-        for (at, _) in html.match_indices(r#"data-umami-event="drum-map-downloaded""#) {
-            let start = html[..at].rfind("<span ").unwrap();
-            let tag = &html[start..at + html[at..].find('>').unwrap()];
-            let daw = tag
-                .split(r#"data-umami-event-daw=""#)
-                .nth(1)
-                .and_then(|rest| rest.split('"').next())
-                .unwrap();
-            assert!(tag.contains(&format!(r#"data-daw="{daw}""#)), "{path}");
+    for page in facts() {
+        for map in &page.drum_maps {
+            let daw = map.get("data-umami-event-daw");
+            assert!(
+                daw.is_some() && daw == map.get("data-daw"),
+                "{}: {map:?}",
+                page.path
+            );
         }
     }
 }
@@ -1101,14 +1074,13 @@ fn the_drum_maps_a_to_z_lists_every_engine_once_even_when_nested() {
 #[test]
 fn the_drum_maps_page_lists_the_hub_engines_first() {
     let html = page("drum-maps/index.html");
-    let groups: Vec<&str> = html.split("<li data-group>").skip(1).collect();
+    let html = Html::parse_document(html);
+    let groups = select(html.root_element(), "li[data-group]");
     assert_eq!(groups.len(), 2);
-    assert!(groups[0].contains(">Most used</h3>"));
-    let first: Vec<&str> = groups[0]
-        .split(r#"<li data-q=""#)
-        .skip(1)
-        .filter_map(|row| row.split(r#"href="/engines/"#).nth(1))
-        .filter_map(|rest| rest.split('/').next())
+    assert_eq!(text(select(groups[0], "h3")[0]), "Most used");
+    let first: Vec<&str> = select(groups[0], r#"li[data-q] a[href^="/engines/"]"#)
+        .into_iter()
+        .filter_map(|a| a.value().attr("href")?.split('/').nth(2))
         .collect();
     let hub_ids: Vec<String> = Catalog::builtin()
         .hubs()
@@ -1138,39 +1110,21 @@ fn english_section_descriptions_fit() {
     }
 }
 
-fn anchors(html: &str) -> Vec<&str> {
-    html.split("<a")
-        .skip(1)
-        .map(|rest| rest.split('>').next().unwrap())
-        .collect()
-}
-
-fn opened_converter(tag: &str) -> bool {
-    tag.contains(r#"data-umami-event="converter-opened""#)
-}
-
 #[test]
 fn every_converter_link_carries_the_stats_event() {
     let mut checked = 0;
-    for (path, html) in rendered() {
-        let (locale, _) = locale_and_rest(path);
-        let home = home(locale).to_string();
-        for tag in anchors(html) {
-            let Some(href) = tag
-                .split("href=\"")
-                .nth(1)
-                .and_then(|s| s.split('"').next())
-            else {
-                continue;
-            };
-            if href == home || href.starts_with(&format!("{home}#")) {
-                assert!(opened_converter(tag), "{path}: {tag}");
-                assert!(tag.contains("data-umami-event-page=\""), "{path}: {tag}");
-                checked += 1;
-            }
+    for page in facts() {
+        for link in &page.converter_links {
+            assert!(
+                has(link, "data-umami-event", "converter-opened")
+                    && link.contains_key("data-umami-event-page"),
+                "{}: {link:?}",
+                page.path
+            );
+            checked += 1;
         }
     }
-    assert!(checked > rendered().len());
+    assert!(checked > facts().len());
 }
 
 #[test]

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import type * as TypeScript from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { HANDOFF_PAGES } from '../src/browser/sharePage';
+import { HANDOFF_PAGES } from '../src/static-pages/pageHandoff';
 
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 
@@ -104,6 +104,12 @@ describe('the events the static pages send', () => {
   it('counts the converter opened from every kind of page, as the header they share links to it', () => {
     expect(TEMPLATES.find(({ name }) => name === 'base.html')?.text).toContain('macros::converter_link(');
     expect(valuesOf(TYPES.get('converter-opened')!, 'page').sort()).toEqual(pageKinds().sort());
+  });
+
+  it('names every program a drum map is made for', () => {
+    const daws = readFileSync(join(SITE, '..', 'daw', 'src', 'lib.rs'), 'utf8');
+    const keys = [...daws.matchAll(/^\s*key: "([^"]+)"/gm)].map((m) => m[1]);
+    expect(valuesOf(TYPES.get('drum-map-downloaded')!, 'daw').sort()).toEqual(keys.sort());
   });
 
   it('shows the handoff line only on pages page-shared knows', () => {

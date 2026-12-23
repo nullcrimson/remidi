@@ -8,7 +8,8 @@ const FROM_KEY = 'from';
 /** The address key naming the TO engine to preselect. */
 const TO_KEY = 'to';
 
-interface Preselection {
+/** The engines an address names. */
+export interface Preselection {
   src?: EngineId;
   tgt?: EngineId;
 }

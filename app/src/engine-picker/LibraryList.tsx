@@ -10,6 +10,7 @@ import { useFilter } from '../ui/useFilter';
 import { useTruncationTooltip } from '../ui/useTruncationTooltip';
 import { FilterInput } from '../ui/FilterInput';
 import { rowState, type RowState } from '../ui/styles';
+import type { EngineSideName } from './usePickingSide';
 
 const PAGE = 8;
 
@@ -24,13 +25,13 @@ export function LibraryList({
   onToggleFavorite,
   filterRef,
 }: {
-  filterRef?: FocusRef;
-  side: 'from' | 'to';
+  filterRef: FocusRef;
+  side: EngineSideName;
   label: string;
   value: EngineId | null;
   engines: Engine[];
   onChange: (id: EngineId) => void;
-  disabledId?: EngineId | null;
+  disabledId: EngineId | null;
   favorites: Set<string>;
   onToggleFavorite: (id: string) => void;
 }) {

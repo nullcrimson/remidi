@@ -1,16 +1,7 @@
 import { toAppError, type AppError } from '../../engine/errors';
-import type { LoadedFile } from '../../setup/files';
-import type { ChannelScope, Damage, Midiremap, PairSetup, Part, PartSummary, Report } from '../../engine/midiremap';
+import type { ConvertedFile, LoadedFile } from '../../setup/files';
+import type { ChannelScope, Midiremap, PairSetup } from '../../engine/midiremap';
 import { selectionOf } from '../../setup/part';
-
-interface ConvertedFile {
-  input: LoadedFile;
-  bytes: Uint8Array<ArrayBuffer>;
-  report: Report;
-  damage: Damage[];
-  picked: Part[];
-  offers: PartSummary[];
-}
 
 export interface FailedFile {
   name: string;

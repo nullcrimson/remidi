@@ -5,20 +5,20 @@ import { MissingDrumsSetting } from '../../../src/convert/settings/MissingDrumsS
 
 describe('MissingDrumsSetting', () => {
   it('shows Nearest and Drop with the current one checked', () => {
-    render(<MissingDrumsSetting value="nearest" hint="2 drums played on another drum" swaps={[]} onChange={() => {}} />);
+    render(<MissingDrumsSetting value="nearest" hint="2 drums played on another drum" swaps={[]} onOpenEditor={() => {}} onChange={() => {}} />);
     expect(screen.getByRole('radiogroup', { name: 'Missing drums' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Nearest' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Drop' })).not.toBeChecked();
   });
 
   it('shows the hint', () => {
-    render(<MissingDrumsSetting value="nearest" hint="2 drums played on another drum" swaps={[]} onChange={() => {}} />);
+    render(<MissingDrumsSetting value="nearest" hint="2 drums played on another drum" swaps={[]} onOpenEditor={() => {}} onChange={() => {}} />);
     expect(screen.getByText('2 drums played on another drum')).toBeInTheDocument();
   });
 
   it('reports the clicked choice', async () => {
     const onChange = vi.fn();
-    render(<MissingDrumsSetting value="nearest" hint="" swaps={[]} onChange={onChange} />);
+    render(<MissingDrumsSetting value="nearest" hint="" swaps={[]} onOpenEditor={() => {}} onChange={onChange} />);
     await userEvent.click(screen.getByText('Drop'));
     expect(onChange).toHaveBeenCalledWith('drop');
   });
@@ -70,7 +70,7 @@ describe('MissingDrumsSetting', () => {
   });
 
   it('explains both choices and that same-drum articulations stay', () => {
-    render(<MissingDrumsSetting value="drop" hint="" swaps={[]} onChange={() => {}} />);
+    render(<MissingDrumsSetting value="drop" hint="" swaps={[]} onOpenEditor={() => {}} onChange={() => {}} />);
     const group = screen.getByRole('radiogroup', { name: 'Missing drums' });
     expect(group).toHaveAccessibleDescription(/Nearest plays it on the closest drum/);
     expect(group).toHaveAccessibleDescription(/Drop leaves it out/);

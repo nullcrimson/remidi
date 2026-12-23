@@ -21,7 +21,7 @@ export function useEditorSession(remapper: Remapper, request: (target: FocusTarg
     remapper.openEditor(show, assigning);
   };
   const close = (how: CloseHow) => {
-    editor.endSession(how);
+    if (view.kind === 'edit') editor.endSession(how, view.opening);
     remapper.closeEditor();
     request('editLink');
   };

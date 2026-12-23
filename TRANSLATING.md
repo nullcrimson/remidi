@@ -37,7 +37,8 @@ correction. The texts are in `locales/<code>/`: `app.ftl` (the converter, read b
 ## For developers
 
 - `locales/locales.json` lists the languages in menu order: code, address prefix, language tag, own name,
-  and whether the system's fonts draw it.
+  whether the system's fonts draw it, and `reviewed`: while that is false, the language's conversion pages
+  stay out of search.
 - A message lives in `app.ftl` or `site.ftl`, whichever English puts it in. The app bundles `app.ftl`, so a text
   only the generated pages show belongs in `site.ftl`.
 - `docs.json` holds every section in every language, with English's block kinds and links.

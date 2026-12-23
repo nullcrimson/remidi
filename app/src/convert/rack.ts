@@ -1,6 +1,6 @@
-import { engineName } from '../engine/enginePair';
+import { engineName, type EnginePair } from '../engine/enginePair';
 import type { Midiremap, Overrides, PairSetup, PresetName, RackFile } from '../engine/midiremap';
-import type { Notice, NoticeLine } from '../ui/notice';
+import type { NoticeLine } from '../ui/notice';
 import { editCount, knownEdits, type KnownEdits } from '../setup/overrides';
 import type { SavedMapping } from '../presets/mappings';
 import type { Remapper } from './useRemapper';
@@ -9,6 +9,9 @@ import { toAppError } from '../engine/errors';
 import { packed } from './packing';
 import { track } from '../stats/stats';
 import { skippedNotice } from '../presets/presetImport';
+
+/** The status notice and where it shows: above the saved mappings, or under the summary row of `pair`. */
+export type Notice = { lines: NoticeLine[]; at: 'engines' } | { lines: NoticeLine[]; at: 'summary'; pair: EnginePair };
 
 interface RackSettings extends Omit<PairSetup, 'overrides'> {
   targetName: string;
@@ -52,8 +55,8 @@ export function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () =>
   return [savedLine(file, rack.targetName), ...skippedLines(rack)];
 }
 
-/** What the rack downloads read from the converter: the catalog, the open pair and its edits, and the settings. */
-type RackSource = Pick<Remapper, 'catalog' | 'pair' | 'editor' | 'engines' | 'missing' | 'unrecognized'>;
+/** What the rack downloads read from the converter: the module, the open pair and its edits, and the settings. */
+type RackSource = Pick<Remapper, 'core' | 'pair' | 'editor' | 'engines' | 'missing' | 'unrecognized'>;
 
 /**
  * The two rack downloads: the open mapping's, whose notice shows under the summary row, and a
@@ -61,8 +64,7 @@ type RackSource = Pick<Remapper, 'catalog' | 'pair' | 'editor' | 'engines' | 'mi
  * `onDownloaded` hears of each one saved.
  */
 export function rackDownloads(source: RackSource, openPreset: SavedMapping | undefined, show: (notice: Notice) => void, onDownloaded: () => void) {
-  const core = source.catalog.status === 'ready' ? source.catalog.core : null;
-  const { pair, editor, engines, missing, unrecognized } = source;
+  const { core, pair, editor, engines, missing, unrecognized } = source;
   return {
     summary: () => {
       if (core === null || pair === null) return;

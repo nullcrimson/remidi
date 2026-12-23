@@ -7,9 +7,6 @@ const FORM = 'https://tally.so/r/J95eYd';
 /** The longest a list may be in the link, as encoded text. */
 export const REPORT_LIST_CHARS = 200;
 
-/** The longest the link may be: every list at its cut keeps it shorter. */
-export const MAX_LINK_CHARS = 2000;
-
 /** What a report is about: the pair and language, the build, and what the conversion read, lost and was set to. */
 export interface ReportContext {
   from: EngineId;

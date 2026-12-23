@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { closingProps, EMPTY_TALLY, tallyReducer, type CloseHow, type PickVia } from './editorTally';
 import { track } from '../stats/stats';
-import type { EditorEvent, Overlay, Pick, SrcPick, TgtPick } from './overlay';
+import type { EditorEvent, Overlay, Pick } from './overlay';
 import { toAppError, type AppError } from '../engine/errors';
 import type { Canon, Midiremap, MissingDrums, Note, Overrides, VoicePlan } from '../engine/midiremap';
 import type { EnginePair } from '../engine/enginePair';
@@ -46,17 +46,26 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
   }, [failedKind, pair?.src, pair?.tgt]);
 
   const setPickOct = useCallback((pick: Pick, octIndex: number) => show({ ...pick, octIndex }), [show]);
+  const defaultNotesOf = useCallback(
+    (canon: Canon) => sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
+    [sourceNotes],
+  );
   const chooseNote = useCallback(
-    ({ canon, defaultNote }: TgtPick, note: Note) => change({ type: 'setTarget', canon, note, defaultNote }),
-    [change],
+    ({ canon }: Pick, note: Note) => {
+      const row = rows.find((r) => r.canon === canon);
+      if (row) change({ type: 'setTarget', canon, note, defaultNote: row.defaultTgtNote });
+    },
+    [rows, change],
   );
   const chooseSrcNote = useCallback(
-    ({ canon, prevNote }: SrcPick, note: Note) => {
+    ({ canon }: Pick, note: Note) => {
+      const row = rows.find((r) => r.canon === canon);
+      if (!row) return;
       const owner = rows.find((r) => r.canon !== canon && r.srcNotes.includes(note));
-      change({ type: 'setSource', canon, note, prevNote });
+      change({ type: 'setSource', canon, note, prevNote: leadNote(row), defaultNotes: defaultNotesOf(canon) });
       if (owner) show({ kind: 'notice', canon, note, from: owner.label });
     },
-    [rows, change, show],
+    [rows, change, show, defaultNotesOf],
   );
   const setSrcCanon = useCallback((note: Note, canon: Canon) => change({ type: 'assign', note, canon }), [change]);
   const clearSrcCanon = useCallback((note: Note) => change({ type: 'unassign', note }), [change]);
@@ -72,7 +81,6 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
         kind: 'tgt',
         canon,
         octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-        defaultNote: row.defaultTgtNote,
       });
     },
     [edits, rows, show],
@@ -86,7 +94,6 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
         kind: 'src',
         canon,
         octIndex: note === null ? DEFAULT_PICK_OCTAVE : octaveIndexOf(note),
-        prevNote: leadNote(row),
       });
     },
     [rows, show],
@@ -115,21 +122,16 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
       change({
         type: 'resetDrum',
         canon,
-        defaultNotes: sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
+        defaultNotes: defaultNotesOf(canon),
       });
     },
-    [sourceNotes, change],
+    [defaultNotesOf, change],
   );
-  const [sessions, setSessions] = useState(0);
-  const openSession = useEffectEvent(() => count({ type: 'open', edits: { edits, srcEdits } }));
-  useEffect(() => {
-    if (sessions > 0) openSession();
-  }, [sessions]);
-  const beginSession = useCallback(() => setSessions((n) => n + 1), []);
+  const beginSession = useCallback(() => count({ type: 'open' }), []);
   const countPick = useCallback((via: PickVia) => count({ type: 'pick', via }), []);
   const countFilter = useCallback(() => count({ type: 'filter' }), []);
   const endSession = useCallback(
-    (how: CloseHow) => track('editor-closed', closingProps(how, { edits, srcEdits }, tally)),
+    (how: CloseHow, opening: Overrides) => track('editor-closed', closingProps(how, opening, { edits, srcEdits }, tally)),
     [edits, srcEdits, tally],
   );
   return {

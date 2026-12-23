@@ -2,10 +2,6 @@ import docs from '../../../locales/en/docs.json';
 import type { MessageId, SectionKey } from '../generated/i18n';
 
 export type Inline = string | { text: string; href: string };
-interface Note {
-  title: string;
-  body: string;
-}
 interface Qa {
   q: string;
   a: Inline[];
@@ -22,8 +18,7 @@ export type Block
     | { 'converter-steps': Record<ConverterStep, string> }
     | { list: Inline[][] }
     | { faq: Qa[] }
-    | { h: string }
-    | { note: Note };
+    | { h: string };
 
 export type Docs = Partial<Record<SectionKey, Block[]>>;
 

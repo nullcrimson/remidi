@@ -1,7 +1,7 @@
-import type { Editor } from '../editor/useEditor';
 import type { FocusRef } from '../ui/useFocusIntent';
 import type { Remapper } from './useRemapper';
 import type { EditFilter } from '../editor/editFilter';
+import { channelKind } from '../setup/channel';
 import { missingHint, swapList } from '../setup/missing';
 import { useT } from '../locale/localeContext';
 import { track } from '../stats/stats';
@@ -14,20 +14,19 @@ import { UnrecognizedSetting } from './settings/UnrecognizedSetting';
 /** The octave convention, drum channel, missing-drums and unrecognized-notes settings, folded under the line that names their values. */
 export function PlanSettings({
   remapper,
-  editor,
   open,
   onToggle,
   channelRef,
   onOpenEditor,
 }: {
   remapper: Remapper;
-  editor: Editor;
   open: boolean;
   onToggle: (open: boolean) => void;
   channelRef: FocusRef;
   onOpenEditor: (from: 'missing', show: EditFilter) => void;
 }) {
   const t = useT();
+  const { editor } = remapper;
   return (
     <SettingsFold
       open={open}
@@ -53,7 +52,7 @@ export function PlanSettings({
           ref={channelRef}
           value={remapper.channel}
           onChange={(value) => {
-            track('setting-changed', { setting: 'channel', value: value === 'auto' || value === 'all' ? value : 'one' });
+            track('setting-changed', { setting: 'channel', value: channelKind(value) });
             remapper.setChannel(value);
           }}
         />

@@ -28,6 +28,7 @@ function makeProps(overrides = {}) {
     atCap: false,
     onLoad: vi.fn(),
     onEdit: vi.fn(),
+    onFocusFallback: vi.fn(),
     onRename: vi.fn(),
     onDuplicate: vi.fn(),
     onExport: vi.fn(),

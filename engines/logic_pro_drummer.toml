@@ -2,8 +2,12 @@ id = "logic_pro_drummer"
 name = "Logic Pro Drummer"
 vendor = "Apple"
 notes = [
+  # 25, 27 and 30 are on the brush kits only, so nothing is written to them.
+  { note = 25, canon = "snare1.hit" },
+  { note = 27, canon = "snare1.hit" },
   { note = 28, canon = "crash.1.mute", primary = true },
   { note = 29, canon = "crash.2.mute", primary = true },
+  { note = 30, canon = "snare1.hit" },
   { note = 31, canon = "hat.pedalsplash", primary = true },
   { note = 32, canon = "snare1.rimshot" },
   { note = 33, canon = "hat.pedal" },

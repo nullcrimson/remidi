@@ -24,9 +24,9 @@ impl<const MAX: u8> TryFrom<u8> for Idx<MAX> {
 
 impl<const MAX: u8> Idx<MAX> {
     pub const FIRST: Self = Self(1);
-    pub const MAX: u8 = MAX;
+    pub(crate) const MAX: u8 = MAX;
 
-    pub const fn new(n: u8) -> Option<Self> {
+    pub(crate) const fn new(n: u8) -> Option<Self> {
         if n >= 1 && n <= MAX {
             Some(Self(n))
         } else {
@@ -39,7 +39,7 @@ impl<const MAX: u8> Idx<MAX> {
     }
 
     /// The position counted from zero.
-    pub const fn offset(self) -> u8 {
+    pub(crate) const fn offset(self) -> u8 {
         self.0 - 1
     }
 

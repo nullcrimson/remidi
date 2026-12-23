@@ -127,7 +127,7 @@ export function ConvertStepEnd({
         onAlsoConvert={(offer) => void actions.alsoConvert(offer)}
         fixes={doneFixes(remapper, actions, nameOf)}
         readAs={readAsLine(remapper, actions, nameOf)}
-        waiting={waitingFiles(remapper.files, remapper.questions.waiting, conv.failures)}
+        waiting={waitingFiles(remapper.files, remapper.questions.waiting)}
         onShowWaiting={showPartQuestion}
       />
     );

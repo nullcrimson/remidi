@@ -45,7 +45,7 @@ fn menu_entry(page: &StaticPage) -> Option<NavTarget> {
 /// A file a page offers to download, as its `data-download` names it for the page script,
 /// which counts it toward the tip ask.
 #[derive(Clone, Copy)]
-pub(super) enum DownloadKind {
+pub enum DownloadKind {
     DrumMap,
     NoteMap,
     Rack,
@@ -64,14 +64,14 @@ impl std::fmt::Display for DownloadKind {
 /// Where a page links to the any-amount tip page: the footer's words, or the top bar's cup,
 /// named by its words; each counted as `tip-answered` from its place.
 #[derive(Clone, Copy)]
-pub(super) enum TipPlace {
+pub enum TipPlace {
     Footer,
     Header,
 }
 
 impl TipPlace {
     /// The place as the `where` of `tip-answered` names it.
-    pub(super) fn key(self) -> &'static str {
+    pub fn key(self) -> &'static str {
         match self {
             Self::Footer => "footer",
             Self::Header => "header",
@@ -79,7 +79,7 @@ impl TipPlace {
     }
 
     /// The link's look.
-    pub(super) fn class(self) -> &'static str {
+    pub fn class(self) -> &'static str {
         match self {
             Self::Footer => "prose-link tip-link",
             Self::Header => "tip-head",
@@ -87,19 +87,19 @@ impl TipPlace {
     }
 
     /// Whether the link is the cup alone, its words only its name and tooltip.
-    pub(super) fn is_icon(self) -> bool {
+    pub fn is_icon(self) -> bool {
         matches!(self, Self::Header)
     }
 }
 
 /// The tip ask a page with downloads carries, hidden until the page script shows it.
-pub(super) struct TipToast<'a> {
-    pub(super) label: &'a str,
-    pub(super) ask: &'a str,
-    pub(super) close: &'a str,
-    pub(super) other: &'a str,
-    pub(super) amounts: &'static [TipAmount],
-    pub(super) other_href: &'static str,
+pub struct TipToast<'a> {
+    pub label: &'a str,
+    pub ask: &'a str,
+    pub close: &'a str,
+    pub other: &'a str,
+    pub amounts: &'static [TipAmount],
+    pub other_href: &'static str,
 }
 
 impl<'a> TipToast<'a> {
@@ -115,52 +115,52 @@ impl<'a> TipToast<'a> {
     }
 }
 
-pub(super) struct LangItem {
-    pub(super) name: &'static str,
-    pub(super) tag: &'static str,
-    pub(super) code: &'static str,
-    pub(super) href: LocalPath,
-    pub(super) current: bool,
+pub struct LangItem {
+    pub name: &'static str,
+    pub tag: &'static str,
+    pub code: &'static str,
+    pub href: LocalPath,
+    pub current: bool,
 }
 
-pub(super) struct Offer<'a> {
-    pub(super) code: &'static str,
-    pub(super) tag: &'static str,
-    pub(super) href: LocalPath,
-    pub(super) text: &'a str,
+pub struct Offer<'a> {
+    pub code: &'static str,
+    pub tag: &'static str,
+    pub href: LocalPath,
+    pub text: &'a str,
 }
 
-pub(super) struct Frame<'a> {
-    pub(super) lang: &'static str,
-    pub(super) og_image: String,
-    pub(super) code: String,
-    pub(super) menu_label: &'a str,
-    pub(super) dismiss: &'a str,
-    pub(super) languages: Vec<LangItem>,
-    pub(super) offers: Vec<Offer<'a>>,
-    pub(super) alternates: Vec<Alternate>,
-    pub(super) indexed: bool,
-    pub(super) css: &'a str,
-    pub(super) csp: &'a str,
-    pub(super) analytics: &'a [AnalyticsScript],
-    pub(super) page_script: &'a PageScript,
-    pub(super) font_preloads: &'a [String],
-    pub(super) skip: &'a str,
-    pub(super) nav_main: &'a str,
-    pub(super) nav_site: &'a str,
-    pub(super) nav: Vec<NavItem<'a>>,
-    pub(super) footer: Vec<NavItem<'a>>,
-    pub(super) tip: &'a str,
-    pub(super) tip_href: &'static str,
-    pub(super) tip_toast: Option<TipToast<'a>>,
-    pub(super) home: LocalPath,
-    pub(super) open_converter: &'a str,
-    pub(super) kind: &'static str,
-    pub(super) json_ld: Option<String>,
+pub struct Frame<'a> {
+    pub lang: &'static str,
+    pub og_image: String,
+    pub code: String,
+    pub menu_label: &'a str,
+    pub dismiss: &'a str,
+    pub languages: Vec<LangItem>,
+    pub offers: Vec<Offer<'a>>,
+    pub alternates: Vec<Alternate>,
+    pub indexed: bool,
+    pub css: &'a str,
+    pub csp: &'a str,
+    pub analytics: &'a [AnalyticsScript],
+    pub page_script: &'a PageScript,
+    pub font_preloads: &'a [String],
+    pub skip: &'a str,
+    pub nav_main: &'a str,
+    pub nav_site: &'a str,
+    pub nav: Vec<NavItem<'a>>,
+    pub footer: Vec<NavItem<'a>>,
+    pub tip: &'a str,
+    pub tip_href: &'static str,
+    pub tip_toast: Option<TipToast<'a>>,
+    pub home: LocalPath,
+    pub open_converter: &'a str,
+    pub kind: &'static str,
+    pub json_ld: Option<String>,
 }
 
 impl<'a> Frame<'a> {
-    pub(super) fn new(
+    pub fn new(
         manifest: &'a SiteManifest,
         texts: &Texts<'a>,
         page: StaticPage,

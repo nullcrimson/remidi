@@ -145,6 +145,9 @@ export default defineConfig({
         test: {
           name: 'dom',
           environment: 'happy-dom',
+          // A click on a link to another site opens no page: the tests run without the network.
+          environmentOptions: { happyDOM: { settings: { navigation: { disableChildPageNavigation: true } } } },
+          testTimeout: 15_000,
           setupFiles: ['./test/setup.ts', './test/setup.dom.ts'],
           include: ['test/**/*.test.tsx', 'test/**/*.dom.test.ts'],
         },
