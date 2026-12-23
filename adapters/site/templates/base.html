@@ -70,7 +70,6 @@
         </footer>
       </div>
     </div>
-    {% block script %}{% endblock %}
 {% for script in frame.analytics %}    <script defer src="{{ script.src }}"{% for (name, value) in script.attrs %} {{ name }}="{{ value }}"{% endfor %}></script>
 {% endfor %}  </body>
 </html>

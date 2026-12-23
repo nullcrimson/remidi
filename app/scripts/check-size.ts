@@ -10,7 +10,7 @@ import type { PageScript, SiteManifest } from './siteManifest.ts';
  * compressed). Fonts count the latin files only: the subsets English pages load. `locale` is
  * the largest locale chunk: a visitor loads one language's messages, never all of them.
  * `page` is the script a static page loads: what the build lists for it in `site.json`, which
- * `js` counts too, and the list filter. `size-limit` cannot budget the largest of several files.
+ * `js` counts too. `size-limit` cannot budget the largest of several files.
  */
 export const BUDGETS = {
   wasm: 285_000,
@@ -24,13 +24,11 @@ export const BUDGETS = {
 type Kind = keyof typeof BUDGETS;
 type FileKind = Exclude<Kind, 'page'>;
 
-const FILTER = '/filter.js';
-
 const gzipped = (bytes: Uint8Array): number => gzipSync(bytes, { level: 9 }).length;
 
-/** Gzipped bytes of what a static page loads: its script, the chunks that script imports, and the list filter. */
+/** Gzipped bytes of what a static page loads: its script and the chunks that script imports. */
 export function pageBytes({ src, preload }: PageScript, read: (address: string) => Uint8Array): number {
-  return [src, ...preload, FILTER].reduce((sum, address) => sum + gzipped(read(address)), 0);
+  return [src, ...preload].reduce((sum, address) => sum + gzipped(read(address)), 0);
 }
 
 export function kindOf(name: string): FileKind | undefined {

@@ -38,8 +38,6 @@ use crate::{
     words::{Docs, Locale, Messages},
 };
 
-const FILTER_JS: &str = include_str!("../static/filter.js");
-
 #[derive(Parser)]
 #[command(about = format!("Generate {SITE_NAME}'s static engine and conversion pages"))]
 struct Args {
@@ -99,7 +97,6 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
     for (path, file) in site.files().chain(&note_maps) {
         write(out_dir.join(path.download()), file)?;
     }
-    write(out_dir.join("filter.js"), FILTER_JS)?;
     write(
         out_dir.join(SITEMAP.download()),
         sitemap::sitemap(&site, &docs)?,

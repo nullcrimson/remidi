@@ -1,17 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeUmami } from './umami';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { runFilterScript } from '../../src/static-pages/pageFilter';
+import { fakeUmami } from '../umami';
 
 const FIXTURE = `
   <input type="search" hidden data-filter="engines" data-page="index">
   <div id="engines"><section data-group><a data-q="ezdrummer">EZdrummer</a><a data-q="superior">Superior</a></section></div>
   <p id="engines-empty" hidden></p>`;
-
-const FILTER_SCRIPT = import.meta.glob('../../adapters/site/static/filter.js');
-
-async function runFilterScript() {
-  vi.resetModules();
-  await Promise.all(Object.values(FILTER_SCRIPT).map((load) => load()));
-}
 
 function type(text: string) {
   const input = document.querySelector<HTMLInputElement>('input[data-filter]');
@@ -20,12 +14,12 @@ function type(text: string) {
   input.dispatchEvent(new Event('input'));
 }
 
-describe('the filter script of the static pages', () => {
+describe('the list filter of the static pages', () => {
   const umami = fakeUmami();
 
-  beforeEach(async () => {
+  beforeEach(() => {
     document.body.innerHTML = FIXTURE;
-    await runFilterScript();
+    runFilterScript(document);
   });
 
   it('sends maps-filtered with the page of the input for the first text typed', () => {

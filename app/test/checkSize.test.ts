@@ -63,10 +63,10 @@ describe('asset size budgets', () => {
   });
 });
 
-it('counts for a static page its script, the chunks that imports and the list filter, gzipped', () => {
-  const files: Record<string, Uint8Array> = { '/assets/a.js': bytes(500), '/assets/b.js': bytes(300), '/filter.js': bytes(200) };
+it('counts for a static page its script and the chunks that imports, gzipped', () => {
+  const files: Record<string, Uint8Array> = { '/assets/a.js': bytes(500), '/assets/b.js': bytes(300) };
   const size = (address: string) => gzipSync(files[address], { level: 9 }).length;
   expect(pageBytes({ src: '/assets/a.js', preload: ['/assets/b.js'] }, (address) => files[address])).toBe(
-    size('/assets/a.js') + size('/assets/b.js') + size('/filter.js'),
+    size('/assets/a.js') + size('/assets/b.js'),
   );
 });

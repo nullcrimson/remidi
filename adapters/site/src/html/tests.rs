@@ -359,12 +359,10 @@ fn no_page_has_inline_styles() {
 }
 
 fn templates() -> Vec<(String, String)> {
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/");
-    let mut files: Vec<_> = std::fs::read_dir(format!("{root}templates"))
+    let mut files: Vec<_> = std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/templates"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .collect();
-    files.push(format!("{root}static/filter.js").into());
     files.sort();
     files
         .into_iter()

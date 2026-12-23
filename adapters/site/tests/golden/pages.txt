@@ -383,7 +383,6 @@ html lang="en"
       a href="/contact/" | Contact
       a href="/terms/" | Terms
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Buy me a coffee
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -685,7 +684,6 @@ html lang="en"
       a href="/contact/" | Contact
       a href="/terms/" | Terms
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Buy me a coffee
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -965,7 +963,6 @@ html lang="en"
       a href="/contact/" | Contact
       a href="/terms/" | Terms
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Buy me a coffee
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -1241,7 +1238,6 @@ html lang="en"
       a href="/contact/" | Contact
       a href="/terms/" | Terms
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Buy me a coffee
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -2835,7 +2831,6 @@ html lang="en"
       a href="/contact/" | Contact
       a href="/terms/" | Terms
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Buy me a coffee
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -3713,7 +3708,6 @@ html lang="pl"
       a href="/pl/contact/" | Kontakt
       a href="/pl/terms/" | Warunki
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | Postaw mi kawę
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
@@ -4101,7 +4095,6 @@ html lang="ja"
       a href="/ja/contact/" | お問い合わせ
       a href="/ja/terms/" | 利用規約
       a data-umami-event="tip-answered" data-umami-event-answer="other" data-umami-event-site="static" data-umami-event-where="footer" href="https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03" rel="noopener" target="_blank" | コーヒーで応援する
-  script defer src="/filter.js"
   script data-cf-beacon="{\"token\": \"t\"}" defer src="https://static.cloudflareinsights.com/beacon.min.js"
   script data-domains="example.com" data-website-id="w" defer src="https://cloud.umami.is/script.js"
 
