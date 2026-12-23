@@ -13,6 +13,15 @@ use super::{
 };
 use crate::address::StaticPage;
 
+/// The engines most converted to, first the most: an engine page offers those it has a pair page to.
+const MOST_CONVERTED_TO: [&str; 5] = [
+    "superior_drummer3",
+    "ezdrummer",
+    "addictive_drums2",
+    "general_midi",
+    "guitar_pro",
+];
+
 /// How many conversions an engine page offers beside its Convert buttons.
 const OFFERED: usize = 4;
 
@@ -77,27 +86,23 @@ fn core_notes(map: &EngineMap) -> Vec<Drum> {
         .collect()
 }
 
-pub(super) fn engine_page(map: &EngineMap, routes: &[Route], targets: &[&EngineMap]) -> EnginePage {
-    let links = |touches: &dyn Fn(&Route) -> bool| -> Vec<PairLink> {
-        routes
-            .iter()
-            .filter(|r| touches(r))
-            .map(|(s, t)| PairLink::of(s, t))
-            .collect()
-    };
+pub(super) fn engine_page(map: &EngineMap, routes: &[Route]) -> EnginePage {
+    let from: Vec<&Route> = routes.iter().filter(|(s, _)| s.id() == map.id()).collect();
+    let to = routes.iter().filter(|(_, t)| t.id() == map.id());
+    let link = |&(s, t): &Route| PairLink::of(s, t);
     EnginePage {
         engine: EngineLink::of(map),
         total: map.source_notes().len(),
         grooves_from: map.grooves_from(),
         core: core_notes(map),
         groups: family_groups(map),
-        offered: targets
+        offered: MOST_CONVERTED_TO
             .iter()
-            .filter(|t| t.id() != map.id())
+            .filter_map(|id| from.iter().find(|(_, t)| t.id() == *id))
             .take(OFFERED)
-            .map(|t| PairLink::of(map, t))
+            .map(|route| link(route))
             .collect(),
-        pairs_from: links(&|(s, _)| s.id() == map.id()),
-        pairs_to: links(&|(_, t)| t.id() == map.id()),
+        pairs_from: from.iter().map(|route| link(route)).collect(),
+        pairs_to: to.map(link).collect(),
     }
 }

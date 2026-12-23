@@ -157,15 +157,9 @@ fn every_engine_page_lists_exactly_the_pairs_from_and_to_its_engine() {
 }
 
 #[test]
-fn every_engine_page_offers_four_conversions_that_have_a_page() {
+fn every_engine_page_offers_four_conversions() {
     for page in &site().engines {
-        let offered = slugs(&page.offered);
-        assert_eq!(offered.len(), 4, "{}", page.engine.id);
-        assert!(
-            offered.is_subset(&slugs(&page.pairs_from)),
-            "{}: {offered:?}",
-            page.engine.id
-        );
+        assert_eq!(slugs(&page.offered).len(), 4, "{}", page.engine.id);
     }
 }
 
