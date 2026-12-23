@@ -114,7 +114,7 @@ describe('real WASM module', () => {
   it('plans the stand-in of a swapped drum', () => {
     const rows = planOf(real);
     const china = rows.find((r) => r.canon === 'china.1.hit')!;
-    expect(china.outcome).toEqual({ status: 'fallback', standIn: 'crash.1.hit', note: 86, otherDrum: true });
+    expect(china.outcome).toEqual({ status: 'fallback', standIn: 'crash.1.hit', note: 49, otherDrum: true });
   });
 
   it('plans the three statuses', () => {
@@ -169,7 +169,7 @@ describe('real WASM module', () => {
 
   it('reports the stand-in a swapped drum played on', () => {
     const out = done(remapOf(real, CHINA_MIDI));
-    expect(out.report.fallbackUsed).toEqual({ 'china.1.hit': { standIn: 'crash.1.hit', note: 86, count: 1 } });
+    expect(out.report.fallbackUsed).toEqual({ 'china.1.hit': { standIn: 'crash.1.hit', note: 49, count: 1 } });
   });
 
   it('reads the shared preset fixture', () => {

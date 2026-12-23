@@ -1,14 +1,14 @@
-kit grooves, target superior_drummer3: pairs 25600, source fits 4631, unknown 132, target named 4916 (right 306, knows only some 0), engines suggested 15921 (right 783, wrong 15138), questions naming an engine 4973 (right 252), questions naming the target 1300 (right 56), the source lacks kick and snare 3756, kick 1128, snare 1389, own source heavy loss 0
+kit grooves, target superior_drummer3: pairs 25600, source fits 4643, unknown 132, target named 4904 (right 447, knows only some 0), engines suggested 15921 (right 783, wrong 15138), questions naming an engine 4973 (right 252), questions naming the target 1300 (right 84), the source lacks kick and snare 3756, kick 1128, snare 1389, own source heavy loss 0
   wrong: a note read as another family: 10835
   wrong: same family on every note, another drum or articulation: 4303
   suggested general_midi: right 482, wrong 11217
   suggested ggd_invasion: right 149, wrong 2176
   suggested bfd3: right 152, wrong 1321
   suggested addictive_drums2: right 0, wrong 424
-kit grooves, target general_midi: pairs 25600, source fits 4694, unknown 132, target named 11699 (right 370, knows only some 0), engines suggested 9075 (right 739, wrong 8336), questions naming an engine 3327 (right 199), questions naming the target 2932 (right 109), the source lacks kick and snare 3755, kick 1126, snare 1378, own source heavy loss 0
+kit grooves, target general_midi: pairs 25600, source fits 4706, unknown 132, target named 11699 (right 370, knows only some 0), engines suggested 9063 (right 1306, wrong 7757), questions naming an engine 3327 (right 315), questions naming the target 2932 (right 109), the source lacks kick and snare 3755, kick 1126, snare 1378, own source heavy loss 0
   wrong: a note read as another family: 4252
-  wrong: same family on every note, another drum or articulation: 4084
-  suggested ezdrummer: right 304, wrong 3420
+  wrong: same family on every note, another drum or articulation: 3505
+  suggested ezdrummer: right 871, wrong 2841
   suggested bfd3: right 151, wrong 2470
   suggested ggd_invasion: right 148, wrong 2161
   suggested addictive_drums2: right 0, wrong 285
@@ -41,19 +41,20 @@ full grooves, target general_midi: pairs 25600, source fits 2666, unknown 138, t
   suggested mixwave_fang: right 158, wrong 0
   suggested dw_soundworks: right 157, wrong 0
   suggested mixwave_wackerman: right 157, wrong 0
-sample grooves, target superior_drummer3: pairs 25600, source fits 10397, unknown 0, target named 1400 (right 282, knows only some 0), engines suggested 13803 (right 4098, wrong 9705), questions naming an engine 5856 (right 2140), questions naming the target 278 (right 46), the source lacks kick and snare 5545, kick 113, snare 476, own source heavy loss 0
-  wrong: a note read as another family: 6768
-  wrong: same family on every note, another drum or articulation: 2937
-  suggested general_midi: right 2448, wrong 7090
+sample grooves, target superior_drummer3: pairs 25600, source fits 10516, unknown 0, target named 987 (right 0, knows only some 0), engines suggested 14097 (right 4152, wrong 9945), questions naming an engine 5925 (right 2161), questions naming the target 209 (right 0), the source lacks kick and snare 5545, kick 113, snare 476, own source heavy loss 0
+  wrong: a note read as another family: 6982
+  wrong: same family on every note, another drum or articulation: 2856
+  wrong: the file is the target's own layout: 107
+  suggested general_midi: right 2502, wrong 7330
   suggested ggd_invasion: right 1514, wrong 1913
   suggested bfd3: right 136, wrong 552
   suggested addictive_drums2: right 0, wrong 150
-sample grooves, target general_midi: pairs 25600, source fits 10441, unknown 0, target named 9538 (right 2392, knows only some 0), engines suggested 5621 (right 1903, wrong 3718), questions naming an engine 3448 (right 1247), questions naming the target 2836 (right 924), the source lacks kick and snare 5692, kick 115, snare 477, own source heavy loss 0
+sample grooves, target general_midi: pairs 25600, source fits 10557, unknown 0, target named 9832 (right 2446, knows only some 0), engines suggested 5211 (right 1623, wrong 3588), questions naming an engine 3379 (right 1201), questions naming the target 2905 (right 945), the source lacks kick and snare 5692, kick 115, snare 477, own source heavy loss 0
   wrong: a note read as another family: 1107
-  wrong: same family on every note, another drum or articulation: 2611
+  wrong: same family on every note, another drum or articulation: 2481
   suggested ggd_invasion: right 1488, wrong 1911
-  suggested ezdrummer: right 280, wrong 718
   suggested bfd3: right 135, wrong 802
+  suggested ezdrummer: right 0, wrong 588
   suggested addictive_drums2: right 0, wrong 287
 
 == kit grooves, target superior_drummer3
@@ -335,13 +336,14 @@ efnote (36 hits on 15 notes)
     odeholm_alt
 ezdrummer (37 hits on 16 notes)
   fits <-
-    bfd_player ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
+    bfd_player ezdrummer1 ezdrummer2 ezx_metal_mania hertz hertz2 mixwave_duplantier2 mixwave_mangini
+    ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
   target ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  target right <- the other 125
+  target right <- the other 121
 ezdrummer1 (35 hits on 14 notes)
   fits <-
     bfd_player ezdrummer ezdrummer2 ezx_drumkit_from_hell ezx_metal_mania hertz hertz2 mixwave_archey
@@ -376,13 +378,14 @@ ezx_drumkit_from_hell (37 hits on 16 notes)
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
 ezx_metal_mania (37 hits on 16 notes)
   fits <-
-    bfd_player ezdrummer ezdrummer2 mixwave_mangini ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
-  target WRONG <- the other 125
-  target ask WRONG <-
+    bfd_player ezdrummer ezdrummer1 ezdrummer2 hertz hertz2 mixwave_duplantier2 mixwave_mangini
+    ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
+  target ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  target right <- the other 121
 fotis_benardo (37 hits on 16 notes)
   fits <-
     addictive_drums2 bfd3 bfd_player eastwest_prodrummer ezdrummer ezdrummer2 general_midi guitar_pro
@@ -2028,13 +2031,14 @@ ssd5 (37 hits on 16 notes)
     ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk ggd_poppunk_halpern odeholm_alt
 superior_drummer3 (37 hits on 16 notes)
   fits <-
-    bfd_player ezdrummer ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
+    bfd_player ezdrummer ezdrummer1 ezdrummer2 ezx_metal_mania hertz hertz2 mixwave_duplantier2
+    mixwave_mangini ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
   target ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  target right <- the other 125
+  target right <- the other 121
 ugritone (28 hits on 13 notes)
   fits <-
     addictive_drums2 alesis_command bfd3 bfd_eco bfd_player eastwest_prodrummer efnote ezdrummer
@@ -2374,50 +2378,52 @@ ezdrummer (37 hits on 16 notes)
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  ezdrummer right <- the other 124
+  ezdrummer right <- the other 120
   fits <-
-    bfd_player ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle superior_drummer3
+    bfd_player ezdrummer1 ezdrummer2 ezx_metal_mania hertz hertz2 mixwave_duplantier2 mixwave_mangini
+    ni_abbeyroad_modern ni_abbeyroad_modern_sparkle superior_drummer3
 ezdrummer1 (35 hits on 14 notes)
-  ezdrummer WRONG <- the other 110
-  ezdrummer ask WRONG <-
+  ezdrummer ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_halpern ggd_invasion ggd_invasion_halpern ggd_metal
     ggd_metal_halpern ggd_modernfusion ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern
     ggd_p5_halpern_halpern ggd_poppunk ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  ezdrummer right <- the other 110
   fits <-
     bfd_player ezdrummer ezdrummer2 ezx_drumkit_from_hell ezx_metal_mania hertz hertz2 mixwave_archey
     mixwave_duplantier mixwave_duplantier2 mixwave_mangini mixwave_pridgen mixwave_royster mixwave_sleeptoken2 mixwave_weinberg ni_abbeyroad_modern
     ni_abbeyroad_modern_sparkle redpack_dsdrum superior_drummer3
 ezdrummer2 (37 hits on 16 notes)
-  ezdrummer WRONG <- the other 111
-  ezdrummer ask WRONG <-
+  ezdrummer ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_halpern ggd_invasion ggd_invasion_halpern ggd_metal
     ggd_metal_halpern ggd_modernfusion ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern
     ggd_p5_halpern_halpern ggd_poppunk ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  ezdrummer right <- the other 111
   fits <-
     bfd_player ezdrummer ezdrummer1 ezx_drumkit_from_hell ezx_metal_mania hertz hertz2 mixwave_archey
     mixwave_duplantier mixwave_duplantier2 mixwave_mangini mixwave_pridgen mixwave_royster mixwave_sleeptoken2 mixwave_weinberg ni_abbeyroad_modern
     ni_abbeyroad_modern_sparkle superior_drummer3
 ezx_drumkit_from_hell (37 hits on 16 notes)
-  ezdrummer WRONG <- the other 118
-  ezdrummer ask WRONG <-
+  ezdrummer ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  ezdrummer right <- the other 118
   fits <-
     bfd_eco bfd_player ezdrummer ezdrummer1 ezdrummer2 ezx_metal_mania hertz hertz2
     mixwave_duplantier2 mixwave_mangini ni_abbeyroad_modern ni_abbeyroad_modern_sparkle superior_drummer3
 ezx_metal_mania (37 hits on 16 notes)
-  ezdrummer WRONG <- the other 124
-  ezdrummer ask WRONG <-
+  ezdrummer ask right <-
     alanvista_royotoms bogren_krimh ggd_aggressiverock ggd_aggressiverock_halpern ggd_architects ggd_architects_halpern ggd_brutal ggd_brutal_halpern
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
+  ezdrummer right <- the other 120
   fits <-
-    bfd_player ezdrummer ezdrummer2 mixwave_mangini ni_abbeyroad_modern ni_abbeyroad_modern_sparkle superior_drummer3
+    bfd_player ezdrummer ezdrummer1 ezdrummer2 hertz hertz2 mixwave_duplantier2 mixwave_mangini
+    ni_abbeyroad_modern ni_abbeyroad_modern_sparkle superior_drummer3
 fotis_benardo (37 hits on 16 notes)
   fits <-
     addictive_drums2 bfd3 bfd_player eastwest_prodrummer ezdrummer ezdrummer2 guitar_pro hertz2
@@ -4080,9 +4086,10 @@ superior_drummer3 (37 hits on 16 notes)
     ggd_classicrock ggd_classicrock_halpern ggd_dryfunky ggd_dryfunky_halpern ggd_invasion_halpern ggd_metal ggd_metal_halpern ggd_modernfusion
     ggd_modernfusion_halpern ggd_modernmassive ggd_numetal ggd_numetal_halpern ggd_p4_halpern ggd_p5_halpern ggd_p5_halpern_halpern ggd_poppunk
     ggd_poppunk_halpern impact_xt_roomyrock odeholm_alt prenc_kinglake
-  ezdrummer right <- the other 124
+  ezdrummer right <- the other 120
   fits <-
-    bfd_player ezdrummer ezdrummer2 hertz hertz2 ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
+    bfd_player ezdrummer ezdrummer1 ezdrummer2 ezx_metal_mania hertz hertz2 mixwave_duplantier2
+    mixwave_mangini ni_abbeyroad_modern ni_abbeyroad_modern_sparkle
 ugritone (28 hits on 13 notes)
   fits <-
     addictive_drums2 alesis_command bfd3 bfd_eco bfd_player eastwest_prodrummer efnote ezdrummer

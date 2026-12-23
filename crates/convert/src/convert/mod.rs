@@ -366,10 +366,10 @@ pub(crate) mod tests {
         assert_eq!(
             events(&out.bytes, 0),
             [
-                (0, DRUMS, on(86)),
-                (60, DRUMS, off(86)),
-                (0, DRUMS, on(86)),
-                (140, DRUMS, off(86)),
+                (0, DRUMS, on(49)),
+                (60, DRUMS, off(49)),
+                (0, DRUMS, on(49)),
+                (140, DRUMS, off(49)),
             ]
         );
     }
@@ -400,7 +400,7 @@ pub(crate) mod tests {
     #[test]
     fn china1_falls_back_to_crash() {
         let out = convert_china_one();
-        assert_eq!(hit_keys(&out.bytes), vec![86]);
+        assert_eq!(hit_keys(&out.bytes), vec![49]);
     }
 
     #[test]
@@ -412,7 +412,7 @@ pub(crate) mod tests {
                 k("china.1.hit"),
                 FallbackTally {
                     stand_in: k("crash.1.hit"),
-                    note: n(86),
+                    note: n(49),
                     count: 1
                 }
             )])

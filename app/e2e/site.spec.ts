@@ -185,7 +185,7 @@ const changes = (page: Page) => page.locator('section').filter({ has: page.getBy
 
 test('a conversion table says up front which drums stand in for the ones the target lacks', async ({ page }) => {
   await page.goto('/convert/ggd-invasion-to-ezdrummer/');
-  const crash = changes(page).getByRole('listitem').filter({ hasText: /^Crash 1 86/ });
+  const crash = changes(page).getByRole('listitem').filter({ hasText: /^Crash 1 49/ });
   await expect(crash).toContainText('plays China 1, China 2, Stack 1');
 });
 

@@ -97,7 +97,7 @@ fn first_note_on(bytes: &[u8]) -> u8 {
 fn missing_drums_default_to_the_nearest_drum() {
     let (out, bytes) = convert_note(65, &[]);
     assert!(out.status.success());
-    assert_eq!(hit_keys(&bytes), vec![86]);
+    assert_eq!(hit_keys(&bytes), vec![49]);
 }
 
 #[test]

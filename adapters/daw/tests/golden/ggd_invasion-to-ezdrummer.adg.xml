@@ -4304,7 +4304,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="31">
-				<Name Value="Unknown, plays Crash 3 Bow Tip"/>
+				<Name Value="Unknown, plays Crash 2 Bow Tip"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -4400,7 +4400,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="32">
-				<Name Value="Unknown, plays Crash 3"/>
+				<Name Value="Unknown, plays Crash 2"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -7432,7 +7432,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="49">
-				<Name Value="Unknown, plays Crash 2"/>
+				<Name Value="Unknown, plays Crash 1"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -7528,7 +7528,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="50">
-				<Name Value="Unknown, plays Crash 2 (Mute)"/>
+				<Name Value="Unknown, plays Crash 1 (Mute)"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -7720,7 +7720,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="52">
-				<Name Value="Crash 1 → 86"/>
+				<Name Value="Crash 1 → 49"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -7760,7 +7760,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="34"/>
+									<Manual Value="-3"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -7916,7 +7916,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="53">
-				<Name Value="Crash 1 (Mute) → 83"/>
+				<Name Value="Crash 1 (Mute) → 50"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -7956,7 +7956,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="30"/>
+									<Manual Value="-3"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -8112,7 +8112,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="54">
-				<Name Value="Crash 2 → 49"/>
+				<Name Value="Crash 2 → 57"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -8152,7 +8152,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="-5"/>
+									<Manual Value="3"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -8308,7 +8308,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="55">
-				<Name Value="Crash 2 (Mute) → 50"/>
+				<Name Value="Crash 2 (Mute) → 58"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -8348,7 +8348,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="-5"/>
+									<Manual Value="3"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -8504,7 +8504,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="56">
-				<Name Value="Crash 3 → 57"/>
+				<Name Value="Crash 3 → 86"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -8544,7 +8544,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="1"/>
+									<Manual Value="30"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -8700,7 +8700,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="57">
-				<Name Value="Crash 3 (Mute) → 58"/>
+				<Name Value="Crash 3 (Mute) → 83"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -8740,7 +8740,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="1"/>
+									<Manual Value="26"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -10068,7 +10068,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="65">
-				<Name Value="China 1 → 86"/>
+				<Name Value="China 1 → 49"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -10108,7 +10108,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="21"/>
+									<Manual Value="-16"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -10264,7 +10264,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="66">
-				<Name Value="China 1 (Mute) → 83"/>
+				<Name Value="China 1 (Mute) → 50"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -10304,7 +10304,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="17"/>
+									<Manual Value="-16"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -10460,7 +10460,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="67">
-				<Name Value="China 2 → 86"/>
+				<Name Value="China 2 → 49"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -10500,7 +10500,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="19"/>
+									<Manual Value="-18"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -10656,7 +10656,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="68">
-				<Name Value="China 2 (Mute) → 83"/>
+				<Name Value="China 2 (Mute) → 50"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -10696,7 +10696,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="15"/>
+									<Manual Value="-18"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -12316,7 +12316,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="78">
-				<Name Value="Stack 1 → 86"/>
+				<Name Value="Stack 1 → 49"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -12356,7 +12356,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="8"/>
+									<Manual Value="-29"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -13096,7 +13096,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="83">
-				<Name Value="Unknown, plays Crash 1 (Mute)"/>
+				<Name Value="Unknown, plays Crash 3 (Mute)"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -13192,7 +13192,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="84">
-				<Name Value="Unknown, plays Crash 1 Bow Tip"/>
+				<Name Value="Unknown, plays Crash 3 Bow Tip"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -13384,7 +13384,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="86">
-				<Name Value="Unknown, plays Crash 1"/>
+				<Name Value="Unknown, plays Crash 3"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -13480,7 +13480,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="87">
-				<Name Value="Unknown, plays Crash 1 Bow Tip"/>
+				<Name Value="Unknown, plays Crash 3 Bow Tip"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -13672,7 +13672,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="89">
-				<Name Value="Unknown, plays Crash 2 Bow Tip"/>
+				<Name Value="Unknown, plays Crash 1 Bow Tip"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -13864,7 +13864,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="91">
-				<Name Value="Unknown, plays Crash 2"/>
+				<Name Value="Unknown, plays Crash 1"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -14152,7 +14152,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="94">
-				<Name Value="Unknown, plays Crash 2 (Mute)"/>
+				<Name Value="Unknown, plays Crash 1 (Mute)"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -14728,7 +14728,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="100">
-				<Name Value="China 1 → 86"/>
+				<Name Value="China 1 → 49"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets>
 					<AbletonDevicePreset Id="0">
@@ -14768,7 +14768,7 @@
 								<OverwriteProtectionNumber Value="2818"/>
 								<Pitch>
 									<LomId Value="0"/>
-									<Manual Value="-14"/>
+									<Manual Value="-51"/>
 									<MidiControllerRange>
 										<Min Value="-128"/>
 										<Max Value="128"/>
@@ -14924,7 +14924,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="101">
-				<Name Value="Unknown, plays Crash 3 Bow Tip"/>
+				<Name Value="Unknown, plays Crash 2 Bow Tip"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -15116,7 +15116,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="103">
-				<Name Value="Unknown, plays Crash 3"/>
+				<Name Value="Unknown, plays Crash 2"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -15404,7 +15404,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="106">
-				<Name Value="Unknown, plays Crash 3 (Mute)"/>
+				<Name Value="Unknown, plays Crash 2 (Mute)"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>
@@ -15500,7 +15500,7 @@
 				</ZoneSettings>
 			</MidiEffectBranchPreset>
 			<MidiEffectBranchPreset Id="107">
-				<Name Value="Unknown, plays Crash 3 (Mute)"/>
+				<Name Value="Unknown, plays Crash 2 (Mute)"/>
 				<IsSoloed Value="false"/>
 				<DevicePresets/>
 				<MixerPreset>

@@ -150,7 +150,7 @@ mod tests {
                 k("china.1.hit"),
                 k("china.1.hit"),
                 k("crash.1.hit"),
-                n(86)
+                n(49)
             ))
         );
     }

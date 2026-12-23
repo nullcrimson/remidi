@@ -623,16 +623,16 @@ html lang="en"
         caption | Cymbals · 53
         th scope="col" | Note
         th scope="col" | Drum
-        tr data-q="27 d#1 d#0 crash 2 bow tip"
+        tr data-q="27 d#1 d#0 crash 1 bow tip"
           td | 27 · … …
             span data-oct="c1" | D#1
             span data-oct="c2" | D#0
-          td | Crash 2 Bow Tip
-        tr data-extra data-q="28 e1 e0 crash 2"
+          td | Crash 1 Bow Tip
+        tr data-extra data-q="28 e1 e0 crash 1"
           td | 28 · … …
             span data-oct="c1" | E1
             span data-oct="c2" | E0
-          td | Crash 2
+          td | Crash 1
         tr data-extra data-q="29 f1 f0 ride bow tip"
           td | 29 · … …
             span data-oct="c1" | F1
@@ -1356,21 +1356,21 @@ html lang="en"
       label | … C-2
         input id="oct-c2" name="octave" type="radio"
     h2 | What changes
-    li | … 86 · … … …
+    li | … 49 · … … …
       b | Crash 1
-      span data-oct="c1" | D6
-      span data-oct="c2" | D5
+      span data-oct="c1" | C#3
+      span data-oct="c2" | C#2
       span | plays China 1, China 2, Stack 1
     li | … 36 · … … …
       b | Kick
       span data-oct="c1" | C2
       span data-oct="c2" | C1
       span | plays Kick (Alt), Kick (Left)
-    li | … 53 · … … …
-      b | Ride Bell
-      span data-oct="c1" | F3
-      span data-oct="c2" | F2
-      span | plays Bell 1, Bell 2
+    li | … 50 · … … …
+      b | Crash 1 (Mute)
+      span data-oct="c1" | D3
+      span data-oct="c2" | D2
+      span | plays China 1 (Mute), China 2 (Mute)
     … 9 more li
     h2 | Every note, drum by drum
     th scope="col" | GetGood Drums Invasion note
@@ -1568,9 +1568,9 @@ html lang="en"
         span data-oct="c2" | E2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | exact
     tr data-outcome="exact"
@@ -1579,9 +1579,9 @@ html lang="en"
         span data-oct="c2" | F2
       td | Crash 1 (Mute)
       td aria-hidden="true" | →
-      td | 83 · … …
-        span data-oct="c1" | B5
-        span data-oct="c2" | B4
+      td | 50 · … …
+        span data-oct="c1" | D3
+        span data-oct="c2" | D2
       td | Crash 1 (Mute)
       td | exact
     … 20 more tr
@@ -1949,9 +1949,9 @@ html lang="en"
         span data-oct="c2" | C#2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | exact
     tr data-outcome="approximated"
@@ -2004,9 +2004,9 @@ html lang="en"
         span data-oct="c2" | A2
       td | Crash 2
       td aria-hidden="true" | →
-      td | 49 · … …
-        span data-oct="c1" | C#3
-        span data-oct="c2" | C#2
+      td | 57 · … …
+        span data-oct="c1" | A3
+        span data-oct="c2" | A2
       td | Crash 2
       td | exact
     tr data-outcome="approximated"
@@ -3028,21 +3028,21 @@ html lang="pl"
       label | … C-2
         input id="oct-c2" name="octave" type="radio"
     h2 | Co się zmienia
-    li | … 86 · … … …
+    li | … 49 · … … …
       b | Crash 1
-      span data-oct="c1" | D6
-      span data-oct="c2" | D5
+      span data-oct="c1" | C#3
+      span data-oct="c2" | C#2
       span | gra China 1, China 2, Stack 1
     li | … 36 · … … …
       b | Kick
       span data-oct="c1" | C2
       span data-oct="c2" | C1
       span | gra Kick (Alt), Kick (Left)
-    li | … 53 · … … …
-      b | Ride Bell
-      span data-oct="c1" | F3
-      span data-oct="c2" | F2
-      span | gra Bell 1, Bell 2
+    li | … 50 · … … …
+      b | Crash 1 (Mute)
+      span data-oct="c1" | D3
+      span data-oct="c2" | D2
+      span | gra China 1 (Mute), China 2 (Mute)
     … 9 more li
     h2 | Wszystkie nuty, instrument po instrumencie
     th scope="col" | Nuta GetGood Drums Invasion
@@ -3240,9 +3240,9 @@ html lang="pl"
         span data-oct="c2" | E2
       td | Crash 1
       td aria-hidden="true" | →
-      td | 86 · … …
-        span data-oct="c1" | D6
-        span data-oct="c2" | D5
+      td | 49 · … …
+        span data-oct="c1" | C#3
+        span data-oct="c2" | C#2
       td | Crash 1
       td | dokładny
     tr data-outcome="exact"
@@ -3251,9 +3251,9 @@ html lang="pl"
         span data-oct="c2" | F2
       td | Crash 1 (Mute)
       td aria-hidden="true" | →
-      td | 83 · … …
-        span data-oct="c1" | B5
-        span data-oct="c2" | B4
+      td | 50 · … …
+        span data-oct="c1" | D3
+        span data-oct="c2" | D2
       td | Crash 1 (Mute)
       td | dokładny
     … 20 more tr
@@ -3651,16 +3651,16 @@ html lang="pl"
         caption | Cymbals · 53
         th scope="col" | Nuta
         th scope="col" | Instrument
-        tr data-q="27 d#1 d#0 crash 2 bow tip"
+        tr data-q="27 d#1 d#0 crash 1 bow tip"
           td | 27 · … …
             span data-oct="c1" | D#1
             span data-oct="c2" | D#0
-          td | Crash 2 Bow Tip
-        tr data-extra data-q="28 e1 e0 crash 2"
+          td | Crash 1 Bow Tip
+        tr data-extra data-q="28 e1 e0 crash 1"
           td | 28 · … …
             span data-oct="c1" | E1
             span data-oct="c2" | E0
-          td | Crash 2
+          td | Crash 1
         tr data-extra data-q="29 f1 f0 ride bow tip"
           td | 29 · … …
             span data-oct="c1" | F1
