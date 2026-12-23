@@ -353,9 +353,9 @@ test('a kept note is named with the drum it plays', async ({ page }) => {
   await convertKeepingTheStray(page);
   const card = doneCard(page);
   await expect(card.getByText(/so it stayed on its note number/)).toBeVisible();
-  await expect(card.getByText('1 of them now plays this EZdrummer 3 drum: C#3 Crash 2.')).toBeVisible();
+  await expect(card.getByText('1 of them now plays this EZdrummer 3 drum: C#3 Crash 1.')).toBeVisible();
   await press(page.getByRole('button', { name: /View report/ }));
-  await expect(page.getByRole('dialog', { name: 'Conversion report' }).getByText('plays Crash 2 on EZdrummer 3')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Conversion report' }).getByText('plays Crash 1 on EZdrummer 3')).toBeVisible();
 });
 
 test('the advice goes while source notes are edited', async ({ page, isMobile }) => {
