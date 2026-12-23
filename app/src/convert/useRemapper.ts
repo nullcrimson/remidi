@@ -7,7 +7,7 @@ import { knownEdits, type StoredEdits } from '../setup/overrides';
 import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
 import type { SelectionEvent } from '../setup/setup';
-import { suggestedFrom } from '../setup/source';
+import { suggestedFrom, type PickVia } from '../setup/source';
 import { loadSession, restored, saveSession } from './selection/session';
 import { screenOf, step } from './selection/screen';
 import { IDLE, resultsOf, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
@@ -44,7 +44,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const [session] = useState(loadSession);
   const [screen, dispatch] = useReducer(step, session, screenOf);
   const { setup, oct, view, overlay } = screen;
-  const { src: source, tgt, channel, missing, unrecognized, presetId, edits, srcEdits } = setup;
+  const { src: source, tgt, channel, missing, unrecognized, presetId, overrides } = setup;
   const src = source?.id ?? null;
   const catalog = useEngineCatalog(load, (list, loaded) => {
     const link = preselection(window.location, list);
@@ -52,7 +52,6 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   });
   const pair = useMemo(() => pairOf(src, tgt), [src, tgt]);
   const core = catalog.status === 'ready' ? catalog.core : null;
-  const overrides = useMemo(() => ({ edits, srcEdits }), [edits, srcEdits]);
   const editor = useEditor({ core, pair, missing, overrides, overlay, dispatch });
   const { vocabulary } = editor;
   const current = useMemo(() => convertSetupOf(setup, 'none'), [setup]);
@@ -74,7 +73,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
       track('parts-asked', { parts: q.parts.length });
     }
   }, [questions.asked]);
-  const offered = useMemo(() => offeredAdvice(advised, src, tgt, srcEdits), [advised, src, tgt, srcEdits]);
+  const offered = useMemo(() => offeredAdvice(advised, src, tgt, overrides.srcEdits), [advised, src, tgt, overrides.srcEdits]);
 
   const emit = useCallback(
     (event: SelectionEvent) => {
@@ -103,9 +102,9 @@ export function useRemapper({ load, converter: batches }: Runtime) {
 
   // In an effect, so that only a state that rendered is stored: a reload must not bring back one that crashed the page.
   useEffect(() => {
-    const unsaved: StoredEdits = catalog.status === 'ready' ? { edits, srcEdits } : session;
-    saveSession({ src, tgt, oct, channel, missing, unrecognized, presetId, edits: unsaved.edits, srcEdits: unsaved.srcEdits });
-  }, [catalog.status, session, src, tgt, oct, channel, missing, unrecognized, presetId, edits, srcEdits]);
+    const { edits, srcEdits }: StoredEdits = catalog.status === 'ready' ? overrides : session;
+    saveSession({ src, tgt, oct, channel, missing, unrecognized, presetId, edits, srcEdits });
+  }, [catalog.status, session, src, tgt, oct, channel, missing, unrecognized, presetId, overrides]);
 
   const loadMapping = useCallback(
     (m: { id?: string; src: EngineId; tgt: EngineId } & StoredEdits): number => {
@@ -125,10 +124,10 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const run = useTrackedRun(runConvert, batches, picked);
   const sourceQuestion = useSourceQuestion({ offered, files: converter.files, picks: converter.picks, channel, src, tgt });
   const { markAsked, answered } = sourceQuestion;
-  const left = useMemo(() => (current === null ? null : leftBy(current)), [current]);
+  const suggested = useMemo<PickVia>(() => ({ kind: 'suggested', from: current === null ? null : leftBy(current) }), [current]);
   const chooseSuggested = useCallback(
-    (id: EngineId) => emit({ type: 'chooseSrc', id, via: { kind: 'suggested', from: left } }),
-    [emit, left],
+    (id: EngineId) => emit({ type: 'chooseSrc', id, via: suggested }),
+    [emit, suggested],
   );
   const readAs = suggestedFrom(source);
   const ready = useMemo(() => picked.filter((f) => !questions.waiting.has(f.name)), [picked, questions.waiting]);
@@ -139,8 +138,8 @@ export function useRemapper({ load, converter: batches }: Runtime) {
       setParts(offer.file, offer.withOffers);
       return withPicks(queued, withPick(picks, offer.file, offer.withOffers), channel);
     };
-    return convertActions({ setup, current, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
-  }, [setup, current, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
+    return convertActions({ setup, current, suggested, run, ready, emit, answered, markAsked, vocabulary, alsoPick });
+  }, [setup, current, suggested, run, ready, emit, answered, markAsked, vocabulary, setParts, queued, picks, channel]);
   const conversion: ConvertRun = actions === null ? UNREADY : { kind: 'ready', actions, conv: converter.conv };
 
   return {

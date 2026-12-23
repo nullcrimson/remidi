@@ -3,22 +3,23 @@ import type { LoadedFile } from '../setup/files';
 import type { EngineId } from '../engine/midiremap';
 import { knownEdits } from '../setup/overrides';
 import { step, type SelectionEvent, type Setup, type SwitchEvent } from '../setup/setup';
-import type { Left } from '../setup/source';
+import type { Left, PickVia } from '../setup/source';
 import { track } from '../stats/stats';
-import { convertSetupOf, leftBy, type Asked, type ConvertSetup } from './selection/convertSetup';
+import { convertSetupOf, type Asked, type ConvertSetup } from './selection/convertSetup';
 import type { Offer } from './parts/partQuestions';
 import type { TrackedRun } from './useTrackedRun';
 
 /**
- * The ways the screen starts a conversion of `current`, what `setup` converts: converting the files,
+ * The ways the screen starts a conversion of `current`, what `setup` converts; `suggested` is how a source they switch to came to be: converting the files,
  * the ones ready, anyway after the question, with an offered part, or with missing drums left
  * out; and switching the source for a suggestion and converting at once, the other way round,
  * or back to the pair a suggestion left, with that pair's edits and preset, its question taken
  * as answered. A switch's run converts the setup the next screen shows.
  */
-export function convertActions({ setup, current, run, ready, emit, answered, markAsked, vocabulary, alsoPick }: {
+export function convertActions({ setup, current, suggested, run, ready, emit, answered, markAsked, vocabulary, alsoPick }: {
   setup: Setup;
   current: ConvertSetup;
+  suggested: PickVia;
   run: TrackedRun;
   ready: LoadedFile[];
   emit: (event: SelectionEvent) => void;
@@ -33,7 +34,6 @@ export function convertActions({ setup, current, run, ready, emit, answered, mar
     emit(event);
     return run(next);
   };
-  const suggested = { kind: 'suggested' as const, from: leftBy(current) };
   return {
     setup: current,
     convert: (files?: LoadedFile[]) => run(current, files),

@@ -3,7 +3,7 @@ import type { EditFilter } from '../../editor/editFilter';
 import { overlayAfter, overlayStep, type EditorEvent, type Overlay } from '../../editor/overlay';
 import { pairOf, samePair, type EnginePair } from '../../engine/enginePair';
 import type { OctaveBase, Overrides } from '../../engine/midiremap';
-import { step as setupStep, type Setup, type SetupEvent } from '../../setup/setup';
+import { NO_EDITS, step as setupStep, type Setup, type SetupEvent } from '../../setup/setup';
 import { sourceOf } from '../../setup/source';
 import type { Session } from './session';
 
@@ -34,7 +34,7 @@ type ScreenEvent = { of: 'setup'; event: SetupEvent } | { of: 'view'; event: Vie
 
 /** The screen a restored session starts on; its edits wait for the vocabulary that checks them. */
 export function screenOf({ src, tgt, oct, channel, missing, unrecognized, presetId }: Session): Screen {
-  const setup: Setup = { src: sourceOf(src, 'restored'), tgt, channel, missing, unrecognized, presetId, edits: {}, srcEdits: {} };
+  const setup: Setup = { src: sourceOf(src, 'restored'), tgt, channel, missing, unrecognized, presetId, overrides: NO_EDITS };
   return { setup, oct, view: CONVERT, overlay: null };
 }
 
@@ -54,10 +54,9 @@ function viewStep(screen: Screen, event: ViewEvent): Screen {
     case 'setOct':
       return { ...screen, oct: event.oct };
     case 'openEditor': {
-      const { edits, srcEdits } = screen.setup;
       const pair = pairIn(screen.setup);
       if (pair === null) return screen;
-      return { ...screen, view: { kind: 'edit', pair, show: event.show, assigning: event.assigning, opening: { edits, srcEdits } } };
+      return { ...screen, view: { kind: 'edit', pair, show: event.show, assigning: event.assigning, opening: screen.setup.overrides } };
     }
     case 'closeEditor':
       return { ...screen, view: CONVERT };

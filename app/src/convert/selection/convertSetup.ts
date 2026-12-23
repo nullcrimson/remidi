@@ -23,9 +23,9 @@ export function keyFor({ pair, channel, missing, unrecognized, overrides }: Conv
 
 /** What one conversion of `setup` runs from, once both engines are chosen. */
 export function convertSetupOf(setup: Setup, asked: Asked): ConvertSetup | null {
-  const { src, tgt, edits, srcEdits, channel, missing, unrecognized, presetId } = setup;
+  const { src, tgt, overrides, channel, missing, unrecognized, presetId } = setup;
   if (src === null || tgt === null) return null;
-  return { pair: { src: src.id, tgt }, overrides: { edits, srcEdits }, channel, missing, unrecognized, presetId, via: viaKind(src.via), asked };
+  return { pair: { src: src.id, tgt }, overrides, channel, missing, unrecognized, presetId, via: viaKind(src.via), asked };
 }
 
 /** What taking a suggestion from `setup` leaves behind, for the way back. */
