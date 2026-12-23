@@ -502,6 +502,12 @@ html lang="en"
         span | Copy this address:
         span data-address
     a href="/drum-maps/" | How to load a drum map in Reaper, Cubase, Studio One, Ableton Live or Logic Pro
+    p id="pairs-offered" | From EZdrummer 3 to
+    ul aria-labelledby="pairs-offered"
+      a href="/convert/ezdrummer-to-superior-drummer3/" | Superior Drummer 3
+      a href="/convert/ezdrummer-to-general-midi/" | General MIDI
+      a href="/convert/ezdrummer-to-guitar-pro/" | Guitar Pro
+      a href="/convert/ezdrummer-to-ggd-invasion/" | GetGood Drums Invasion
     h2 | The notes you will use most
     p | The main note of each drum, the one the converter writes.
     li | … 36 · … …
@@ -804,6 +810,12 @@ html lang="en"
         span | Copy this address:
         span data-address
     a href="/drum-maps/" | How to load a drum map in Reaper, Cubase, Studio One, Ableton Live or Logic Pro
+    p id="pairs-offered" | From UJAM Virtual Drummer to
+    ul aria-labelledby="pairs-offered"
+      a href="/convert/ujam-heavy-to-ezdrummer/" | EZdrummer 3
+      a href="/convert/ujam-heavy-to-superior-drummer3/" | Superior Drummer 3
+      a href="/convert/ujam-heavy-to-general-midi/" | General MIDI
+      a href="/convert/ujam-heavy-to-guitar-pro/" | Guitar Pro
     h2 | The notes you will use most
     p | The main note of each drum, the one the converter writes.
     li | … 36 · … …
@@ -951,8 +963,8 @@ html lang="en"
       a href="/convert/ujam-heavy-to-ezdrummer/" | EZdrummer 3
       a href="/convert/ujam-heavy-to-superior-drummer3/" | Superior Drummer 3
       a href="/convert/ujam-heavy-to-general-midi/" | General MIDI
-      a href="/convert/ujam-heavy-to-ggd-invasion/" | GetGood Drums Invasion
       a href="/convert/ujam-heavy-to-guitar-pro/" | Guitar Pro
+      a href="/convert/ujam-heavy-to-ggd-invasion/" | GetGood Drums Invasion
   div data-nosnippet
     nav aria-label="Site"
       a href="/how-it-works/" | How to use
@@ -1082,6 +1094,12 @@ html lang="en"
         span | Copy this address:
         span data-address
     a href="/drum-maps/" | How to load a drum map in Reaper, Cubase, Studio One, Ableton Live or Logic Pro
+    p id="pairs-offered" | From GetGood Drums Invasion (Halpern) to
+    ul aria-labelledby="pairs-offered"
+      a href="/convert/ggd-invasion-halpern-to-ezdrummer/" | EZdrummer 3
+      a href="/convert/ggd-invasion-halpern-to-superior-drummer3/" | Superior Drummer 3
+      a href="/convert/ggd-invasion-halpern-to-general-midi/" | General MIDI
+      a href="/convert/ggd-invasion-halpern-to-guitar-pro/" | Guitar Pro
     h2 | The notes you will use most
     p | The main note of each drum, the one the converter writes.
     li | … 24 · … …
@@ -1226,8 +1244,8 @@ html lang="en"
       a href="/convert/ggd-invasion-halpern-to-ezdrummer/" | EZdrummer 3
       a href="/convert/ggd-invasion-halpern-to-superior-drummer3/" | Superior Drummer 3
       a href="/convert/ggd-invasion-halpern-to-general-midi/" | General MIDI
-      a href="/convert/ggd-invasion-halpern-to-ggd-invasion/" | GetGood Drums Invasion
       a href="/convert/ggd-invasion-halpern-to-guitar-pro/" | Guitar Pro
+      a href="/convert/ggd-invasion-halpern-to-ggd-invasion/" | GetGood Drums Invasion
   div data-nosnippet
     nav aria-label="Site"
       a href="/how-it-works/" | How to use
@@ -3526,6 +3544,12 @@ html lang="pl"
         span | Skopiuj ten adres:
         span data-address
     a href="/pl/drum-maps/" | Jak wczytać mapę perkusji w Reaperze, Cubase, Studio One, Ableton Live lub Logic Pro
+    p id="pairs-offered" | Z EZdrummer 3 na
+    ul aria-labelledby="pairs-offered"
+      a href="/pl/convert/ezdrummer-to-superior-drummer3/" | Superior Drummer 3
+      a href="/pl/convert/ezdrummer-to-general-midi/" | General MIDI
+      a href="/pl/convert/ezdrummer-to-guitar-pro/" | Guitar Pro
+      a href="/pl/convert/ezdrummer-to-ggd-invasion/" | GetGood Drums Invasion
     h2 | Nuty, których użyjesz najczęściej
     p | Główna nuta każdego instrumentu, czyli ta, którą zapisuje konwerter.
     li | … 36 · … …

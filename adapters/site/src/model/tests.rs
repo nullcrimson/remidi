@@ -157,6 +157,19 @@ fn every_engine_page_lists_exactly_the_pairs_from_and_to_its_engine() {
 }
 
 #[test]
+fn every_engine_page_offers_four_conversions_that_have_a_page() {
+    for page in &site().engines {
+        let offered = slugs(&page.offered);
+        assert_eq!(offered.len(), 4, "{}", page.engine.id);
+        assert!(
+            offered.is_subset(&slugs(&page.pairs_from)),
+            "{}: {offered:?}",
+            page.engine.id
+        );
+    }
+}
+
+#[test]
 fn every_pair_page_lists_the_other_pairs_from_its_source() {
     for page in &site().pairs {
         let others = pairs_where(|p| p.src.id == page.src.id && p.link.slug != page.link.slug);

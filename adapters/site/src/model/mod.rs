@@ -41,13 +41,13 @@ use crate::{
     words::SectionKey,
 };
 
-/// The engines every other engine gets a pair page to.
+/// The engines every other engine gets a pair page to, in the order its page offers them.
 pub const TARGETS: [&str; 5] = [
     "ezdrummer",
     "superior_drummer3",
     "general_midi",
-    "ggd_invasion",
     "guitar_pro",
+    "ggd_invasion",
 ];
 
 pub const EXCLUDED_IDS: [&str; 1] = ["midiremap_standard"];
@@ -141,7 +141,10 @@ impl Site {
         unique_slugs(&maps)?;
         let routes = routes(&hubs, &targets, &maps);
 
-        let engines = maps.iter().map(|m| engine_page(m, &routes)).collect();
+        let engines = maps
+            .iter()
+            .map(|m| engine_page(m, &routes, &targets))
+            .collect();
         let drum_map_files = maps
             .iter()
             .flat_map(|m| {

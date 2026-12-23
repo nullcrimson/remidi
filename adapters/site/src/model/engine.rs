@@ -13,6 +13,9 @@ use super::{
 };
 use crate::address::StaticPage;
 
+/// How many conversions an engine page offers beside its Convert buttons.
+const OFFERED: usize = 4;
+
 pub struct EnginePage {
     pub engine: EngineLink,
     pub total: usize,
@@ -21,6 +24,8 @@ pub struct EnginePage {
     /// The notes of the drums a groove uses most, as the converter writes them.
     pub core: Vec<Drum>,
     pub groups: Vec<FamilyGroup<EngineRow>>,
+    /// The conversions from this engine that its page offers first.
+    pub offered: Vec<PairLink>,
     pub pairs_from: Vec<PairLink>,
     pub pairs_to: Vec<PairLink>,
 }
@@ -72,7 +77,7 @@ fn core_notes(map: &EngineMap) -> Vec<Drum> {
         .collect()
 }
 
-pub(super) fn engine_page(map: &EngineMap, routes: &[Route]) -> EnginePage {
+pub(super) fn engine_page(map: &EngineMap, routes: &[Route], targets: &[&EngineMap]) -> EnginePage {
     let links = |touches: &dyn Fn(&Route) -> bool| -> Vec<PairLink> {
         routes
             .iter()
@@ -86,6 +91,12 @@ pub(super) fn engine_page(map: &EngineMap, routes: &[Route]) -> EnginePage {
         grooves_from: map.grooves_from(),
         core: core_notes(map),
         groups: family_groups(map),
+        offered: targets
+            .iter()
+            .filter(|t| t.id() != map.id())
+            .take(OFFERED)
+            .map(|t| PairLink::of(map, t))
+            .collect(),
         pairs_from: links(&|(s, _)| s.id() == map.id()),
         pairs_to: links(&|(_, t)| t.id() == map.id()),
     }

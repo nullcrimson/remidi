@@ -25,6 +25,10 @@
     <p class="text-label text-t5"><a href="{{ texts.path(DRUM_MAPS) }}" class="prose-link">{{ texts.get(Plain::MapsDawHow) }}</a></p>
   </aside>
 </div>
+<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+  <p id="pairs-offered" class="text-ui text-t4">{{ texts.say(Phrase::maps_pairs_from(page.engine.name.as_str())) }}</p>
+  <ul aria-labelledby="pairs-offered" class="link-chips">{% for l in page.offered %}<li><a href="{{ texts.path(l.href()) }}">{{ l.tgt_name }}</a></li>{% endfor %}</ul>
+</div>
 {% if !page.core.is_empty() %}
 <section class="flex flex-col gap-3">
   <h2 class="font-display text-title font-semibold text-t1">{{ texts.get(Plain::MapsCoreHeading) }}</h2>
