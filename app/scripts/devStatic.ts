@@ -3,7 +3,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
 
-const BUILT_ONLY = /^\/(assets\/.+|[\w-]+\.(js|xml|txt))$/;
+const BUILT_ONLY = /^\/(assets\/.+|[\w-]+\.(xml|txt))$/;
 
 /**
  * The file in `dist` a dev-server request should get: a generated static page (a path

@@ -6,17 +6,14 @@ const FILTER_PAGES = ['index', 'engine', 'drum-maps'] as const;
 
 /** Shows the rows of `list` whose search text holds `text`, and the groups with such a row; says whether there is one. */
 function narrow(list: HTMLElement, text: string): boolean {
-  let any = false;
-  list.querySelectorAll<HTMLElement>('[data-group]').forEach((group) => {
-    let shown = false;
-    group.querySelectorAll<HTMLElement>('[data-q]').forEach((row) => {
-      row.hidden = !row.dataset.q?.includes(text);
-      shown ||= !row.hidden;
-    });
-    group.hidden = !shown;
-    any ||= shown;
+  list.querySelectorAll<HTMLElement>('[data-q]').forEach((row) => {
+    row.hidden = !row.dataset.q?.includes(text);
   });
-  return any;
+  const groups = [...list.querySelectorAll<HTMLElement>('[data-group]')];
+  groups.forEach((group) => {
+    group.hidden = group.querySelector('[data-q]:not([hidden])') === null;
+  });
+  return groups.some((group) => !group.hidden);
 }
 
 /**
