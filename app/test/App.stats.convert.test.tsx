@@ -11,7 +11,10 @@ import { fakeUmami } from './umami';
 
 const downloads = recordDownloads();
 
-const remapWithNotes = () => typed<Conversion>({ kind: 'done', picked: [], offers: [],
+const remapWithNotes = () => typed<Conversion>({
+  kind: 'done',
+  picked: [],
+  offers: [],
   bytes: new Uint8Array([1]),
   damage: [],
   report: {

@@ -77,6 +77,7 @@ export default tseslint.config(
         { avoidEscape: true, allowTemplateLiterals: 'always' },
       ],
       '@stylistic/jsx-one-expression-per-line': 'off',
+      '@stylistic/list-style': ['error', { overrides: { '()': 'off', '[]': 'off' } }],
     },
   },
   {

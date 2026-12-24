@@ -28,9 +28,9 @@ export function playedOn(rows: VoicePlan[], targetDrums: Drum[], oct: OctaveBase
 }
 
 /** What plays a drum that is not dropped: the drum on its note, or the stand-in `canon` by the parts of its name. */
-type Playing
-  = | { kind: 'direct'; text: string }
-    | { kind: 'standIn'; canon: Canon; name: StandInName };
+type Playing =
+  | { kind: 'direct'; text: string }
+  | { kind: 'standIn'; canon: Canon; name: StandInName };
 
 /** The target drum that plays a drum that is not dropped: the stand-in the converter chose, or the drum on its note. */
 export function playingDrum(outcome: Exclude<Outcome, { status: 'dropped' }>, labels: DrumLabels, oct: OctaveBase): Playing {

@@ -4,16 +4,16 @@
  */
 import type { Locale, RouteName, SectionKey } from '../generated/i18n';
 
-type ErrorKind
-  = | 'unknownEngine'
-    | 'badOverrides'
-    | 'badMissing'
-    | 'badMidi'
-    | 'noSuchPart'
-    | 'badPreset'
-    | 'internal'
-    | 'wasmUnavailable'
-    | 'needsParts';
+type ErrorKind =
+  | 'unknownEngine'
+  | 'badOverrides'
+  | 'badMissing'
+  | 'badMidi'
+  | 'noSuchPart'
+  | 'badPreset'
+  | 'internal'
+  | 'wasmUnavailable'
+  | 'needsParts';
 
 type SourceVia = 'link' | 'restored' | 'picked' | 'suggested';
 

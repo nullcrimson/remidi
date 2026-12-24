@@ -58,7 +58,10 @@ function fitsTheTarget() {
 
 /** Every conversion removes 112 of 412 hits as unrecognized. */
 export function convertsWithUnrecognized() {
-  vi.mocked(stub.remap).mockReturnValue(typed<Conversion>({ kind: 'done', picked: [], offers: [],
+  vi.mocked(stub.remap).mockReturnValue(typed<Conversion>({
+    kind: 'done',
+    picked: [],
+    offers: [],
     bytes: new Uint8Array([1]),
     damage: [],
     report: { unmappedSource: { 51: { hits: 112, fate: 'removed' } }, fallbackUsed: {}, dropped: {}, untouched: 0, converted: 300, merged: 0, read: 412, lost: 112 },

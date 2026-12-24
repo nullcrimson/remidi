@@ -14,11 +14,11 @@ export interface ResultFile extends FileResult {
   url: string;
 }
 
-export type Conv
-  = | { kind: 'idle' }
-    | { kind: 'running' }
-    | { kind: 'done'; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
-    | { kind: 'error'; failures: FailedFile[]; error: AppError };
+export type Conv =
+  | { kind: 'idle' }
+  | { kind: 'running' }
+  | { kind: 'done'; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
+  | { kind: 'error'; failures: FailedFile[]; error: AppError };
 
 /** A finished run that converted at least one file. */
 export type Converted = Extract<Conv, { kind: 'done' }> & { results: [ResultFile, ...ResultFile[]] };
@@ -53,9 +53,9 @@ export const resultsOf = (conv: Conv): ResultFile[] => (conv.kind === 'done' ? c
 export const failuresOf = (conv: Conv): FailedFile[] => (conv.kind === 'done' || conv.kind === 'error' ? conv.failures : NO_FAILURES);
 
 /** What a run of the converter came to, when it was not stopped: a batch that returned, or the call failing as a whole. */
-type ConvertOutcome
-  = | { kind: 'done'; ok: ResultFile[]; failed: FailedFile[] }
-    | { kind: 'failed'; error: AppError };
+type ConvertOutcome =
+  | { kind: 'done'; ok: ResultFile[]; failed: FailedFile[] }
+  | { kind: 'failed'; error: AppError };
 
 type Stored = Exclude<Conv, { kind: 'idle' }> & { key: string };
 
@@ -92,15 +92,15 @@ export function withPicks(files: LoadedFile[], picks: Picks, channel: ChannelSco
 /** No run on show. */
 export const IDLE = { kind: 'idle' } as const satisfies Conv;
 
-type Action
-  = | { type: 'SETUP_CHANGED' }
-    | { type: 'ADD_FILES'; files: LoadedFile[]; skipped: string[] }
-    | { type: 'REMOVE_FILE'; name: string }
-    | { type: 'CLEAR_FILES' }
-    | { type: 'SET_PARTS'; name: string; parts: Part[] }
-    | { type: 'CONVERT_START'; key: string }
-    | { type: 'CONVERT_DONE'; key: string; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
-    | { type: 'CONVERT_ERROR'; key: string; failures: FailedFile[]; error: AppError };
+type Action =
+  | { type: 'SETUP_CHANGED' }
+  | { type: 'ADD_FILES'; files: LoadedFile[]; skipped: string[] }
+  | { type: 'REMOVE_FILE'; name: string }
+  | { type: 'CLEAR_FILES' }
+  | { type: 'SET_PARTS'; name: string; parts: Part[] }
+  | { type: 'CONVERT_START'; key: string }
+  | { type: 'CONVERT_DONE'; key: string; pair: EnginePair; results: ResultFile[]; failures: FailedFile[]; heavy: boolean }
+  | { type: 'CONVERT_ERROR'; key: string; failures: FailedFile[]; error: AppError };
 
 const INITIAL: State = { files: [], skipped: [], replaced: [], picks: NO_PICKS, conv: { kind: 'idle' } };
 

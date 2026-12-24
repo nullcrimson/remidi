@@ -7,10 +7,10 @@ import { knownEdits, sameEdits } from '../setup/overrides';
 import { playedNote } from '../engine/outcome';
 
 /** How the current edits relate to the preset that is open, if any. */
-export type PresetMatch
-  = | { kind: 'none' }
-    | { kind: 'saved'; name: string }
-    | { kind: 'unsaved'; name: string };
+export type PresetMatch =
+  | { kind: 'none' }
+  | { kind: 'saved'; name: string }
+  | { kind: 'unsaved'; name: string };
 
 const PREVIEW_LIMIT = 5;
 

@@ -2,9 +2,9 @@ import type { Advised, EngineId, SourceAdvice } from '../../engine/midiremap';
 import type { SrcEdits } from '../../setup/overrides';
 
 /** What the screen offers for the `source` that misses hits: another engine, or the `target` named as the file's layout. */
-export type Offered
-  = | (Extract<SourceAdvice, { kind: 'suggest' }> & { source: EngineId })
-    | (Extract<SourceAdvice, { kind: 'looksLikeTarget' }> & { source: EngineId; target: EngineId });
+export type Offered =
+  | (Extract<SourceAdvice, { kind: 'suggest' }> & { source: EngineId })
+  | (Extract<SourceAdvice, { kind: 'looksLikeTarget' }> & { source: EngineId; target: EngineId });
 
 /**
  * What the screen offers from the advice: the advice once it has arrived for the chosen source

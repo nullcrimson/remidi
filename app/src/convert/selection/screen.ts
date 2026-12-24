@@ -11,9 +11,9 @@ import type { Session } from './session';
  * The view on show: the converter, or the note editor with the pair it edits, the filter and
  * source notes it opens on, and the edits it opened with. The editor is only ever on show with both engines chosen.
  */
-type View
-  = | { kind: 'convert' }
-    | { kind: 'edit'; pair: EnginePair; show: EditFilter; assigning: Assigning | null; opening: Overrides };
+type View =
+  | { kind: 'convert' }
+  | { kind: 'edit'; pair: EnginePair; show: EditFilter; assigning: Assigning | null; opening: Overrides };
 
 const CONVERT: View = { kind: 'convert' };
 
@@ -25,10 +25,10 @@ export interface Screen {
   overlay: Overlay | null;
 }
 
-type ViewEvent
-  = | { type: 'setOct'; oct: OctaveBase }
-    | { type: 'openEditor'; show: EditFilter; assigning: Assigning | null }
-    | { type: 'closeEditor' };
+type ViewEvent =
+  | { type: 'setOct'; oct: OctaveBase }
+  | { type: 'openEditor'; show: EditFilter; assigning: Assigning | null }
+  | { type: 'closeEditor' };
 
 type ScreenEvent = { of: 'setup'; event: SetupEvent } | { of: 'view'; event: ViewEvent } | EditorEvent;
 

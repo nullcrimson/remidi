@@ -13,12 +13,12 @@ export const CONVERTER_STEPS = [
   { key: 'convert', title: 'step-convert' },
 ] as const satisfies readonly { key: string; title: MessageId }[];
 export type ConverterStep = (typeof CONVERTER_STEPS)[number]['key'];
-export type Block
-  = | { p: Inline[] }
-    | { 'converter-steps': Record<ConverterStep, string> }
-    | { list: Inline[][] }
-    | { faq: Qa[] }
-    | { h: string };
+export type Block =
+  | { p: Inline[] }
+  | { 'converter-steps': Record<ConverterStep, string> }
+  | { list: Inline[][] }
+  | { faq: Qa[] }
+  | { h: string };
 
 export type Docs = Partial<Record<SectionKey, Block[]>>;
 

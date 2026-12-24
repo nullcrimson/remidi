@@ -6,9 +6,9 @@ import { Button } from '../ui/Button';
 import { FollowTip } from './FollowTip';
 
 /** What Convert offers: why it cannot run, or how many files it converts to which engine, and converting them. */
-type ConvertState
-  = | ({ kind: 'blocked' } & Blocker<string>)
-    | { kind: 'ready'; files: number; target: string; partial: boolean; onConvert: () => void };
+type ConvertState =
+  | ({ kind: 'blocked' } & Blocker<string>)
+  | { kind: 'ready'; files: number; target: string; partial: boolean; onConvert: () => void };
 
 export function ConvertButton({
   ref,

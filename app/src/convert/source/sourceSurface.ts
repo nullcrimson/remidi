@@ -3,15 +3,15 @@ import { isConverted, type Conv } from '../run/useConverter';
 import type { QuestionState } from './useSourceQuestion';
 
 /** Where the screen is in a conversion, as far as advice on the source goes: setting it up, with what is offered, or done. */
-type SourceStage
-  = | { kind: 'setup'; offer: QuestionState }
-    | { kind: 'done'; unrecognizedShown: boolean };
+type SourceStage =
+  | { kind: 'setup'; offer: QuestionState }
+  | { kind: 'done'; unrecognizedShown: boolean };
 
 /** The one place that speaks about the source: the engines step's notice, the question before converting, each with what is offered, the done card's block, or none. */
-export type SourceSurface
-  = | { kind: 'none' }
-    | { kind: 'notice' | 'question'; offered: Offered }
-    | { kind: 'done' };
+export type SourceSurface =
+  | { kind: 'none' }
+  | { kind: 'notice' | 'question'; offered: Offered }
+  | { kind: 'done' };
 
 const NONE: SourceSurface = { kind: 'none' };
 

@@ -22,9 +22,9 @@ export interface Outdated {
   age: PageAge;
 }
 
-type UpdateState
-  = | { kind: 'unchecked' }
-    | { kind: 'checked'; at: Instant; outdated: Outdated | null; dismissed: Build | null; unreadable: Unreadable | null };
+type UpdateState =
+  | { kind: 'unchecked' }
+  | { kind: 'checked'; at: Instant; outdated: Outdated | null; dismissed: Build | null; unreadable: Unreadable | null };
 
 const UNCHECKED: UpdateState = { kind: 'unchecked' };
 

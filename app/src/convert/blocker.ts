@@ -9,9 +9,9 @@ export interface Blocker<R = Message> {
 }
 
 /** Whether Convert can run: what keeps it from running, or the files and the ways to convert them. */
-export type Readiness
-  = | ({ kind: 'blocked' } & Blocker)
-    | { kind: 'ready'; files: number; actions: ConvertActions; waiting: number };
+export type Readiness =
+  | ({ kind: 'blocked' } & Blocker)
+  | { kind: 'ready'; files: number; actions: ConvertActions; waiting: number };
 
 /**
  * Whether Convert can run with `files` files, `waiting` of them still waiting for their drum

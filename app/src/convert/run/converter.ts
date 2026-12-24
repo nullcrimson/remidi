@@ -15,10 +15,10 @@ export interface Converter {
 
 type MakeWorker = () => Worker;
 
-type WorkerState
-  = | { kind: 'unstarted' }
-    | { kind: 'running'; worker: Worker; answered: boolean }
-    | { kind: 'unavailable' };
+type WorkerState =
+  | { kind: 'unstarted' }
+  | { kind: 'running'; worker: Worker; answered: boolean }
+  | { kind: 'unavailable' };
 
 interface Pending {
   request: WorkerRequest;

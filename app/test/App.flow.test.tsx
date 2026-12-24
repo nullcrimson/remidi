@@ -30,7 +30,10 @@ describe('App convert flow', () => {
       { canon: 'kick.main', label: 'Kick', family: 'Kick', srcNotes: [24], defaultTgtNote: 36, outcome: { status: 'direct', note: 36 } },
       { canon: 'china.1.hit', label: 'China 1', family: 'Cymbals', srcNotes: [60], defaultTgtNote: null, outcome: { status: 'dropped', otherDrum: false } },
     ]));
-    vi.mocked(stub.remap).mockReturnValue(typed<Conversion>({ kind: 'done', picked: [], offers: [],
+    vi.mocked(stub.remap).mockReturnValue(typed<Conversion>({
+      kind: 'done',
+      picked: [],
+      offers: [],
       bytes: new Uint8Array([1]),
       damage: [],
       report: {

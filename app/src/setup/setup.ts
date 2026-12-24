@@ -15,14 +15,14 @@ export interface Setup {
 }
 
 /** A change of the engines or of a setting: it takes the result on show away, even when it changes nothing. */
-export type SelectionEvent
-  = | { type: 'chooseSrc'; id: EngineId; via: PickVia }
-    | { type: 'chooseTgt'; id: EngineId }
-    | { type: 'swap'; via: PickVia }
-    | { type: 'loadMapping'; src: EngineId; tgt: EngineId; presetId: string | null; known: KnownEdits }
-    | { type: 'setChannel'; channel: ChannelScope }
-    | { type: 'setMissing'; missing: MissingDrums }
-    | { type: 'setUnrecognized'; unrecognized: Unrecognized };
+export type SelectionEvent =
+  | { type: 'chooseSrc'; id: EngineId; via: PickVia }
+  | { type: 'chooseTgt'; id: EngineId }
+  | { type: 'swap'; via: PickVia }
+  | { type: 'loadMapping'; src: EngineId; tgt: EngineId; presetId: string | null; known: KnownEdits }
+  | { type: 'setChannel'; channel: ChannelScope }
+  | { type: 'setMissing'; missing: MissingDrums }
+  | { type: 'setUnrecognized'; unrecognized: Unrecognized };
 
 /** A change the screen converts from at once: a suggestion taken, the pair swapped, a pair it left restored, or missing drums left out. */
 export type SwitchEvent = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' | 'loadMapping' | 'setMissing' }>;
@@ -32,21 +32,21 @@ export type SwitchEvent = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' |
  * edit, `prevNote` the note the drum is read from now, and `defaultNotes` the notes the source
  * layout has it on.
  */
-export type EditEvent
-  = | { type: 'setTarget'; canon: Canon; note: Note; defaultNote: Note | null }
-    | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null; defaultNotes: Note[] }
-    | { type: 'assign'; note: Note; canon: Canon }
-    | { type: 'unassign'; note: Note }
-    | { type: 'resetDrum'; canon: Canon; defaultNotes: Note[] }
-    | { type: 'resetEdits' }
-    | { type: 'restoreEdits'; known: KnownEdits };
+export type EditEvent =
+  | { type: 'setTarget'; canon: Canon; note: Note; defaultNote: Note | null }
+  | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null; defaultNotes: Note[] }
+  | { type: 'assign'; note: Note; canon: Canon }
+  | { type: 'unassign'; note: Note }
+  | { type: 'resetDrum'; canon: Canon; defaultNotes: Note[] }
+  | { type: 'resetEdits' }
+  | { type: 'restoreEdits'; known: KnownEdits };
 
-export type SetupEvent
-  = | SelectionEvent
-    | EditEvent
-    | { type: 'preselect'; src: Src | null; tgt: EngineId | null }
-    | { type: 'sourceFromLink' }
-    | { type: 'setPreset'; presetId: string | null };
+export type SetupEvent =
+  | SelectionEvent
+  | EditEvent
+  | { type: 'preselect'; src: Src | null; tgt: EngineId | null }
+  | { type: 'sourceFromLink' }
+  | { type: 'setPreset'; presetId: string | null };
 
 export const NO_EDITS: Overrides = { edits: {}, srcEdits: {} };
 

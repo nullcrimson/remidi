@@ -5,10 +5,10 @@ import { track } from '../stats/stats';
 import type { Engine, LoadMidiremap, Midiremap } from '../engine/midiremap';
 
 /** The converter module while it loads, once loaded with its engine list, or why it could not load. */
-export type Catalog
-  = | { status: 'loading' }
-    | { status: 'ready'; core: Midiremap; engines: Engine[] }
-    | { status: 'error'; error: AppError };
+export type Catalog =
+  | { status: 'loading' }
+  | { status: 'ready'; core: Midiremap; engines: Engine[] }
+  | { status: 'error'; error: AppError };
 
 /** Loads the converter module through `load` and lists its engines by name. */
 export function useEngineCatalog(

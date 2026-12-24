@@ -17,11 +17,11 @@ interface Tally {
 
 export const EMPTY_TALLY: Tally = { keyboard: 0, list: 0, filtered: false, resets: 0 };
 
-type TallyAction
-  = | { type: 'open' }
-    | { type: 'pick'; via: PickVia }
-    | { type: 'filter' }
-    | { type: 'rowReset' };
+type TallyAction =
+  | { type: 'open' }
+  | { type: 'pick'; via: PickVia }
+  | { type: 'filter' }
+  | { type: 'rowReset' };
 
 export function tallyReducer(tally: Tally, action: TallyAction): Tally {
   switch (action.type) {

@@ -79,7 +79,13 @@ describe('closingProps', () => {
 
   it('carries the tally', () => {
     expect(closingProps('back', NO_EDITS, NO_EDITS, { ...EMPTY_TALLY, keyboard: 3, list: 1, filtered: true, resets: 2 })).toEqual({
-      how: 'back', targets: 0, sources: 0, keyboard: 3, list: 1, filtered: true, resets: 2,
+      how: 'back',
+      targets: 0,
+      sources: 0,
+      keyboard: 3,
+      list: 1,
+      filtered: true,
+      resets: 2,
     });
   });
 });
