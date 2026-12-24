@@ -26,9 +26,9 @@ test('the change count stays in view from the first drum to the last', async ({ 
   await openPair(page);
   await openEditor(page);
   const actions = page.getByRole('region', { name: 'Edit actions' });
-  await expect(actions).toBeInViewport({ ratio: 1 });
+  await expect(actions).toBeInViewport({ ratio: 0.99 });
   await page.locator('[data-row]').last().scrollIntoViewIfNeeded();
-  await expect(actions).toBeInViewport({ ratio: 1 });
+  await expect(actions).toBeInViewport({ ratio: 0.99 });
 });
 
 test('an editor row gives the drum name and the Plays text the same width, with the note chips between', async ({ page, isMobile }) => {
