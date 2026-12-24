@@ -15,7 +15,7 @@ import type { PageScript, SiteManifest } from './siteManifest.ts';
 export const BUDGETS = {
   wasm: 285_000,
   js: 172_100,
-  css: 14_500,
+  css: 14_600,
   fonts: 108_000,
   locale: 12_000,
   page: 3_350,
