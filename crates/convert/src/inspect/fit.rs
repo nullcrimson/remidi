@@ -7,7 +7,6 @@ use midiremap_kit::{
 use midiremap_note::Note;
 use serde::Serialize;
 
-use super::hits::NoteHits;
 use crate::share::Share;
 
 /// What a source reads none of in a file whose question it asks.
@@ -127,22 +126,22 @@ impl<'e> Fit<'e> {
     }
 }
 
-/// The best engine of `catalog` for `target` among those that recognize more of `hits` than
-/// `recognized`: the most recognized hits, then the better [`Standing`], then the most kick,
-/// snare and hi-hat hits, then the engines of `target`'s vendor (no preference without a target
-/// or a vendor), then the target itself, then by id. The target is ranked like any engine.
-pub(super) fn first_above<'e>(
+/// The engines of `catalog` as they read `played`, best first for `target`: the most recognized
+/// hits, then the better [`Standing`], then the most kick, snare and hi-hat hits, then the engines
+/// of `target`'s vendor (no preference without a target or a vendor), then the target itself, then
+/// by id. The target is ranked like any engine; one that recognizes nothing is left out.
+pub(super) fn ranked<'e>(
     catalog: &'e Catalog,
-    hits: &NoteHits,
-    recognized: u32,
+    played: &[(Note, u32)],
     target: Option<&EngineMap>,
-) -> Option<Fit<'e>> {
-    let played = hits.played();
-    catalog
+) -> Vec<Fit<'e>> {
+    let mut fits: Vec<Fit> = catalog
         .engines()
-        .map(|engine| Fit::of(&played, engine))
-        .filter(|fit| fit.recognized > recognized)
-        .min_by_key(|fit| fit.rank(target))
+        .map(|engine| Fit::of(played, engine))
+        .filter(|fit| fit.recognized > 0)
+        .collect();
+    fits.sort_by_key(|fit| fit.rank(target));
+    fits
 }
 
 #[cfg(test)]
@@ -151,7 +150,11 @@ mod tests {
     use midiremap_testkit::{engine_json, on, played, tracks, DRUMS};
 
     use super::*;
-    use crate::{convert::convert, inspect::note_hits, parts::ChannelScope};
+    use crate::{
+        convert::convert,
+        inspect::{note_hits, NoteHits},
+        parts::ChannelScope,
+    };
 
     const KICK: &str = "kick.main";
     const SNARE: &str = "snare1.hit";
@@ -184,7 +187,10 @@ mod tests {
         target: Option<&EngineMap>,
     ) -> Option<String> {
         let catalog = Catalog::from_maps(engines).unwrap();
-        first_above(&catalog, &groove(), recognized, target).map(|fit| fit.engine().id().to_owned())
+        ranked(&catalog, &groove().played(), target)
+            .first()
+            .filter(|fit| fit.recognized() > recognized)
+            .map(|fit| fit.engine().id().to_owned())
     }
 
     fn first(engines: Vec<EngineMap>, target: Option<&EngineMap>) -> String {

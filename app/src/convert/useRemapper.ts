@@ -54,7 +54,7 @@ export function useRemapper({ load, converter: batches }: Runtime) {
   const core = catalog.status === 'ready' ? catalog.core : null;
   const editor = useEditor({ core, pair, missing, overrides, overlay, dispatch });
   const { vocabulary } = editor;
-  const current = useMemo(() => convertSetupOf(setup, 'none'), [setup]);
+  const current = useMemo(() => convertSetupOf(setup), [setup]);
   const settingsKey = current === null ? '' : keyFor(current);
   const converter = useConverter(batches, settingsKey);
   const { reset: takeRunAway, convert: runConvert } = converter;

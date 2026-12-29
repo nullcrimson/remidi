@@ -93,7 +93,6 @@ describe('the events of converting', () => {
       damaged: 0,
       channel: 'auto',
       offered: 0,
-      untouched: 0,
       missing: 'nearest',
       edited: false,
       preset: false,
@@ -107,7 +106,7 @@ describe('the events of converting', () => {
       missed: 'under25',
       lost: 'over50',
       via: 'picked',
-      asked: 'none',
+      closest: '',
     });
   });
 
@@ -173,6 +172,22 @@ describe('the events of converting', () => {
     await userEvent.click(screen.getByRole('button', { name: /Download 2 files/ }));
     expect(downloads()).toHaveLength(1);
     expect(umami).toHaveBeenCalledWith('downloaded', { files: 2, how: 'zip' });
+  });
+
+  it('sends no downloaded when the zip could not be handed to the browser', async () => {
+    await startApp();
+    await pickEngines();
+    await addMidi('a.mid', 'b.mid');
+    await convert();
+    const url = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+      throw new Error('no room');
+    });
+    const quiet = (e: ErrorEvent) => e.preventDefault();
+    window.addEventListener('error', quiet);
+    await userEvent.click(screen.getByRole('button', { name: /Download 2 files/ }));
+    window.removeEventListener('error', quiet);
+    url.mockRestore();
+    expect(umami).not.toHaveBeenCalledWith('downloaded', expect.anything());
   });
 
   it('sends rack-downloaded from the summary row, not edited', async () => {

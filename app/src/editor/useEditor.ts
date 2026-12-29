@@ -130,9 +130,20 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
   const beginSession = useCallback(() => count({ type: 'open' }), []);
   const countPick = useCallback((via: PickVia) => count({ type: 'pick', via }), []);
   const countFilter = useCallback(() => count({ type: 'filter' }), []);
+  /** The plan `opening` made, or null when there is none to compare with. */
+  const planOf = useCallback((opening: Overrides) => {
+    if (!core || !pair || planError !== null) return null;
+    try {
+      return core.plan(pair, opening, missing);
+    } catch {
+      return null;
+    }
+  }, [core, pair, missing, planError]);
   const endSession = useCallback(
-    (how: CloseHow, opening: Overrides) => track('editor-closed', closingProps(how, opening, { edits, srcEdits }, tally)),
-    [edits, srcEdits, tally],
+    (how: CloseHow | 'left', opening: Overrides) => {
+      track('editor-closed', closingProps(how, opening, { edits, srcEdits }, tally, { opened: planOf(opening) ?? rows, closed: rows }));
+    },
+    [planOf, edits, srcEdits, tally, rows],
   );
   return {
     edits,

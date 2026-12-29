@@ -81,9 +81,11 @@ of the browser. The linter refuses both.
   are two cookieless counters, Cloudflare and Umami; the content security policy names them and the browser
   tests fail on any other.
 - **The events are anonymous and closed.** `StatEvents` lists each with its exact properties: event
-  names, engine ids, language codes, error kinds, counts and values from closed sets. The two texts
-  from outside a closed set, why a load failed and where the app crashed, come from the program. File
-  names and contents, preset names and typed text are never sent.
+  names, engine ids, drums by their key, language codes, error kinds, counts and values from closed
+  sets. The texts from outside a closed set, why a load failed, where the app crashed and
+  the place in its own files an error came from, come from the program. Of what a file holds, only this is sent: the numbers of the notes its source does not
+  know, since nothing else finds a gap in a map. File names, any other contents, preset names and
+  typed text are never sent.
 - **Stored data and exported files outlive a release.** A key, a stored shape or a preset's field is
   read as any earlier version wrote it, and what cannot be read is set aside, not deleted.
 - **An engine id and a drum's key are never reused or renamed.** A renamed engine keeps its old id in

@@ -80,8 +80,8 @@ export function DonePanel({
   };
   const single = results.length === 1;
   const downloadZip = () => {
-    markSaved('zip');
     saveBlob(zipFiles(results), `remapped-${engineCode(pair.tgt)}.zip`);
+    markSaved('zip');
   };
 
   const reportByName = new Map(view.files.map((f) => [f.name, f]));
@@ -215,7 +215,14 @@ export function DonePanel({
             href={reportLink(report)}
             target="_blank"
             rel="noopener"
-            onClick={() => track('mapping-reported', { from: report.from, to: report.to, closer: report.suggested ?? '', ...lossShares(view.totals) })}
+            onClick={() => track('mapping-reported', {
+              from: report.from,
+              to: report.to,
+              closer: report.suggested ?? '',
+              ...lossShares(view.totals),
+              edited: report.edited,
+              offered: report.offered,
+            })}
             className="prose-link text-ui"
           >
             {t({ id: 'done-report-mapping' })}

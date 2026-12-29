@@ -5,6 +5,7 @@ import { createConverter } from '../../../src/convert/run/converter';
 import type { AppError } from '../../../src/engine/errors';
 import { moduleLoader, type LoadMidiremap, type Report } from '../../../src/engine/midiremap';
 import * as stub from '../../stubs/wasm';
+import { meet } from '../../../src/stats/trouble';
 import { advisedOf, engineId, pairSetup, typed } from '../../typed';
 
 const REPORT = typed<Report>({ unmappedSource: {}, fallbackUsed: {}, dropped: {}, untouched: 0, converted: 1, merged: 0, read: 1, lost: 0 });
@@ -41,6 +42,8 @@ class FakeWorker {
   }
 }
 
+vi.mock('../../../src/stats/trouble', () => ({ meet: vi.fn() }));
+
 describe('createConverter', () => {
   beforeEach(() => {
     remapMock.mockReturnValue({ kind: 'done', picked: [], offers: [], bytes: new Uint8Array([7]), report: REPORT, damage: [] });
@@ -54,6 +57,23 @@ describe('createConverter', () => {
     await expect(pending).rejects.toEqual({ kind: 'internal', detail: 'wasm fetch failed' });
     expect(remapMock).not.toHaveBeenCalled();
     expect(worker.terminated).toBe(false);
+  });
+
+  it('counts a worker that dies before it answers as unavailable, one that dies later as dead', async () => {
+    vi.mocked(meet).mockClear();
+    const made: FakeWorker[] = [];
+    const { convert } = createConverter(moduleLoader(), () => {
+      made.push(new FakeWorker());
+      return made[made.length - 1] as unknown as Worker;
+    });
+    const first = convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto');
+    made[0].reply(made[0].sent[0].id, 'a.mid');
+    await first;
+    made[0].onerror?.(new ErrorEvent('error'));
+    expect(vi.mocked(meet).mock.calls).toEqual([['worker-died']]);
+    void convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto');
+    made[1].onerror?.(new ErrorEvent('error'));
+    expect(vi.mocked(meet).mock.lastCall).toEqual(['worker-unavailable']);
   });
 
   it('finishes on the main thread when a worker reply cannot be read', async () => {

@@ -80,9 +80,9 @@ describe('the events of the question before converting', () => {
     expect(umami).toHaveBeenCalledWith('source-answered', { answer: 'switched' });
   });
 
-  it('reports a conversion after switching as asked and switched to a suggestion', async () => {
+  it('reports a conversion after switching as one from a suggestion', async () => {
     await switchAndConvert();
-    expect(lastConverted()).toMatchObject({ from: 'ggd_mm', asked: 'switched', via: 'suggested' });
+    expect(lastConverted()).toMatchObject({ from: 'ggd_mm', via: 'suggested' });
   });
 
   it('sends source-answered anyway', async () => {
@@ -90,9 +90,9 @@ describe('the events of the question before converting', () => {
     expect(umami).toHaveBeenCalledWith('source-answered', { answer: 'anyway' });
   });
 
-  it('reports a conversion anyway from the chosen source as asked anyway', async () => {
+  it('reports a conversion anyway as one from the chosen source', async () => {
     await convertAnyway();
-    expect(lastConverted()).toMatchObject({ from: 'ggd_invasion', asked: 'anyway' });
+    expect(lastConverted()).toMatchObject({ from: 'ggd_invasion', via: 'picked' });
   });
 
   it('sends source-answered dismissed for Escape', async () => {

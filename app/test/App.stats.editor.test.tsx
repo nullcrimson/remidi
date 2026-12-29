@@ -35,6 +35,20 @@ describe('the events of the note editor', () => {
     await waitFor(() => expect(umami).toHaveBeenCalledWith('editor-closed', expect.objectContaining({ how: 'history' })));
   });
 
+  it('sends editor-closed with how left when the page goes away with the editor open', async () => {
+    await openEditorOnKick();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(umami).toHaveBeenCalledWith('editor-closed', expect.objectContaining({ how: 'left' }));
+  });
+
+  it('sends no editor-closed when the page goes away after the editor closed', async () => {
+    await openEditorOnKick();
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    umami.mockClear();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(umami).not.toHaveBeenCalled();
+  });
+
   it('counts a pick of a source note as neither a keyboard nor a list pick', async () => {
     await openEditorOnKick();
     await userEvent.click(chips()[2]);
@@ -52,7 +66,7 @@ describe('the events of the note editor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Reset Kick' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Filter drums' }), 'sna');
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(umami).toHaveBeenCalledWith('editor-closed', { how: 'done', targets: 0, sources: 2, keyboard: 0, list: 1, filtered: true, resets: 1 });
+    expect(umami).toHaveBeenCalledWith('editor-closed', { how: 'done', targets: 0, sources: 2, keyboard: 0, list: 1, filtered: true, resets: 1, sourceDrums: expect.any(String) });
   });
 
   it('counts no target edit for a preset opened from its pencil and closed at once', async () => {

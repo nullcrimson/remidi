@@ -29,7 +29,8 @@ export function errorLine(err: unknown): string {
   return summary(err).split('\n', 1)[0].slice(0, ERROR_CHARS);
 }
 
-function thrownFrames(error: unknown): StackFrame[] {
+/** The frames of the stack `error` was thrown with, nearest first: none for a value that is no `Error`. */
+export function thrownFrames(error: unknown): StackFrame[] {
   if (!(error instanceof Error) || typeof error.stack !== 'string') return [];
   const header = text(error);
   return parse(error.stack.startsWith(header) ? error.stack.slice(header.length) : error.stack);

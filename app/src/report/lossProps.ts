@@ -1,4 +1,4 @@
-import type { Canon, Note, Report } from '../engine/midiremap';
+import type { Canon, EngineId, Note, Report } from '../engine/midiremap';
 import type { FileResult } from '../setup/files';
 import type { EnginePair } from '../engine/enginePair';
 import { listProp } from '../stats/stats';
@@ -17,8 +17,10 @@ export function convertedProps(
   pair: EnginePair,
   ok: FileResult[],
   failed: number,
-  setup: Pick<StatEvents['converted'], 'channel' | 'missing' | 'edited' | 'preset' | 'closer' | 'via' | 'asked'>,
+  setup: Pick<StatEvents['converted'], 'channel' | 'missing' | 'edited' | 'preset' | 'closer' | 'via'>,
+  closest: EngineId[] | null,
 ): StatEvents['converted'] {
+  const loss = lossProps(ok.map((file) => file.report));
   return {
     from: pair.src,
     to: pair.tgt,
@@ -27,12 +29,27 @@ export function convertedProps(
     failed,
     damaged: ok.filter((file) => file.damage.length > 0).length,
     offered: ok.reduce((sum, file) => sum + file.offers.length, 0),
+    ...asideProps(ok),
     ...setup,
-    ...lossProps(ok.map((file) => file.report)),
+    ...loss,
+    ...(closest !== null && loss.missed !== 'none' && loss.missed !== 'under10' && { closest: listProp(closest) }),
   };
 }
 
-type LossProps = Pick<StatEvents['converted'], 'untouched' | 'dropped' | 'approximated' | 'unrecognized' | 'unrecognizedNotes' | 'droppedDrums' | 'approximatedDrums' | 'missed' | 'lost'>;
+/** What the parts offered beside the converted ones hold, of all the hits in `files`: nothing without an offer. */
+function asideProps(files: FileResult[]): Pick<StatEvents['converted'], 'aside' | 'asideKnown'> {
+  const offers = files.flatMap((file) => file.offers);
+  if (offers.length === 0) return {};
+  const hits = offers.reduce((sum, offer) => sum + offer.hits, 0);
+  const unknown = offers.reduce((sum, offer) => sum + (offer.plays?.unknown ?? 0), 0);
+  const { read, untouched } = lossTotals(files.map((file) => file.report));
+  return {
+    aside: shareBucket(share(hits, read + untouched)),
+    asideKnown: unknown === 0 ? 'all' : unknown === hits ? 'none' : 'some',
+  };
+}
+
+type LossProps = Pick<StatEvents['converted'], 'dropped' | 'approximated' | 'unrecognized' | 'unrecognizedNotes' | 'droppedDrums' | 'approximatedDrums' | 'missed' | 'lost'>;
 
 function addHits<K extends string>(hits: Map<K, number>, key: K, count: number): void {
   hits.set(key, (hits.get(key) ?? 0) + count);
@@ -73,15 +90,13 @@ export function lossShares({ unrecognized, lost, read }: Pick<ReportTotals, 'unr
 
 /**
  * How many entries each loss group of the report has across `reports`, and which, each list cut
- * to what Umami keeps; the hits left unchanged; and the share of the hits read that the source
- * missed and that the file lost.
+ * to what Umami keeps; and the share of the hits read that the source missed and that the file lost.
  */
 export function lossProps(reports: Report[]): LossProps {
   const { unrecognizedNotes, droppedDrums, approximatedDrums } = lossLists(reports);
   const totals = lossTotals(reports);
   return {
     ...lossShares(totals),
-    untouched: totals.untouched,
     dropped: droppedDrums.length,
     approximated: approximatedDrums.length,
     unrecognized: unrecognizedNotes.length,

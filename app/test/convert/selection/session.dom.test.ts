@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { meet } from '../../../src/stats/trouble';
 import { EMPTY_SESSION, loadSession, saveSession, type Session } from '../../../src/convert/selection/session';
 import { typed } from '../../typed';
 
@@ -16,6 +17,8 @@ const FULL = typed<Session>({
   edits: { 'kick.main': 35 },
   srcEdits: { 24: 'snare1.hit', 60: null },
 });
+
+vi.mock('../../../src/stats/trouble', () => ({ meet: vi.fn() }));
 
 describe('session', () => {
   beforeEach(() => localStorage.clear());
@@ -88,5 +91,38 @@ describe('session', () => {
     localStorage.setItem(MISSING_KEY, 'drop');
     saveSession(EMPTY_SESSION);
     expect(localStorage.getItem(MISSING_KEY)).toBeNull();
+  });
+
+  describe('counts trouble', () => {
+    const KEY = 'midiremap:session';
+    const met = (stored: string | null) => {
+      vi.mocked(meet).mockClear();
+      if (stored !== null) localStorage.setItem(KEY, stored);
+      loadSession();
+      return vi.mocked(meet).mock.calls.flat();
+    };
+
+    it.each([
+      ['text that is not JSON', '{'],
+      ['an empty entry', ''],
+      ['another version', '{"version":9}'],
+      ['a source edit that cannot be read', '{"version":1,"edits":{},"srcEdits":{"36":"kick.main","250":"snare1.hit"}}'],
+      ['a target edit that cannot be read', '{"version":1,"edits":{"kick.main":"C1"}}'],
+    ])('for %s', (_, stored) => {
+      expect(new Set(met(stored))).toEqual(new Set(['session-unreadable']));
+    });
+
+    it('for a browser that refuses to read', () => {
+      const get = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+      expect(met(null)).toEqual(['session-unreadable']);
+      get.mockRestore();
+    });
+
+    it('for none of: no session, one without the later fields', () => {
+      expect(met(null)).toEqual([]);
+      expect(met('{"version":1,"src":"a","tgt":"b"}')).toEqual([]);
+    });
   });
 });

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PresetName } from '../engine/midiremap';
 import type { StoredEdits } from '../setup/overrides';
 import { track } from '../stats/stats';
+import { meet } from '../stats/trouble';
 import { onStoredChange, readStoredStrict, writeStored } from '../browser/storage';
 import {
   MAPPINGS_CAP,
@@ -115,6 +116,7 @@ export function useSavedMappings(): SavedMappings {
     const store = (next: SavedMapping[]): boolean => {
       const mine = sortByRecent(next);
       const stored = invalid !== null && quarantine(invalid) && writeStored('mappings', serializeMappings(mine));
+      if (stored && invalid.length > 0) meet('presets-set-aside');
       show({ mine, base: stored ? mine : base, copies });
       return stored;
     };

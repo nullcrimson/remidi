@@ -3,10 +3,11 @@ import { parseEngineId } from '../../engine/enginePair';
 import type { ChannelScope, Engine, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../../engine/midiremap';
 import { MISSING_OPTIONS } from '../../setup/missing';
 import { UNRECOGNIZED_OPTIONS } from '../../setup/unrecognized';
-import { readStored, removeStored, writeStored } from '../../browser/storage';
+import { readStored, readStoredStrict, removeStored, writeStored } from '../../browser/storage';
 import type { Vocabulary } from '../../engine/canon';
 import { knownEdits, parseEdits, parseSrcEdits, type StoredEdits } from '../../setup/overrides';
 import type { SetupEvent } from '../../setup/setup';
+import { meet } from '../../stats/trouble';
 import { sourceOf } from '../../setup/source';
 import type { Preselection } from './preselect';
 
@@ -38,17 +39,31 @@ export const EMPTY_SESSION: Session = {
   srcEdits: {},
 };
 
-function stored(): Record<string, unknown> | null {
-  const raw = readStored('session');
-  if (!raw) return null;
+function parsed(raw: string): Record<string, unknown> | null {
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== 'object' || parsed === null) return null;
-    const v = parsed as Record<string, unknown>;
+    const value: unknown = JSON.parse(raw);
+    if (typeof value !== 'object' || value === null) return null;
+    const v = value as Record<string, unknown>;
     return v.version === SESSION_VERSION ? v : null;
   } catch {
     return null;
   }
+}
+
+function stored(): Record<string, unknown> | null {
+  const read = readStoredStrict('session');
+  if (read !== 'blocked' && read.value === null) return null;
+  const session = read === 'blocked' || read.value === null ? null : parsed(read.value);
+  if (session === null) meet('session-unreadable');
+  return session;
+}
+
+/** A stored field as `parse` reads it, or `none` when it is absent or cannot be read. */
+function field<T>(value: unknown, parse: (value: unknown) => T | null, none: T): T {
+  if (value === undefined) return none;
+  const read = parse(value);
+  if (read === null) meet('session-unreadable');
+  return read ?? none;
 }
 
 const missingOf = (value: unknown): MissingDrums =>
@@ -66,8 +81,8 @@ export function loadSession(): Session {
     missing: missingOf(v.missing),
     unrecognized: UNRECOGNIZED_OPTIONS.find((o) => o.value === v.unrecognized)?.value ?? EMPTY_SESSION.unrecognized,
     presetId: typeof v.presetId === 'string' ? v.presetId : EMPTY_SESSION.presetId,
-    edits: parseEdits(v.edits) ?? EMPTY_SESSION.edits,
-    srcEdits: parseSrcEdits(v.srcEdits) ?? EMPTY_SESSION.srcEdits,
+    edits: field(v.edits, parseEdits, EMPTY_SESSION.edits),
+    srcEdits: field(v.srcEdits, parseSrcEdits, EMPTY_SESSION.srcEdits),
   };
 }
 
@@ -77,8 +92,8 @@ export function loadSession(): Session {
  * only with the stored pair.
  */
 export function restored(session: Session, link: Preselection | null, engines: Engine[], vocabulary: Vocabulary): SetupEvent[] {
-  const known = new Set(engines.map((e) => e.id));
-  const keep = (id: EngineId | null) => (id !== null && known.has(id) ? id : null);
+  const listed = new Set(engines.map((e) => e.id));
+  const keep = (id: EngineId | null) => (id !== null && listed.has(id) ? id : null);
   let src = link?.src ?? keep(session.src);
   let tgt = link?.tgt ?? keep(session.tgt);
   if (src === tgt) {
@@ -88,11 +103,14 @@ export function restored(session: Session, link: Preselection | null, engines: E
   if (src !== session.src || tgt !== session.tgt) {
     return [{ type: 'preselect', src: sourceOf(src, link?.src ? 'link' : 'restored'), tgt }];
   }
-  const edits: SetupEvent = { type: 'restoreEdits', known: knownEdits(session, vocabulary) };
+  const known = knownEdits(session, vocabulary);
+  if (known.skipped > 0) meet('edits-dropped');
+  const edits: SetupEvent = { type: 'restoreEdits', known };
   return link?.src ? [{ type: 'sourceFromLink' }, edits] : [edits];
 }
 
 export function saveSession(session: Session): void {
   const written = { version: SESSION_VERSION, ...session, src: session.src ?? '', tgt: session.tgt ?? '' };
   if (writeStored('session', JSON.stringify(written))) removeStored('missing');
+  else meet('session-unsaved');
 }

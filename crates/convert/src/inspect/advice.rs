@@ -2,7 +2,7 @@ use midiremap_kit::engine::{Catalog, EngineId, EngineMap};
 use serde::Serialize;
 
 use super::{
-    fit::{first_above, Fit, Lacks},
+    fit::{ranked, Fit, Lacks},
     hits::NoteHits,
 };
 use crate::share::Share;
@@ -11,6 +11,9 @@ use crate::share::Share;
 /// one-note probes and edge-case files miss all or nothing, and an engine guessed from a few
 /// notes is one the visitor may never have heard of.
 const NAMED_MIN_HITS: u32 = 16;
+
+/// How many engines the advice lists as the closest.
+const CLOSEST: usize = 3;
 
 /// Convert asks about a source that misses at least one in this many of the hits read.
 const ASK_MISSED_ONE_IN: u32 = 3;
@@ -61,6 +64,9 @@ pub struct Advised {
     pub source: EngineId,
     pub target: Option<EngineId>,
     pub advice: SourceAdvice,
+    /// The other engines that recognize the most hits, best first, whether or not they beat the
+    /// source: none when fewer than `NAMED_MIN_HITS` hits were read.
+    pub closest: Vec<EngineId>,
 }
 
 /// What to tell a visitor converting `hits` from `src` to `tgt`: [`SourceAdvice::Fits`] when
@@ -76,37 +82,52 @@ pub fn source_advice(
     src: &EngineMap,
     tgt: Option<&EngineMap>,
 ) -> Advised {
-    let own = Fit::of(&hits.played(), src);
+    let played = hits.played();
+    let read: u32 = played.iter().map(|&(_, count)| count).sum();
+    let ranked = if read < NAMED_MIN_HITS {
+        Vec::new()
+    } else {
+        ranked(catalog, &played, tgt)
+    };
+    let own = Fit::of(&played, src);
     let advice = match own.missed().filter(|missed| missed.part() > 0) {
         None => SourceAdvice::Fits,
-        Some(missed) => missed_advice(catalog, hits, &own, missed, tgt),
+        Some(missed) => missed_advice(&ranked, &own, missed, tgt),
     };
+    let closest = ranked
+        .iter()
+        .map(Fit::engine)
+        .filter(|engine| engine.id() != src.id())
+        .take(CLOSEST)
+        .map(EngineId::from)
+        .collect();
     Advised {
         source: EngineId::from(src),
         target: tgt.map(EngineId::from),
         advice,
+        closest,
     }
 }
 
-/// The advice for a source that fits as `own` and misses the `missed` share of `hits`.
+/// The advice for a source that fits as `own` and misses the `missed` share of the hits, from the
+/// `ranked` engines: none when fewer than `NAMED_MIN_HITS` hits were read.
 fn missed_advice(
-    catalog: &Catalog,
-    hits: &NoteHits,
+    ranked: &[Fit],
     own: &Fit,
     missed: Share,
     tgt: Option<&EngineMap>,
 ) -> SourceAdvice {
-    if missed.whole() < NAMED_MIN_HITS {
-        return SourceAdvice::Unknown;
-    }
-    let Some(best) = first_above(catalog, hits, own.recognized(), tgt) else {
+    let Some(best) = ranked
+        .first()
+        .filter(|best| best.recognized() > own.recognized())
+    else {
         return SourceAdvice::Unknown;
     };
     let named = Named {
         missing: missed.part(),
         hits: missed.whole(),
         recognized: best.recognized(),
-        ask: asks(own, &best, missed),
+        ask: asks(own, best, missed),
     };
     if tgt.is_some_and(|tgt| tgt.id() == best.engine().id()) {
         SourceAdvice::LooksLikeTarget(named)
@@ -270,8 +291,50 @@ mod tests {
                 source: EngineId::from(&kit("a")),
                 target: Some(EngineId::from(&kit("b"))),
                 advice: SourceAdvice::Fits,
+                closest: vec![EngineId::from(&kit("b"))],
             }
         );
+    }
+
+    fn closest_to(engines: Vec<EngineMap>, hits: &NoteHits, tgt: Option<&str>) -> Vec<EngineId> {
+        advise(engines, hits, "a", tgt).closest
+    }
+
+    fn ids(ids: &[&str]) -> Vec<EngineId> {
+        ids.iter().map(|id| EngineId::from(&kit(id))).collect()
+    }
+
+    fn kick_and_snare(id: &str) -> EngineMap {
+        engine(id, &[(36, KICK), (38, SNARE)])
+    }
+
+    #[test]
+    fn the_closest_engines_are_the_three_that_read_most_best_first() {
+        let engines = vec![
+            engine("a", &[(36, KICK)]),
+            engine("b", &[(36, KICK)]),
+            kick_and_snare("c"),
+            kit("d"),
+            kick_and_snare("e"),
+        ];
+        assert_eq!(closest_to(engines, &groove(), None), ids(&["d", "c", "e"]));
+    }
+
+    #[test]
+    fn the_closest_engines_need_not_beat_the_source_and_include_the_target() {
+        let engines = vec![kit("a"), kick_and_snare("b"), kick_and_snare("t")];
+        assert_eq!(closest_to(engines, &groove(), Some("t")), ids(&["t", "b"]));
+    }
+
+    #[test]
+    fn an_engine_that_reads_nothing_is_not_close() {
+        let engines = vec![kit("a"), engine("b", &[(90, KICK)])];
+        assert_eq!(closest_to(engines, &groove(), None), ids(&[]));
+    }
+
+    #[test]
+    fn no_engine_is_close_below_sixteen_hits() {
+        assert_eq!(closest_to(vec![kit("a"), kit("b")], &few(), None), ids(&[]));
     }
 
     #[test]

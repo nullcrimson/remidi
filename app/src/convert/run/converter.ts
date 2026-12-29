@@ -3,6 +3,7 @@
 import type { BatchResult } from './batch';
 import { answerHere, type Answer, type WorkerReply, type WorkerRequest } from './workerProtocol';
 import type { LoadedFile } from '../../setup/files';
+import { meet } from '../../stats/trouble';
 import type { Advised, ChannelScope, EngineId, LoadMidiremap, PairSetup } from '../../engine/midiremap';
 
 /** Converts a batch of files, and advises on their source, off the main thread where it can. */
@@ -66,12 +67,15 @@ export function createConverter(load: LoadMidiremap, makeWorker: MakeWorker = mo
     try {
       worker = makeWorker();
     } catch {
+      meet('worker-unavailable');
       state = { kind: 'unavailable' };
       return null;
     }
     const running: WorkerState = { kind: 'running', worker, answered: false };
     const died = () => {
-      if (state === running) retire(running.answered ? { kind: 'unstarted' } : { kind: 'unavailable' });
+      if (state !== running) return;
+      meet(running.answered ? 'worker-died' : 'worker-unavailable');
+      retire(running.answered ? { kind: 'unstarted' } : { kind: 'unavailable' });
     };
     worker.onmessage = (e: MessageEvent<WorkerReply>) => {
       running.answered = true;

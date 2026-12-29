@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from 'react';
 import { errorDetail, toAppError, wasmUnavailable, type AppError } from '../engine/errors';
 import { errorLine } from '../stats/crash';
 import { track } from '../stats/stats';
+import { watched } from '../stats/trouble';
 import type { Engine, LoadMidiremap, Midiremap } from '../engine/midiremap';
 
 /** The converter module while it loads, once loaded with its engine list, or why it could not load. */
@@ -25,7 +26,7 @@ export function useEngineCatalog(
       track('load-failed', { kind: error.kind, detail: errorLine(errorDetail(error) ?? '') });
       setCatalog({ status: 'error', error });
     };
-    load()
+    watched(load(), 'slow-load')
       .then((core) => {
         if (cancelled) return;
         const engines = [...core.engines()].sort((a, b) =>

@@ -8,6 +8,7 @@ import { saveBlob } from '../browser/download';
 import { toAppError } from '../engine/errors';
 import { packed } from './packing';
 import { track } from '../stats/stats';
+import { meet } from '../stats/trouble';
 import { skippedNotice } from '../presets/presetImport';
 
 /** The status notice and where it shows: above the saved mappings, or under the summary row of `pair`. */
@@ -47,6 +48,7 @@ export function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () =>
   try {
     file = core.remapRack({ pair, overrides, missing, unrecognized }, presetName);
   } catch (err) {
+    meet('rack-failed');
     return [{ rackFailed: toAppError(err) }];
   }
   saveBlob(packed(file.packing, file.xml), file.fileName);

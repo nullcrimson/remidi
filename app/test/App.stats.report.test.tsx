@@ -104,7 +104,7 @@ describe('the events of the report', () => {
     await addMidi('groove.mid');
     await convert();
     await userEvent.click(screen.getByRole('link', { name: 'Wrong mapping? Report it' }));
-    expect(umami).toHaveBeenCalledWith('mapping-reported', { from: 'ggd_invasion', to: 'ezdrummer', missed: 'none', lost: 'under10', closer: '' });
+    expect(umami).toHaveBeenCalledWith('mapping-reported', { from: 'ggd_invasion', to: 'ezdrummer', missed: 'none', lost: 'under10', closer: '', edited: false, offered: false });
   });
 
   it('tells the problem form what the conversion read, lost and was set to', async () => {
@@ -128,6 +128,8 @@ describe('the events of the report', () => {
       missing: 'nearest',
       keep: 'remove',
       channel: 'auto',
+      edited: 'false',
+      offered: 'false',
     });
   });
 

@@ -3,6 +3,7 @@
 import { useT } from '../../locale/localeContext';
 import { useEffect, useRef, useState } from 'react';
 import { takeFiles, type OnFiles } from './takeFiles';
+import { track } from '../../stats/stats';
 import type { ElementChildren } from '../../ui/elementChildren';
 
 export function CardDropzone({
@@ -34,7 +35,9 @@ export function CardDropzone({
       e.preventDefault();
       depth.current = 0;
       setOver(false);
-      void takeFiles(Array.from(e.dataTransfer?.files ?? []), onFiles);
+      const files = Array.from(e.dataTransfer?.files ?? []);
+      if (files.length === 0) track('files-refused', { kind: 'nothing-dropped', files: 'one' });
+      void takeFiles(files, onFiles);
     };
     window.addEventListener('dragenter', onEnter);
     window.addEventListener('dragover', onOver);

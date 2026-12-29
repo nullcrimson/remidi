@@ -19,8 +19,8 @@ export function typed<T>(fixture: Loose<T>): T {
 }
 
 /** The advice for converting from `source` to `target`, written whole: a fixture cannot leave out the pair it is for. */
-export function advisedOf(source: string, target: string | null, advice: Loose<SourceAdvice>): Advised {
-  return typed<Advised>({ source, target, advice });
+export function advisedOf(source: string, target: string | null, advice: Loose<SourceAdvice>, closest: string[] = []): Advised {
+  return typed<Advised>({ source, target, advice, closest });
 }
 
 export const note = (n: number): Note => typed<Note>(n);

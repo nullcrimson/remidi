@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import type { Remapper } from './useRemapper';
+import { onPageLeft } from '../browser/pageLeft';
 import { track } from '../stats/stats';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
@@ -20,6 +22,11 @@ export function useEditorSession(remapper: Remapper, request: (target: FocusTarg
     editor.beginSession();
     remapper.openEditor(show, assigning);
   };
+  const { endSession } = editor;
+  useEffect(() => {
+    if (view.kind !== 'edit') return;
+    return onPageLeft(() => endSession('left', view.opening));
+  }, [view, endSession]);
   const close = (how: CloseHow) => {
     if (view.kind === 'edit') editor.endSession(how, view.opening);
     remapper.closeEditor();

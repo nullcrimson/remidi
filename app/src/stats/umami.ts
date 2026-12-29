@@ -20,6 +20,9 @@ type SourceVia = 'link' | 'restored' | 'picked' | 'suggested';
 /** A share of the hits read. */
 type ShareBucket = 'none' | 'under10' | 'under25' | 'under33' | 'under50' | 'over50';
 
+/** One file, up to twenty, or more. */
+type FileBand = 'one' | 'few' | 'many';
+
 type PageAge = 'minute' | 'hour' | 'day' | 'older';
 
 /** What each event carries, by name: the one list of what the app and the static pages send. */
@@ -42,6 +45,29 @@ export interface StatEvents {
     | { setting: 'missing'; value: 'nearest' | 'drop' }
     | { setting: 'unrecognized'; value: 'remove' | 'keep' };
   'midi-added': { files: number; via: 'picker' | 'drop' | 'sample'; unreadable: number };
+  /** A pick or drop brought files that are not taken, once for each kind; the extension itself is not sent. */
+  'files-refused': {
+    kind: 'guitar-pro' | 'archive' | 'audio' | 'daw-project' | 'no-extension' | 'nothing-dropped' | 'unreadable' | 'other';
+    files: FileBand;
+  };
+  /** The page went away with a file added that no conversion followed. A page the browser brings back can send another. */
+  'left-unconverted': { waiting: 'engines' | 'parts' | 'nothing' | 'running'; files: FileBand };
+  /** Something went wrong and the visitor was not told, once a page for each `what`; `at` is a place in the app's own files. */
+  'trouble-met': {
+    what:
+      | 'unhandled'
+      | 'slow-load'
+      | 'slow-convert'
+      | 'worker-unavailable'
+      | 'worker-died'
+      | 'rack-failed'
+      | 'session-unreadable'
+      | 'session-unsaved'
+      | 'edits-dropped'
+      | 'presets-set-aside'
+      | 'language-failed';
+    at?: string;
+  };
   'parts-asked': { parts: number };
   'parts-offer-taken': { parts: number };
   'sample-used': { converted: boolean };
@@ -54,8 +80,10 @@ export interface StatEvents {
     failed: number;
     damaged: number;
     channel: 'auto' | 'all' | 'one' | 'parts';
+    /** The parts offered: their hits' share of all the files' hits, and how many of those the source's own map knows. Absent without an offer. */
+    aside?: ShareBucket;
+    asideKnown?: 'none' | 'some' | 'all';
     offered: number;
-    untouched: number;
     missing: 'nearest' | 'drop';
     edited: boolean;
     preset: boolean;
@@ -67,10 +95,11 @@ export interface StatEvents {
     approximatedDrums: string;
     /** The engine the advice suggested: its id, empty for none, or `advice-failed`. */
     closer: string;
+    /** The up to three other engines that read the most of the file, best first, by their maps without edits; empty for too few hits. Only when a tenth or more was missed and every file was converted. */
+    closest?: string;
     missed: ShareBucket;
     lost: ShareBucket;
     via: SourceVia;
-    asked: 'none' | 'anyway' | 'switched';
   };
   'convert-failed': { from: string; to: string; kind: ErrorKind };
   downloaded: { files: number; how: 'single' | 'file' | 'zip' };
@@ -89,11 +118,26 @@ export interface StatEvents {
   'source-reverted': undefined;
   'source-asked': { missed: ShareBucket; engine: string; via: SourceVia };
   'source-answered': { answer: 'switched' | 'picked' | 'anyway' | 'dismissed' };
-  'mapping-reported': { from: string; to: string; missed: ShareBucket; lost: ShareBucket; closer: string };
+  'mapping-reported': {
+    from: string;
+    to: string;
+    missed: ShareBucket;
+    lost: ShareBucket;
+    closer: string;
+    edited: boolean;
+    /** Whether the conversion offered to convert another part too. */
+    offered: boolean;
+  };
   'editor-closed': {
-    how: 'done' | 'back' | 'history';
+    /** `left`: the page went away with the editor open. A page the browser brings back can send another. */
+    how: 'done' | 'back' | 'history' | 'left';
     targets: number;
     sources: number;
+    /** The drums whose target or source changed; absent when none did. */
+    targetDrums?: string;
+    sourceDrums?: string;
+    /** How far three or more changes moved their notes: all by the same one or two octaves, all by another same distance, or not alike. */
+    shift?: 'octave' | 'same' | 'mixed';
     keyboard: number;
     list: number;
     filtered: boolean;
@@ -139,7 +183,35 @@ declare global {
   }
 }
 
-/** Counts `event` in Umami; does nothing when its script is absent, blocked or off-domain. */
+/** Umami's own object, once its script ran. */
+function tracker(): Window['umami'] {
+  try {
+    return window.umami;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The events sent before Umami's script ran, in order. */
+const early: (() => unknown)[] = [];
+
+function sendEarly(): void {
+  for (const count of early.splice(0)) {
+    try {
+      void Promise.resolve(count()).catch(() => undefined);
+    } catch {
+      // Counting must never stop what the visitor is doing.
+    }
+  }
+}
+
+/**
+ * Counts `event` in Umami. One sent while the page still loads waits for Umami's script, until the
+ * page's `load` at the latest; after that it does nothing when the script is absent, blocked or
+ * off-domain. A script that throws is ignored.
+ */
 export function send<E extends StatEvent>(event: E, ...props: StatArgs<E>): void {
-  window.umami?.track(event, ...props);
+  early.push(() => tracker()?.track(event, ...props));
+  if (tracker() || document.readyState === 'complete') sendEarly();
+  else if (early.length === 1) window.addEventListener('load', sendEarly, { once: true });
 }

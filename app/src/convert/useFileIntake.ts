@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { wasmUnavailable } from '../engine/errors';
 import type { LoadedFile } from '../setup/files';
+import { countRefused } from './files/refused';
 import type { OnFiles } from './files/takeFiles';
 import type { LoadMidiremap } from '../engine/midiremap';
 import type { NoticeLine } from '../ui/notice';
@@ -49,6 +50,7 @@ export function useFileIntake({
   return useCallback<OnFiles>(
     (files, skipped, presets = [], unreadable = { mid: [], presets: [] }) => {
       const names = [...unreadable.mid, ...unreadable.presets];
+      countRefused(skipped, names.length);
       const unread: NoticeLine[] = names.length > 0 ? [{ message: unreadableNotice(names, locale) }] : [];
       if (presets.length > 0) {
         void load()

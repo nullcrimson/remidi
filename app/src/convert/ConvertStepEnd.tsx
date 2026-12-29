@@ -32,7 +32,7 @@ function doneFixes(remapper: Remapper, actions: ConvertActions, nameOf: (id: Eng
   return {
     offered: remapper.offered,
     nameOf,
-    onConvertFrom: (engine) => void actions.convertFrom(engine, 'none'),
+    onConvertFrom: (engine) => void actions.convertFrom(engine),
     onSwap: () => void actions.swapAndConvert(),
   };
 }
@@ -50,7 +50,7 @@ function readAsLine(remapper: Remapper, actions: ConvertActions, nameOf: (id: En
 }
 
 /** What a report of the conversion `conv` is about, for the problem form. */
-function reportContext(remapper: Remapper, conv: Converted, view: ReportView, lang: Locale): ReportContext {
+function reportContext(remapper: Remapper, conv: Converted, view: ReportView, edited: boolean, lang: Locale): ReportContext {
   return {
     from: conv.pair.src,
     to: conv.pair.tgt,
@@ -64,6 +64,8 @@ function reportContext(remapper: Remapper, conv: Converted, view: ReportView, la
     missing: remapper.missing,
     keep: remapper.unrecognized,
     channel: eventChannel(conv.results, remapper.channel),
+    edited,
+    offered: remapper.questions.offers.length > 0,
   };
 }
 
@@ -113,7 +115,7 @@ export function ConvertStepEnd({
         heavy={conv.heavy}
         view={reportView}
         pair={conv.pair}
-        report={reportContext(remapper, conv, reportView, locale)}
+        report={reportContext(remapper, conv, reportView, editedDrums > 0, locale)}
         names={namesOf(remapper.engines, conv.pair)}
         unrecognized={remapper.unrecognized}
         onViewReport={onViewReport}
@@ -147,7 +149,7 @@ export function ConvertStepEnd({
         nameOf={nameOf}
         onSwitch={(engine) => {
           close();
-          void actions.convertFrom(engine, 'switched');
+          void actions.convertFrom(engine);
         }}
         onPick={() => {
           close();

@@ -104,7 +104,7 @@ export const remap_rack = vi.fn<typeof Wasm.remap_rack>((src, tgt, _overrides, _
 });
 
 export const source_advice = vi.fn<typeof Wasm.source_advice>((_files, src, tgt) =>
-  typed<Wasm.Advised>({ source: src, target: tgt ?? null, advice: { kind: 'fits' } }));
+  typed<Wasm.Advised>({ source: src, target: tgt ?? null, advice: { kind: 'fits' }, closest: [] }));
 
 const SAMPLE_BYTES = new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6]);
 

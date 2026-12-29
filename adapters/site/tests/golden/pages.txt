@@ -2366,7 +2366,7 @@ html lang="en"
     p | Drum mappings and fallbacks are best-effort. Converted files may be incomplete or incorrect. You are responsible for reviewing the output and keeping backups of your original files before using them.
     p | To the maximum extent permitted by law, the author is not liable for any damages or data loss arising from use of, or inability to use, Drumverter.
     p | All engine and product names are trademarks of their respective owners. Drumverter is independent and not affiliated with, endorsed by, or sponsored by any of them; names are used only to identify layout compatibility.
-    p | Conversion runs entirely in your browser — files are not uploaded or stored. Drumverter collects only anonymous, cookieless usage statistics (such as page views and which features are used) to gauge whether the tool is useful; your MIDI never leaves your device. Drumverter may change or shut down at any time. Using it means you accept these terms. Tips are paid on Stripe's own page; Drumverter never sees your card or payment details.
+    p | Conversion runs entirely in your browser — files are not uploaded or stored. Drumverter collects only anonymous, cookieless usage statistics (such as page views and which features are used) to see what is used and what goes wrong; your MIDI never leaves your device. Drumverter may change or shut down at any time. Using it means you accept these terms. Tips are paid on Stripe's own page; Drumverter never sees your card or payment details.
     a data-umami-event="converter-opened" data-umami-event-page="doc" href="/" | Open the converter …
       span aria-hidden="true" | →
   div data-nosnippet

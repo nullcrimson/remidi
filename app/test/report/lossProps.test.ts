@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { lossProps } from '../../src/report/lossProps';
-import type { Report } from '../../src/engine/midiremap';
-import { typed, type Loose } from '../typed';
+import { convertedProps, lossProps } from '../../src/report/lossProps';
+import type { PartSummary, Report } from '../../src/engine/midiremap';
+import type { FileResult } from '../../src/setup/files';
+import { engineId, enginePair, typed, type Loose } from '../typed';
 
 const report = (fields: Loose<Report>): Report => typed<Report>(fields);
 
@@ -12,7 +13,6 @@ describe('lossProps', () => {
 
   it('counts and lists the entries of each group of one file', () => {
     expect(lossProps([lossy])).toEqual({
-      untouched: 0,
       dropped: 1,
       approximated: 1,
       unrecognized: 1,
@@ -46,10 +46,6 @@ describe('lossProps', () => {
     expect(lossProps([a, b]).droppedDrums).toBe('crash.1.hit,china.1.hit');
   });
 
-  it('sums the hits left unchanged across files', () => {
-    expect(lossProps([report({ ...empty, untouched: 3 }), report({ ...empty, untouched: 4 })]).untouched).toBe(7);
-  });
-
   it('counts a drum dropped in two files once', () => {
     expect(lossProps([lossy, lossy]).dropped).toBe(1);
   });
@@ -66,7 +62,6 @@ describe('lossProps', () => {
 
   it('counts nothing for a clean conversion', () => {
     expect(lossProps([report(empty)])).toEqual({
-      untouched: 0,
       dropped: 0,
       approximated: 0,
       unrecognized: 0,
@@ -76,5 +71,56 @@ describe('lossProps', () => {
       missed: 'none',
       lost: 'none',
     });
+  });
+});
+
+describe('convertedProps', () => {
+  const SETUP = { channel: 'auto', missing: 'nearest', edited: false, preset: false, closer: '', via: 'picked' } as const;
+  const offer = (hits: number, unknown: number) =>
+    typed<PartSummary>({ part: { track: 1, channel: 1 }, trackName: null, hits, plays: { drums: [], unknown } });
+  const file = (fields: Partial<Loose<Report>>, offers: PartSummary[] = []): FileResult => ({
+    name: 'a.mid',
+    input: { name: 'a.mid', bytes: new Uint8Array() },
+    bytes: new Uint8Array(),
+    report: report({ ...empty, ...fields }),
+    damage: [],
+    picked: [],
+    offers,
+  });
+  const props = (files: FileResult[], closest: string[] | null = null) =>
+    convertedProps(enginePair('ggd_invasion', 'ezdrummer'), files, 0, SETUP, closest && closest.map(engineId));
+
+  it('measures the offered hits against every hit of the files, also those of tracks never offered', () => {
+    expect(props([file({ read: 1, untouched: 9 }, [offer(1, 0)])]).aside).toBe('under25');
+    expect(props([file({ read: 1, untouched: 1 }, [offer(1, 0)])]).aside).toBe('over50');
+  });
+
+  it('sums the hits of all files before it bands them', () => {
+    expect(props([file({ read: 10, untouched: 10 }, [offer(10, 0)]), file({ read: 180 })]).aside).toBe('under10');
+  });
+
+  it.each([
+    ['all', [offer(4, 0), offer(2, 0)]],
+    ['some', [offer(4, 0), offer(2, 2)]],
+    ['none', [offer(4, 4), offer(2, 2)]],
+  ] as const)('says the source knows %s of the offered hits', (known, offers) => {
+    expect(props([file({ read: 10, untouched: 6 }, [...offers])]).asideKnown).toBe(known);
+  });
+
+  it('says nothing of hits left aside without an offer', () => {
+    expect(props([file({ untouched: 5 })])).not.toHaveProperty('aside');
+    expect(props([file({ untouched: 5 })])).not.toHaveProperty('asideKnown');
+  });
+
+  const missing = (hits: number, of: number) => file({ unmappedSource: { 51: { hits, fate: 'removed' } }, read: of, lost: hits });
+
+  it('names the closest engines from a tenth of the hits missed', () => {
+    expect(props([missing(10, 100)], ['bfd_player', 'ezdrummer']).closest).toBe('bfd_player,ezdrummer');
+    expect(props([missing(9, 100)], ['bfd_player'])).not.toHaveProperty('closest');
+  });
+
+  it('tells too few hits to compare from an advice that never came', () => {
+    expect(props([missing(5, 10)], []).closest).toBe('');
+    expect(props([missing(5, 10)], null)).not.toHaveProperty('closest');
   });
 });

@@ -34,6 +34,8 @@ const REPORT_CONTEXT: ReportContext = {
   missing: 'nearest',
   keep: 'remove',
   channel: 'auto',
+  edited: false,
+  offered: false,
 };
 
 /** What a conversion that needs nothing more from the visitor hands the panel. */

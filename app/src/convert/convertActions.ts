@@ -5,7 +5,7 @@ import { knownEdits } from '../setup/overrides';
 import { step, type SelectionEvent, type Setup, type SwitchEvent } from '../setup/setup';
 import type { Left, PickVia } from '../setup/source';
 import { track } from '../stats/stats';
-import { convertSetupOf, type Asked, type ConvertSetup } from './selection/convertSetup';
+import { convertSetupOf, type ConvertSetup } from './selection/convertSetup';
 import type { Offer } from './parts/partQuestions';
 import type { TrackedRun } from './useTrackedRun';
 
@@ -28,8 +28,8 @@ export function convertActions({ setup, current, suggested, run, ready, emit, an
   vocabulary: Vocabulary;
   alsoPick: (offer: Offer) => LoadedFile[];
 }) {
-  const switchTo = (event: SwitchEvent, asked: Asked) => {
-    const next = convertSetupOf(step(setup, event), asked);
+  const switchTo = (event: SwitchEvent) => {
+    const next = convertSetupOf(step(setup, event));
     if (next === null) throw new Error(`${event.type} left an engine unchosen`);
     emit(event);
     return run(next);
@@ -40,19 +40,19 @@ export function convertActions({ setup, current, suggested, run, ready, emit, an
     convertReady: () => run(current, ready),
     convertAnyway: (partial: boolean) => {
       answered();
-      return run({ ...current, asked: 'anyway' }, partial ? ready : undefined);
+      return run(current, partial ? ready : undefined);
     },
     alsoConvert: (offer: Offer) => {
       track('parts-offer-taken', { parts: offer.parts.length });
       return run(current, alsoPick(offer));
     },
-    dropMissingAndConvert: () => switchTo({ type: 'setMissing', missing: 'drop' }, 'none'),
-    convertFrom: (id: EngineId, asked: Asked) => switchTo({ type: 'chooseSrc', id, via: suggested }, asked),
-    swapAndConvert: () => switchTo({ type: 'swap', via: suggested }, 'none'),
+    dropMissingAndConvert: () => switchTo({ type: 'setMissing', missing: 'drop' }),
+    convertFrom: (id: EngineId) => switchTo({ type: 'chooseSrc', id, via: suggested }),
+    swapAndConvert: () => switchTo({ type: 'swap', via: suggested }),
     goBack: (back: Left) => {
       markAsked(back.pair.src);
       const known = knownEdits(back.overrides, vocabulary);
-      return switchTo({ type: 'loadMapping', src: back.pair.src, tgt: back.pair.tgt, presetId: back.presetId, known }, 'none');
+      return switchTo({ type: 'loadMapping', src: back.pair.src, tgt: back.pair.tgt, presetId: back.presetId, known });
     },
   };
 }

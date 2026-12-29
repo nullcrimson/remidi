@@ -17,6 +17,8 @@ const CONTEXT: ReportContext = {
   missing: 'nearest',
   keep: 'remove',
   channel: 'auto',
+  edited: true,
+  offered: false,
 };
 
 const fields = (context: ReportContext) => Object.fromEntries(new URL(reportLink(context)).searchParams);
@@ -39,6 +41,8 @@ describe('reportLink', () => {
       missing: 'nearest',
       keep: 'remove',
       channel: 'auto',
+      edited: 'true',
+      offered: 'false',
     });
   });
 

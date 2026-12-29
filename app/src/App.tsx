@@ -25,6 +25,7 @@ import { CONVERTER_STEPS } from './locale/docs';
 import { useConversionReport } from './report/useConversionReport';
 import { useEditedSummary } from './editor/useEditedSummary';
 import { useEditorSession } from './convert/useEditorSession';
+import { useLeftUnconverted } from './convert/useLeftUnconverted';
 import { useAddedFocus } from './convert/useAddedFocus';
 import { useFileIntake } from './convert/useFileIntake';
 import { useFocusIntent } from './ui/useFocusIntent';
@@ -84,6 +85,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
   const names = pair && namesOf(remapper.engines, pair);
   const steps = stepStates({ file: remapper.files.length > 0, engines: pair !== null, convert: isConverted(conv) });
   const { open: openEditor, close: closeEditor } = useEditorSession(remapper, request);
+  useLeftUnconverted(remapper);
   const dismissNotice = () => {
     setNotice(null);
     request('main');

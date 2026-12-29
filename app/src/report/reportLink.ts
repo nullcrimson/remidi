@@ -23,6 +23,9 @@ export interface ReportContext {
   missing: MissingDrums;
   keep: Unrecognized;
   channel: 'auto' | 'all' | 'one' | 'parts';
+  edited: boolean;
+  /** Whether the conversion offered to convert another part too. */
+  offered: boolean;
 }
 
 const KEY = 'v';
@@ -51,6 +54,8 @@ export function reportLink(context: ReportContext): string {
     missing: context.missing,
     keep: context.keep,
     channel: context.channel,
+    edited: String(context.edited),
+    offered: String(context.offered),
   };
   return `${FORM}?${new URLSearchParams(fields)}`;
 }

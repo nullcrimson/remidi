@@ -61,4 +61,20 @@ describe('useFileIntake', () => {
     await waitFor(() => expect(notify).toHaveBeenCalledOnce());
     expect(notify.mock.calls[0][0]).toHaveLength(2);
   });
+
+  it('takes the good files of a mixed drop although the statistics script throws', () => {
+    window.umami = {
+      track: () => {
+        throw new Error('tracker');
+      },
+    };
+    const storeFiles = vi.fn();
+    const saved = { add: vi.fn() as SavedMappings['add'] };
+    const setup = { load: moduleLoader(), storeFiles, src: null, tgt: null, saved, notify: vi.fn(), focus: vi.fn(), via: 'drop' } as const;
+    const { result } = renderHook(() => useFileIntake(setup));
+    const file = { name: 'a.mid', bytes: new Uint8Array([1]) };
+    result.current([file], ['song.gp5']);
+    delete window.umami;
+    expect(storeFiles).toHaveBeenCalledWith([file], ['song.gp5']);
+  });
 });

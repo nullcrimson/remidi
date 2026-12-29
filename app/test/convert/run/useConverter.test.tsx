@@ -17,7 +17,6 @@ const SETUP: ConvertSetup = {
   unrecognized: 'remove',
   presetId: null,
   via: 'picked',
-  asked: 'none',
 };
 const KEY = keyFor(SETUP);
 
