@@ -21,7 +21,7 @@ export function SavePreset({
   existingPreset: SavedMapping | undefined;
   atCap: boolean;
   onSave: (name: PresetName) => void;
-  onUpdate: (id: string, name: PresetName) => void;
+  onUpdate: (preset: SavedMapping, name: PresetName) => void;
 }) {
   const t = useT();
   const [naming, setNaming] = useState(false);
@@ -40,7 +40,7 @@ export function SavePreset({
   };
   const saveUpdate = () => {
     if (!parsed || !existingPreset) return;
-    onUpdate(existingPreset.id, parsed);
+    onUpdate(existingPreset, parsed);
     setNaming(false);
   };
   const primary = () => (existingPreset ? saveUpdate() : saveNew());

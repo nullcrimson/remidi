@@ -11,6 +11,7 @@ import {
   pickEngine,
   presetChip,
   press,
+  retarget,
   saved,
   saveKickPreset,
   targetNote,
@@ -158,5 +159,35 @@ test('a preset saved in another tab appears in this one', async ({ page, context
   const other = await context.newPage();
   await saveKickPreset(other, 'Other tab');
   await expect(presetChip(page, 'Other tab')).toBeVisible();
+  await other.close();
+});
+
+test('a preset changed in two tabs is kept in both versions', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'a rule about the store, not the layout');
+  await saveKickPreset(page, NAME);
+  const other = await context.newPage();
+  await openPair(other);
+  await press(presetChip(other, NAME));
+  await openEditor(other);
+  await openEditor(page);
+  const update = async (tab: Page, note: string) => {
+    await retarget(tab, 'Kick', note);
+    await press(tab.getByRole('button', { name: 'Update preset' }));
+    await press(tab.getByRole('button', { name: 'Update', exact: true }));
+  };
+  const heard = other.evaluate(() => new Promise<void>((done) => {
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'midiremap:mappings') done();
+    });
+  }));
+  await update(page, 'F2');
+  await heard;
+  await update(other, 'G2');
+  await other.reload();
+  await expect(presetChip(other, NAME)).toBeVisible();
+  await expect(presetChip(other, `${NAME} copy`)).toBeVisible();
+  const text = await other.evaluate(() => localStorage.getItem('midiremap:mappings'));
+  const { items } = JSON.parse(text ?? '') as { items: { name: string; edits: Record<string, number> }[] };
+  expect(Object.fromEntries(items.map((m) => [m.name, m.edits['kick.main']]))).toEqual({ [NAME]: 41, [`${NAME} copy`]: 43 });
   await other.close();
 });

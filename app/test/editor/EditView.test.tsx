@@ -165,7 +165,7 @@ describe('EditView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Update preset' }));
     expect(screen.getByLabelText('Preset name')).toHaveValue('mine');
     await userEvent.click(screen.getByRole('button', { name: 'Update' }));
-    expect(onUpdatePreset).toHaveBeenCalledWith('p1', 'mine');
+    expect(onUpdatePreset).toHaveBeenCalledWith(existingPreset, 'mine');
   });
 
   it('shows a dash in the target picker of a dropped row', () => {

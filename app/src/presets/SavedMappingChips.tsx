@@ -27,17 +27,17 @@ export function SavedMappingChips({
   onFocusFallback: () => void;
   onLoad: (m: SavedMapping) => void;
   onEdit: (m: SavedMapping) => void;
-  onRename: (id: string, name: PresetName) => void;
+  onRename: (opened: SavedMapping, name: PresetName) => void;
   onDuplicate: (m: SavedMapping) => void;
   onExport: (m: SavedMapping) => void;
   onRack: (m: SavedMapping) => void;
-  onDelete: (id: string) => void;
+  onDelete: (m: SavedMapping) => void;
 }) {
   const t = useT();
   const listRef = useRef<HTMLUListElement>(null);
-  const remove = (id: string) => {
-    const at = mappings.findIndex((m) => m.id === id);
-    flushSync(() => onDelete(id));
+  const remove = (preset: SavedMapping) => {
+    const at = mappings.findIndex((m) => m.id === preset.id);
+    flushSync(() => onDelete(preset));
     const chips = listRef.current?.querySelectorAll<HTMLElement>('[data-chip-main]') ?? [];
     const next = chips[Math.min(at, chips.length - 1)];
     if (next) next.focus();

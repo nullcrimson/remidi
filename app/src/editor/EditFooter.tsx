@@ -26,7 +26,7 @@ export function EditFooter({
   presetsAtCap: boolean;
   presetsUnsaved: boolean;
   onSavePreset: (name: PresetName) => void;
-  onUpdatePreset: (id: string, name: PresetName) => void;
+  onUpdatePreset: (preset: SavedMapping, name: PresetName) => void;
   onDone: () => void;
 }) {
   const t = useT();

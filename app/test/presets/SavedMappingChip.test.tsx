@@ -67,7 +67,7 @@ describe('SavedMappingChip', () => {
     const input = screen.getByRole('textbox', { name: /rename/i });
     await userEvent.clear(input);
     await userEvent.type(input, 'New name{Enter}');
-    expect(p.onRename).toHaveBeenCalledWith('p1', 'New name');
+    expect(p.onRename).toHaveBeenCalledWith(mapping, 'New name');
   });
 
   it('exports via the menu', async () => {
@@ -97,7 +97,23 @@ describe('SavedMappingChip', () => {
     const p = renderChip();
     await userEvent.click(screen.getByRole('button', { name: 'More actions for My kit' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
-    expect(p.onDelete).toHaveBeenCalledWith('p1');
+    expect(p.onDelete).toHaveBeenCalledWith(mapping);
+  });
+
+  it('closes the menu when another tab changes the preset under it', async () => {
+    const props = makeProps();
+    const { rerender } = render(<ul><SavedMappingChip {...props} /></ul>);
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for My kit' }));
+    rerender(<ul><SavedMappingChip {...props} mapping={{ ...mapping, updatedAt: mapping.updatedAt + 1 }} /></ul>);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('keeps the menu open when another preset changes', async () => {
+    const props = makeProps();
+    const { rerender } = render(<ul><SavedMappingChip {...props} /></ul>);
+    await userEvent.click(screen.getByRole('button', { name: 'More actions for My kit' }));
+    rerender(<ul><SavedMappingChip {...props} mapping={{ ...mapping }} /></ul>);
+    expect(screen.getByRole('menu')).toBeVisible();
   });
 
   it('closes the menu on Escape', async () => {

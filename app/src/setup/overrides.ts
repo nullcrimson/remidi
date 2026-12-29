@@ -73,6 +73,6 @@ export function editCount({ edits, srcEdits }: StoredEdits): number {
 }
 
 /** Whether two sets of note edits change the same drums the same way. */
-export function sameEdits(a: Overrides, b: Overrides): boolean {
+export function sameEdits(a: StoredEdits, b: StoredEdits): boolean {
   return sameRecord(a.edits, b.edits) && sameRecord(a.srcEdits, b.srcEdits);
 }

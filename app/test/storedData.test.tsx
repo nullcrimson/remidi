@@ -40,7 +40,7 @@ describe('what visitors have stored', () => {
     const { result } = renderHook(() => useSavedMappings());
     const [newest] = result.current.mappings;
     localStorage.clear();
-    act(() => result.current.rename(newest.id, presetName('My kit')));
+    act(() => result.current.rename(newest, presetName('My kit')));
     expect(localStorage.getItem('midiremap:mappings')).toBe(recorded('mappings'));
   });
 

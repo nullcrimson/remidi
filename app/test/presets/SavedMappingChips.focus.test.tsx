@@ -40,11 +40,11 @@ function Harness({ initial }: { initial: SavedMapping[] }) {
         onFocusFallback={() => screen.getByRole('textbox', { name: 'FROM' }).focus()}
         onLoad={() => {}}
         onEdit={() => {}}
-        onRename={(id, name) => setMappings((ms) => ms.map((m) => (m.id === id ? { ...m, name } : m)))}
+        onRename={({ id }, name) => setMappings((ms) => ms.map((m) => (m.id === id ? { ...m, name } : m)))}
         onDuplicate={() => {}}
         onExport={() => {}}
         onRack={(m) => racks.push(m.name)}
-        onDelete={(id) => setMappings((ms) => ms.filter((m) => m.id !== id))}
+        onDelete={({ id }) => setMappings((ms) => ms.filter((m) => m.id !== id))}
       />
     </>
   );

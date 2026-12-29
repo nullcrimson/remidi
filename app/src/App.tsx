@@ -146,7 +146,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
           atCap={saved.atCap}
           onLoad={presets.load}
           onEdit={presets.edit}
-          onRename={saved.rename}
+          onRename={presets.rename}
           onDuplicate={presets.duplicate}
           onExport={downloadPreset}
           onRack={racks.preset}

@@ -152,7 +152,7 @@ describe('useSavedMappings', () => {
       const { result } = renderHook(() => useSavedMappings());
       const set = vi.spyOn(localStorage, 'setItem');
       try {
-        act(() => result.current.add(files));
+        act(() => result.current.add(() => ({ presets: files })));
         expect(set).toHaveBeenCalledOnce();
       } finally {
         set.mockRestore();
@@ -162,19 +162,144 @@ describe('useSavedMappings', () => {
 
     it('adds only up to the cap', () => {
       const { result } = renderHook(() => useSavedMappings());
-      act(() => result.current.add(Array.from({ length: MAPPINGS_CAP - 1 }, () => base)));
-      act(() => result.current.add(files));
+      act(() => result.current.add(() => ({ presets: Array.from({ length: MAPPINGS_CAP - 1 }, () => base) })));
+      act(() => result.current.add(() => ({ presets: files })));
       expect(stored()).toHaveLength(MAPPINGS_CAP);
       expect(stored()[0].name).toBe('first');
+    });
+
+    it('plans each import on the presets kept by then, so two for the last place are not both told they are in', () => {
+      const { result } = renderHook(() => useSavedMappings());
+      act(() => result.current.add(() => ({ presets: Array.from({ length: MAPPINGS_CAP - 1 }, () => base) })));
+      const { add } = result.current;
+      const seen: number[] = [];
+      act(() => {
+        for (const preset of files) add((now) => ({ presets: seen.push(now.length) && now.length < MAPPINGS_CAP ? [preset] : [] }));
+      });
+      expect(seen).toEqual([MAPPINGS_CAP - 1, MAPPINGS_CAP]);
+      expect(stored()).toHaveLength(MAPPINGS_CAP);
     });
 
     it('writes nothing when no file gave a preset, so an entry it cannot read stays put', () => {
       const raw = JSON.stringify([{ id: 'x', name: 'broken' }]);
       localStorage.setItem(MAPPINGS_KEY, raw);
       const { result } = renderHook(() => useSavedMappings());
-      act(() => result.current.add([]));
+      act(() => result.current.add(() => ({ presets: [] })));
       expect(localStorage.getItem(MAPPINGS_KEY)).toBe(raw);
       expect(localStorage.getItem(QUARANTINE_KEY)).toBeNull();
+    });
+  });
+
+  describe('when another tab changed the presets', () => {
+    const named = (name: string) => ({ ...base, name: presetName(name) });
+    const names = (mappings: { name: string }[]) => mappings.map((m) => m.name).sort();
+    const keep = (name: string) => {
+      const { result } = renderHook(() => useSavedMappings());
+      act(() => result.current.save(named(name)));
+    };
+    const tabs = () => ({ here: renderHook(() => useSavedMappings()).result, other: renderHook(() => useSavedMappings()).result });
+    const hear = () => act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: MAPPINGS_KEY }));
+    });
+    const refuseOneWrite = () => vi.spyOn(localStorage, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+
+    it('keeps its preset when this tab saves before hearing of it', () => {
+      const { here, other } = tabs();
+      act(() => other.current.save(named('theirs')));
+      act(() => here.current.save(named('mine')));
+      expect(names(stored())).toEqual(['mine', 'theirs']);
+      expect(names(here.current.mappings)).toEqual(['mine', 'theirs']);
+    });
+
+    it('keeps the stored presets when the first read was blocked and a save comes through', () => {
+      keep('old');
+      const get = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+        throw new DOMException('blocked', 'SecurityError');
+      });
+      const { result } = renderHook(() => useSavedMappings());
+      get.mockRestore();
+      act(() => result.current.save(named('new')));
+      expect(names(stored())).toEqual(['new', 'old']);
+      expect(result.current.unsaved).toBe(false);
+    });
+
+    it('still lists a preset this tab could not store, and stores it with the next change', () => {
+      const { here, other } = tabs();
+      const set = refuseOneWrite();
+      act(() => here.current.save(named('mine')));
+      set.mockRestore();
+      act(() => other.current.save(named('theirs')));
+      hear();
+      expect(names(here.current.mappings)).toEqual(['mine', 'theirs']);
+      expect(here.current.unsaved).toBe(true);
+      act(() => here.current.save(named('next')));
+      expect(names(stored())).toEqual(['mine', 'next', 'theirs']);
+      expect(here.current.unsaved).toBe(false);
+    });
+
+    it('leaves a preset deleted that either tab deleted and neither changed', () => {
+      keep('a');
+      keep('b');
+      const { here, other } = tabs();
+      const shown = (name: string) => here.current.mappings.find((m) => m.name === name)!;
+      const [a, b] = [shown('a'), shown('b')];
+      act(() => other.current.remove(a));
+      act(() => here.current.remove(b));
+      expect(stored()).toEqual([]);
+      expect(here.current.mappings).toEqual([]);
+    });
+
+    it('keeps a preset one tab changed though the other deleted it', () => {
+      keep('Kit');
+      const { here, other } = tabs();
+      const [shown] = here.current.mappings;
+      act(() => other.current.rename(shown, presetName('Changed')));
+      act(() => here.current.remove(shown));
+      expect(names(stored())).toEqual(['Changed']);
+    });
+
+    it('drops no preset when both tabs filled the last place', () => {
+      const { here, other } = tabs();
+      act(() => here.current.add(() => ({ presets: Array.from({ length: MAPPINGS_CAP - 1 }, () => base) })));
+      hear();
+      const set = refuseOneWrite();
+      act(() => here.current.save(named('mine')));
+      set.mockRestore();
+      act(() => other.current.save(named('theirs')));
+      act(() => here.current.rename(here.current.mappings[5], presetName('any change')));
+      expect(names(stored())).toEqual(expect.arrayContaining(['mine', 'theirs']));
+      expect(stored()).toHaveLength(MAPPINGS_CAP + 1);
+      act(() => expect(here.current.save(base)).toBeNull());
+    });
+
+    it('writes back the presets on screen when storage was emptied without a word', () => {
+      const { here } = tabs();
+      act(() => here.current.save(named('old')));
+      localStorage.clear();
+      act(() => here.current.save(named('new')));
+      expect(names(stored())).toEqual(['new', 'old']);
+    });
+
+    it('forgets the presets another tab cleared', () => {
+      const { here } = tabs();
+      act(() => here.current.save(named('old')));
+      localStorage.clear();
+      act(() => {
+        window.dispatchEvent(new StorageEvent('storage', { key: null }));
+      });
+      expect(here.current.mappings).toEqual([]);
+      expect(here.current.unsaved).toBe(false);
+    });
+
+    it('is seen again when the browser brings back a page it had put away', () => {
+      const { here, other } = tabs();
+      act(() => other.current.save(named('theirs')));
+      act(() => {
+        window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+      });
+      expect(names(here.current.mappings)).toEqual(['theirs']);
     });
   });
 
@@ -212,7 +337,7 @@ describe('useSavedMappings', () => {
     const { result } = renderHook(() => useSavedMappings());
     let id: string | undefined;
     act(() => {
-      id = result.current.save(base)?.id;
+      id = result.current.save(base)?.preset.id;
     });
     expect(id).toBe(result.current.mappings[0].id);
   });
@@ -220,8 +345,7 @@ describe('useSavedMappings', () => {
   it('updates name and edits of an existing preset', () => {
     const { result } = renderHook(() => useSavedMappings());
     act(() => result.current.save(base));
-    const id = result.current.mappings[0].id;
-    act(() => result.current.update(id, { name: presetName('renamed'), edits: typed<StoredEdits['edits']>({ 'snare1.hit': 40 }) }));
+    act(() => result.current.update(result.current.mappings[0], { name: presetName('renamed'), edits: typed<StoredEdits['edits']>({ 'snare1.hit': 40 }) }));
     expect(result.current.mappings[0]).toMatchObject({ name: 'renamed', edits: { 'snare1.hit': 40 } });
   });
 
@@ -230,7 +354,7 @@ describe('useSavedMappings', () => {
     act(() => result.current.save({ ...base, name: presetName('first') }));
     act(() => result.current.save({ ...base, name: presetName('second') }));
     const target = result.current.mappings[1];
-    act(() => result.current.rename(target.id, presetName('renamed')));
+    act(() => result.current.rename(target, presetName('renamed')));
     expect(result.current.mappings[1].name).toBe('renamed');
   });
 
@@ -239,7 +363,7 @@ describe('useSavedMappings', () => {
     act(() => result.current.save({ ...base, name: presetName('first') }));
     act(() => result.current.save({ ...base, name: presetName('second') }));
     const target = result.current.mappings[1];
-    act(() => result.current.rename(target.id, presetName('renamed')));
+    act(() => result.current.rename(target, presetName('renamed')));
     expect(result.current.mappings[1].id).toBe(target.id);
   });
 
@@ -248,23 +372,21 @@ describe('useSavedMappings', () => {
     act(() => result.current.save({ ...base, name: presetName('first') }));
     act(() => result.current.save({ ...base, name: presetName('second') }));
     const target = result.current.mappings[1];
-    act(() => result.current.rename(target.id, presetName('renamed')));
+    act(() => result.current.rename(target, presetName('renamed')));
     expect(result.current.mappings[1].updatedAt).toBe(target.updatedAt);
   });
 
   it('removes a preset', () => {
     const { result } = renderHook(() => useSavedMappings());
     act(() => result.current.save(base));
-    const id = result.current.mappings[0].id;
-    act(() => result.current.remove(id));
+    act(() => result.current.remove(result.current.mappings[0]));
     expect(result.current.mappings).toEqual([]);
   });
 
   it('removes a preset from storage', () => {
     const { result } = renderHook(() => useSavedMappings());
     act(() => result.current.save(base));
-    const id = result.current.mappings[0].id;
-    act(() => result.current.remove(id));
+    act(() => result.current.remove(result.current.mappings[0]));
     expect(stored()).toEqual([]);
   });
 

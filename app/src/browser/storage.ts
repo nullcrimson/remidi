@@ -65,11 +65,21 @@ export function clearStored(): void {
   }
 }
 
-/** Calls `changed` when another tab changes this key or clears the storage; returns the stop function. */
+/**
+ * Calls `changed` when another tab changes this key or clears the storage, and when the browser
+ * brings back a page it had put away, which heard of no change meanwhile; returns the stop function.
+ */
 export function onStoredChange(key: StorageKey, changed: () => void): () => void {
   const listener = (e: StorageEvent) => {
     if (e.key === storedName(key) || e.key === null) changed();
   };
+  const back = (e: PageTransitionEvent) => {
+    if (e.persisted) changed();
+  };
   window.addEventListener('storage', listener);
-  return () => window.removeEventListener('storage', listener);
+  window.addEventListener('pageshow', back);
+  return () => {
+    window.removeEventListener('storage', listener);
+    window.removeEventListener('pageshow', back);
+  };
 }

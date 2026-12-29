@@ -23,10 +23,11 @@ function arrange(skipped = 0, mappings = [kit]) {
   const saved: SavedMappings = {
     mappings,
     atCap: false,
-    save: vi.fn(() => ({ id: 'new-id', kept: true })),
+    save: vi.fn(() => ({ preset: { ...kit, id: 'new-id' }, kept: true })),
     add: vi.fn(),
-    update: vi.fn(() => true),
-    rename: vi.fn(),
+    update: vi.fn((preset: SavedMapping) => ({ preset, kept: true })),
+    rename: vi.fn((preset: SavedMapping) => ({ preset, kept: true })),
+    follow: (version) => version,
     remove: vi.fn(),
     unsaved: false,
   };
@@ -63,8 +64,8 @@ describe('usePresetActions', () => {
 
   it('updates a preset with the current edits under its new name', () => {
     const { actions, saved } = arrange();
-    actions.update('p1', presetName('Renamed'));
-    expect(saved.update).toHaveBeenCalledWith('p1', {
+    actions.update(kit, presetName('Renamed'));
+    expect(saved.update).toHaveBeenCalledWith(kit, {
       name: 'Renamed',
       edits: { 'china.1.hit': 52 },
       srcEdits: { 60: null },

@@ -33,7 +33,7 @@ interface EditViewProps {
   initialShow: EditFilter;
   onClose: (how: Exclude<CloseHow, 'history'>) => void;
   onSavePreset: (name: PresetName) => void;
-  onUpdatePreset: (id: string, name: PresetName) => void;
+  onUpdatePreset: (preset: SavedMapping, name: PresetName) => void;
 }
 
 /** The note editor screen: it owns the editor and hands each part only what it reads. */

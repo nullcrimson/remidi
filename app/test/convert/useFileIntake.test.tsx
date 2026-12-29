@@ -2,6 +2,9 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useFileIntake } from '../../src/convert/useFileIntake';
 import { moduleLoader, type LoadMidiremap, type Midiremap } from '../../src/engine/midiremap';
+import type { SavedMapping } from '../../src/presets/mappings';
+import type { PresetContent } from '../../src/presets/presetFile';
+import type { SavedMappings } from '../../src/presets/useSavedMappings';
 import type { NoticeLine } from '../../src/ui/notice';
 
 const PRESET = {
@@ -10,7 +13,7 @@ const PRESET = {
 };
 
 function intake(load: LoadMidiremap) {
-  const add = vi.fn();
+  const add = vi.fn(<P extends { presets: PresetContent[] }>(plan: (now: SavedMapping[]) => P) => plan([]));
   const notify = vi.fn<(lines: NoticeLine[]) => void>();
   const { result } = renderHook(() =>
     useFileIntake({
@@ -18,7 +21,7 @@ function intake(load: LoadMidiremap) {
       storeFiles: vi.fn(),
       src: null,
       tgt: null,
-      saved: { mappings: [], add },
+      saved: { add: add as SavedMappings['add'] },
       notify,
       focus: vi.fn(),
       via: 'picker',
@@ -36,7 +39,9 @@ describe('useFileIntake', () => {
     expect(notify).not.toHaveBeenCalled();
     release();
     await waitFor(() => expect(notify).toHaveBeenCalledWith([{ message: { id: 'import-done', args: { name: 'My kit' } } }]));
-    expect(add).toHaveBeenCalledWith([{ name: 'My kit', src: 'ggd_invasion', tgt: 'ezdrummer', edits: {}, srcEdits: {} }]);
+    expect(add.mock.results[0].value).toMatchObject({
+      presets: [{ name: 'My kit', src: 'ggd_invasion', tgt: 'ezdrummer', edits: {}, srcEdits: {} }],
+    });
   });
 
   it('says the converter failed to load when a preset is dropped and the module cannot load', async () => {
@@ -47,7 +52,7 @@ describe('useFileIntake', () => {
         { failed: 'kit.drumverter.json', error: { kind: 'wasmUnavailable', detail: 'wasm boom' } },
       ]),
     );
-    expect(add).toHaveBeenCalledWith([]);
+    expect(add).not.toHaveBeenCalled();
   });
 
   it('reports unreadable files in the same notice as the imported presets', async () => {

@@ -34,20 +34,21 @@ export function SavedMappingChip({
   atCap: boolean;
   onLoad: (m: SavedMapping) => void;
   onEdit: (m: SavedMapping) => void;
-  onRename: (id: string, name: PresetName) => void;
+  onRename: (opened: SavedMapping, name: PresetName) => void;
   onDuplicate: (m: SavedMapping) => void;
   onExport: (m: SavedMapping) => void;
   onRack: (m: SavedMapping) => void;
-  onDelete: (id: string) => void;
+  onDelete: (m: SavedMapping) => void;
 }) {
   const t = useT();
-  const [renaming, setRenaming] = useState(false);
+  /** The version whose name is being changed, or null. */
+  const [renaming, setRenaming] = useState<SavedMapping | null>(null);
   const mainRef = useRef<HTMLButtonElement>(null);
 
   const endRename = (name: PresetName | null) => {
     flushSync(() => {
-      if (name) onRename(mapping.id, name);
-      setRenaming(false);
+      if (renaming && name) onRename(renaming, name);
+      setRenaming(null);
     });
     mainRef.current?.focus();
   };
@@ -58,7 +59,7 @@ export function SavedMappingChip({
   };
 
   const items: ChipMenuItem[] = [
-    { label: t({ id: 'chip-rename' }), title: undefined, run: managed('rename', () => setRenaming(true)), disabled: false, danger: false },
+    { label: t({ id: 'chip-rename' }), title: undefined, run: managed('rename', () => setRenaming(mapping)), disabled: false, danger: false },
     {
       label: t({ id: 'chip-duplicate' }),
       title: atCap ? t({ id: 'chip-at-cap' }) : undefined,
@@ -80,7 +81,7 @@ export function SavedMappingChip({
       disabled: !known,
       danger: false,
     },
-    { label: t({ id: 'chip-delete' }), title: undefined, run: managed('delete', () => onDelete(mapping.id)), disabled: false, danger: true },
+    { label: t({ id: 'chip-delete' }), title: undefined, run: managed('delete', () => onDelete(mapping)), disabled: false, danger: true },
   ];
 
   if (renaming) {
@@ -125,7 +126,9 @@ export function SavedMappingChip({
       >
         ✎
       </button>
+      {/* The key closes an open menu when the preset changes under it, so Delete never takes a version nobody saw. */}
       <ChipMenu
+        key={`${mapping.updatedAt} ${mapping.name}`}
         label={t({ id: 'chip-more', args: { name: mapping.name } })}
         items={items}
         buttonClass={`
