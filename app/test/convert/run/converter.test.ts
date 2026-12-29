@@ -69,10 +69,10 @@ describe('createConverter', () => {
     const first = convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto');
     made[0].reply(made[0].sent[0].id, 'a.mid');
     await first;
-    made[0].onerror?.(new ErrorEvent('error'));
+    made[0].onerror?.(new Event('error'));
     expect(vi.mocked(meet).mock.calls).toEqual([['worker-died']]);
     void convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto');
-    made[1].onerror?.(new ErrorEvent('error'));
+    made[1].onerror?.(new Event('error'));
     expect(vi.mocked(meet).mock.lastCall).toEqual(['worker-unavailable']);
   });
 
