@@ -65,12 +65,12 @@ pub fn convert(
 ) -> Result<Conversion, ConvertError> {
     let (smf, damage) = midi::parse(midi)?.into_parts();
     let index = PartIndex::of(&smf);
-    let source = Some(mapping.source());
-    let (filters, picked, offers) = match choose(&index, selection, Known::Mapping(mapping)) {
+    let known = Known::Mapping(mapping);
+    let (filters, picked, offers) = match choose(&index, selection, known) {
         Err(missing) => return Err(ConvertError::NoSuchPart(missing)),
         Ok(Choice::Ask { why }) => {
             return Ok(Conversion::Ask {
-                parts: summaries(&index, source, |_| true),
+                parts: summaries(&index, known, |_| true),
                 why,
                 damage,
             })
@@ -81,7 +81,7 @@ pub fn convert(
             offers,
         }) => (filters, picked, offers),
     };
-    let offers = summaries(&index, source, |part| offers.contains(&part));
+    let offers = summaries(&index, known, |part| offers.contains(&part));
     let (smf, report) = rewrite(smf, mapping, filters)?;
     let bytes = midi::write(&smf)?;
     Ok(Conversion::Done(Converted {
@@ -100,7 +100,7 @@ pub(crate) mod tests {
     use midiremap_kit::{canon::k, engine::Catalog};
     use midiremap_mapping::{MissingDrums, Overrides, Unrecognized};
     use midiremap_note::n;
-    use midiremap_testkit::{choke, drums, events, hit_keys, off, on, DRUMS};
+    use midiremap_testkit::{choke, drums, events, hit_keys, off, on, tracks, DRUMS};
     use midly::{num::u7, MidiMessage};
 
     use super::*;
@@ -213,6 +213,16 @@ pub(crate) mod tests {
         convert(mid, &mapping, &ChannelScope::Auto.into())
             .map(done)
             .unwrap()
+    }
+
+    #[test]
+    fn an_offered_part_plays_the_drums_its_edited_source_notes_convert_as() {
+        let mid = tracks(&[&[(0, DRUMS, on(24)), (0, 1, on(24)), (0, 1, on(99))]]);
+        let edits = r#"{"edits":{},"srcEdits":{"24":"snare1.hit","99":null}}"#;
+        let offers = convert_edited(&mid, edits).offers;
+        let plays = offers[0].plays.as_ref().unwrap();
+        let drums: Vec<_> = plays.drums.iter().map(|d| (d.canon, d.hits)).collect();
+        assert_eq!((drums, plays.unknown), (vec![(k("snare1.hit"), 1)], 1));
     }
 
     #[test]

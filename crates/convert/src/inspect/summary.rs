@@ -1,4 +1,3 @@
-use midiremap_kit::engine::EngineMap;
 use serde::Serialize;
 
 use super::hits::{NoteHits, Plays};
@@ -35,7 +34,7 @@ pub fn auto_question(midi: &[u8], known: Known) -> Result<Option<AutoQuestion>, 
     let index = PartIndex::of(midi::parse(midi)?.smf());
     Ok(match auto(&index, known) {
         Choice::Ask { why } => Some(AutoQuestion {
-            parts: summaries(&index, known.source(), |_| true),
+            parts: summaries(&index, known, |_| true),
             why,
         }),
         Choice::Convert { .. } => None,
@@ -43,10 +42,10 @@ pub fn auto_question(midi: &[u8], known: Known) -> Result<Option<AutoQuestion>, 
 }
 
 /// The parts of `index`'s file with hits that `keep` keeps, in track and channel order, each
-/// played as `source` when one is given.
+/// played as the source `known` gives, with the source edits of a mapping.
 pub(crate) fn summaries(
     index: &PartIndex,
-    source: Option<&EngineMap>,
+    known: Known,
     keep: impl Fn(Part) -> bool,
 ) -> Vec<PartSummary> {
     index
@@ -58,7 +57,13 @@ pub(crate) fn summaries(
                 part,
                 track_name: index.track_name(part).map(str::to_owned),
                 hits: hits.total(),
-                plays: source.map(|engine| hits.played_on(engine)),
+                plays: match known {
+                    Known::Nothing => None,
+                    Known::Source(source) => Some(hits.played_as(|note| source.decode(note))),
+                    Known::Mapping(mapping) => Some(
+                        hits.played_as(|note| mapping.get(note).map(|outcome| outcome.canon())),
+                    ),
+                },
             }
         })
         .collect()
@@ -72,9 +77,9 @@ mod tests {
 
     use super::*;
 
-    fn every_part(midi: &[u8], source: Option<&EngineMap>) -> Vec<PartSummary> {
+    fn every_part(midi: &[u8], known: Known) -> Vec<PartSummary> {
         let index = PartIndex::of(midi::parse(midi).unwrap().smf());
-        summaries(&index, source, |_| true)
+        summaries(&index, known, |_| true)
     }
 
     #[test]
@@ -97,7 +102,7 @@ mod tests {
         bytes.clear();
         named.write_std(&mut bytes).unwrap();
         let gm = Catalog::builtin();
-        let summaries = every_part(&bytes, gm.get("general_midi"));
+        let summaries = every_part(&bytes, Known::Source(gm.get("general_midi").unwrap()));
         assert_eq!(summaries.len(), 1);
         let kit = &summaries[0];
         assert_eq!(
@@ -120,7 +125,7 @@ mod tests {
     #[test]
     fn a_part_summary_without_a_source_plays_nothing() {
         let bytes = tracks(&[&[(0, 1, on(36))]]);
-        assert!(every_part(&bytes, None)[0].plays.is_none());
+        assert!(every_part(&bytes, Known::Nothing)[0].plays.is_none());
     }
 
     #[test]
@@ -132,6 +137,19 @@ mod tests {
         assert_eq!(question.why, AskReason::NoChannelTen);
         let drums = tracks(&[&[(0, DRUMS, on(36)), (0, 1, on(38))]]);
         assert!(auto_question(&drums, Known::Nothing).unwrap().is_none());
+    }
+
+    #[test]
+    fn auto_question_plays_the_parts_with_the_source_edits_of_the_mapping() {
+        let midi = tracks(&[&[(0, 1, on(36))], &[(0, 2, on(38))]]);
+        let catalog = Catalog::builtin();
+        let gm = catalog.get("general_midi").unwrap();
+        let edits = r#"{"edits":{},"srcEdits":{"36":"snare1.hit"}}"#;
+        let edits: Overrides = serde_json::from_str(edits).unwrap();
+        let mapping = Mapping::new(gm, gm, &edits, MissingDrums::Nearest);
+        let question = auto_question(&midi, Known::Mapping(&mapping)).unwrap();
+        let plays = question.unwrap().parts[0].plays.clone().unwrap();
+        assert_eq!(plays.drums[0].canon.to_string(), "snare1.hit");
     }
 
     #[test]

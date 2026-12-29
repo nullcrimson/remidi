@@ -1,6 +1,6 @@
 use std::{cmp::Reverse, collections::BTreeMap, iter::Sum, ops::AddAssign};
 
-use midiremap_kit::{canon::Canon, engine::EngineMap};
+use midiremap_kit::canon::Canon;
 use midiremap_note::Note;
 use serde::Serialize;
 
@@ -55,13 +55,14 @@ impl NoteHits {
             .collect()
     }
 
-    pub(super) fn played_on(&self, engine: &EngineMap) -> Plays {
+    /// What the hits play when `drum_of` names the drum a note plays, if any.
+    pub(super) fn played_as(&self, drum_of: impl Fn(Note) -> Option<Canon>) -> Plays {
         let mut by_drum: BTreeMap<Canon, u32> = BTreeMap::new();
         let mut unknown = 0;
         let decoded = self
             .played()
             .into_iter()
-            .map(|(note, hits)| (engine.decode(note), hits));
+            .map(|(note, hits)| (drum_of(note), hits));
         for (canon, hits) in decoded {
             match canon {
                 Some(canon) => *by_drum.entry(canon).or_default() += hits,

@@ -55,16 +55,6 @@ pub enum Known<'m, 'a> {
     Mapping(&'m Mapping<'a>),
 }
 
-impl<'a> Known<'_, 'a> {
-    pub(crate) fn source(self) -> Option<&'a EngineMap> {
-        match self {
-            Self::Nothing => None,
-            Self::Source(source) => Some(source),
-            Self::Mapping(mapping) => Some(mapping.source()),
-        }
-    }
-}
-
 /// Why `Auto` asks which parts of a file are the drums.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 #[serde(tag = "kind", rename_all = "camelCase")]
