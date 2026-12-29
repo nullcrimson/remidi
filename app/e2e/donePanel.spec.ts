@@ -59,6 +59,8 @@ test('Wrong mapping? Report it opens the problem form told what the conversion w
     missing: 'nearest',
     keep: 'remove',
     channel: 'auto',
+    edited: 'false',
+    offered: 'false',
   });
   expect(await form.evaluate(() => window.opener)).toBeNull();
   await expect(page.getByRole('heading', { name: /1 file converted/ })).toBeVisible();
