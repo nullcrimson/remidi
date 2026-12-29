@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use midiremap_kit::{
-    canon::{Canon, Rung},
+    canon::{Canon, CymArtic, CymSlot, Rung},
     engine::EngineMap,
     spread::SpreadStroke,
 };
@@ -51,22 +51,53 @@ impl DrumTable {
     /// Lands every drum along its route on `tgt` with `edits` applied.
     pub(crate) fn compile(
         routes: &Routes,
+        src: &EngineMap,
         tgt: &EngineMap,
         edits: &BTreeMap<Canon, Note>,
         missing: MissingDrums,
     ) -> Self {
         let notes = TargetNotes::new(tgt, edits, routes);
-        Self(
-            Canon::all()
-                .iter()
-                .map(|&canon| (canon, land(canon, routes.of(canon), &notes, missing)))
-                .collect(),
-        )
+        let mut drums: HashMap<_, _> = Canon::all()
+            .iter()
+            .map(|&canon| (canon, land(canon, routes.of(canon), &notes, missing)))
+            .collect();
+        if missing == MissingDrums::Nearest {
+            for (bell, hit) in src.encodings().filter_map(|(c, _)| bell_and_hit(c)) {
+                if !matches!(drums[&bell], Outcome::Dropped { .. }) {
+                    continue;
+                }
+                let Some((plays, note)) = drums[&hit].played() else {
+                    continue;
+                };
+                if matches!(
+                    plays.cymbal(),
+                    Some((CymSlot::Crash(_) | CymSlot::China(_), _))
+                ) {
+                    let drum = if routes.moved(hit) { plays } else { hit };
+                    drums.insert(
+                        bell,
+                        Outcome::Fallback(StandIn::new(bell, drum, plays, note)),
+                    );
+                }
+            }
+        }
+        Self(drums)
     }
 
     pub(crate) fn get(&self, canon: Canon) -> Outcome {
         self.0[&canon]
     }
+}
+
+/// A crash or china bell and that cymbal's own hit, which plays it in Nearest when nothing else does.
+/// Not a step of the bell's fallback chain: Drop walks that one too, and would then play the hit.
+fn bell_and_hit(canon: Canon) -> Option<(Canon, Canon)> {
+    let (slot @ (CymSlot::Crash(_) | CymSlot::China(_)), artic) = canon.cymbal()? else {
+        return None;
+    };
+    artic
+        .is_bell()
+        .then(|| (canon, Canon::of_cymbal(slot, CymArtic::Hit)))
 }
 
 /// Where `canon` lands along `route`. A drum with an edit of its own plays that edit,

@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use midiremap_kit::{
     canon::{
         rules::{rules, DrumKind},
-        Canon,
+        Canon, CymArtic, CymSlot,
     },
     engine::{Catalog, EngineMap},
 };
@@ -11,7 +11,7 @@ use midiremap_note::Note;
 use rayon::prelude::*;
 
 use super::{all_pairs, assert_none, lands_by_match};
-use crate::{Mapping, MissingDrums, Outcome};
+use crate::{resolve_on, Mapping, MissingDrums, Outcome};
 
 fn first_agreed(tgt: &EngineMap, canon: Canon) -> Option<Note> {
     rules(canon)
@@ -67,12 +67,25 @@ impl<'a> Pair<'a> {
             let pair = format!("{}: {canon}", self.label);
             let drop_failure = (dropped != want)
                 .then(|| format!("{pair} (drop) played {dropped:?}, agreed {want:?}"));
-            let nearest_failure = match (want, nearest.played()) {
+            let nearest_failure = match (want, nearest.played(), canon.cymbal()) {
+                (None, played, Some((slot @ (CymSlot::Crash(_) | CymSlot::China(_)), a)))
+                    if a.is_bell()
+                        && resolve_on(self.tgt, canon, MissingDrums::Nearest)
+                            .note()
+                            .is_none() =>
+                {
+                    let hit = self
+                        .near
+                        .resolve_canon(Canon::of_cymbal(slot, CymArtic::Hit))
+                        .played();
+                    (played != hit)
+                        .then(|| format!("{pair} (nearest) bell played {played:?}, hit {hit:?}"))
+                }
                 _ if self.matched.contains(&canon) => None,
-                (Some(_), played) if played.map(|(_, n)| n) != want => Some(format!(
+                (Some(_), played, _) if played.map(|(_, n)| n) != want => Some(format!(
                     "{pair} (nearest) played {played:?}, agreed {want:?}"
                 )),
-                (None, Some((landed, _))) => {
+                (None, Some((landed, _)), _) => {
                     let allowed = rules(canon).lands_on.contains(&DrumKind::from(landed));
                     (canon.same_drum(landed) || !allowed)
                         .then(|| format!("{pair} (nearest) crossed to {landed}"))

@@ -84,7 +84,7 @@ impl<'a> Mapping<'a> {
         missing: MissingDrums,
     ) -> Self {
         let routes = Routes::new(src, tgt, missing);
-        let drums = DrumTable::compile(&routes, tgt, &overrides.edits, missing);
+        let drums = DrumTable::compile(&routes, src, tgt, &overrides.edits, missing);
         let decode = decoding(src, overrides);
         Self {
             source: src,
@@ -175,7 +175,13 @@ impl<'a> Mapping<'a> {
     /// Where every drum lands with no target edits: the same routes over the target as it
     /// ships.
     pub(crate) fn unedited(&self) -> DrumTable {
-        DrumTable::compile(&self.routes, self.target, &BTreeMap::new(), self.missing)
+        DrumTable::compile(
+            &self.routes,
+            self.source,
+            self.target,
+            &BTreeMap::new(),
+            self.missing,
+        )
     }
 
     /// The target drum `canon` lands on by matching the source's, rather than by walking its
@@ -265,6 +271,46 @@ mod tests {
 
     fn target(notes: &[(u8, &str)]) -> EngineMap {
         engine("t", notes)
+    }
+
+    #[test]
+    fn a_silent_crash_bell_follows_its_spread_hit_only_in_nearest() {
+        let src = engine(
+            "s",
+            &[
+                (40, "crash.1.hit"),
+                (41, "crash.2.hit"),
+                (42, "crash.2.belltip"),
+            ],
+        );
+        let tgt = target(&[(60, "crash.1.hit"), (62, "crash.3.hit")]);
+        let map = |mode| Mapping::new(&src, &tgt, &Overrides::default(), mode);
+        let bell = k("crash.2.belltip");
+        let near = map(MissingDrums::Nearest);
+        assert_eq!(
+            near.resolve_canon(bell).played(),
+            Some((k("crash.3.hit"), n(62)))
+        );
+        assert_eq!(map(MissingDrums::Drop).resolve_canon(bell).played(), None);
+    }
+
+    #[test]
+    fn a_silent_china_bell_follows_the_china_hit_but_a_standalone_bell_does_not() {
+        let src = engine(
+            "s",
+            &[
+                (40, "china.1.hit"),
+                (41, "china.1.bell"),
+                (42, "bell.1.hit"),
+            ],
+        );
+        let tgt = target(&[(60, "crash.1.hit")]);
+        let near = Mapping::new(&src, &tgt, &Overrides::default(), MissingDrums::Nearest);
+        assert_eq!(
+            near.get(n(41)).unwrap().played(),
+            Some((k("crash.1.hit"), n(60)))
+        );
+        assert_eq!(near.get(n(42)).unwrap().played(), None);
     }
 
     fn openings(map: &EngineMap) -> Vec<Canon> {
