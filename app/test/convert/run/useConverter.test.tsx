@@ -45,6 +45,15 @@ function converting(converter: Pick<Converter, 'convert'>) {
 }
 
 describe('useConverter', () => {
+  it('says the converter could not load when its worker could not load it', async () => {
+    const error = { kind: 'wasmUnavailable', detail: 'wasm fetch failed' };
+    const converter: Pick<Converter, 'convert'> = { convert: vi.fn().mockRejectedValue(error) };
+    const { result } = renderHook(() => useConverter(converter, KEY));
+    act(() => result.current.addFiles([FILE]));
+    await act(() => result.current.convert(SETUP));
+    expect(result.current.conv).toMatchObject({ kind: 'error', failures: [], error });
+  });
+
   it('ends in an error, not a spinner, when the batch rejects', async () => {
     const converter: Pick<Converter, 'convert'> = { convert: vi.fn().mockRejectedValue(new Error('wasm fetch failed')) };
     const { result } = renderHook(() => useConverter(converter, KEY));

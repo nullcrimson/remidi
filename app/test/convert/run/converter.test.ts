@@ -69,9 +69,9 @@ describe('createConverter', () => {
     const { convert } = createConverter(noWasm, () => {
       throw new ReferenceError('Worker is not defined');
     });
-    await expect(convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto')).rejects.toThrow(
-      'no wasm',
-    );
+    await expect(convert(FILES, pairSetup('ggd_invasion', 'ezdrummer'), 'auto')).rejects.toMatchObject({
+      error: { kind: 'wasmUnavailable', detail: 'no wasm' },
+    });
   });
 
   it('rejects a stranded batch when the fallback after a worker crash fails too', async () => {

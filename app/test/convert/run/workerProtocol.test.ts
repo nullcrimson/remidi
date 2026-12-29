@@ -54,6 +54,6 @@ describe('answerRequest', () => {
 
   it('replies with the error when the converter cannot load', async () => {
     const reply = await answerRequest(() => Promise.reject(new Error('wasm fetch failed')), REQUEST);
-    expect(reply).toEqual({ id: 7, error: { kind: 'internal', detail: 'wasm fetch failed' } });
+    expect(reply).toEqual({ id: 7, error: { kind: 'wasmUnavailable', detail: 'wasm fetch failed' } });
   });
 });

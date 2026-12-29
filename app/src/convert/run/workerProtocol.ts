@@ -1,4 +1,4 @@
-import { toAppError, type AppError } from '../../engine/errors';
+import { toAppError, WasmCallError, wasmUnavailable, type AppError } from '../../engine/errors';
 import type { LoadedFile } from '../../setup/files';
 import type { Advised, ChannelScope, EngineId, LoadMidiremap, PairSetup } from '../../engine/midiremap';
 import { selectionOf } from '../../setup/part';
@@ -34,7 +34,9 @@ export type WorkerReply = { id: number; answer: Answer } | { id: number; error: 
 
 /** Answers a request on the module `load` yields; rejects when it cannot load. */
 export async function answerHere(load: LoadMidiremap, request: WorkerRequest): Promise<Answer> {
-  const core = await load();
+  const core = await load().catch((err: unknown) => {
+    throw new WasmCallError(wasmUnavailable(err));
+  });
   switch (request.kind) {
     case 'convert':
       return { kind: 'convert', result: runBatch(request.files, request.setup, request.channel, core) };

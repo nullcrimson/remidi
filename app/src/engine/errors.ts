@@ -1,16 +1,22 @@
 import type { WasmError } from '@wasm';
 import type { Message } from '../generated/i18n';
 
-/** A call into the WASM module failed; `error` says how. */
+/** The WASM module could not load. */
+interface LoadError {
+  kind: 'wasmUnavailable';
+  detail: string;
+}
+
+/** A call into the WASM module failed, or the module did not load for it; `error` says how. */
 export class WasmCallError extends Error {
-  constructor(readonly error: WasmError) {
+  constructor(readonly error: WasmError | LoadError) {
     super(`${error.kind}: ${'detail' in error ? error.detail : `${error.role} ${error.id}`}`);
     this.name = 'WasmCallError';
   }
 }
 
 /** Every error the app shows: a WASM call's error, the module failing to load, or a file converted before its drum parts were picked. */
-export type AppError = WasmError | { kind: 'wasmUnavailable'; detail: string } | { kind: 'needsParts' };
+export type AppError = WasmError | LoadError | { kind: 'needsParts' };
 
 const KINDS = {
   unknownEngine: true,
@@ -20,10 +26,11 @@ const KINDS = {
   noSuchPart: true,
   badPreset: true,
   internal: true,
-} as const satisfies Record<WasmError['kind'], true>;
+  wasmUnavailable: true,
+} as const satisfies Record<(WasmError | LoadError)['kind'], true>;
 
-/** Whether `err` is a `WasmError`, as the module throws it or a worker passes it on. */
-export function isWasmError(err: unknown): err is WasmError {
+/** Whether `err` is one of these errors, as the module throws it or a worker passes it on. */
+export function isWasmError(err: unknown): err is WasmError | LoadError {
   return typeof err === 'object' && err !== null && 'kind' in err && Object.prototype.hasOwnProperty.call(KINDS, String(err.kind));
 }
 
@@ -35,7 +42,7 @@ export function toAppError(err: unknown): AppError {
 }
 
 /** The WASM module could not load; `err` is why. */
-export function wasmUnavailable(err: unknown): AppError {
+export function wasmUnavailable(err: unknown): LoadError {
   return { kind: 'wasmUnavailable', detail: err instanceof Error ? err.message : String(err) };
 }
 
