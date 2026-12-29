@@ -96,3 +96,14 @@ describe('midiremap wrapper', () => {
     expect((err as WasmCallError).error).toEqual({ kind: 'unknownEngine', role: 'target', id: 'nope' });
   });
 });
+
+describe('moduleLoader', () => {
+  it('says once that the module could not start, to whichever reader asked first', async () => {
+    vi.mocked(stub.default).mockRejectedValueOnce(new Error('no wasm'));
+    const failed = vi.fn();
+    const load = moduleLoader(failed);
+    await expect(load()).rejects.toThrow('no wasm');
+    await expect(load()).rejects.toThrow('no wasm');
+    expect(failed).toHaveBeenCalledTimes(1);
+  });
+});

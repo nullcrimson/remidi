@@ -24,6 +24,7 @@ function fakeUpdates(applied: Applied | null = null): FakeUpdates {
   const tell = () => listeners.forEach((listener) => listener());
   const check: UpdateCheck = {
     watch: vi.fn(() => () => {}),
+    loadFailed: () => {},
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

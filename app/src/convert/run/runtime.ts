@@ -15,6 +15,7 @@ export interface Runtime {
  * and the watch for a newer build than the page's, which takes the note the last page left.
  */
 export function browserRuntime(): Runtime {
-  const load = moduleLoader();
-  return { load, converter: createConverter(load), updates: updateCheck(pageBuild(document), browserTab()) };
+  const updates = updateCheck(pageBuild(document), browserTab());
+  const load = moduleLoader(updates.loadFailed);
+  return { load, converter: createConverter(load), updates };
 }

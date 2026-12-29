@@ -283,6 +283,15 @@ describe('a failed load', () => {
     expect(check.outdated()).toEqual({ latest: NEWER, failed: true, age: 'minute' });
   });
 
+  it('looks at once when the page itself says a file did not load', async () => {
+    const { check, answer } = watching();
+    await settle();
+    answer(OUT);
+    check.loadFailed();
+    await settle();
+    expect(check.outdated()).toEqual({ latest: NEWER, failed: true, age: 'minute' });
+  });
+
   it('shows nothing when the build is still the published one', async () => {
     const { check, failLoad } = watching();
     failLoad();

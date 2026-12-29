@@ -137,6 +137,8 @@ export function browserTab(): Tab {
 export interface UpdateCheck {
   /** Starts looking: now, on coming back into view after 30 minutes, every 30 minutes while visible, and at once when a file fails to load; returns the stop function. */
   watch(): () => void;
+  /** Looks at once, because a file the page needs did not load. */
+  loadFailed(): void;
   /** Calls `listener` when `outdated` or `unreadable` changes; returns the stop function. */
   subscribe(listener: () => void): () => void;
   /** The newer build to tell the visitor about, or null. */
@@ -154,6 +156,7 @@ export interface UpdateCheck {
 /** The watch of a page no build made: it never looks and has nothing to tell. */
 export const NO_UPDATES: UpdateCheck = {
   watch: () => () => {},
+  loadFailed: () => {},
   subscribe: () => () => {},
   outdated: () => null,
   unreadable: () => null,
@@ -198,10 +201,13 @@ export function updateCheck(build: Build | null, tab: Tab): UpdateCheck {
     else timer = setTimeout(arm, wait);
   }
 
+  const loadFailed = () => void look(true);
+
   return {
+    loadFailed,
     watch() {
       watching = true;
-      const stops = [tab.onWake(arm), tab.onLoadFailed(() => void look(true))];
+      const stops = [tab.onWake(arm), tab.onLoadFailed(loadFailed)];
       arm();
       return () => {
         watching = false;
