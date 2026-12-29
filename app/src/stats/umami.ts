@@ -80,7 +80,7 @@ export interface StatEvents {
     failed: number;
     damaged: number;
     channel: 'auto' | 'all' | 'one' | 'parts';
-    /** The parts offered: their hits' share of all the files' hits, and how many of those the source's own map knows. Absent without an offer. */
+    /** The parts offered: their hits' share of all the files' hits, and how many of those the source knows, the visitor's edits applied. Absent without an offer. */
     aside?: ShareBucket;
     asideKnown?: 'none' | 'some' | 'all';
     offered: number;
