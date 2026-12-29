@@ -185,6 +185,32 @@ test('a blocked language file on /pl/ shows the Polish load-failure notice and n
   pageErrors.length = 0;
 });
 
+for (const [what, file] of [['whose entry script is gone', /index-[\w-]+\.js$/], ['whose entry script lacks a file it needs', /language-[\w-]+\.js$/]] as const) {
+  test(`a page ${what} says so in its language and reloads`, async ({ page, pageErrors }) => {
+    await page.route(file, (r) => r.fulfill({ status: 404 }));
+    await page.goto('/pl/');
+    await expect(page.locator('#load-failed')).toContainText('Nie udało się wczytać aplikacji Drumverter.');
+    expect(pageErrors.every((e) => e.includes('Failed to load resource'))).toBe(true);
+    pageErrors.length = 0;
+    await page.unroute(file);
+    await page.locator('#load-failed a').press('Enter');
+    await expect(page.locator('#load-failed')).toBeHidden();
+    await expect(page.locator('#root button').first()).toBeVisible();
+  });
+}
+
+test('a page whose entry script is slow says nothing while it waits', async ({ page }) => {
+  await page.route(/index-[\w-]+\.js$/, async (r) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await r.continue();
+  });
+  await page.goto('/pl/', { waitUntil: 'commit' });
+  await expect(page.locator('#load-failed')).toHaveCount(1);
+  await expect(page.locator('#load-failed')).toBeHidden();
+  await expect(page.locator('#root button').first()).toBeVisible();
+  await expect(page.locator('#load-failed')).toBeHidden();
+});
+
 test('a blocked language file on /pl/ sends load-failed with the kind locale and the error line', async ({ page, pageErrors }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'umami', {

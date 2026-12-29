@@ -50,6 +50,11 @@ export default tseslint.config(
   ...importRules,
   ...oneHomeRules,
   {
+    files: ['public/*.js'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
+  },
+  {
     files: ['src/locale/locale.ts'],
     rules: { 'no-restricted-properties': 'off' },
   },
