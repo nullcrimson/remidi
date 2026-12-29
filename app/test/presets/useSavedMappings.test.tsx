@@ -110,6 +110,31 @@ describe('useSavedMappings', () => {
     expect(result.current.unsaved).toBe(false);
   });
 
+  it('sets an unreadable entry aside once, however often the browser refuses the presets', () => {
+    const good = { id: 'x', name: 'old', src: 'a', tgt: 'b', edits: {}, srcEdits: {}, updatedAt: 1 };
+    localStorage.setItem(MAPPINGS_KEY, JSON.stringify({ version: 1, items: [good, { id: 'broken' }] }));
+    const write = localStorage.setItem.bind(localStorage);
+    let full = true;
+    const set = vi.spyOn(localStorage, 'setItem').mockImplementation((name, value) => {
+      if (full && name === MAPPINGS_KEY) throw new DOMException('full', 'QuotaExceededError');
+      write(name, value);
+    });
+    try {
+      const { result: closed } = renderHook(() => useSavedMappings());
+      act(() => closed.current.save(base));
+      const { result } = renderHook(() => useSavedMappings());
+      act(() => result.current.save(base));
+      full = false;
+      act(() => result.current.save(base));
+      expect(result.current.unsaved).toBe(false);
+    } finally {
+      set.mockRestore();
+    }
+    const aside = JSON.parse(localStorage.getItem('midiremap:quarantine')!) as { raw: unknown }[];
+    expect(aside.map((entry) => entry.raw)).toEqual([{ id: 'broken' }]);
+    expect(stored()).toHaveLength(3);
+  });
+
   describe('when the browser blocks reading the presets', () => {
     const stored = JSON.stringify({ version: 1, items: [{ id: 'x', name: 'old', src: 'a', tgt: 'b', edits: {}, srcEdits: {}, updatedAt: 1 }] });
     const blockReads = () => {

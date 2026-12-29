@@ -179,6 +179,19 @@ describe('quarantine', () => {
     expect(stored()).toEqual([{ at: 1, raw: 'old' }, { at: expect.any(Number), raw: 'new' }]);
   });
 
+  it('keeps an entry once however often it is set aside, with the time of the first', () => {
+    localStorage.setItem(storedName('quarantine'), JSON.stringify([{ at: 1, raw: { id: 'broken' } }]));
+    const saved = quarantine([{ id: 'broken' }]);
+    expect(saved).toBe(true);
+    expect(stored()).toEqual([{ at: 1, raw: { id: 'broken' } }]);
+  });
+
+  it('keeps each of two like entries that were broken together', () => {
+    quarantine(['twin', 'twin']);
+    quarantine(['twin', 'twin']);
+    expect(stored().map((entry: { raw: unknown }) => entry.raw)).toEqual(['twin', 'twin']);
+  });
+
   it('leaves the stored list as it is when the browser refuses to read it', () => {
     localStorage.setItem(storedName('quarantine'), JSON.stringify([{ at: 1, raw: 'old' }]));
     const get = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
