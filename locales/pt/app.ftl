@@ -451,10 +451,20 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-        [one] { $file }, { $part }: { $count } nota ficou como estava, ao lado da bateria no canal 10.
-       *[other] { $file }, { $part }: { $count } notas ficaram como estavam, ao lado da bateria no canal 10.
+        [one] { $count } nota ainda não foi convertida
+       *[other] { $count } notas ainda não foram convertidas
     }
-done-offer-convert = Converter estas também
+done-offer-plays = Com { $source } como origem: { $drums }
+done-offer-ask =
+    { $parts ->
+        [several] Converta estas partes só se todas forem da sua bateria. Se alguma for um baixo ou outro instrumento, deixe-as como estão.
+       *[one] Se esta parte for da sua bateria, converta-a também. Se for um baixo ou outro instrumento, deixe-a como está.
+    }
+done-offer-convert =
+    { $parts ->
+        [several] Converter também todas estas partes
+       *[one] Converter também esta parte
+    }
 source-fit-missing =
     { $missed ->
         [all]

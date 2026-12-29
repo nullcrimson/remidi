@@ -1,5 +1,5 @@
 import { LOCALE_CODES } from '../src/generated/localeCodes';
-import { addFiles, expect, kickAndChina, SUGGESTED, test, toontrackGroove } from './fixtures';
+import { addFiles, DRUMS, expect, kickAndChina, midFile, SUGGESTED, test, toontrackGroove } from './fixtures';
 import { clipped, EVERY_VIEWPORT_PAGE, fits, LOCALES, PHONE_PAGES } from './layout';
 import { messages, PSEUDO, pseudoFtl } from './messages';
 import { openLanguageMenu } from './steps';
@@ -93,6 +93,16 @@ for (const code of LOCALES) {
         await expect(edit).toBeVisible();
         await expect(rack).toBeVisible();
         await fits(page, 'rack saved');
+      });
+
+      test('the offer to convert another part fits, its file name one long word', async ({ page }) => {
+        const m = messages(code);
+        await page.goto(`/${prefix(code)}/?from=ggd_invasion&to=ezdrummer`);
+        const kicks = [DRUMS, 1].map((channel) => ({ channel, key: 24 }));
+        await addFiles(page, midFile(`${'a_long_song_name_'.repeat(4)}.mid`, kicks));
+        await page.getByRole('button', { name: m('convert-button-ready', { count: 1, target: 'EZdrummer 3' }), exact: true }).click();
+        await expect(page.getByRole('button', { name: m('done-offer-convert', { parts: 'one' }) })).toBeVisible();
+        await fits(page, 'done with an offer');
       });
     });
   });

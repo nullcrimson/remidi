@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PartPicker, type PartPickerSource } from '../../src/convert/PartPicker';
 import { PartOffers } from '../../src/convert/done/PartOffers';
+import { canonLabels } from '../../src/engine/canon';
 import type { PartSummary, AskReason } from '../../src/engine/midiremap';
 import type { PickedParts } from '../../src/setup/part';
 import type { Picks } from '../../src/convert/run/useConverter';
 import type { PartQuestion } from '../../src/convert/parts/partQuestions';
-import { typed } from '../typed';
+import { canon, typed } from '../typed';
 
 const KIT = typed<PartSummary>({
   part: { track: 1, channel: 1 },
@@ -103,15 +104,29 @@ describe('PartOffers', () => {
   const withOffers: PickedParts = [KIT.part, { track: 1, channel: 10 }];
   const offers = [{ file: 'mjod.mid', parts: [KIT], withOffers }];
 
-  it('names the notes that stayed beside channel 10', () => {
-    render(<PartOffers offers={offers} onAlsoConvert={vi.fn()} />);
-    expect(screen.getByText('12 notes on Track “Kit” · channel 1 in mjod.mid stayed as they were, beside the drums on channel 10.')).toBeInTheDocument();
+  const names = { source: 'GGD Invasion', labelOf: canonLabels([{ canon: canon('kick.main'), label: 'Kick', family: 'Kick' }]) };
+
+  it('says how many notes were left, where they are and what they would play as the source', () => {
+    render(<PartOffers offers={offers} names={names} onAlsoConvert={vi.fn()} />);
+    expect(screen.getByText('12 notes are not converted yet')).toBeInTheDocument();
+    expect(screen.getByText('mjod.mid · Track “Kit” · channel 1')).toBeInTheDocument();
+    expect(screen.getByText('As GGD Invasion drums: Kick · snare1.hit · china.1.hit · +1 more · 1 unknown')).toBeInTheDocument();
   });
 
-  it('Also convert them passes the offer, with its parts and the offered ones', async () => {
+  it('counts the notes of every part it offers, says that the button converts all of them, and when the source knows none of one', () => {
+    render(<PartOffers offers={[{ ...offers[0], parts: [{ ...KIT, plays: { drums: [], unknown: 12 } }, BASS] }]} names={names} onAlsoConvert={vi.fn()} />);
+    expect(screen.getByText('42 notes are not converted yet')).toBeInTheDocument();
+    expect(screen.getByText('As GGD Invasion drums: 12 unknown')).toBeInTheDocument();
+    expect(screen.getByText(/^Convert these parts only if all of them are drums\./)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Convert all these parts too' })).toBeInTheDocument();
+  });
+
+  it('Convert this part too passes the offer of the file it is described by', async () => {
     const onAlsoConvert = vi.fn();
-    render(<PartOffers offers={offers} onAlsoConvert={onAlsoConvert} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Also convert them' }));
+    render(<PartOffers offers={offers} names={names} onAlsoConvert={onAlsoConvert} />);
+    const button = screen.getByRole('button', { name: 'Convert this part too' });
+    expect(button).toHaveAccessibleDescription(/mjod\.mid/);
+    await userEvent.click(button);
     expect(onAlsoConvert).toHaveBeenCalledWith(offers[0]);
   });
 });

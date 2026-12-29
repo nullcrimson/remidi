@@ -449,12 +449,22 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-        [one] { $file }, { $part }: { $count } nuta została bez zmian, obok perkusji na kanale 10.
-        [few] { $file }, { $part }: { $count } nuty zostały bez zmian, obok perkusji na kanale 10.
-        [many] { $file }, { $part }: { $count } nut zostało bez zmian, obok perkusji na kanale 10.
-       *[other] { $file }, { $part }: nuty ({ $count }) zostały bez zmian, obok perkusji na kanale 10.
+        [one] { $count } nuta nie została jeszcze przekonwertowana
+        [few] { $count } nuty nie zostały jeszcze przekonwertowane
+        [many] { $count } nut nie zostało jeszcze przekonwertowanych
+       *[other] Nuty jeszcze nieprzekonwertowane: { $count }
     }
-done-offer-convert = Przekonwertuj też te nuty
+done-offer-plays = Jeśli źródłem jest { $source }: { $drums }
+done-offer-ask =
+    { $parts ->
+        [several] Przekonwertuj te partie tylko wtedy, gdy wszystkie należą do perkusji. Jeśli któraś to bas lub inny instrument, zostaw je bez zmian.
+       *[one] Jeśli ta partia to część perkusji, przekonwertuj też ją. Jeśli to bas lub inny instrument, zostaw ją bez zmian.
+    }
+done-offer-convert =
+    { $parts ->
+        [several] Przekonwertuj też wszystkie te partie
+       *[one] Przekonwertuj też tę partię
+    }
 source-fit-missing =
     { $missed ->
         [all]

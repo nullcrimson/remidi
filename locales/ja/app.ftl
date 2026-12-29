@@ -371,9 +371,19 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-       *[other] { $file }には、チャンネル10のドラムのほかに、{ $part }にも{ $count }個のノートがあります。こちらは変換していません。
+       *[other] まだ変換していないノートが{ $count }個あります
     }
-done-offer-convert = これも変換する
+done-offer-plays = 変換元が{ $source }の場合に鳴るパーツ：{ $drums }
+done-offer-ask =
+    { $parts ->
+        [several] どのパートもドラムの場合だけ、一緒に変換してください。ベースなどほかの楽器が含まれるなら、そのままにしてください。
+       *[one] このパートもドラムなら、一緒に変換してください。ベースなどほかの楽器なら、そのままにしてください。
+    }
+done-offer-convert =
+    { $parts ->
+        [several] これらのパートもすべて変換する
+       *[one] このパートも変換する
+    }
 source-fit-missing =
     { $missed ->
         [all] { $source }はファイル内の{ $hits }個のノートをどれも認識できません。

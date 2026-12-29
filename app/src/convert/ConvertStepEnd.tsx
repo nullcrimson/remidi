@@ -1,6 +1,7 @@
 import { useLocale } from '../locale/localeContext';
 import type { Locale } from '../generated/i18n';
 import { eventChannel } from '../setup/channel';
+import { canonLabels } from '../engine/canon';
 import { engineName, namesOf, pairName } from '../engine/enginePair';
 import type { EngineId, Note } from '../engine/midiremap';
 import { share, shareBucket } from '../stats/share';
@@ -126,6 +127,7 @@ export function ConvertStepEnd({
         onConvertMore={onConvertMore}
         onDownloaded={onDownloaded}
         offers={remapper.questions.offers}
+        labelOf={canonLabels(remapper.editor.canonOptions)}
         onAlsoConvert={(offer) => void actions.alsoConvert(offer)}
         fixes={doneFixes(remapper, actions, nameOf)}
         readAs={readAsLine(remapper, actions, nameOf)}

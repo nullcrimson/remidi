@@ -7,11 +7,10 @@ import { Checkbox } from '../ui/Checkbox';
 import { TextButton } from '../ui/TextButton';
 import { canonLabels } from '../engine/canon';
 import { partLabel, samePart } from '../setup/part';
+import { drumsLine } from './parts/partPlays';
 import { sameTracks, type PartQuestion } from './parts/partQuestions';
 import type { Remapper } from './useRemapper';
 import type { Picks } from './run/useConverter';
-
-const SHOWN_DRUMS = 3;
 
 /** How much of a part the source knows: a bar of its known hits against its unknown ones, and how many are unknown. */
 function KnownShare({ plays }: { plays: Plays }) {
@@ -41,13 +40,11 @@ function PartPlays({ summary, labelOf }: { summary: PartSummary; labelOf: (canon
   const t = useT();
   const plays = summary.plays;
   if (plays === null) return null;
-  const shown = plays.drums.slice(0, SHOWN_DRUMS).map((d) => labelOf(d.canon));
-  const more = plays.drums.length - shown.length;
-  const drums = [...shown, ...(more > 0 ? [t({ id: 'parts-more', args: { count: more } })] : [])];
+  const drums = drumsLine(plays, labelOf, t);
   return (
     <>
       <KnownShare plays={plays} />
-      {drums.length > 0 && <span className="text-label text-t3">{drums.join(' · ')}</span>}
+      {drums !== null && <span className="text-label text-t3">{drums}</span>}
     </>
   );
 }

@@ -421,10 +421,20 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-        [one] { $count } note on { $part } in { $file } stayed as it was, beside the drums on channel 10.
-       *[other] { $count } notes on { $part } in { $file } stayed as they were, beside the drums on channel 10.
+        [one] { $count } note is not converted yet
+       *[other] { $count } notes are not converted yet
     }
-done-offer-convert = Also convert them
+done-offer-plays = As { $source } drums: { $drums }
+done-offer-ask =
+    { $parts ->
+        [several] Convert these parts only if all of them are drums. If one is a bass or another instrument, leave them as they are.
+       *[one] If this is part of your drums, convert it too. If it is a bass or another instrument, leave it as it is.
+    }
+done-offer-convert =
+    { $parts ->
+        [several] Convert all these parts too
+       *[one] Convert this part too
+    }
 source-fit-missing =
     { $missed ->
         [all]

@@ -42,6 +42,7 @@ const REPORT_CONTEXT: ReportContext = {
 const NOTHING_MORE = {
   editedDrums: 0,
   offers: [],
+  labelOf: String,
   onAlsoConvert: () => {},
   fixes: null,
   readAs: null,

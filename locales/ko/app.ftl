@@ -370,9 +370,19 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-       *[other] { $file } 파일에는 10번 채널의 드럼 말고도 { $part }에 노트 { $count }개가 있습니다. 이 노트는 변환하지 않았습니다.
+       *[other] 아직 변환하지 않은 노트가 { $count }개 있습니다
     }
-done-offer-convert = 이것도 변환
+done-offer-plays = 원본이 { $source }일 때 연주되는 악기: { $drums }
+done-offer-ask =
+    { $parts ->
+        [several] 모두 드럼 파트일 때만 함께 변환하세요. 베이스나 다른 악기가 섞여 있다면 그대로 두세요.
+       *[one] 이 파트도 드럼이라면 함께 변환하세요. 베이스나 다른 악기라면 그대로 두세요.
+    }
+done-offer-convert =
+    { $parts ->
+        [several] 이 파트들도 모두 변환
+       *[one] 이 파트도 변환
+    }
 source-fit-missing =
     { $missed ->
         [all] { $source }에서는 파일의 노트 { $hits }개를 하나도 인식할 수 없습니다.

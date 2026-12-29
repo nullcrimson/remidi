@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { saveBlob } from '../../browser/download';
 import { engineCode } from '../../engine/engineCode';
 import type { EngineNames, EnginePair } from '../../engine/enginePair';
-import type { Note, Unrecognized } from '../../engine/midiremap';
+import type { Canon, Note, Unrecognized } from '../../engine/midiremap';
 import { reportLink, type ReportContext } from '../../report/reportLink';
 import type { FailedFile } from '../run/batch';
 import { ErrorText } from '../../ui/ErrorText';
@@ -43,6 +43,7 @@ export function DonePanel({
   onDropMissing,
   editedDrums,
   offers,
+  labelOf,
   onAlsoConvert,
   fixes,
   readAs,
@@ -65,6 +66,7 @@ export function DonePanel({
   onDropMissing?: () => void;
   editedDrums: number;
   offers: Offer[];
+  labelOf: (canon: Canon) => string;
   onAlsoConvert: (offer: Offer) => void;
   fixes: SourceFixes | null;
   readAs: { back: WayBack | null } | null;
@@ -135,7 +137,7 @@ export function DonePanel({
             />
           )}
           <DamagedFiles results={results} />
-          <PartOffers offers={offers} onAlsoConvert={onAlsoConvert} />
+          <PartOffers offers={offers} names={{ source: names.source, labelOf }} onAlsoConvert={onAlsoConvert} />
           <WaitingFiles files={waiting} onShow={onShowWaiting} />
         </div>
 

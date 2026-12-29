@@ -421,10 +421,20 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-        [one] { $count } Note auf { $part } in { $file } blieb unverändert, neben den Drums auf Kanal 10.
-       *[other] { $count } Noten auf { $part } in { $file } blieben unverändert, neben den Drums auf Kanal 10.
+        [one] { $count } Note ist noch nicht konvertiert
+       *[other] { $count } Noten sind noch nicht konvertiert
     }
-done-offer-convert = Auch diese konvertieren
+done-offer-plays = Mit { $source } als Quelle: { $drums }
+done-offer-ask =
+    { $parts ->
+        [several] Konvertieren Sie diese Parts nur mit, wenn alle zu Ihren Drums gehören. Ist ein Bass oder ein anderes Instrument dabei, lassen Sie sie unverändert.
+       *[one] Gehört dieser Part zu Ihren Drums, konvertieren Sie ihn mit. Ist es ein Bass oder ein anderes Instrument, lassen Sie ihn unverändert.
+    }
+done-offer-convert =
+    { $parts ->
+        [several] Alle diese Parts auch konvertieren
+       *[one] Diesen Part auch konvertieren
+    }
 source-fit-missing =
     { $missed ->
         [all]

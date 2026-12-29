@@ -372,9 +372,19 @@ convert-ready-now =
     }
 done-offer =
     { $count ->
-       *[other] 除了通道 10 的鼓，{ $file } 的 { $part } 上还有 { $count } 个音符，没有转换。
+       *[other] 还有 { $count } 个音符没有转换
     }
-done-offer-convert = 也转换它们
+done-offer-plays = 来源为 { $source } 时触发的鼓件：{ $drums }
+done-offer-ask =
+    { $parts ->
+        [several] 只有当这些分轨全部是鼓时，才一并转换；如果其中有贝斯或其他乐器，保持不变即可。
+       *[one] 如果这个分轨也是鼓，请一并转换；如果是贝斯或其他乐器，保持不变即可。
+    }
+done-offer-convert =
+    { $parts ->
+        [several] 也转换这些分轨
+       *[one] 也转换这个分轨
+    }
 source-fit-missing =
     { $missed ->
         [all] 文件中的 { $hits } 个音符，{ $source } 一个都不认识。

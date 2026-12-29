@@ -85,10 +85,10 @@ test('Auto offers another channel of a channel-10 track and converts it on reque
   await openPair(page);
   await addFiles(page, midFile('mjod.mid', [{ channel: DRUMS, key: KICK }, { channel: 1, key: KICK }]));
   await convert(page);
-  await expect(page.getByText(/1 note on Track 1 · channel 1 in mjod\.mid stayed as it was/)).toBeVisible();
+  await expect(page.getByText('1 note is not converted yet')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Also convert them' }).click();
-  await expect(page.getByText(/stayed as it was/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Convert this part too' }).click();
+  await expect(page.getByText(/not converted yet/)).toHaveCount(0);
   expect(hitsOf(await download(page))).toEqual([
     { channel: DRUMS, key: EZ_KICK },
     { channel: 1, key: EZ_KICK },
