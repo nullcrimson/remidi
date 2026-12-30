@@ -1,4 +1,4 @@
-import type { LoadedFile } from '../../setup/files';
+import { withoutMidExtension, type LoadedFile } from '../../setup/files';
 
 /** A file list after an add: the files, the listed names a new file took over, and every name added. */
 interface Merged {
@@ -7,13 +7,25 @@ interface Merged {
   fresh: ReadonlySet<string>;
 }
 
+/** `incoming` by name; one that shares its name with an earlier one, as from another folder, is numbered: `beat-2.mid`. */
+function byName(incoming: LoadedFile[]): Map<string, LoadedFile> {
+  const given = new Set(incoming.map((f) => f.name));
+  const named = new Map<string, LoadedFile>();
+  for (const f of incoming) {
+    const stem = withoutMidExtension(f.name);
+    let name = f.name;
+    for (let n = 2; named.has(name) || (name !== f.name && given.has(name)); n += 1) name = `${stem}-${n}${f.name.slice(stem.length)}`;
+    named.set(name, { ...f, name });
+  }
+  return named;
+}
+
 /**
- * `files` with `incoming` added, each incoming name kept once at its first file: a file under a
- * listed name takes the listed file's place, any other is appended. Null when nothing came in.
+ * `files` with `incoming` added: a file under a listed name takes the listed file's place, any
+ * other is appended. Null when nothing came in.
  */
 export function mergedFiles(files: LoadedFile[], incoming: LoadedFile[]): Merged | null {
-  const fresh = new Map<string, LoadedFile>();
-  for (const f of incoming) if (!fresh.has(f.name)) fresh.set(f.name, f);
+  const fresh = byName(incoming);
   if (fresh.size === 0) return null;
   const listed = new Set(files.map((f) => f.name));
   return {
