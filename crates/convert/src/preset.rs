@@ -359,12 +359,4 @@ mod tests {
             ]
         );
     }
-
-    #[test]
-    fn accepts_a_drum_key_alias() {
-        let p = parse_preset(&with(r#"{"ride.1.bow":51}"#, "{}"), Catalog::shared())
-            .unwrap()
-            .preset;
-        assert_eq!(&p.overrides.edits, &BTreeMap::from([(k("ride.1"), n(51))]));
-    }
 }

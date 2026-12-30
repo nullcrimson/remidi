@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, iter::Sum, ops::Add};
+use std::{collections::BTreeMap, iter::Sum};
 
 use midiremap_kit::canon::Canon;
 use midiremap_mapping::{Kept, Outcome};
@@ -88,93 +88,29 @@ pub struct Report {
 /// A loss is heavy when at least one in this many of the hits read is left out of the file.
 const HEAVY_LOSS_ONE_IN: u32 = 4;
 
-/// The note hits one or more conversions read, and the share of them they lost: none when
-/// nothing was read.
+/// The note hits the channel scope selected in one or more conversions, and those of them the
+/// output does not play: dropped, or unmapped and removed. A kept unrecognized hit is not lost.
 #[derive(Serialize, Deserialize, Default, Debug, Clone, Copy, PartialEq, Eq)]
-#[serde(into = "Counts", try_from = "Counts")]
-#[cfg_attr(
-    feature = "ts",
-    derive(tsify::Tsify),
-    tsify(type = "{ read: number; lost: number }")
-)]
-pub struct Loss(Option<Share>);
-
-/// A [`Loss`] as it is handed in and out: the hits read and lost.
-#[derive(Serialize, Deserialize)]
-struct Counts {
-    read: u32,
-    lost: u32,
-}
-
-impl From<Loss> for Counts {
-    fn from(loss: Loss) -> Self {
-        Self {
-            read: loss.read(),
-            lost: loss.lost(),
-        }
-    }
-}
-
-/// Why handed-in counts are no [`Loss`].
-#[derive(thiserror::Error, Debug, PartialEq, Eq)]
-#[error("{lost} hits lost of {read} read")]
-struct LostMoreThanRead {
-    lost: u32,
-    read: u32,
-}
-
-impl TryFrom<Counts> for Loss {
-    type Error = LostMoreThanRead;
-
-    fn try_from(Counts { read, lost }: Counts) -> Result<Self, Self::Error> {
-        match Share::of(lost, read) {
-            Some(share) => Ok(Self(Some(share))),
-            None if read == 0 && lost == 0 => Ok(Self(None)),
-            None => Err(LostMoreThanRead { lost, read }),
-        }
-    }
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct Loss {
+    pub read: u32,
+    pub lost: u32,
 }
 
 impl Loss {
-    /// The loss of `lost` hits beside `kept` hits, read together.
-    fn of(lost: u32, kept: u32) -> Self {
-        Self(Share::split(lost, kept))
-    }
-
-    /// Note hits the channel scope selected: converted, dropped or unmapped.
-    pub fn read(self) -> u32 {
-        self.0.map_or(0, Share::whole)
-    }
-
-    /// Note hits the output does not play: dropped, or unmapped and removed. A kept
-    /// unrecognized hit is not lost.
-    pub fn lost(self) -> u32 {
-        self.0.map_or(0, Share::part)
-    }
-
     /// Whether the loss is heavy: a quarter of the hits read or more. Nothing read loses
     /// nothing.
     pub fn is_heavy(self) -> bool {
-        self.0
-            .is_some_and(|share| share.reaches_one_in(HEAVY_LOSS_ONE_IN))
-    }
-}
-
-impl Add for Loss {
-    type Output = Self;
-
-    /// The hits both losses read, and those both lost.
-    fn add(self, other: Self) -> Self {
-        Self(match (self.0, other.0) {
-            (Some(mine), Some(theirs)) => Some(mine + theirs),
-            (mine, theirs) => mine.or(theirs),
-        })
+        Share::of(self.lost, self.read).is_some_and(|share| share.reaches_one_in(HEAVY_LOSS_ONE_IN))
     }
 }
 
 impl Sum for Loss {
     fn sum<I: Iterator<Item = Self>>(losses: I) -> Self {
-        losses.fold(Self::default(), Add::add)
+        losses.fold(Self::default(), |a, b| Self {
+            read: a.read.saturating_add(b.read),
+            lost: a.lost.saturating_add(b.lost),
+        })
     }
 }
 
@@ -240,9 +176,13 @@ impl Tally {
             .copied()
             .partition(|unmapped| unmapped.fate == UnmappedFate::Removed);
         let hits = |unmapped: Vec<Unmapped>| unmapped.iter().map(|u| u.hits).sum::<u32>();
+        let lost = dropped + hits(removed);
         Report {
             unmapped_source,
-            loss: Loss::of(dropped + hits(removed), self.report.converted + hits(kept)),
+            loss: Loss {
+                read: self.report.converted + lost + hits(kept),
+                lost,
+            },
             ..self.report
         }
     }
@@ -361,16 +301,16 @@ mod tests {
         let mut r = tally();
         r.record_untouched();
         let r = r.closed(removed);
-        assert_eq!((r.loss.read(), r.untouched), (4, 1));
+        assert_eq!((r.loss.read, r.untouched), (4, 1));
     }
 
     #[test]
     fn lost_is_the_dropped_and_the_removed() {
-        assert_eq!(tallied_report().loss.lost(), 2);
+        assert_eq!(tallied_report().loss.lost, 2);
     }
 
     fn loss(lost: u32, read: u32) -> Loss {
-        Loss::try_from(Counts { read, lost }).unwrap()
+        Loss { read, lost }
     }
 
     #[test]
@@ -394,11 +334,6 @@ mod tests {
             serde_json::from_str::<Loss>(r#"{"read":4,"lost":1}"#).unwrap(),
             loss(1, 4)
         );
-    }
-
-    #[test]
-    fn a_loss_that_lost_more_than_it_read_is_refused() {
-        assert!(serde_json::from_str::<Loss>(r#"{"read":1,"lost":4}"#).is_err());
     }
 
     #[test]

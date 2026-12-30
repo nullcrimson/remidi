@@ -9,7 +9,7 @@ mod slot;
 
 use std::sync::LazyLock;
 
-#[cfg(any(test, feature = "testing"))]
+#[cfg(test)]
 use self::slot::CongaPitch;
 use self::slot::{each, hat_slots, tom_positions};
 pub(crate) use self::slot::{

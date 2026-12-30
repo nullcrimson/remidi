@@ -5,7 +5,7 @@ use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 #[cfg(any(test, feature = "testing"))]
 use super::{rules::Stroke, CymArtic};
 use super::{
-    Canon, HandDrum, HandPart, HandStroke, HatOpen, HatZone, RideArtic, RideIdx, Rung, Slot, TomPos,
+    Canon, HandDrum, HandPart, HandStroke, HatOpen, HatZone, RideArtic, Rung, Slot, TomPos,
 };
 
 const KICK: &str = "kick";
@@ -18,18 +18,8 @@ const PERC: &str = "perc";
 #[cfg(any(test, feature = "testing"))]
 const CYMBAL: &str = "cymbal";
 
-static BY_KEY: LazyLock<HashMap<String, Canon>> = LazyLock::new(|| {
-    Canon::all()
-        .iter()
-        .map(|&c| (c.to_string(), c))
-        .chain(RideIdx::all().map(|i| {
-            (
-                format!("{RIDE}.{i}.bow"),
-                Canon(Slot::Ride(i, RideArtic::Bow)),
-            )
-        }))
-        .collect()
-});
+static BY_KEY: LazyLock<HashMap<String, Canon>> =
+    LazyLock::new(|| Canon::all().iter().map(|&c| (c.to_string(), c)).collect());
 
 fn hat_open_key(o: HatOpen) -> String {
     match o {
@@ -118,7 +108,7 @@ pub struct CanonParseError(String);
 impl FromStr for Canon {
     type Err = CanonParseError;
 
-    /// Accepts exactly the keys `Display` produces, plus the alias `ride.N.bow`.
+    /// Accepts exactly the keys `Display` produces.
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         BY_KEY
             .get(s)
@@ -143,7 +133,7 @@ impl<'de> Deserialize<'de> for Canon {
 mod tests {
     use super::*;
     use crate::canon::{
-        idx, k, CongaPitch, CymArtic, CymSlot, HandLength, KickKind, PercKind, SnareArtic, TomArtic,
+        idx, CongaPitch, CymArtic, CymSlot, HandLength, KickKind, PercKind, SnareArtic, TomArtic,
     };
 
     #[test]
@@ -221,12 +211,6 @@ mod tests {
     fn a_canon_deserializes_from_its_key() {
         let c = Canon(Slot::Cymbal(CymSlot::China(idx(1)), CymArtic::Hit));
         assert_eq!(serde_json::from_str::<Canon>("\"china.1.hit\"").unwrap(), c);
-    }
-
-    #[test]
-    fn parse_accepts_ride_bow_alias_only_as_ride() {
-        assert_eq!(k("ride.1.bow"), k("ride.1"));
-        assert_eq!(k("ride.2.bow"), Canon(Slot::Ride(idx(2), RideArtic::Bow)));
     }
 
     #[test]

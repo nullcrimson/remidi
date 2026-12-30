@@ -361,7 +361,7 @@ mod tests {
         let unmapped: u32 = report.unmapped_source.values().map(|u| u.hits).sum();
         assert_eq!(
             (missed.whole(), missed.part()),
-            (report.loss.read(), unmapped)
+            (report.loss.read, unmapped)
         );
     }
 }

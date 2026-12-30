@@ -1,7 +1,7 @@
 //! Shares of a count. A ratio of `num-rational` is reduced and forgets its whole; a share adds up
 //! parts and wholes.
 
-use std::{num::NonZeroU32, ops::Add};
+use std::num::NonZeroU32;
 
 /// A part of a non-empty whole, such as the hits a source misses of those read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,18 +39,6 @@ impl Share {
     }
 }
 
-impl Add for Share {
-    type Output = Self;
-
-    /// The parts of both shares, of both wholes.
-    fn add(self, other: Self) -> Self {
-        Self {
-            part: self.part + other.part,
-            whole: self.whole.saturating_add(other.whole.get()),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,12 +61,6 @@ mod tests {
     #[test]
     fn a_split_of_nothing_is_none() {
         assert_eq!(Share::split(0, 0), None);
-    }
-
-    #[test]
-    fn shares_add_their_parts_and_their_wholes() {
-        let sum = Share::of(1, 4).unwrap() + Share::of(2, 3).unwrap();
-        assert_eq!(Some(sum), Share::of(3, 7));
     }
 
     fn reaches_a_third(part: u32, whole: u32) -> bool {

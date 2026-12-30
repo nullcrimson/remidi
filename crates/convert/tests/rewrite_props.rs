@@ -394,7 +394,7 @@ fn converted(midi: &[u8], mapping: &Mapping, scope: ChannelScope) -> Option<Conv
 
 /// Every note hit a conversion saw: read or untouched.
 fn seen(report: &Report) -> u32 {
-    report.loss.read() + report.untouched
+    report.loss.read + report.untouched
 }
 
 type Counts = (
@@ -571,7 +571,7 @@ proptest! {
         prop_assert_eq!(seen(&report), hits(&midi));
         let dropped = report.dropped.values().sum::<u32>();
         let unmapped = report.unmapped_source.values().map(|u| u.hits).sum::<u32>();
-        prop_assert_eq!(report.loss.read(), report.converted + dropped + unmapped);
+        prop_assert_eq!(report.loss.read, report.converted + dropped + unmapped);
     }
 
     #[test]

@@ -45,5 +45,5 @@ fuzz_target!(|data: &[u8]| {
         return;
     };
     Smf::parse(&out.bytes).expect("a converted file parses");
-    assert_eq!(out.report.loss.read() + out.report.untouched, hits(midi));
+    assert_eq!(out.report.loss.read + out.report.untouched, hits(midi));
 });

@@ -314,8 +314,8 @@ impl<'c> Truth<'c> {
                 "P1b: {} converted from its own source to {} loses {} of {}",
                 self.engine.id(),
                 tgt.id(),
-                loss.lost(),
-                loss.read()
+                loss.lost,
+                loss.read
             ));
         }
         (events(&bytes, 0), loss.is_heavy())
