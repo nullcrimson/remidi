@@ -26,7 +26,7 @@ describe('the screen', () => {
   });
 
   it('keeps an open picker but not a notice when a note is assigned', () => {
-    const unassign = { of: 'setup', event: { type: 'unassign', note: note(24) } } as const;
+    const unassign = { of: 'setup', event: { type: 'unassign', note: note(24), layout: new Map() } } as const;
     expect([step(showing(picker), unassign).overlay, step(showing(notice), unassign).overlay]).toEqual([picker, null]);
   });
 

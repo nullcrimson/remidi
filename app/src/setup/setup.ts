@@ -1,4 +1,5 @@
 import type { Canon, ChannelScope, EngineId, MissingDrums, Note, Overrides, Unrecognized } from '../engine/midiremap';
+import { byCanon } from '../engine/canon';
 import { byNote } from '../engine/notes';
 import type { Edits, KnownEdits, SrcEdits } from './overrides';
 import { sourceOf, type PickVia, type Src } from './source';
@@ -27,17 +28,19 @@ export type SelectionEvent =
 /** A change the screen converts from at once: a suggestion taken, the pair swapped, a pair it left restored, or missing drums left out. */
 export type SwitchEvent = Extract<SelectionEvent, { type: 'chooseSrc' | 'swap' | 'loadMapping' | 'setMissing' }>;
 
+/** The drum each note of the source plays without an edit. */
+export type Layout = ReadonlyMap<Note, Canon>;
+
 /**
  * A change of the note edits. `defaultNote` is the note the target plays the drum on without an
- * edit, `prevNote` the note the drum is read from now, and `defaultNotes` the notes the source
- * layout has it on.
+ * edit, and `prevNote` the note the drum is read from now.
  */
 export type EditEvent =
   | { type: 'setTarget'; canon: Canon; note: Note; defaultNote: Note | null }
-  | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null; defaultNotes: Note[] }
-  | { type: 'assign'; note: Note; canon: Canon }
-  | { type: 'unassign'; note: Note }
-  | { type: 'resetDrum'; canon: Canon; defaultNotes: Note[] }
+  | { type: 'setSource'; canon: Canon; note: Note; prevNote: Note | null; layout: Layout }
+  | { type: 'assign'; note: Note; canon: Canon; layout: Layout }
+  | { type: 'unassign'; note: Note; layout: Layout }
+  | { type: 'resetDrum'; canon: Canon; layout: Layout }
   | { type: 'resetEdits' }
   | { type: 'restoreEdits'; known: KnownEdits };
 
@@ -64,10 +67,21 @@ function withoutCanon(srcEdits: SrcEdits, canon: Canon): SrcEdits {
   return Object.fromEntries(byNote(srcEdits).filter(([, c]) => c !== canon));
 }
 
-function withSource(srcEdits: SrcEdits, canon: Canon, note: Note, prevNote: Note | null, defaultNotes: Note[]): SrcEdits {
+function assigned(srcEdits: SrcEdits, note: Note, canon: Canon, layout: Layout): SrcEdits {
+  return layout.get(note) === canon ? without(srcEdits, note) : { ...srcEdits, [note]: canon };
+}
+
+function withSource(srcEdits: SrcEdits, canon: Canon, note: Note, prevNote: Note | null, layout: Layout): SrcEdits {
   const next = withoutCanon(srcEdits, canon);
   if (prevNote !== null && prevNote !== note && srcEdits[prevNote] !== canon) next[prevNote] = null;
-  return defaultNotes.includes(note) ? without(next, note) : { ...next, [note]: canon };
+  return assigned(next, note, canon, layout);
+}
+
+/** `overrides` with the source edits `srcEdits`: a drum they leave without a note, which the source lacks, loses its target edit. */
+function resourced(overrides: Overrides, srcEdits: SrcEdits, layout: Layout): Overrides {
+  const read = new Set([...layout.values(), ...Object.values(srcEdits)]);
+  const left = Object.values(overrides.srcEdits).filter((canon) => canon !== null && !read.has(canon));
+  return { srcEdits, edits: Object.fromEntries(byCanon(overrides.edits).filter(([canon]) => !left.includes(canon))) };
 }
 
 /** `known` without its count of left-out edits: a result's key is the JSON of these, so the count would make a result look stale. */
@@ -104,14 +118,15 @@ export function step(setup: Setup, event: SetupEvent): Setup {
     case 'setTarget':
       return edited(setup, { edits: withTarget(edits, event.canon, event.note, event.defaultNote) });
     case 'setSource':
-      return edited(setup, { srcEdits: withSource(srcEdits, event.canon, event.note, event.prevNote, event.defaultNotes) });
+      return edited(setup, resourced(setup.overrides, withSource(srcEdits, event.canon, event.note, event.prevNote, event.layout), event.layout));
     case 'assign':
-      return edited(setup, { srcEdits: { ...srcEdits, [event.note]: event.canon } });
+      return edited(setup, resourced(setup.overrides, assigned(srcEdits, event.note, event.canon, event.layout), event.layout));
     case 'unassign':
-      return edited(setup, { srcEdits: without(srcEdits, event.note) });
+      return edited(setup, resourced(setup.overrides, without(srcEdits, event.note), event.layout));
     case 'resetDrum': {
-      const kept = byNote(withoutCanon(srcEdits, event.canon)).filter(([note]) => !event.defaultNotes.includes(note));
-      return edited(setup, { edits: without(edits, event.canon), srcEdits: Object.fromEntries(kept) });
+      const kept = byNote(withoutCanon(srcEdits, event.canon)).filter(([note]) => event.layout.get(note) !== event.canon);
+      const reset = { ...setup.overrides, edits: without(edits, event.canon) };
+      return edited(setup, resourced(reset, Object.fromEntries(kept), event.layout));
     }
     case 'resetEdits':
       return { ...setup, overrides: NO_EDITS };

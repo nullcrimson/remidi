@@ -7,7 +7,7 @@ import type { Canon, Midiremap, MissingDrums, Note, Overrides, VoicePlan } from 
 import type { EnginePair } from '../engine/enginePair';
 import { byCanon } from '../engine/canon';
 import { byNote, octaveIndexOf } from '../engine/notes';
-import type { EditEvent } from '../setup/setup';
+import type { EditEvent, Layout } from '../setup/setup';
 import { useEngineData } from './useEngineData';
 import { leadNote, playedNote } from '../engine/outcome';
 
@@ -46,10 +46,7 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
   }, [failedKind, pair?.src, pair?.tgt]);
 
   const setPickOct = useCallback((pick: Pick, octIndex: number) => show({ ...pick, octIndex }), [show]);
-  const defaultNotesOf = useCallback(
-    (canon: Canon) => sourceNotes.filter((n) => n.canon === canon).map((n) => n.note),
-    [sourceNotes],
-  );
+  const layout = useMemo<Layout>(() => new Map(sourceNotes.map((n) => [n.note, n.canon])), [sourceNotes]);
   const chooseNote = useCallback(
     ({ canon }: Pick, note: Note) => {
       const row = rows.find((r) => r.canon === canon);
@@ -62,13 +59,13 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
       const row = rows.find((r) => r.canon === canon);
       if (!row) return;
       const owner = rows.find((r) => r.canon !== canon && r.srcNotes.includes(note));
-      change({ type: 'setSource', canon, note, prevNote: leadNote(row), defaultNotes: defaultNotesOf(canon) });
+      change({ type: 'setSource', canon, note, prevNote: leadNote(row), layout });
       if (owner) show({ kind: 'notice', canon, note, from: owner.label });
     },
-    [rows, change, show, defaultNotesOf],
+    [rows, change, show, layout],
   );
-  const setSrcCanon = useCallback((note: Note, canon: Canon) => change({ type: 'assign', note, canon }), [change]);
-  const clearSrcCanon = useCallback((note: Note) => change({ type: 'unassign', note }), [change]);
+  const setSrcCanon = useCallback((note: Note, canon: Canon) => change({ type: 'assign', note, canon, layout }), [change, layout]);
+  const clearSrcCanon = useCallback((note: Note) => change({ type: 'unassign', note, layout }), [change, layout]);
   const closePick = useCallback(() => dispatch({ of: 'overlay', event: { type: 'closePick' } }), [dispatch]);
   const reset = useCallback(() => change({ type: 'resetEdits' }), [change]);
 
@@ -99,19 +96,15 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
     [rows, show],
   );
 
-  const defaultCanon = useMemo(
-    () => new Map(sourceNotes.map((n) => [n.note, n.canon])),
-    [sourceNotes],
-  );
   const changedSrc = useMemo(() => {
     const set = new Set<Canon>();
     for (const [note, canon] of byNote(srcEdits)) {
       if (canon !== null) set.add(canon);
-      const owner = defaultCanon.get(note);
+      const owner = layout.get(note);
       if (owner !== undefined && owner !== canon) set.add(owner);
     }
     return set;
-  }, [srcEdits, defaultCanon]);
+  }, [srcEdits, layout]);
   const changed = useMemo(
     () => new Set([...changedSrc, ...byCanon(edits).map(([canon]) => canon)]),
     [changedSrc, edits],
@@ -119,13 +112,9 @@ export function useEditor({ core, pair, missing, overrides, overlay, dispatch }:
   const resetRow = useCallback(
     (canon: Canon) => {
       count({ type: 'rowReset' });
-      change({
-        type: 'resetDrum',
-        canon,
-        defaultNotes: defaultNotesOf(canon),
-      });
+      change({ type: 'resetDrum', canon, layout });
     },
-    [defaultNotesOf, change],
+    [layout, change],
   );
   const beginSession = useCallback(() => count({ type: 'open' }), []);
   const countPick = useCallback((via: PickVia) => count({ type: 'pick', via }), []);

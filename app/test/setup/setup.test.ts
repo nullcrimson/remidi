@@ -64,3 +64,35 @@ describe('the note edits', () => {
     expect(step(restored, event).overrides).toEqual(restored.overrides);
   });
 });
+
+describe('a source edit', () => {
+  const [KICK, SNARE, GHOST] = ['kick.main', 'snare1.hit', 'snare1.ghost'].map(canon);
+  const layout = new Map([[note(24), KICK], [note(25), SNARE]]);
+  const from = (overrides: Setup['overrides']) => ({ ...restored, overrides });
+
+  it('that gives a note the drum it has anyway is none', () => {
+    const assign = { type: 'assign', note: note(24), canon: KICK, layout } as const;
+    expect(step(from(NONE), assign).overrides).toEqual(NONE);
+    expect(step(from(typed<Setup['overrides']>({ edits: {}, srcEdits: { 24: GHOST } })), assign).overrides).toEqual(NONE);
+  });
+
+  it.each<[string, SetupEvent]>([
+    ['cleared', { type: 'unassign', note: note(60), layout }],
+    ['given to another drum', { type: 'assign', note: note(60), canon: SNARE, layout }],
+    ['taken as the note of another drum', { type: 'setSource', note: note(60), canon: SNARE, prevNote: note(25), layout }],
+  ])('%s takes the target edit of a drum that has no note left', (_, event) => {
+    const { edits } = step(from(typed<Setup['overrides']>({ edits: { [KICK]: 35, [GHOST]: 40 }, srcEdits: { 60: GHOST } })), event).overrides;
+    expect(edits).toEqual({ [KICK]: 35 });
+  });
+
+  it('cleared leaves the target edit of a drum another note plays', () => {
+    const overrides = typed<Setup['overrides']>({ edits: { [KICK]: 35, [GHOST]: 40 }, srcEdits: { 60: GHOST, 61: GHOST, 62: KICK } });
+    const cleared = step(from(overrides), { type: 'unassign', note: note(60), layout });
+    expect(step(cleared, { type: 'unassign', note: note(62), layout }).overrides).toEqual({ edits: overrides.edits, srcEdits: { 61: GHOST } });
+  });
+
+  it('goes with the drum it was taken from once that is reset, and so does the target edit it leaves', () => {
+    const overrides = typed<Setup['overrides']>({ edits: { [GHOST]: 40 }, srcEdits: { 24: GHOST } });
+    expect(step(from(overrides), { type: 'resetDrum', canon: KICK, layout }).overrides).toEqual(NONE);
+  });
+});
