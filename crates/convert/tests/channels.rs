@@ -126,12 +126,27 @@ fn a_release_on_the_tick_of_a_newer_hit_is_written_when_its_track_comes_first() 
     assert_eq!(events(&last.bytes, 1), []);
 }
 
+/// 52 rings in the first track after its release, till the 65 of the second strikes their 49.
 #[test]
-fn a_release_beside_hits_of_its_note_in_two_tracks_stays_as_it_is() {
-    let hit = [(0, DRUMS, on(24)), (50, DRUMS, off(24))];
-    let midi = tracks(&[&hit, &hit, &[(20, DRUMS, off(24))]]);
+fn a_choke_in_another_track_leaves_a_newer_cymbal_of_a_third_alone() {
+    let old = [(0, DRUMS, on(52)), (10, DRUMS, off(52))];
+    let new = [(60, DRUMS, on(65)), (70, DRUMS, off(65))];
+    let elsewhere = |ev: Ev| {
+        let out = ggd_to_ezd(&tracks(&[&old, &new, &[ev]]), ChannelScope::Auto).unwrap();
+        events(&out.bytes, 2)
+    };
+    assert_eq!(elsewhere((30, DRUMS, choke(52))), [(30, DRUMS, choke(49))]);
+    assert_eq!(elsewhere((90, DRUMS, choke(52))), []);
+    assert_eq!(elsewhere((90, DRUMS, choke(65))), [(90, DRUMS, choke(49))]);
+}
+
+#[test]
+fn a_release_in_another_track_ends_no_newer_hit_of_a_third() {
+    let old = [(0, DRUMS, on(52))];
+    let new = [(60, DRUMS, on(65)), (70, DRUMS, off(65))];
+    let midi = tracks(&[&old, &new, &[(90, DRUMS, off(52))]]);
     let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
-    assert_eq!(events(&out.bytes, 2), [(20, DRUMS, off(24))]);
+    assert_eq!(events(&out.bytes, 2), []);
 }
 
 #[test]

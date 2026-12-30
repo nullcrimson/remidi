@@ -13,12 +13,12 @@ use crate::midi::{Channel, ChannelFilter, TrackNo};
 
 /// What a conversion rewrites in one track.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) struct TrackFilter {
+struct TrackFilter {
     /// The channels it rewrites every note event of.
-    pub own: ChannelFilter,
+    own: ChannelFilter,
     /// The channels all of whose hits are rewritten, wherever they are: a release or a choke
     /// here on one of them goes where its hit in another track went.
-    pub follows: ChannelFilter,
+    follows: ChannelFilter,
 }
 
 /// One filter per track of the file it was made for, in track order.
@@ -51,8 +51,16 @@ impl TrackFilters {
         Self(filters)
     }
 
-    pub(crate) fn iter(&self) -> impl Iterator<Item = TrackFilter> + '_ {
-        self.0.iter().copied()
+    /// The channels of which every note event in the track `index` is rewritten.
+    pub(crate) fn own(&self, index: usize) -> ChannelFilter {
+        self.0[index].own
+    }
+
+    /// Whether a release or a choke on `channel` in the track `index` goes where its hit in
+    /// another track went.
+    pub(crate) fn follows(&self, index: usize, channel: Channel) -> bool {
+        let TrackFilter { own, follows } = self.0[index];
+        follows.accepts(channel) && !own.accepts(channel)
     }
 
     /// Whether it accepts `part`, a part with hits in its file.

@@ -1,4 +1,7 @@
-use std::collections::{BTreeMap, VecDeque};
+use std::{
+    cmp::Reverse,
+    collections::{BTreeMap, BinaryHeap, VecDeque},
+};
 
 use midiremap_mapping::{Mapping, Outcome};
 use midiremap_note::Note;
@@ -10,7 +13,7 @@ use midly::{
 use super::report::{Report, Tally, UnmappedFate};
 use crate::{
     midi::{
-        hit, is_closed, ticks, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick, Touch,
+        is_closed, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick, Touch,
         END_OF_TRACK,
     },
     parts::TrackFilters,
@@ -399,108 +402,74 @@ fn tally(report: &mut Tally, stepped: &Stepped) {
     }
 }
 
-/// A release or choke in another track than the hits of its note.
-struct Follower<'a> {
-    tick: Tick,
-    /// The index of its track, and its own in that track.
-    track: usize,
-    at: usize,
-    kind: TrackEventKind<'a>,
-}
+/// The releases and chokes of one track that follow a hit in another: where each stands in its
+/// track, in order, and what it becomes, `None` when it goes.
+type Followed<'a> = Vec<(usize, Option<TrackEventKind<'a>>)>;
 
-/// What a [`Follower`] becomes, by its track and its place there; `None` when it goes.
-type Followed<'a> = BTreeMap<(usize, usize), Option<TrackEventKind<'a>>>;
-
-/// The one track of `smf` that holds every hit of a note, or `None` when several do.
-fn homes(smf: &Smf, filters: &TrackFilters) -> BTreeMap<(Channel, Note), Option<usize>> {
-    let mut homes = BTreeMap::new();
-    for (index, (track, filter)) in smf.tracks.iter().zip(filters.iter()).enumerate() {
-        let hits = track.iter().filter_map(|ev| hit(&ev.kind));
-        for (channel, note) in hits.filter(|&(channel, _)| filter.own.accepts(channel)) {
-            let home = homes.entry((channel, note)).or_insert(Some(index));
-            *home = home.filter(|&home| home == index);
+/// What `filters` let follow a hit in another track, track by track. All tracks are played
+/// together, what falls on one tick track by track, and each such release or choke is decided by
+/// what sounds when it comes. One that is about nothing struck stays as it is, for it could end
+/// another drum's.
+fn follow<'a>(smf: &Smf<'a>, mapping: &Mapping, filters: &TrackFilters) -> Vec<Followed<'a>> {
+    let follows = |track: usize, kind: &TrackEventKind| {
+        NoteEvent::of(kind).is_some_and(|event| filters.follows(track, event.channel))
+    };
+    let mut followed = vec![Followed::new(); smf.tracks.len()];
+    let mut tracks = smf.tracks.iter().enumerate();
+    if !tracks.any(|(track, events)| events.iter().any(|ev| follows(track, &ev.kind))) {
+        return followed;
+    }
+    let mut voicing = Voicing::default();
+    let mut at = vec![0; smf.tracks.len()];
+    let firsts = smf.tracks.iter().enumerate();
+    let mut queue: BinaryHeap<_> = firsts
+        .filter_map(|(track, events)| {
+            Some(Reverse((
+                Tick::default().after(events.first()?.delta),
+                track,
+            )))
+        })
+        .collect();
+    while let Some(Reverse((tick, track))) = queue.pop() {
+        let place = at[track];
+        at[track] += 1;
+        if let Some(ev) = smf.tracks[track].get(at[track]) {
+            queue.push(Reverse((tick.after(ev.delta), track)));
         }
-    }
-    homes
-}
-
-/// Where the releases and chokes go that `filters` let follow a hit in another track: that track
-/// is played beside them, in the order a player merges tracks, and each is decided as if it lay
-/// there. One that is about no hit there stays as it is, for it could end another drum's.
-fn follow<'a>(
-    smf: &Smf<'a>,
-    mapping: &Mapping,
-    filters: &TrackFilters,
-) -> Result<Followed<'a>, CodecError> {
-    let mut followers: Vec<(Channel, Note, Follower)> = Vec::new();
-    for (track, (events, filter)) in smf.tracks.iter().zip(filters.iter()).enumerate() {
-        for (at, (tick, ev)) in ticks(events).enumerate() {
-            let Some(NoteEvent { channel, note, .. }) = NoteEvent::of(&ev.kind) else {
-                continue;
-            };
-            if filter.follows.accepts(channel) && !filter.own.accepts(channel) {
-                let kind = ev.kind;
-                let follower = Follower {
-                    tick,
-                    track,
-                    at,
-                    kind,
-                };
-                followers.push((channel, note, follower));
-            }
-        }
-    }
-    let mut followed = Followed::new();
-    if followers.is_empty() {
-        return Ok(followed);
-    }
-    let homes = homes(smf, filters);
-    let mut by_home: BTreeMap<usize, Vec<Follower>> = BTreeMap::new();
-    for (channel, note, follower) in followers {
-        if let Some(&Some(home)) = homes.get(&(channel, note)) {
-            by_home.entry(home).or_default().push(follower);
-        }
-    }
-    for (home, mut followers) in by_home {
-        followers.sort_by_key(|f| (f.tick, f.track));
-        let mut followers = followers.into_iter().peekable();
-        let mut voicing = Voicing::default();
-        let mut decide = |voicing: &mut Voicing<'a>, follower: Follower<'a>| {
-            let stepped = step(mapping, ChannelFilter::ALL, follower.kind);
+        let kind = smf.tracks[track][place].kind;
+        voicing.tick = tick;
+        if follows(track, &kind) {
+            let stepped = step(mapping, ChannelFilter::ALL, kind);
             if voicing.concerns(&stepped) {
-                let place = (follower.track, follower.at);
-                followed.insert(place, voicing.voiced(stepped));
+                followed[track].push((place, voicing.voiced(stepped)));
             }
-        };
-        let filter = filters
-            .iter()
-            .nth(home)
-            .map_or(ChannelFilter::NONE, |f| f.own);
-        for (tick, ev) in ticks(&smf.tracks[home]) {
-            while let Some(f) = followers.next_if(|f| (f.tick, f.track) < (tick, home)) {
-                decide(&mut voicing, f);
-            }
-            voicing.push(ev.delta, step(mapping, filter, ev.kind))?;
+            continue;
         }
-        for follower in followers {
-            decide(&mut voicing, follower);
+        match step(mapping, filters.own(track), kind) {
+            Stepped::Pass(_) | Stepped::Untouched(_) => {}
+            stepped => {
+                if let Some(kind) = voicing.voiced(stepped) {
+                    voicing.write(kind);
+                }
+            }
         }
     }
-    Ok(followed)
+    followed
 }
 
-/// The events of the track `index` stepped one by one through a [`Voicing`], or as `followed` has
-/// them, tallied in `report`, and closed.
+/// `events` stepped one by one through a [`Voicing`], or as `followed` has them, tallied in
+/// `report`, and closed.
 fn rewrite_track<'a>(
-    (index, events): (usize, Track<'a>),
+    events: Track<'a>,
+    followed: Followed<'a>,
     mapping: &Mapping,
     filter: ChannelFilter,
-    followed: &Followed<'a>,
     report: &mut Tally,
 ) -> Result<Track<'a>, CodecError> {
     let mut voicing = Voicing::with_capacity(events.len() + 1);
-    for (at, ev) in events.into_iter().enumerate() {
-        if let Some(&kind) = followed.get(&(index, at)) {
+    let mut followed = followed.into_iter().peekable();
+    for (place, ev) in events.into_iter().enumerate() {
+        if let Some((_, kind)) = followed.next_if(|&(at, _)| at == place) {
             voicing.reach(ev.delta)?;
             if let Some(kind) = kind {
                 voicing.write(kind);
@@ -524,10 +493,10 @@ pub(crate) fn rewrite<'a>(
     filters: TrackFilters,
 ) -> Result<(Smf<'a>, Report), CodecError> {
     let mut report = Tally::default();
-    let followed = follow(&smf, mapping, &filters)?;
-    for (index, (track, filter)) in smf.tracks.iter_mut().zip(filters.iter()).enumerate() {
-        let events = (index, std::mem::take(track));
-        *track = rewrite_track(events, mapping, filter.own, &followed, &mut report)?;
+    let followed = follow(&smf, mapping, &filters);
+    for (index, (track, followed)) in smf.tracks.iter_mut().zip(followed).enumerate() {
+        let events = std::mem::take(track);
+        *track = rewrite_track(events, followed, mapping, filters.own(index), &mut report)?;
     }
     let report = report.closed(|note| UnmappedFate::of(mapping.kept(note)));
     Ok((smf, report))
