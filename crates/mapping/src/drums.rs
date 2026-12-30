@@ -51,7 +51,6 @@ impl DrumTable {
     /// Lands every drum along its route on `tgt` with `edits` applied.
     pub(crate) fn compile(
         routes: &Routes,
-        src: &EngineMap,
         tgt: &EngineMap,
         edits: &BTreeMap<Canon, Note>,
         missing: MissingDrums,
@@ -62,7 +61,7 @@ impl DrumTable {
             .map(|&canon| (canon, land(canon, routes.of(canon), &notes, missing)))
             .collect();
         if missing == MissingDrums::Nearest {
-            for (bell, hit) in src.encodings().filter_map(|(c, _)| bell_and_hit(c)) {
+            for (bell, hit) in Canon::all().iter().filter_map(|&c| bell_and_hit(c)) {
                 if !matches!(drums[&bell], Outcome::Dropped { .. }) {
                     continue;
                 }

@@ -84,7 +84,7 @@ impl<'a> Mapping<'a> {
         missing: MissingDrums,
     ) -> Self {
         let routes = Routes::new(src, tgt, missing);
-        let drums = DrumTable::compile(&routes, src, tgt, &overrides.edits, missing);
+        let drums = DrumTable::compile(&routes, tgt, &overrides.edits, missing);
         let decode = decoding(src, overrides);
         Self {
             source: src,
@@ -175,13 +175,7 @@ impl<'a> Mapping<'a> {
     /// Where every drum lands with no target edits: the same routes over the target as it
     /// ships.
     pub(crate) fn unedited(&self) -> DrumTable {
-        DrumTable::compile(
-            &self.routes,
-            self.source,
-            self.target,
-            &BTreeMap::new(),
-            self.missing,
-        )
+        DrumTable::compile(&self.routes, self.target, &BTreeMap::new(), self.missing)
     }
 
     /// The target drum `canon` lands on by matching the source's, rather than by walking its
@@ -308,6 +302,35 @@ mod tests {
             Some((k("crash.1.hit"), n(60)))
         );
         assert_eq!(near.get(n(42)).unwrap().played(), None);
+    }
+
+    #[test]
+    fn a_bell_given_to_a_note_by_hand_plays_as_one_of_the_source_does() {
+        let src = engine("s", &[(40, "china.1.hit")]);
+        let tgt = target(&[(60, "crash.1.hit")]);
+        let edits = Overrides {
+            src_edits: [(n(41), Some(k("china.1.bell")))].into(),
+            ..Overrides::default()
+        };
+        let landing = |missing| {
+            let mapping = Mapping::new(&src, &tgt, &edits, missing);
+            mapping.get(n(41)).unwrap().played()
+        };
+        assert_eq!(
+            landing(MissingDrums::Nearest),
+            Some((k("crash.1.hit"), n(60)))
+        );
+        assert_eq!(landing(MissingDrums::Drop), None);
+    }
+
+    /// Whether `near` plays the crash or china bell `canon` by a hit, which no fallback chain
+    /// does and only Nearest adds.
+    fn bell_by_a_hit(canon: Canon, near: Outcome) -> bool {
+        let is_bell = |c: Canon| c.cymbal().map(|(_, artic)| artic.is_bell());
+        let Outcome::Fallback(s) = near else {
+            return false;
+        };
+        (is_bell(canon), is_bell(s.stand_in())) == (Some(true), Some(false))
     }
 
     fn onto(tgt: &EngineMap, missing: MissingDrums) -> Mapping<'_> {
@@ -456,7 +479,7 @@ mod tests {
                     Outcome::Direct(_) => assert_eq!(drop, near, "{id}: {canon}"),
                     Outcome::Dropped { .. } => assert_eq!(drop, near, "{id}: {canon}"),
                     Outcome::Fallback(s) => {
-                        if canon.same_drum(s.stand_in()) {
+                        if canon.same_drum(s.stand_in()) && !bell_by_a_hit(canon, near) {
                             assert_eq!(drop, near, "{id}: {canon}");
                         }
                     }
@@ -478,6 +501,10 @@ mod tests {
                     on_ladder.is_some() && map.encode(canon).is_none()
                 };
                 for &canon in Canon::all().iter().filter(|&&c| !unplayed_opening(c)) {
+                    if bell_by_a_hit(canon, mapping.resolve_canon(canon)) {
+                        assert_eq!(resolve_on(map, canon, missing).played(), None, "{canon}");
+                        continue;
+                    }
                     assert_eq!(
                         mapping.resolve_canon(canon),
                         resolve_on(map, canon, missing),
