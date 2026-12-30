@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import type { BatchResult } from '../../src/convert/run/batch';
 import type { Converter } from '../../src/convert/run/converter';
 import type { Runtime } from '../../src/convert/run/runtime';
+import { entry, forgetEntry, keepInEntry } from '../../src/browser/entry';
 import { readStored } from '../../src/browser/storage';
-import { loadSession, saveSession, useSessionKept, type Session } from '../../src/convert/selection/session';
+import { loadSession, saveSession as save, useSessionKept, type Session } from '../../src/convert/selection/session';
 import { useRemapper, type Remapper } from '../../src/convert/useRemapper';
 import { WasmCallError } from '../../src/engine/errors';
 import type { Note, PartSummary, Report } from '../../src/engine/midiremap';
@@ -47,7 +48,7 @@ async function converted(): Promise<Screen> {
 
 beforeEach(() => {
   localStorage.clear();
-  sessionStorage.clear();
+  forgetEntry();
 });
 
 it('lists the engines by display name', async () => {
@@ -176,7 +177,14 @@ describe('the session', () => {
   const setAside = () =>
     (JSON.parse(readStored('quarantine') ?? '[]') as { raw: string }[]).map((entry) => JSON.parse(entry.raw) as unknown);
 
-  afterEach(() => window.history.replaceState({}, '', '/'));
+  /** Stored by an earlier page: the entry of the one that opens is empty. */
+  const saveSession = (session: Session) => {
+    save(session, { engines: [], vocabulary: new Map() });
+    forgetEntry();
+    localStorage.removeItem('midiremap:quarantine');
+  };
+
+  afterEach(() => window.history.replaceState(null, '', '/'));
 
   it('brings back the last setup and unsaved edits, and holds each change of them', async () => {
     saveSession(STORED);
@@ -203,56 +211,69 @@ describe('the session', () => {
   });
 
   describe('after a link', () => {
-    const arrivedBy = (type: NavigationTimingType) =>
-      vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as unknown as PerformanceEntry]);
-    const link = () => window.history.replaceState({}, '', '/#from=ezdrummer');
-
-    afterEach(() => vi.restoreAllMocks());
-
-    it.each(['reload', 'back_forward'] as const)('stays as this tab left it on a %s', async (type) => {
-      saveSession(STORED);
-      link();
-      arrivedBy(type);
-      const screen = await opened();
+    const left = () => keepInEntry({ session: localStorage.getItem('midiremap:session')! });
+    const asLeft = async (runtime = RUNTIME) => {
+      const screen = await opened(runtime);
       expect(screen.current).toMatchObject({ src: 'ggd_invasion', tgt: 'ezdrummer', presetId: 'p1' });
       expect(screen.current.editor.edits).toEqual(STORED.edits);
+    };
+
+    beforeEach(() => {
+      saveSession(STORED);
+      window.history.replaceState(null, '', '/#from=ezdrummer');
     });
 
-    it('gives way to the link when the visitor follows it', async () => {
-      saveSession(STORED);
-      link();
-      arrivedBy('navigate');
+    it('comes back as the page was left when the browser brings it back', async () => {
+      left();
+      await asLeft();
+    });
+
+    it('comes back on the reload of the update notice of a build that kept nothing in the entry', async () => {
+      await asLeft({ ...RUNTIME, updates: { ...RUNTIME.updates, applied: { from: null, result: 'landed' } } });
+    });
+
+    it('gives way to the link the visitor follows', async () => {
       const screen = await opened();
       expect(screen.current).toMatchObject({ src: 'ezdrummer', presetId: null });
       expect(screen.current.editor.edits).toEqual({});
     });
 
-    it('gives way to the link on a reload of a tab that kept no session', async () => {
-      saveSession(STORED);
-      sessionStorage.clear();
-      link();
-      arrivedBy('reload');
+    it('gives way to the link still when the converter could not load the first time', async () => {
+      const { result, unmount } = renderHook(() => useRemapper({ ...RUNTIME, load: () => Promise.reject(new Error('wasm boom')) }));
+      await waitFor(() => expect(result.current.catalog.status).toBe('error'));
+      unmount();
       const screen = await opened();
       expect(screen.current.src).toBe('ezdrummer');
     });
   });
 
-  it('tells whether a reload brings it back: while the browser keeps it for the tab or for good', async () => {
+  it('goes with the visitor to the entry Back lands on, but not to one a link in the page opened', async () => {
+    saveSession(STORED);
+    await opened();
+    const latest = entry().session;
+    window.history.replaceState({ session: 'older' }, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(entry().session).toBe(latest);
+    window.history.replaceState(null, '', '/#from=ezdrummer');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(entry().session).toBeUndefined();
+  });
+
+  it('tells whether a reload brings it back: while the entry takes it, whatever the storage does', async () => {
     const screen = await chosen();
     const { result: kept } = renderHook(useSessionKept);
-    const refuse = (storage: Storage) =>
-      vi.spyOn(storage, 'setItem').mockImplementation(() => {
-        throw new DOMException('full', 'QuotaExceededError');
-      });
-    expect(kept.current).toBe(true);
-    const shared = refuse(localStorage);
+    const storage = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
     act(() => screen.current.setMissing('drop'));
     expect(kept.current).toBe(true);
-    const own = refuse(sessionStorage);
+    const history = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {
+      throw new DOMException('too often', 'SecurityError');
+    });
     act(() => screen.current.setMissing('nearest'));
     expect(kept.current).toBe(false);
-    shared.mockRestore();
-    own.mockRestore();
+    storage.mockRestore();
+    history.mockRestore();
     act(() => screen.current.setMissing('drop'));
     expect(kept.current).toBe(true);
   });
@@ -291,11 +312,11 @@ describe('the session', () => {
     });
     afterEach(() => writes.mockRestore());
 
-    it('once when the screen opens and once when the engines are there', async () => {
+    it('once, when the engines are there', async () => {
       const { result } = renderHook(() => useRemapper(RUNTIME));
-      expect(sessionWrites()).toBe(1);
+      expect(sessionWrites()).toBe(0);
       await waitFor(() => expect(result.current.catalog.status).toBe('ready'));
-      expect(sessionWrites()).toBe(2);
+      expect(sessionWrites()).toBe(1);
     });
 
     it('not for an opened picker or the note editor, which ask the converter nothing either', async () => {

@@ -29,7 +29,7 @@ const load = (locale: Locale) =>
 startTranslator(path, start).then(
   (translator) => {
     if (translator.locale !== start) languageFailed();
-    if (translator.locale !== path) history.replaceState(null, '', startAddress(translator.locale, location.search, location.hash));
+    if (translator.locale !== path) history.replaceState(history.state, '', startAddress(translator.locale, location.search, location.hash));
     applyDocument(translator);
     const root = document.getElementById('root');
     if (!root) throw new Error('index.html has no #root');

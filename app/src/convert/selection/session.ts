@@ -5,7 +5,8 @@ import type { ChannelScope, Engine, EngineId, MissingDrums, OctaveBase, Unrecogn
 import { MISSING_OPTIONS } from '../../setup/missing';
 import { UNRECOGNIZED_OPTIONS } from '../../setup/unrecognized';
 import { quarantine } from '../../browser/quarantine';
-import { readStored, readStoredStrict, removeStored, writeStored, type StorageArea } from '../../browser/storage';
+import { entry, keepInEntry } from '../../browser/entry';
+import { readStored, readStoredStrict, removeStored, writeStored } from '../../browser/storage';
 import type { Vocabulary } from '../../engine/canon';
 import { knownEdits, readEdits, readSrcEdits, type StoredEdits } from '../../setup/overrides';
 import type { SetupEvent } from '../../setup/setup';
@@ -18,7 +19,8 @@ const SESSION_VERSION = 1;
 /**
  * The setup a reload brings back: engines, settings and unsaved note edits. An engine not
  * chosen is `null`; it is stored as the empty string, as earlier versions wrote it. It is kept
- * twice: for the tab, so that tabs do not undo each other's, and for good, where a new tab starts.
+ * twice: in the history entry, which a reload and Back return to whatever other tabs and pages
+ * did, and in the storage all tabs share, where the next visit starts.
  */
 export interface Session extends StoredEdits {
   src: EngineId | null;
@@ -57,23 +59,27 @@ function parsed(raw: string): { fields: Record<string, unknown>; edits: StoredEd
   }
 }
 
-function stored(area: StorageArea): ReturnType<typeof parsed> {
-  const read = readStoredStrict('session', area);
-  if (read !== 'blocked' && read.value === null) return null;
-  const session = read === 'blocked' || read.value === null ? null : parsed(read.value);
+function read(raw: string | null | 'blocked' | undefined): ReturnType<typeof parsed> {
+  if (raw === null || raw === undefined) return null;
+  const session = raw === 'blocked' ? null : parsed(raw);
   if (!session?.whole) meet('session-unreadable');
   return session;
+}
+
+function shared(): string | null | 'blocked' {
+  const found = readStoredStrict('session');
+  return found === 'blocked' ? found : found.value;
 }
 
 const missingOf = (value: unknown): MissingDrums =>
   MISSING_OPTIONS.find((o) => o.value === value)?.value ?? EMPTY_SESSION.missing;
 
-/** Whether this tab kept a session of its own. */
-export const tabHasSession = (): boolean => readStored('session', 'session') !== null;
+/** Whether this history entry was left with a session: the browser brought the page back. */
+export const entryHasSession = (): boolean => entry().session !== undefined;
 
-/** The session this tab kept, else the one any tab kept last. */
+/** The session this history entry was left with, else the one any page kept last. */
 export function loadSession(): Session {
-  const session = stored('session') ?? stored('local');
+  const session = read(entry().session) ?? read(shared());
   if (session === null) return { ...EMPTY_SESSION, missing: missingOf(readStored('missing')) };
   const v = session.fields;
   return {
@@ -94,7 +100,7 @@ const serialized = (session: Session): string =>
 /**
  * The changes that bring `session` back once the engines are listed: a link's engines win over the
  * stored ones, an engine this version no longer lists is dropped, and the edits and the preset come back
- * only with the stored pair. A session of which an engine or a drum is unknown is set aside.
+ * only with the stored pair.
  */
 export function restored(session: Session, link: Preselection | null, engines: Engine[], vocabulary: Vocabulary): SetupEvent[] {
   const listed = new Set(engines.map((e) => e.id));
@@ -106,24 +112,34 @@ export function restored(session: Session, link: Preselection | null, engines: E
     else src = null;
   }
   if (src !== session.src || tgt !== session.tgt) {
-    if ([session.src, session.tgt].some((id) => id !== null && !listed.has(id))) quarantine([serialized(session)]);
     return [{ type: 'preselect', src: sourceOf(src, link?.src ? 'link' : 'restored'), tgt }];
   }
   const known = knownEdits(session, vocabulary);
-  if (known.skipped > 0) {
-    meet('edits-dropped');
-    quarantine([serialized(session)]);
-  }
+  if (known.skipped > 0) meet('edits-dropped');
   const edits: SetupEvent = { type: 'restoreEdits', known };
   return link?.src ? [{ type: 'sourceFromLink' }, edits] : [edits];
 }
 
-/** Writes `text` in place of the session kept in `area`; one that cannot be read whole is set aside first, or stays. */
-function replaced(text: string, area: StorageArea): boolean {
-  const before = readStoredStrict('session', area);
-  if (before === 'blocked') return false;
-  if (before.value !== null && !parsed(before.value)?.whole && !quarantine([before.value])) return false;
-  return writeStored('session', text, area);
+/** The engines and drums this version knows. */
+export interface Known {
+  engines: Engine[];
+  vocabulary: Vocabulary;
+}
+
+/** Whether this version knows everything `raw` holds, so that nothing is lost when another session takes its place. */
+function knownWhole(raw: string, { engines, vocabulary }: Known): boolean {
+  const session = parsed(raw);
+  if (!session?.whole || knownEdits(session.edits, vocabulary).skipped > 0) return false;
+  const { src, tgt, oct, channel, missing, unrecognized, presetId } = session.fields;
+  const among = (value: unknown, values: readonly unknown[]) => value === undefined || values.includes(value);
+  const listed = ['', ...engines.map((e) => e.id)];
+  return among(src, listed)
+    && among(tgt, listed)
+    && among(oct, ['c1', 'c2'])
+    && among(channel, CHANNELS.map((c) => c.value))
+    && among(missing, MISSING_OPTIONS.map((o) => o.value))
+    && among(unrecognized, UNRECOGNIZED_OPTIONS.map((o) => o.value))
+    && (typeof presetId === 'string' || among(presetId, [null]));
 }
 
 let kept = true;
@@ -134,16 +150,17 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Whether a reload of this tab brings back the session saved last. */
+/** Whether a reload brings back the session saved last. */
 export const useSessionKept = (): boolean => useSyncExternalStore(subscribe, () => kept);
 
-export function saveSession(session: Session): void {
+/** Keeps the session in the history entry and for the next visit; one that is not `known` whole is set aside first, or stays. */
+export function saveSession(session: Session, known: Known): void {
   const text = serialized(session);
-  const own = replaced(text, 'session');
-  if (!own) removeStored('session', 'session');
-  const shared = replaced(text, 'local');
-  if (shared) removeStored('missing');
+  const mayReplace = (before: string | null | undefined) =>
+    before === null || before === undefined || before === text || knownWhole(before, known) || quarantine([before]);
+  kept = mayReplace(entry().session) && keepInEntry({ session: text });
+  const before = shared();
+  if (before !== 'blocked' && mayReplace(before) && writeStored('session', text)) removeStored('missing');
   else meet('session-unsaved');
-  kept = own || shared;
   listeners.forEach((listener) => listener());
 }

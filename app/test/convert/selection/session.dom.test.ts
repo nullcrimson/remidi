@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { meet } from '../../../src/stats/trouble';
-import { EMPTY_SESSION, loadSession, saveSession, tabHasSession, type Session } from '../../../src/convert/selection/session';
+import { EMPTY_SESSION, entryHasSession, loadSession, saveSession as save, type Known, type Session } from '../../../src/convert/selection/session';
 import { readStored } from '../../../src/browser/storage';
-import { typed } from '../../typed';
+import { entry, forgetEntry, keepInEntry } from '../../../src/browser/entry';
+import { canon, typed } from '../../typed';
 
 const SESSION_KEY = 'midiremap:session';
 const MISSING_KEY = 'midiremap:missing';
@@ -19,12 +20,18 @@ const FULL = typed<Session>({
   srcEdits: { 24: 'snare1.hit', 60: null },
 });
 
+const KNOWN: Known = {
+  engines: typed<Known['engines']>(['ggd_invasion', 'ezdrummer', 'general_midi'].map((id) => ({ id, name: id, fullName: null }))),
+  vocabulary: new Map(['kick.main', 'snare1.hit'].map((key) => [key, canon(key)])),
+};
+const saveSession = (session: Session) => save(session, KNOWN);
+
 vi.mock('../../../src/stats/trouble', () => ({ meet: vi.fn() }));
 
 describe('session', () => {
   beforeEach(() => {
     localStorage.clear();
-    sessionStorage.clear();
+    forgetEntry();
   });
 
   it('starts empty', () => {
@@ -114,27 +121,39 @@ describe('session', () => {
       ['a target edit that cannot be read', JSON.stringify({ ...FULL, version: 1, edits: { 'kick.main': 35, 'snare1.hit': 128 } })],
       ['a source edit that cannot be read', JSON.stringify({ ...FULL, version: 1, srcEdits: { 24: 'snare1.hit', 250: 'kick.main' } })],
       ['edits that are no record', JSON.stringify({ ...FULL, version: 1, edits: null })],
+      ['an edit of an unknown drum', JSON.stringify({ ...FULL, version: 1, edits: { 'kick.main': 35, 'future.hit': 60 } })],
+      ['an unknown engine', JSON.stringify({ ...FULL, version: 1, tgt: 'future_kit' })],
+      ['an unknown setting', JSON.stringify({ ...FULL, version: 1, channel: 'some' })],
+      ['spaces between its fields too', JSON.stringify({ ...FULL, version: 1, src: 'future_kit' }, null, 2)],
     ];
 
     it.each(UNREADABLE)('is set aside as it was before it is written over: %s', (_, stored) => {
       localStorage.setItem(SESSION_KEY, stored);
-      saveSession(loadSession());
+      saveSession(FULL);
       saveSession(FULL);
       expect(aside()).toEqual([stored]);
       expect(loadSession()).toEqual(FULL);
     });
 
-    it('is not written over when it cannot be set aside', () => {
-      const [, stored] = UNREADABLE[1];
+    it('is set aside from the history entry as well', () => {
+      keepInEntry({ session: UNREADABLE[1][1] });
+      saveSession(FULL);
+      expect(aside()).toEqual([UNREADABLE[1][1]]);
+    });
+
+    it.each(UNREADABLE)('is not written over when it cannot be set aside: %s', (_, stored) => {
       localStorage.setItem(SESSION_KEY, stored);
+      keepInEntry({ session: stored });
       const write = localStorage.setItem.bind(localStorage);
       const set = vi.spyOn(localStorage, 'setItem').mockImplementation((name, value) => {
         if (name === 'midiremap:quarantine') throw new DOMException('full', 'QuotaExceededError');
         write(name, value);
       });
       saveSession(FULL);
+      saveSession(EMPTY_SESSION);
       set.mockRestore();
       expect(localStorage.getItem(SESSION_KEY)).toBe(stored);
+      expect(entry().session).toBe(stored);
     });
 
     it('is told from one that can be read, of which nothing is set aside', () => {
@@ -144,46 +163,31 @@ describe('session', () => {
     });
   });
 
-  describe('of a tab', () => {
+  describe('of a history entry', () => {
     const OTHER = typed<Session>({ ...FULL, src: 'ezdrummer', tgt: 'general_midi', edits: {}, srcEdits: {} });
-    /** What another tab, which shares only the storage that stays, writes. */
-    const anotherTabSaves = (session: Session) => {
-      const mine = sessionStorage.getItem(SESSION_KEY)!;
-      saveSession(session);
-      sessionStorage.setItem(SESSION_KEY, mine);
-    };
 
-    it('comes back though another tab saved its own later', () => {
+    it('comes back though another page saved its own later', () => {
       saveSession(FULL);
-      anotherTabSaves(OTHER);
+      const left = entry().session;
+      saveSession(OTHER);
+      keepInEntry({ session: left });
+      expect(entryHasSession()).toBe(true);
       expect(loadSession()).toEqual(FULL);
-      expect(tabHasSession()).toBe(true);
     });
 
-    it('starts as the one saved last by any tab', () => {
-      saveSession(FULL);
-      anotherTabSaves(OTHER);
-      sessionStorage.clear();
-      expect(tabHasSession()).toBe(false);
+    it('starts as the one any page saved last', () => {
+      saveSession(OTHER);
+      forgetEntry();
+      expect(entryHasSession()).toBe(false);
       expect(loadSession()).toEqual(OTHER);
     });
 
-    it('gives way to the shared one when the browser keeps nothing more for the tab', () => {
-      saveSession(OTHER);
-      const set = vi.spyOn(sessionStorage, 'setItem').mockImplementation(() => {
+    it('is kept though the browser stores nothing', () => {
+      const set = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
         throw new DOMException('full', 'QuotaExceededError');
       });
       saveSession(FULL);
       set.mockRestore();
-      expect(loadSession()).toEqual(FULL);
-    });
-
-    it('is kept for a reload though the browser refuses the shared one', () => {
-      const shared = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
-        throw new DOMException('full', 'QuotaExceededError');
-      });
-      saveSession(FULL);
-      shared.mockRestore();
       expect(loadSession()).toEqual(FULL);
     });
   });
@@ -192,7 +196,7 @@ describe('session', () => {
     const KEY = 'midiremap:session';
     const met = (stored: string | null) => {
       vi.mocked(meet).mockClear();
-      sessionStorage.clear();
+      forgetEntry();
       if (stored !== null) localStorage.setItem(KEY, stored);
       loadSession();
       return vi.mocked(meet).mock.calls.flat();

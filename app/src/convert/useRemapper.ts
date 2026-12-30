@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { cameBack } from '../browser/arrival';
 import { vocabularyOf } from '../engine/canon';
 import type { ChannelScope, Engine, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
 import { pairOf } from '../engine/enginePair';
@@ -9,7 +8,7 @@ import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
 import type { SelectionEvent } from '../setup/setup';
 import { suggestedFrom, type PickVia } from '../setup/source';
-import { loadSession, restored, saveSession, tabHasSession } from './selection/session';
+import { entryHasSession, loadSession, restored, saveSession, type Known } from './selection/session';
 import { screenOf, step } from './selection/screen';
 import { IDLE, resultsOf, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
 import { convertSetupOf, keyFor, leftBy } from './selection/convertSetup';
@@ -38,12 +37,13 @@ const UNREADY: ConvertRun = { kind: 'unready', conv: IDLE };
  * Screen state for the converter. The last setup (engines, settings, unsaved edits) is
  * restored from the session and saved on every change; once the catalog loads, the engine pair of
  * a link the visitor followed wins and anything this version no longer knows is dropped. A page the
- * browser brings back stays as the tab left it, though the link is still in its address. Until then the
- * editor is empty and the session keeps its stored edits. A change to what is converted is one
+ * browser brings back stays as it was left, though the link is still in its address. Until then the
+ * editor is empty and nothing is saved. A change to what is converted is one
  * {@link SelectionEvent}, which also takes the run on show away.
  */
-export function useRemapper({ load, converter: batches }: Runtime) {
-  const [returned] = useState(() => cameBack() && tabHasSession());
+export function useRemapper({ load, converter: batches, updates }: Runtime) {
+  // A page of an earlier build left no session in the entry the update notice reloaded.
+  const [returned] = useState(() => entryHasSession() || updates.applied !== null);
   const [session] = useState(loadSession);
   const [screen, dispatch] = useReducer(step, session, screenOf);
   const { setup, oct, view, overlay } = screen;
@@ -105,11 +105,22 @@ export function useRemapper({ load, converter: batches }: Runtime) {
     [],
   );
 
+  const known = useMemo<Known | null>(
+    () => (catalog.status === 'ready' ? { engines: catalog.engines, vocabulary } : null),
+    [catalog, vocabulary],
+  );
   // In an effect, so that only a state that rendered is stored: a reload must not bring back one that crashed the page.
   useEffect(() => {
-    const { edits, srcEdits }: StoredEdits = catalog.status === 'ready' ? overrides : session;
-    saveSession({ src, tgt, oct, channel, missing, unrecognized, presetId, edits, srcEdits });
-  }, [catalog.status, session, src, tgt, oct, channel, missing, unrecognized, presetId, overrides]);
+    if (known === null) return;
+    const save = () => saveSession({ src, tgt, oct, channel, missing, unrecognized, presetId, ...overrides }, known);
+    save();
+    // Back from the editor lands on the entry left before the edits; one a link in this page opened keeps its link for a reload.
+    const landed = () => {
+      if (entryHasSession() || preselection(window.location, known.engines) === null) save();
+    };
+    window.addEventListener('popstate', landed);
+    return () => window.removeEventListener('popstate', landed);
+  }, [known, src, tgt, oct, channel, missing, unrecognized, presetId, overrides]);
 
   const loadMapping = useCallback(
     (m: { id?: string; src: EngineId; tgt: EngineId } & StoredEdits): number => {

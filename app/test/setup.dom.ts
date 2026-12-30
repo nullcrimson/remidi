@@ -3,7 +3,7 @@ import { beforeEach } from 'vitest';
 
 beforeEach(() => {
   localStorage.clear();
-  sessionStorage.clear();
+  history.replaceState(null, '');
 });
 
 class ResizeObserverStub {

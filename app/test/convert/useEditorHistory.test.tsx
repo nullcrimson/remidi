@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useEditorHistory } from '../../src/editor/useEditorHistory';
+import { useEditorHistory } from '../../src/convert/useEditorHistory';
 
 type View = 'convert' | 'edit';
 

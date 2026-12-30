@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { entry } from '../browser/entry';
 import type { Locale } from '../generated/i18n';
 import { loadTranslator, type Translator } from './i18n';
 import { applyDocument, converterPath, pathLocale, storeLocale } from './locale';
@@ -30,11 +31,11 @@ export function LocaleProvider({
       setFailed(null);
       applyDocument(next);
       if (push) {
-        const open: unknown = history.state;
+        const { noteEditor, ...page } = entry();
         const path = converterPath(locale);
-        // What is open on this entry, as the note editor, goes on in the new one; the page to close it to speaks the new language.
-        if (open !== null) history.replaceState(null, '', path);
-        history.pushState(open, '', path);
+        // The page the open editor closes to speaks the new language too.
+        if (noteEditor) history.replaceState(page, '', path);
+        history.pushState({ ...page, ...(noteEditor && { noteEditor }) }, '', path);
       }
     } catch (err) {
       if (request !== latest.current) return;

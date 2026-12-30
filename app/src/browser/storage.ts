@@ -7,7 +7,7 @@ export type StorageKey = 'session' | 'missing' | 'mappings' | 'quarantine' | 'lo
 export const storedName = (key: StorageKey): string => PREFIX + key;
 
 /** Where a value is kept: for good (`local`), or for this tab until it closes (`session`). */
-export type StorageArea = 'local' | 'session';
+type StorageArea = 'local' | 'session';
 
 const areaOf = (area: StorageArea): Storage => (area === 'local' ? localStorage : sessionStorage);
 

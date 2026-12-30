@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { entry, keepInEntry } from '../../src/browser/entry';
 import { ErrorBoundary } from '../../src/site/ErrorBoundary';
 
 function Boom(): never {
@@ -62,9 +63,11 @@ describe('ErrorBoundary', () => {
     render(<ErrorBoundary onReload={onReload}><Boom /></ErrorBoundary>);
     await userEvent.click(screen.getByRole('button', { name: 'Reset saved data…' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    keepInEntry({ session: '{}' });
     await userEvent.click(screen.getByRole('button', { name: 'Reset saved data…' }));
     expect(screen.getByText('Delete saved presets, favourites and settings?')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Delete and reload' }));
+    expect(entry()).toEqual({});
     expect(localStorage.getItem('midiremap:mappings')).toBeNull();
     expect(onReload).toHaveBeenCalledOnce();
   });

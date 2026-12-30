@@ -31,7 +31,7 @@ describe('what visitors have stored', () => {
     localStorage.setItem('midiremap:session', recorded('session'));
     const session = loadSession();
     localStorage.clear();
-    saveSession(session);
+    saveSession(session, { engines: [], vocabulary: new Map() });
     expect(localStorage.getItem('midiremap:session')).toBe(recorded('session'));
   });
 

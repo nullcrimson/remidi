@@ -96,3 +96,18 @@ test('a damaged saved session still opens the converter', async ({ page, isMobil
   await expect(page.getByRole('button', { name: 'Choose files' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^FROM/ })).toBeVisible();
 });
+
+test('Back to a page still held by the browser brings back its own engines, also after a reload', async ({ page }) => {
+  await openPair(page);
+  await openEditor(page);
+  await retarget(page, 'Kick', 'E2');
+  await leaveEditor(page);
+  await page.goto('/#from=bfd3&to=general_midi&visit=2');
+  await expect(chosenEngine(page, 'FROM')).toHaveText(/^BFD3/);
+
+  await page.goBack();
+  await expect(chosenEngine(page, 'FROM')).toHaveText('GetGood Drums Invasion');
+  await page.reload();
+  await expect(chosenEngine(page, 'FROM')).toHaveText('GetGood Drums Invasion');
+  await expect(page.getByRole('button', { name: '1 drum edited — review changes', exact: true })).toBeVisible();
+});

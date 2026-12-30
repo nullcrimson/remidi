@@ -5,7 +5,7 @@ import { track } from '../stats/stats';
 import type { Assigning } from '../editor/assigning';
 import type { EditFilter } from '../editor/editFilter';
 import type { CloseHow } from '../editor/editorTally';
-import { useEditorHistory } from '../editor/useEditorHistory';
+import { useEditorHistory } from './useEditorHistory';
 import type { FocusTarget } from './focusTarget';
 
 /** Where the editor is opened from. */

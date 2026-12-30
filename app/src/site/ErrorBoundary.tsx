@@ -5,6 +5,7 @@ import { ProseLink } from '../ui/ProseLink';
 import { TextButton } from '../ui/TextButton';
 import { ISSUES_URL } from './contact';
 import { crashReport } from '../stats/crash';
+import { forgetEntry } from '../browser/entry';
 import { clearStored } from '../browser/storage';
 import { track } from '../stats/stats';
 
@@ -43,6 +44,7 @@ function Fallback({ message, onReload }: { message: string; onReload: () => void
                 onClick={() => {
                   track('storage-cleared');
                   clearStored();
+                  forgetEntry();
                   onReload();
                 }}
               >

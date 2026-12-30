@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { entry } from '../browser/entry';
 
-const MARK = 'noteEditor';
-
-const inEditorEntry = () => (history.state as Record<string, unknown> | null)?.[MARK] === true;
+const inEditorEntry = () => entry().noteEditor === true;
 
 /**
  * Keeps the note editor in the browser history. Opening it adds an entry at the same
@@ -24,7 +23,7 @@ export function useEditorHistory(
   useEffect(() => {
     if (editing && !inEditorEntry()) {
       history.scrollRestoration = 'manual';
-      history.pushState({ ...(history.state as Record<string, unknown> | null), [MARK]: true }, '');
+      history.pushState({ ...entry(), noteEditor: true }, '');
     }
     if (!editing && inEditorEntry()) history.back();
   }, [editing]);
