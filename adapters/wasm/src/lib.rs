@@ -395,6 +395,11 @@ pub struct Losses(Vec<Loss>);
 #[wasm_bindgen]
 pub fn loss_is_heavy(losses: Ts<Losses>) -> Result<bool, WasmError> {
     let Losses(losses) = losses.to_rust()?;
+    if let Some(Loss { read, lost }) = losses.iter().find(|loss| loss.lost > loss.read) {
+        return Err(WasmError::Internal {
+            detail: format!("{lost} hits lost of {read} read"),
+        });
+    }
     Ok(losses.into_iter().sum::<Loss>().is_heavy())
 }
 
