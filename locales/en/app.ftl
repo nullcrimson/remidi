@@ -489,6 +489,7 @@ report-channel = Drum channel →
 report-nothing = Nothing was converted
 report-nothing-channel = — no notes on the selected drum channel. Pick another drum channel or All.
 report-nothing-notes = — no drum notes found in this file.
+report-nothing-placed = — this file has drum notes, but none could be converted. The list below shows why.
 report-clean = Clean conversion
 report-clean-detail = — every drum mapped directly to { $target }.
 report-heading = Conversion report

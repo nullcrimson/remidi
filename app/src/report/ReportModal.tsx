@@ -8,7 +8,7 @@ import { Modal } from '../ui/Modal';
 import { MonoLabel } from '../ui/MonoLabel';
 import type { LabelTone } from '../ui/styles';
 import { TextButton } from '../ui/TextButton';
-import { entryText, type Kept, type ReportEntry, type ReportFile, ReportGroups, ReportView } from './report';
+import { entryText, type Kept, type ReportEntry, type ReportFile, ReportGroups, type ReportTotals, ReportView } from './report';
 import { ContactFooter } from './ContactFooter';
 
 interface ReportFixes {
@@ -152,13 +152,19 @@ function hasDetail(file: ReportFile): boolean {
   return hasLoss(file.groups) || file.totals.untouched > 0;
 }
 
+/** Why nothing was converted: the notes read found no drum, or none was read. */
+function nothingBecause({ read, untouched }: ReportTotals) {
+  if (read > 0) return 'report-nothing-placed';
+  return untouched > 0 ? 'report-nothing-channel' : 'report-nothing-notes';
+}
+
 function Headline({ view, targetName }: { view: ReportView; targetName: string }) {
   const t = useT();
   if (view.totals.converted === 0) {
     return (
       <p>
         <span className="font-semibold text-t1">{t({ id: 'report-nothing' })}</span>
-        <span>{` ${t({ id: view.totals.untouched > 0 ? 'report-nothing-channel' : 'report-nothing-notes' })}`}</span>
+        <span>{` ${t({ id: nothingBecause(view.totals) })}`}</span>
       </p>
     );
   }

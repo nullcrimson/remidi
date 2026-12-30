@@ -489,6 +489,7 @@ report-channel = Drum-Kanal →
 report-nothing = Nichts konvertiert
 report-nothing-channel = — auf dem gewählten Drum-Kanal liegen keine Noten. Wählen Sie einen anderen Kanal oder „Alle Kanäle“.
 report-nothing-notes = — in dieser Datei gibt es keine Drum-Noten.
+report-nothing-placed = — in dieser Datei gibt es Drum-Noten, aber keine ließ sich konvertieren. Warum, steht in der Liste unten.
 report-clean = Verlustfrei konvertiert
 report-clean-detail = — alle Instrumente passen 1:1 auf { $target }.
 report-heading = Konvertierungsbericht

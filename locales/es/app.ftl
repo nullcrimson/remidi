@@ -517,6 +517,7 @@ report-channel = Canal de batería →
 report-nothing = No se convirtió nada
 report-nothing-channel = — no hay notas en el canal de batería elegido. Elige otro canal de batería o Todos los canales.
 report-nothing-notes = — no se encontraron notas de batería en este archivo.
+report-nothing-placed = — hay notas de batería en este archivo, pero no se pudo convertir ninguna. La lista de abajo explica por qué.
 report-clean = Conversión sin pérdidas
 report-clean-detail = — todas las piezas se asignaron directamente a { $target }.
 report-heading = Informe de conversión

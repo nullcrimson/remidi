@@ -435,6 +435,7 @@ report-channel = 鼓通道 →
 report-nothing = 没有转换任何内容
 report-nothing-channel = — 所选鼓通道上没有音符。请选择其他鼓通道或“所有通道”。
 report-nothing-notes = — 这个文件里没有找到鼓音符。
+report-nothing-placed = — 这个文件里有鼓音符，但都无法转换。原因见下方列表。
 report-clean = 全部一一对应
 report-clean-detail = — 每个鼓件都直接对应到 { $target }。
 report-heading = 转换报告

@@ -523,6 +523,7 @@ report-channel = Kanał perkusji →
 report-nothing = Nic nie przekonwertowano
 report-nothing-channel = — brak nut na wybranym kanale perkusji. Wybierz inny kanał perkusji lub Wszystkie.
 report-nothing-notes = — w tym pliku nie znaleziono nut perkusji.
+report-nothing-placed = — w tym pliku są nuty perkusji, ale żadnej nie udało się przekonwertować. Powody są na liście poniżej.
 report-clean = Konwersja bez strat
 report-clean-detail = — każdy instrument zmapowany bezpośrednio na { $target }.
 report-heading = Raport konwersji

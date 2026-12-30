@@ -434,6 +434,7 @@ report-channel = ドラムチャンネル →
 report-nothing = 何も変換されませんでした
 report-nothing-channel = — 選んだドラムチャンネルにノートがありません。別のドラムチャンネルか「全チャンネル」を選んでください。
 report-nothing-notes = — このファイルにはドラムのノートがありません。
+report-nothing-placed = — このファイルにはドラムのノートがありますが、変換できるものはありませんでした。理由は下の一覧をご覧ください。
 report-clean = 問題なく変換できました
 report-clean-detail = — すべてのパーツを{ $target }にそのまま割り当てました。
 report-heading = 変換レポート

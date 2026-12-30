@@ -130,7 +130,7 @@ describe('ReportModal', () => {
     const none: ReportView = {
       ...cleanWithUnchanged,
       clean: false,
-      totals: { ...cleanWithUnchanged.totals, converted: 0 },
+      totals: { ...cleanWithUnchanged.totals, converted: 0, read: 0 },
     };
     show(none);
     expect(screen.getByText('Nothing was converted').parentElement).toHaveTextContent(
@@ -140,9 +140,16 @@ describe('ReportModal', () => {
   });
 
   it('says no drum notes were found in an empty file', () => {
-    const empty: ReportView = { ...clean, clean: false, totals: { ...clean.totals, converted: 0 } };
+    const empty: ReportView = { ...clean, clean: false, totals: { ...clean.totals, converted: 0, read: 0 } };
     show(empty);
     expect(screen.getByText('Nothing was converted').parentElement).toHaveTextContent(/no drum notes found/);
+  });
+
+  it.each([0, 5])('points to the list when no drum note it read found a drum, with %i notes left unchanged', (untouched) => {
+    show({ ...lossy, totals: { ...lossy.totals, converted: 0, read: 3, untouched } });
+    expect(screen.getByText('Nothing was converted').parentElement).toHaveTextContent(
+      'Nothing was converted — this file has drum notes, but none could be converted. The list below shows why.',
+    );
   });
 
   it('hides the unchanged group when every note was converted', () => {

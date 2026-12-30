@@ -433,6 +433,7 @@ report-channel = 드럼 채널 →
 report-nothing = 변환된 노트가 없습니다
 report-nothing-channel = — 선택한 드럼 채널에 노트가 없습니다. 다른 드럼 채널이나 '모든 채널'을 선택하세요.
 report-nothing-notes = — 이 파일에서 드럼 노트를 찾지 못했습니다.
+report-nothing-placed = — 이 파일에 드럼 노트가 있지만 변환할 수 있는 노트가 없었습니다. 이유는 아래 목록에서 확인하세요.
 report-clean = 문제없이 변환됨
 report-clean-detail = — 모든 악기가 { $target }에 그대로 매핑되었습니다.
 report-heading = 변환 보고서
