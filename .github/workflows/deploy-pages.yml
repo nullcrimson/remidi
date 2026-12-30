@@ -132,6 +132,6 @@ jobs:
       - name: Notify IndexNow
         if: needs.build.outputs.indexnow != ''
         run: |
-          curl -sS -o /dev/null -w "IndexNow: %{http_code}\n" \
+          curl -sS --fail --retry 3 -o /dev/null -w "IndexNow: %{http_code}\n" \
             -H "Content-Type: application/json; charset=utf-8" \
             --data-binary @indexnow.json https://api.indexnow.org/indexnow
