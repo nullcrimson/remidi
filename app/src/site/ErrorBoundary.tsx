@@ -9,6 +9,12 @@ import { forgetEntry } from '../browser/entry';
 import { clearStored } from '../browser/storage';
 import { track } from '../stats/stats';
 
+/** Reloads once the page's history entry is empty; it would bring back the settings just deleted. */
+function reloadEmpty(reload: () => void): void {
+  if (forgetEntry()) reload();
+  else window.setTimeout(() => reloadEmpty(reload), 1000);
+}
+
 function Fallback({ message, onReload }: { message: string; onReload: () => void }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
@@ -44,8 +50,7 @@ function Fallback({ message, onReload }: { message: string; onReload: () => void
                 onClick={() => {
                   track('storage-cleared');
                   clearStored();
-                  forgetEntry();
-                  onReload();
+                  reloadEmpty(onReload);
                 }}
               >
                 {t({ id: 'crash-reset-do' })}

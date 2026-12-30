@@ -56,8 +56,8 @@ export interface Read<T> {
 function readRecord<V>(value: unknown, entry: (key: string, value: unknown) => [PropertyKey, V] | null): Read<Record<PropertyKey, V>> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return { read: {}, whole: false };
   const entries = Object.entries(value).map(([key, raw]) => entry(key, raw));
-  const read = entries.filter((e) => e !== null);
-  return { read: Object.fromEntries(read) as Record<PropertyKey, V>, whole: read.length === entries.length };
+  const read = Object.fromEntries(entries.filter((e) => e !== null)) as Record<PropertyKey, V>;
+  return { read, whole: Object.keys(read).length === entries.length };
 }
 
 /** Reads stored target edits, those it cannot read left out. */

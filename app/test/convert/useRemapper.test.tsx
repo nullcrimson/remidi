@@ -211,7 +211,7 @@ describe('the session', () => {
   });
 
   describe('after a link', () => {
-    const left = () => keepInEntry({ session: localStorage.getItem('midiremap:session')! });
+    const left = () => keepInEntry(localStorage.getItem('midiremap:session')!);
     const asLeft = async (runtime = RUNTIME) => {
       const screen = await opened(runtime);
       expect(screen.current).toMatchObject({ src: 'ggd_invasion', tgt: 'ezdrummer', presetId: 'p1' });

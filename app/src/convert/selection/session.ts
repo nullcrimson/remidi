@@ -6,6 +6,7 @@ import { MISSING_OPTIONS } from '../../setup/missing';
 import { UNRECOGNIZED_OPTIONS } from '../../setup/unrecognized';
 import { quarantine } from '../../browser/quarantine';
 import { entry, keepInEntry } from '../../browser/entry';
+import { millis } from '../../browser/time';
 import { readStored, readStoredStrict, removeStored, writeStored } from '../../browser/storage';
 import type { Vocabulary } from '../../engine/canon';
 import { knownEdits, readEdits, readSrcEdits, type StoredEdits } from '../../setup/overrides';
@@ -139,7 +140,8 @@ function knownWhole(raw: string, { engines, vocabulary }: Known): boolean {
     && among(channel, CHANNELS.map((c) => c.value))
     && among(missing, MISSING_OPTIONS.map((o) => o.value))
     && among(unrecognized, UNRECOGNIZED_OPTIONS.map((o) => o.value))
-    && (typeof presetId === 'string' || among(presetId, [null]));
+    && (typeof presetId === 'string' || among(presetId, [null]))
+    && Object.keys(session.fields).every((field) => field === 'version' || field in EMPTY_SESSION);
 }
 
 let kept = true;
@@ -153,14 +155,24 @@ function subscribe(listener: () => void): () => void {
 /** Whether a reload brings back the session saved last. */
 export const useSessionKept = (): boolean => useSyncExternalStore(subscribe, () => kept);
 
+const RETRY = millis(1000);
+let retry: number | undefined;
+
+/** Keeps `text` in the history entry, and tries again until the browser takes it: a reload would bring back the older one. */
+function keepInPage(text: string, mayReplace: (before: string | undefined) => boolean): void {
+  window.clearTimeout(retry);
+  kept = mayReplace(entry().session) && keepInEntry(text);
+  if (!kept) retry = window.setTimeout(() => keepInPage(text, mayReplace), RETRY);
+  listeners.forEach((listener) => listener());
+}
+
 /** Keeps the session in the history entry and for the next visit; one that is not `known` whole is set aside first, or stays. */
 export function saveSession(session: Session, known: Known): void {
   const text = serialized(session);
   const mayReplace = (before: string | null | undefined) =>
     before === null || before === undefined || before === text || knownWhole(before, known) || quarantine([before]);
-  kept = mayReplace(entry().session) && keepInEntry({ session: text });
+  keepInPage(text, mayReplace);
   const before = shared();
   if (before !== 'blocked' && mayReplace(before) && writeStored('session', text)) removeStored('missing');
   else meet('session-unsaved');
-  listeners.forEach((listener) => listener());
 }

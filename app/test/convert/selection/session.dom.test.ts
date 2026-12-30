@@ -124,6 +124,8 @@ describe('session', () => {
       ['an edit of an unknown drum', JSON.stringify({ ...FULL, version: 1, edits: { 'kick.main': 35, 'future.hit': 60 } })],
       ['an unknown engine', JSON.stringify({ ...FULL, version: 1, tgt: 'future_kit' })],
       ['an unknown setting', JSON.stringify({ ...FULL, version: 1, channel: 'some' })],
+      ['a field of a later version', JSON.stringify({ ...FULL, version: 1, swing: 3 })],
+      ['two edits of one note', JSON.stringify({ ...FULL, version: 1, srcEdits: { 24: 'snare1.hit', '024': null } })],
       ['spaces between its fields too', JSON.stringify({ ...FULL, version: 1, src: 'future_kit' }, null, 2)],
     ];
 
@@ -136,14 +138,14 @@ describe('session', () => {
     });
 
     it('is set aside from the history entry as well', () => {
-      keepInEntry({ session: UNREADABLE[1][1] });
+      keepInEntry(UNREADABLE[1][1]);
       saveSession(FULL);
       expect(aside()).toEqual([UNREADABLE[1][1]]);
     });
 
     it.each(UNREADABLE)('is not written over when it cannot be set aside: %s', (_, stored) => {
       localStorage.setItem(SESSION_KEY, stored);
-      keepInEntry({ session: stored });
+      keepInEntry(stored);
       const write = localStorage.setItem.bind(localStorage);
       const set = vi.spyOn(localStorage, 'setItem').mockImplementation((name, value) => {
         if (name === 'midiremap:quarantine') throw new DOMException('full', 'QuotaExceededError');
@@ -168,9 +170,9 @@ describe('session', () => {
 
     it('comes back though another page saved its own later', () => {
       saveSession(FULL);
-      const left = entry().session;
+      const left = entry().session!;
       saveSession(OTHER);
-      keepInEntry({ session: left });
+      keepInEntry(left);
       expect(entryHasSession()).toBe(true);
       expect(loadSession()).toEqual(FULL);
     });
@@ -180,6 +182,31 @@ describe('session', () => {
       forgetEntry();
       expect(entryHasSession()).toBe(false);
       expect(loadSession()).toEqual(OTHER);
+    });
+
+    it.each([
+      ['changes nothing without a word', () => undefined],
+      ['throws', () => {
+        throw new DOMException('too often', 'SecurityError');
+      }],
+    ])('is kept a moment later by a browser that, after many changes, %s', (_, refusal) => {
+      vi.useFakeTimers();
+      saveSession(OTHER);
+      const refuse = vi.spyOn(history, 'replaceState').mockImplementation(refusal);
+      saveSession(FULL);
+      refuse.mockRestore();
+      expect(loadSession()).toEqual(OTHER);
+      vi.advanceTimersByTime(1000);
+      expect(loadSession()).toEqual(FULL);
+      vi.useRealTimers();
+    });
+
+    it('leaves what others keep there, and takes nothing of theirs for its own', () => {
+      history.replaceState({ other: 55, session: null, noteEditor: 1 }, '');
+      expect(entryHasSession()).toBe(false);
+      saveSession(FULL);
+      expect(history.state).toMatchObject({ other: 55 });
+      expect(loadSession()).toEqual(FULL);
     });
 
     it('is kept though the browser stores nothing', () => {

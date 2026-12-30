@@ -10,22 +10,30 @@ interface Entry {
   session?: string;
 }
 
+const state = (): object => {
+  const found: unknown = history.state;
+  return typeof found === 'object' && found !== null ? found : {};
+};
+
+/** What of ours the current entry holds. */
 export function entry(): Entry {
-  const state: unknown = history.state;
-  return typeof state === 'object' && state !== null ? state : {};
+  const { noteEditor, session } = state() as Partial<Record<keyof Entry, unknown>>;
+  return { ...(noteEditor === true && { noteEditor }), ...(typeof session === 'string' && { session }) };
 }
 
-/** Keeps `change` in the current entry, and says whether the browser did: Safari refuses many changes in a short time. */
-export function keepInEntry(change: Entry): boolean {
+/** Changes the current entry's state and says whether it took: after many changes in a short time Safari throws, and Chromium changes nothing without a word. */
+function changed(next: object | null, took: () => boolean): boolean {
   try {
-    history.replaceState({ ...entry(), ...change }, '');
-    return true;
+    history.replaceState(next, '');
+    return took();
   } catch {
     return false;
   }
 }
 
-/** Empties the current entry. */
-export function forgetEntry(): void {
-  history.replaceState(null, '');
-}
+/** Keeps `session` in the current entry, and says whether the browser did. */
+export const keepInEntry = (session: string): boolean =>
+  changed({ ...state(), session }, () => entry().session === session);
+
+/** Empties the current entry, and says whether the browser did. */
+export const forgetEntry = (): boolean => changed(null, () => history.state === null);
