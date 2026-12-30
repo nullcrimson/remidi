@@ -16,5 +16,6 @@ pub(crate) use self::{
     channel::ChannelFilter,
     codec::{parse, write},
     event::{channel_wire, hit, note_key, NoteEvent, Release, Touch},
+    meter::ticks,
     track::{is_closed, track_at, END_OF_TRACK},
 };

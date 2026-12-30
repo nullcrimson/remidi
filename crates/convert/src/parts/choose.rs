@@ -11,17 +11,28 @@ use super::{
 };
 use crate::midi::{Channel, ChannelFilter, TrackNo};
 
+/// What a conversion rewrites in one track.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct TrackFilter {
+    /// The channels it rewrites every note event of.
+    pub own: ChannelFilter,
+    /// The channels all of whose hits are rewritten, wherever they are: a release or a choke
+    /// here on one of them goes where its hit in another track went.
+    pub follows: ChannelFilter,
+}
+
 /// One filter per track of the file it was made for, in track order.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct TrackFilters(Vec<ChannelFilter>);
+pub(crate) struct TrackFilters(Vec<TrackFilter>);
 
 impl TrackFilters {
-    fn uniform(index: &PartIndex, filter: ChannelFilter) -> Self {
-        Self(vec![filter; index.tracks()])
+    fn uniform(index: &PartIndex, own: ChannelFilter) -> Self {
+        let follows = ChannelFilter::NONE;
+        Self(vec![TrackFilter { own, follows }; index.tracks()])
     }
 
     /// Accepting in each track of `index`'s file the channels `picked` names in it, every one of
-    /// which has hits in the file. A channel with all its parts picked is accepted in every track:
+    /// which has hits in the file. A channel with all its parts picked is followed in every track:
     /// where it has no hit, its releases and chokes can only be those of the picked.
     fn of(index: &PartIndex, picked: &PartSet) -> Self {
         let left: BTreeSet<Channel> = index
@@ -29,30 +40,24 @@ impl TrackFilters {
             .difference(picked)
             .map(|part| part.channel)
             .collect();
-        let mut filters = vec![ChannelFilter::NONE; index.tracks()];
+        let whole = picked.iter().filter(|part| !left.contains(&part.channel));
+        let follows = whole.fold(ChannelFilter::NONE, |f, part| f.with(part.channel));
+        let own = ChannelFilter::NONE;
+        let mut filters = vec![TrackFilter { own, follows }; index.tracks()];
         for part in picked {
-            let everywhere = !left.contains(&part.channel);
-            for (track, filter) in filters.iter_mut().enumerate() {
-                if everywhere || track == part.track.index() {
-                    *filter = filter.with(part.channel);
-                }
-            }
+            let filter = &mut filters[part.track.index()];
+            filter.own = filter.own.with(part.channel);
         }
         Self(filters)
     }
 
+    pub(crate) fn iter(&self) -> impl Iterator<Item = TrackFilter> + '_ {
+        self.0.iter().copied()
+    }
+
     /// Whether it accepts `part`, a part with hits in its file.
     fn accepts(&self, part: Part) -> bool {
-        self.0[part.track.index()].accepts(part.channel)
-    }
-}
-
-impl IntoIterator for TrackFilters {
-    type Item = ChannelFilter;
-    type IntoIter = std::vec::IntoIter<ChannelFilter>;
-
-    fn into_iter(self) -> Self::IntoIter {
-        self.0.into_iter()
+        self.0[part.track.index()].own.accepts(part.channel)
     }
 }
 

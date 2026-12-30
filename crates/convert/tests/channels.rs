@@ -91,6 +91,49 @@ fn auto_moves_the_releases_and_chokes_of_a_hit_in_another_track() {
     );
 }
 
+/// 52 and 65 both land on 49: 65 strikes it at 60, over the 52 of tick 0.
+#[test]
+fn a_release_in_another_track_ends_its_own_hit_and_no_newer_one() {
+    let struck_over = [
+        (0, DRUMS, on(52)),
+        (60, DRUMS, on(65)),
+        (70, DRUMS, off(65)),
+    ];
+    let elsewhere = |ev: Ev| {
+        let out = ggd_to_ezd(&tracks(&[&struck_over, &[ev]]), ChannelScope::Auto).unwrap();
+        events(&out.bytes, 1)
+    };
+    assert_eq!(elsewhere((30, DRUMS, off(52))), [(30, DRUMS, off(49))]);
+    assert_eq!(elsewhere((90, DRUMS, off(52))), []);
+    assert_eq!(elsewhere((90, DRUMS, choke(52))), []);
+    assert_eq!(elsewhere((90, DRUMS, choke(65))), [(90, DRUMS, choke(49))]);
+    // Nothing of 65 sounds any more: as it was, it ends nothing.
+    assert_eq!(elsewhere((200, DRUMS, off(65))), [(200, DRUMS, off(65))]);
+}
+
+/// A player takes what falls on one tick track by track.
+#[test]
+fn a_release_on_the_tick_of_a_newer_hit_is_written_when_its_track_comes_first() {
+    let hits = [
+        (0, DRUMS, on(52)),
+        (60, DRUMS, on(65)),
+        (70, DRUMS, off(65)),
+    ];
+    let release = [(60, DRUMS, off(52))];
+    let first = ggd_to_ezd(&tracks(&[&release, &hits]), ChannelScope::Auto).unwrap();
+    assert_eq!(events(&first.bytes, 0), [(60, DRUMS, off(49))]);
+    let last = ggd_to_ezd(&tracks(&[&hits, &release]), ChannelScope::Auto).unwrap();
+    assert_eq!(events(&last.bytes, 1), []);
+}
+
+#[test]
+fn a_release_beside_hits_of_its_note_in_two_tracks_stays_as_it_is() {
+    let hit = [(0, DRUMS, on(24)), (50, DRUMS, off(24))];
+    let midi = tracks(&[&hit, &hit, &[(20, DRUMS, off(24))]]);
+    let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
+    assert_eq!(events(&out.bytes, 2), [(20, DRUMS, off(24))]);
+}
+
 #[test]
 fn a_picked_part_moves_its_releases_in_other_tracks_unless_they_may_be_another_parts() {
     let out = ggd_to_ezd_parts(&split(BASS), &["1:1"]).unwrap();
