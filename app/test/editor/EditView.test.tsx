@@ -5,11 +5,10 @@ import { EditView } from '../../src/editor/EditView';
 import type { Notice, Pick as EditorPick } from '../../src/editor/overlay';
 import type { Editor } from '../../src/editor/useEditor';
 import { vocabularyOf } from '../../src/engine/canon';
-import type { SavedMapping } from '../../src/presets/mappings';
 import type { Canon, Drum, CanonEntry, VoicePlan } from '../../src/engine/midiremap';
 import type { Edits } from '../../src/setup/overrides';
 import { family_order } from '../stubs/wasm';
-import { enginePair, presetName, typed } from '../typed';
+import { typed } from '../typed';
 
 const editor = typed<Editor>({
   rows: [{ canon: 'KickMain', label: 'Kick', family: 'Kick', srcNotes: [24], defaultTgtNote: 36, outcome: { status: 'direct' as const, note: 36 } }],
@@ -42,18 +41,14 @@ const editor = typed<Editor>({
 
 const props = {
   editor,
-  pair: enginePair('ggd_invasion', 'ezdrummer'),
   srcName: 'GGD Invasion',
   tgtName: 'EZdrummer 3',
   oct: 'c1' as const,
-  existingPreset: undefined,
-  presetsAtCap: false,
+  savePreset: <button type="button">Save as preset</button>,
   presetsUnsaved: false,
   assigning: null,
   initialShow: 'all' as const,
   onClose: vi.fn(),
-  onSavePreset: vi.fn(),
-  onUpdatePreset: vi.fn(),
 };
 
 const rowOfDrum = (drum: string) =>
@@ -130,42 +125,6 @@ describe('EditView', () => {
     expect(screen.queryByLabelText('Add source note')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /Advanced/i }));
     expect(screen.getByLabelText('Add source note')).toBeInTheDocument();
-  });
-
-  it('saves a new preset with the prefilled pair name', async () => {
-    const onSavePreset = vi.fn();
-    render(
-      <EditView {...props} editor={{ ...editor, edits: typed<Edits>({ KickMain: 40 }) }} onSavePreset={onSavePreset} />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Save as preset' }));
-    expect(screen.getByLabelText('Preset name')).toHaveValue('GGD→EZD');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(onSavePreset).toHaveBeenCalledWith('GGD→EZD');
-  });
-
-  it('updates an existing preset for the same pair', async () => {
-    const onUpdatePreset = vi.fn();
-    const existingPreset = typed<SavedMapping>({
-      id: 'p1',
-      name: presetName('mine'),
-      src: 'ggd_invasion',
-      tgt: 'ezdrummer',
-      edits: {},
-      srcEdits: {},
-      updatedAt: 1,
-    });
-    render(
-      <EditView
-        {...props}
-        editor={{ ...editor, edits: typed<Edits>({ KickMain: 40 }) }}
-        existingPreset={existingPreset}
-        onUpdatePreset={onUpdatePreset}
-      />,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Update preset' }));
-    expect(screen.getByLabelText('Preset name')).toHaveValue('mine');
-    await userEvent.click(screen.getByRole('button', { name: 'Update' }));
-    expect(onUpdatePreset).toHaveBeenCalledWith(existingPreset, 'mine');
   });
 
   it('shows a dash in the target picker of a dropped row', () => {

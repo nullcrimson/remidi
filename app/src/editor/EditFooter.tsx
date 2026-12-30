@@ -1,32 +1,21 @@
+import type { ReactElement } from 'react';
 import { useT } from '../locale/localeContext';
-import type { EnginePair } from '../engine/enginePair';
-import type { PresetName } from '../engine/midiremap';
-import type { SavedMapping } from '../presets/mappings';
 import { UnsavedNotice } from '../presets/UnsavedNotice';
 import { Button } from '../ui/Button';
 import { TextButton } from '../ui/TextButton';
-import { SavePreset } from './SavePreset';
 
 /** The editor's sticky footer: change count, Reset all, save as preset, Done. */
 export function EditFooter({
   changes,
   onResetAll,
-  pair,
-  existingPreset,
-  presetsAtCap,
+  savePreset,
   presetsUnsaved,
-  onSavePreset,
-  onUpdatePreset,
   onDone,
 }: {
   changes: number;
   onResetAll: () => void;
-  pair: EnginePair;
-  existingPreset: SavedMapping | undefined;
-  presetsAtCap: boolean;
+  savePreset: ReactElement;
   presetsUnsaved: boolean;
-  onSavePreset: (name: PresetName) => void;
-  onUpdatePreset: (preset: SavedMapping, name: PresetName) => void;
   onDone: () => void;
 }) {
   const t = useT();
@@ -54,13 +43,7 @@ export function EditFooter({
         sm:w-auto
       "
       >
-        <SavePreset
-          pair={pair}
-          existingPreset={existingPreset}
-          atCap={presetsAtCap}
-          onSave={onSavePreset}
-          onUpdate={onUpdatePreset}
-        />
+        {savePreset}
         <Button variant="primary" size="md" onClick={onDone}>
           {t({ id: 'edit-done' })}
         </Button>

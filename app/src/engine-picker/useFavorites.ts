@@ -1,6 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
+import { onStoredChange, readStored, writeStored } from '../browser/storage';
 import { track } from '../stats/stats';
-import { writeStored } from '../browser/storage';
-import { useStored, type StoredForm } from '../browser/useStored';
 import type { EngineSideName } from './usePickingSide';
 
 interface Favorites {
@@ -19,17 +19,23 @@ function parse(raw: string | null): Set<string> {
   }
 }
 
-const STARRED: StoredForm<Set<string>> = {
-  read: parse,
-  write: (key, ids) => writeStored(key, JSON.stringify([...ids])),
-};
+/** The starred engines of one side, shared with other tabs. Nothing is written before the first change, so text this version cannot read stays put. */
+export function useFavorites(side: EngineSideName): Favorites {
+  const key = `favorites:${side}` as const;
+  const [favorites, setFavorites] = useState(() => parse(readStored(key)));
+  const latest = useRef(favorites);
+  const show = (ids: Set<string>) => {
+    latest.current = ids;
+    setFavorites(ids);
+  };
 
-export function useFavorites(scope: EngineSideName): Favorites {
-  const [favorites, change] = useStored(`favorites:${scope}`, STARRED);
+  useEffect(() => onStoredChange(key, () => show(parse(readStored(key)))), [key]);
 
   const toggleFavorite = (id: string) => {
-    track('engine-starred', { id, on: !favorites.has(id) });
-    change((now) => (now.has(id) ? new Set([...now].filter((other) => other !== id)) : new Set([...now, id])));
+    const on = !latest.current.has(id);
+    track('engine-starred', { id, on });
+    show(new Set(on ? [...latest.current, id] : [...latest.current].filter((other) => other !== id)));
+    writeStored(key, JSON.stringify([...latest.current]));
   };
 
   return { favorites, toggleFavorite };

@@ -3,6 +3,7 @@ import { CardDropzone } from './convert/files/CardDropzone';
 import { SourceAdviceNotice } from './convert/SourceAdviceNotice';
 import { useNoticePlace } from './convert/source/noticePlace';
 import { EditView } from './editor/EditView';
+import { SavePreset } from './editor/SavePreset';
 import { EngineColumns } from './engine-picker/EngineColumns';
 import type { Catalog } from './engine-picker/useEngineCatalog';
 import { usePickingSide } from './engine-picker/usePickingSide';
@@ -19,7 +20,7 @@ import { ErrorText } from './ui/ErrorText';
 import { StatusNotice } from './ui/StatusNotice';
 import { Step } from './convert/Step';
 import { stepStates } from './convert/stepState';
-import { sourceStage, sourceSurface } from './convert/source/sourceSurface';
+import { sourceSurface } from './convert/source/sourceSurface';
 import { isConverted, resultsOf } from './convert/run/useConverter';
 import { CONVERTER_STEPS } from './locale/docs';
 import { useConversionReport } from './report/useConversionReport';
@@ -68,7 +69,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
   const picker = usePickingSide(request);
   const actions = remapper.conversion.kind === 'ready' ? remapper.conversion.actions : null;
   const { view: reportView, dropMissing } = useConversionReport({ ...editor, ...remapper, results: resultsOf(conv), actions });
-  const surface = sourceSurface(sourceStage(conv, remapper.sourceQuestion.offer, reportView.totals.unrecognized));
+  const surface = sourceSurface(conv, remapper.sourceQuestion.offer);
   const noticePlace = useNoticePlace();
   const intake = {
     load: runtime.load,
@@ -102,18 +103,14 @@ export default function App({ runtime }: { runtime: Runtime }) {
         <Card mainRef={focus.ref('main')}>
           <EditView
             editor={editor}
-            pair={view.pair}
             srcName={shown.source}
             tgtName={shown.target}
             oct={remapper.oct}
-            existingPreset={openPreset}
-            presetsAtCap={saved.atCap}
+            savePreset={<SavePreset pair={view.pair} existingPreset={openPreset} atCap={saved.atCap} onSave={(name) => presets.save(view.pair, name)} onUpdate={presets.update} />}
             presetsUnsaved={saved.unsaved}
             assigning={view.assigning}
             initialShow={view.show}
             onClose={closeEditor}
-            onSavePreset={(name) => presets.save(view.pair, name)}
-            onUpdatePreset={presets.update}
           />
         </Card>
       </Page>,

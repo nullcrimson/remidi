@@ -1,8 +1,7 @@
 import { useT } from '../locale/localeContext';
-import { useRef } from 'react';
+import { useRef, type ComponentProps } from 'react';
 import { flushSync } from 'react-dom';
 import type { Engine } from '../engine/midiremap';
-import type { PresetName } from '../engine/midiremap';
 import type { SavedMapping } from './mappings';
 import { MonoLabel } from '../ui/MonoLabel';
 import { SavedMappingChip } from './SavedMappingChip';
@@ -10,29 +9,15 @@ import { SavedMappingChip } from './SavedMappingChip';
 export function SavedMappingChips({
   mappings,
   engines,
-  atCap,
   onFocusFallback,
-  onLoad,
-  onEdit,
-  onRename,
-  onDuplicate,
-  onExport,
-  onRack,
   onDelete,
+  ...chip
 }: {
   mappings: SavedMapping[];
   engines: Engine[];
-  atCap: boolean;
   /** Where focus goes when the last chip is deleted. */
   onFocusFallback: () => void;
-  onLoad: (m: SavedMapping) => void;
-  onEdit: (m: SavedMapping) => void;
-  onRename: (opened: SavedMapping, name: PresetName) => void;
-  onDuplicate: (m: SavedMapping) => void;
-  onExport: (m: SavedMapping) => void;
-  onRack: (m: SavedMapping) => void;
-  onDelete: (m: SavedMapping) => void;
-}) {
+} & Omit<ComponentProps<typeof SavedMappingChip>, 'mapping' | 'known'>) {
   const t = useT();
   const listRef = useRef<HTMLUListElement>(null);
   const remove = (preset: SavedMapping) => {
@@ -59,13 +44,7 @@ export function SavedMappingChips({
             key={m.id}
             mapping={m}
             known={known(m.src) && known(m.tgt)}
-            atCap={atCap}
-            onLoad={onLoad}
-            onEdit={onEdit}
-            onRename={onRename}
-            onDuplicate={onDuplicate}
-            onExport={onExport}
-            onRack={onRack}
+            {...chip}
             onDelete={remove}
           />
         ))}

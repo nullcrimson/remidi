@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Offered } from '../../../src/convert/source/sourceOffer';
-import { sourceStage, sourceSurface } from '../../../src/convert/source/sourceSurface';
+import { sourceSurface } from '../../../src/convert/source/sourceSurface';
 import type { Conv, ResultFile } from '../../../src/convert/run/useConverter';
 import type { QuestionState } from '../../../src/convert/source/useSourceQuestion';
 import { enginePair, typed } from '../../typed';
@@ -13,35 +13,28 @@ const IDLE: Conv = { kind: 'idle' };
 const offer = (kind: Exclude<QuestionState['kind'], 'none'>): QuestionState => ({ kind, offered: OFFERED });
 const NONE: QuestionState = { kind: 'none' };
 
-const surfaceOf = (conv: Conv, state: QuestionState, unrecognized: number) =>
-  sourceSurface(sourceStage(conv, state, unrecognized));
-
 describe('sourceSurface', () => {
   it('shows the notice, with what is offered, while something is offered', () => {
-    expect(surfaceOf(IDLE, offer('offered'), 0)).toEqual({ kind: 'notice', offered: OFFERED });
+    expect(sourceSurface(IDLE, offer('offered'))).toEqual({ kind: 'notice', offered: OFFERED });
   });
 
   it('shows the notice, with what is offered, while Convert would ask and the question is not open', () => {
-    expect(surfaceOf(IDLE, offer('due'), 0)).toEqual({ kind: 'notice', offered: OFFERED });
+    expect(sourceSurface(IDLE, offer('due'))).toEqual({ kind: 'notice', offered: OFFERED });
   });
 
   it('shows the question, and not the notice, while the question is open', () => {
-    expect(surfaceOf(IDLE, offer('open'), 0)).toEqual({ kind: 'question', offered: OFFERED });
+    expect(sourceSurface(IDLE, offer('open'))).toEqual({ kind: 'question', offered: OFFERED });
   });
 
   it('shows nothing while setting up when nothing is offered', () => {
-    expect(surfaceOf(IDLE, NONE, 0)).toEqual({ kind: 'none' });
+    expect(sourceSurface(IDLE, NONE)).toEqual({ kind: 'none' });
   });
 
-  it('shows the done card block once a file is converted, whatever else is offered or open', () => {
-    expect(surfaceOf(DONE, offer('open'), 4)).toEqual({ kind: 'done' });
-  });
-
-  it('shows nothing on a done card without unrecognized notes', () => {
-    expect(surfaceOf(DONE, offer('offered'), 0)).toEqual({ kind: 'none' });
+  it('shows nothing once a file is converted, whatever is offered or open', () => {
+    expect(sourceSurface(DONE, offer('open'))).toEqual({ kind: 'none' });
   });
 
   it('treats a run that converted no file as still setting up', () => {
-    expect(surfaceOf({ ...DONE, results: [] }, offer('offered'), 0)).toEqual({ kind: 'notice', offered: OFFERED });
+    expect(sourceSurface({ ...DONE, results: [] }, offer('offered'))).toEqual({ kind: 'notice', offered: OFFERED });
   });
 });

@@ -1,12 +1,11 @@
 import { useT } from '../locale/localeContext';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { flushSync } from 'react-dom';
 import type { Editor } from './useEditor';
 import { useFilter } from '../ui/useFilter';
 import { groupByFamily } from './families';
-import { pairName, type EnginePair } from '../engine/enginePair';
-import type { Canon, OctaveBase, PresetName } from '../engine/midiremap';
-import type { SavedMapping } from '../presets/mappings';
+import { pairName } from '../engine/enginePair';
+import type { Canon, OctaveBase } from '../engine/midiremap';
 import type { Assigning } from './assigning';
 import { isIssue, type EditFilter } from './editFilter';
 import { EditFilters } from './EditFilters';
@@ -22,35 +21,27 @@ import { TextButton } from '../ui/TextButton';
 
 interface EditViewProps {
   editor: Editor;
-  pair: EnginePair;
   srcName: string;
   tgtName: string;
   oct: OctaveBase;
-  existingPreset: SavedMapping | undefined;
-  presetsAtCap: boolean;
+  savePreset: ReactElement;
   presetsUnsaved: boolean;
   assigning: Assigning | null;
   initialShow: EditFilter;
   onClose: (how: Exclude<CloseHow, 'history'>) => void;
-  onSavePreset: (name: PresetName) => void;
-  onUpdatePreset: (preset: SavedMapping, name: PresetName) => void;
 }
 
 /** The note editor screen: it owns the editor and hands each part only what it reads. */
 export function EditView({
   editor,
-  pair,
   srcName,
   tgtName,
   oct,
-  existingPreset,
-  presetsAtCap,
+  savePreset,
   presetsUnsaved,
   assigning,
   initialShow,
   onClose,
-  onSavePreset,
-  onUpdatePreset,
 }: EditViewProps) {
   const t = useT();
   const { rows, planError, changed, canonOptions, families, reset } = editor;
@@ -175,12 +166,8 @@ export function EditView({
           reset();
           headingRef.current?.focus();
         }}
-        pair={pair}
-        existingPreset={existingPreset}
-        presetsAtCap={presetsAtCap}
+        savePreset={savePreset}
         presetsUnsaved={presetsUnsaved}
-        onSavePreset={onSavePreset}
-        onUpdatePreset={onUpdatePreset}
         onDone={() => onClose('done')}
       />
     </div>
