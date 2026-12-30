@@ -33,6 +33,8 @@ export function runFilterScript(document: Document): void {
   };
   let reported = false;
   input.hidden = false;
+  // A page the browser brings back holds the text typed before, and tells no one.
+  window.addEventListener('pageshow', apply);
   input.addEventListener('input', () => {
     if (!reported && input.value.trim() !== '') {
       reported = true;

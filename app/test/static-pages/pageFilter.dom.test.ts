@@ -33,6 +33,13 @@ describe('the list filter of the static pages', () => {
     expect(umami).toHaveBeenCalledOnce();
   });
 
+  it('filters by the text the browser brought back with the page, and sends nothing for it', () => {
+    document.querySelector<HTMLInputElement>('input[data-filter]')!.value = 'superior';
+    window.dispatchEvent(new Event('pageshow'));
+    expect([...document.querySelectorAll<HTMLElement>('[data-q]')].filter((row) => !row.hidden).map((row) => row.textContent)).toEqual(['Superior']);
+    expect(umami).not.toHaveBeenCalled();
+  });
+
   it('sends nothing for a blank input', () => {
     type('   ');
     expect(umami).not.toHaveBeenCalled();
