@@ -91,93 +91,50 @@ fn auto_moves_the_releases_and_chokes_of_a_hit_in_another_track() {
     );
 }
 
-/// 52 and 65 both land on 49: 65 strikes it at 60, over the 52 of tick 0.
+/// 52 and 65 of Invasion are both the crash on 49 of EZdrummer: what ends one could end the other.
 #[test]
-fn a_release_in_another_track_ends_its_own_hit_and_no_newer_one() {
-    let struck_over = [
-        (0, DRUMS, on(52)),
-        (60, DRUMS, on(65)),
-        (70, DRUMS, off(65)),
-    ];
-    let elsewhere = |ev: Ev| {
-        let out = ggd_to_ezd(&tracks(&[&struck_over, &[ev]]), ChannelScope::Auto).unwrap();
-        events(&out.bytes, 1)
-    };
-    assert_eq!(elsewhere((30, DRUMS, off(52))), [(30, DRUMS, off(49))]);
-    assert_eq!(elsewhere((90, DRUMS, off(52))), []);
-    assert_eq!(elsewhere((90, DRUMS, choke(52))), []);
-    assert_eq!(elsewhere((90, DRUMS, choke(65))), [(90, DRUMS, choke(49))]);
-    // Nothing of 65 sounds any more: as it was, it ends nothing.
-    assert_eq!(elsewhere((200, DRUMS, off(65))), [(200, DRUMS, off(65))]);
-}
-
-/// A player takes what falls on one tick track by track.
-#[test]
-fn a_release_on_the_tick_of_a_newer_hit_is_written_when_its_track_comes_first() {
-    let hits = [
-        (0, DRUMS, on(52)),
-        (60, DRUMS, on(65)),
-        (70, DRUMS, off(65)),
-    ];
-    let release = [(60, DRUMS, off(52))];
-    let first = ggd_to_ezd(&tracks(&[&release, &hits]), ChannelScope::Auto).unwrap();
-    assert_eq!(events(&first.bytes, 0), [(60, DRUMS, off(49))]);
-    let last = ggd_to_ezd(&tracks(&[&hits, &release]), ChannelScope::Auto).unwrap();
-    assert_eq!(events(&last.bytes, 1), []);
-}
-
-/// 52 rings in the first track after its release, till the 65 of the second strikes their 49.
-#[test]
-fn a_choke_in_another_track_leaves_a_newer_cymbal_of_a_third_alone() {
-    let old = [(0, DRUMS, on(52)), (10, DRUMS, off(52))];
-    let new = [(60, DRUMS, on(65)), (70, DRUMS, off(65))];
-    let elsewhere = |ev: Ev| {
-        let out = ggd_to_ezd(&tracks(&[&old, &new, &[ev]]), ChannelScope::Auto).unwrap();
-        events(&out.bytes, 2)
-    };
-    assert_eq!(elsewhere((30, DRUMS, choke(52))), [(30, DRUMS, choke(49))]);
-    assert_eq!(elsewhere((90, DRUMS, choke(52))), []);
-    assert_eq!(elsewhere((90, DRUMS, choke(65))), [(90, DRUMS, choke(49))]);
-}
-
-#[test]
-fn a_release_in_another_track_ends_no_newer_hit_of_a_third() {
+fn releases_and_chokes_in_another_track_stay_when_two_notes_struck_their_key() {
     let old = [(0, DRUMS, on(52))];
     let new = [(60, DRUMS, on(65)), (70, DRUMS, off(65))];
-    let release = |tick| {
-        let midi = tracks(&[&old, &new, &[(tick, DRUMS, off(52))]]);
-        let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
-        events(&out.bytes, 2)
-    };
-    assert_eq!(release(90), []);
-    // The newer one has ended: without this release the older would never.
-    assert_eq!(release(160), [(160, DRUMS, off(49))]);
+    let elsewhere = [
+        (30, DRUMS, choke(52)),
+        (60, DRUMS, off(52)),
+        (0, DRUMS, choke(65)),
+    ];
+    let out = ggd_to_ezd(&tracks(&[&old, &new, &elsewhere]), ChannelScope::Auto).unwrap();
+    assert_eq!(events(&out.bytes, 2), elsewhere);
+
+    let out = ggd_to_ezd(&tracks(&[&old, &elsewhere]), ChannelScope::Auto).unwrap();
+    let moved = [
+        (30, DRUMS, choke(49)),
+        (60, DRUMS, off(49)),
+        (0, DRUMS, choke(65)),
+    ];
+    assert_eq!(events(&out.bytes, 1), moved);
 }
 
+/// EZdrummer's 71 and 76 are both 88 of BFD3, and its 88 is BFD3's 71: the release of 88, left as
+/// it is, still ends one of the two.
 #[test]
-fn a_release_in_another_track_ends_hits_struck_together_with_the_last_of_them() {
-    let (one, two) = ([(0, DRUMS, on(52))], [(0, DRUMS, on(65))]);
-    let releases = [(30, DRUMS, off(65)), (30, DRUMS, off(52))];
-    let out = ggd_to_ezd(&tracks(&[&one, &two, &releases]), ChannelScope::Auto).unwrap();
-    assert_eq!(events(&out.bytes, 2), [(60, DRUMS, off(49))]);
-}
-
-/// 35 and 36 of General MIDI are both the kick on 36 of EZdrummer.
-#[test]
-fn a_release_in_another_track_stays_when_its_note_keeps_its_number() {
+fn a_release_in_another_track_stays_when_its_old_number_is_a_shared_key() {
     let catalog = Catalog::builtin();
     let (src, tgt) = (
-        catalog.get("general_midi").unwrap(),
         catalog.get("ezdrummer").unwrap(),
+        catalog.get("bfd3").unwrap(),
     );
     let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-    let old = [(0, DRUMS, on(36))];
-    let new = [(60, DRUMS, on(35)), (70, DRUMS, off(35))];
-    for release in [(90, DRUMS, off(36)), (160, DRUMS, off(36))] {
-        let midi = tracks(&[&old, &new, &[release]]);
-        let out = convert(&midi, &mapping, &ChannelScope::Auto.into()).map(support::done);
-        assert_eq!(events(&out.unwrap().bytes, 2), [release]);
-    }
+    let releases = [(110, DRUMS, off(71)), (0, DRUMS, off(88))];
+    let midi = tracks(&[
+        &releases,
+        &[(0, DRUMS, on(71))],
+        &[
+            (10, DRUMS, on(88)),
+            (50, DRUMS, on(76)),
+            (50, DRUMS, off(76)),
+        ],
+    ]);
+    let out = convert(&midi, &mapping, &ChannelScope::Auto.into()).map(support::done);
+    assert_eq!(events(&out.unwrap().bytes, 0), releases);
 }
 
 #[test]

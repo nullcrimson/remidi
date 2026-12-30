@@ -17,7 +17,7 @@ struct TrackFilter {
     /// The channels it rewrites every note event of.
     own: ChannelFilter,
     /// The channels all of whose hits are rewritten, wherever they are: a release or a choke
-    /// here on one of them goes where its hit in another track went.
+    /// here on one of them is about one of those hits.
     follows: ChannelFilter,
 }
 
@@ -56,8 +56,8 @@ impl TrackFilters {
         self.0[index].own
     }
 
-    /// Whether a release or a choke on `channel` in the track `index` goes where its hit in
-    /// another track went.
+    /// Whether a release or a choke on `channel` in the track `index` is about a rewritten hit in
+    /// another track.
     pub(crate) fn follows(&self, index: usize, channel: Channel) -> bool {
         let TrackFilter { own, follows } = self.0[index];
         follows.accepts(channel) && !own.accepts(channel)
