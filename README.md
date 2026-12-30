@@ -109,9 +109,10 @@ fuzzes the converter.
 cargo run -p midiremap-cli -- list
 cargo run -p midiremap-cli -- convert in.mid ggd_invasion ezdrummer out.mid \
     [--channel auto|all|1-16 | --parts 1:10,2:1] [--missing nearest|drop] [--unrecognized remove|keep] \
-    [--preset my-kit-drumverter.json] [--user-map map.json]
+    [--preset my-kit-drumverter.json] [--user-map map.json] [--force]
 ```
 
+An existing `out.mid` is replaced only with `--force`, and the input never.
 `--preset` applies the note edits of a preset exported from the app (⋯ → Export), whose
 engines must be the ones named; `--user-map` adds your own engine map (JSON), also for `list`;
 `--unrecognized keep` writes notes the source layout does not know out unchanged instead of

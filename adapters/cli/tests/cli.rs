@@ -327,3 +327,32 @@ fn a_channel_beside_channel_10_in_its_track_is_offered_with_the_parts_that_add_i
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(err.contains("pass --parts 1:10,1:1"), "stderr: {err}");
 }
+
+#[test]
+fn replaces_an_existing_file_only_when_forced_and_the_input_never() {
+    let dir = tempfile::tempdir().unwrap();
+    let [song, other] = ["song.mid", "other.mid"].map(|name| dir.path().join(name));
+    std::fs::write(&song, one_kick_smf()).unwrap();
+    std::fs::write(&other, "mine").unwrap();
+    let convert = |output: &std::path::Path, extra: &[&str]| {
+        let mut command = Command::new(BIN);
+        command.arg("convert").arg(&song).args(PAIR).arg(output);
+        let out = command.args(extra).output().unwrap();
+        let said = String::from_utf8_lossy(&out.stderr).into_owned();
+        (out.status.success(), said)
+    };
+
+    let (done, said) = convert(&other, &[]);
+    assert!(!done && said.contains("--force"), "stderr was: {said}");
+    assert_eq!(std::fs::read(&other).unwrap(), b"mine");
+
+    assert!(convert(&other, &["--force"]).0);
+    assert_eq!(hit_keys(&std::fs::read(&other).unwrap()), [36]);
+
+    let same = dir.path().join(".").join("song.mid");
+    for extra in [&[][..], &["--force"]] {
+        let (done, said) = convert(&same, extra);
+        assert!(!done && said.contains("is the input"), "stderr was: {said}");
+        assert_eq!(std::fs::read(&song).unwrap(), one_kick_smf());
+    }
+}

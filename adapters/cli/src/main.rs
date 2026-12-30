@@ -2,6 +2,8 @@
 //! and its loss report out.
 
 use std::{
+    fs::OpenOptions,
+    io::Write,
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -28,8 +30,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Convert a drum .mid from one engine's notes to another's
     Convert(ConvertArgs),
+    /// List the engine ids that `convert` takes
     List {
+        /// List the engines of this JSON file too
         #[arg(long, value_name = "FILE")]
         user_map: Option<PathBuf>,
     },
@@ -37,10 +42,18 @@ enum Command {
 
 #[derive(Args)]
 struct ConvertArgs {
+    /// The .mid to convert
     input: PathBuf,
+    /// The engine it was written for, as `list` names it
     src: String,
+    /// The engine to play it, as `list` names it
     tgt: String,
+    /// The .mid to write
     output: PathBuf,
+    /// Replace OUTPUT when it exists
+    #[arg(long)]
+    force: bool,
+    /// Engines of your own beside the built-in ones, as a JSON file
     #[arg(long, value_name = "FILE")]
     user_map: Option<PathBuf>,
     /// Channels to convert: auto (channel 10, else the file's one part with notes, else ask), all, or 1-16
@@ -179,8 +192,7 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
         }
     };
 
-    std::fs::write(&a.output, &out.bytes)
-        .with_context(|| format!("cannot write {}", a.output.display()))?;
+    write_output(&a.input, &a.output, a.force, &out.bytes)?;
     eprintln!("{}", serde_json::to_string_pretty(&out.report)?);
     if !out.offers.is_empty() {
         eprintln!("left as they are, beside the channel-10 drums of their track:");
@@ -197,6 +209,31 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
     }
     print_damage(&a.input, &out.damage, "what it still held was converted");
     Ok(ExitCode::from(EXIT_DAMAGED))
+}
+
+/// Writes the converted file. An existing one is replaced only when asked to, and the input
+/// never: a conversion loses drums, so it could not be made again.
+fn write_output(input: &Path, output: &Path, force: bool, bytes: &[u8]) -> Result<()> {
+    if let (Ok(source), Ok(existing)) = (input.canonicalize(), output.canonicalize()) {
+        anyhow::ensure!(
+            source != existing,
+            "{} is the input; name another output",
+            output.display()
+        );
+        anyhow::ensure!(
+            force,
+            "{} exists; pass --force to replace it",
+            output.display()
+        );
+    }
+    OpenOptions::new()
+        .write(true)
+        .create(force)
+        .truncate(force)
+        .create_new(!force)
+        .open(output)
+        .and_then(|mut file| file.write_all(bytes))
+        .with_context(|| format!("cannot write {}", output.display()))
 }
 
 fn listed<'a>(parts: impl Iterator<Item = &'a Part>) -> String {
