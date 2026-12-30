@@ -34,15 +34,17 @@ const NO_FAILURES: FailedFile[] = [];
 /**
  * The names the converted `inputs` are saved under: `beat-ezdrummer.mid`, and `beat-ezdrummer-2.mid`
  * where an earlier one has that name, as `beat.mid` and `beat.midi` would share it. Names that differ
- * only in case are one: Windows and macOS unpack them into one file.
+ * only in case are one: Windows and macOS unpack them into one file. Lower case alone would tell `Σ`
+ * from `ς`, which they do not.
  */
 function savedNames(inputs: LoadedFile[], tgt: EngineId): string[] {
   const taken = new Set<string>();
+  const caseless = (name: string) => name.toUpperCase().toLowerCase();
   return inputs.map((input) => {
     const stem = `${withoutMidExtension(input.name)}-${tgt}`;
     let name = `${stem}.mid`;
-    for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${stem}-${n}.mid`;
-    taken.add(name.toLowerCase());
+    for (let n = 2; taken.has(caseless(name)); n += 1) name = `${stem}-${n}.mid`;
+    taken.add(caseless(name));
     return name;
   });
 }

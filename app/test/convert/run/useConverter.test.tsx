@@ -83,8 +83,8 @@ describe('useConverter', () => {
   });
 
   it('gives two files whose names differ only in case names that Windows keeps apart', async () => {
-    const { conv } = await ended({ ok: ['Beat.mid', 'beat.mid'].map(okOf), failed: [], asked: [], heavy: false });
-    expect(resultsOf(conv).map((r) => r.name)).toEqual(['Beat-ezdrummer.mid', 'beat-ezdrummer-2.mid']);
+    const { conv } = await ended({ ok: ['Beat.mid', 'beat.mid', 'Σ.mid', 'ς.mid'].map(okOf), failed: [], asked: [], heavy: false });
+    expect(resultsOf(conv).map((r) => r.name)).toEqual(['Beat-ezdrummer.mid', 'beat-ezdrummer-2.mid', 'Σ-ezdrummer.mid', 'ς-ezdrummer-2.mid']);
   });
 
   it('shows no file that waits for its drum parts as failed beside a converted one, and still reports it', async () => {

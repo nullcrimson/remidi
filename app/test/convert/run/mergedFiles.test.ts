@@ -21,4 +21,10 @@ describe('files added to the list', () => {
     expect(listed(merged)).toEqual([['beat.mid', 3], ['fill.mid', 2]]);
     expect(merged?.replaced).toEqual(['beat.mid']);
   });
+
+  it('take no listed file the place it only got a number for', () => {
+    const merged = mergedFiles([file('take-2.mid', 60)], [file('take.mid', 80), file('take.mid', 99)]);
+    expect(listed(merged)).toEqual([['take-2.mid', 60], ['take.mid', 80], ['take-3.mid', 99]]);
+    expect(merged?.replaced).toEqual([]);
+  });
 });
