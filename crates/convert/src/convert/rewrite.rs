@@ -124,28 +124,25 @@ fn step<'a>(mapping: &Mapping, filter: ChannelFilter, kind: TrackEventKind<'a>) 
     }
 }
 
-/// How an open hit sounds on its key: on a note-on of its own, written at `tick` as the
-/// event `at` of the output, inside another hit's note-on of the same tick, or no more, since
-/// another source note retriggered its key.
+/// How a hit still waiting for its release sounds on its key: on a note-on of its own, written
+/// at `tick` as the event `at` of the output, or inside another hit's note-on of the same tick.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Sound {
     Written { at: usize, tick: Tick },
     Merged,
-    Closed,
 }
 
-/// A hit still waiting for its release: the target key it went to, and how it sounds there.
-#[derive(Debug, Clone, Copy)]
-struct Open {
-    key: Note,
-    sound: Sound,
+/// The hits of one source note on its key still waiting for their release, oldest first:
+/// `closed` that sound no more, since another source note retriggered the key, then `open`.
+#[derive(Default)]
+struct Held {
+    closed: usize,
+    open: VecDeque<Sound>,
 }
 
 /// One track as it is converted: the events written so far, the ticks since the last one
-/// written, the tick it has reached, and the open hits of each source note per channel, in
-/// the order they came, the one table that says what sounds on a key. A release takes the
-/// oldest open hit of its note and a choke aims at the newest, so both go to the key their hit
-/// went to. A hit on a key where another source note sounds is not written when the newest
+/// written, the tick it has reached, and the hits of each source note on each key, the one
+/// table that says what sounds there. A release takes the oldest open hit of its note. A hit on a key where another source note sounds is not written when the newest
 /// note-on there is of the same tick: it merges into that note-on, which takes the higher
 /// velocity, and a note ends when the last of the hits sounding in it ends. When that note-on
 /// is older, the hit retriggers the key: every note-on still open there is released first,
@@ -155,7 +152,7 @@ struct Voicing<'a> {
     out: Track<'a>,
     fold: DeltaFold,
     tick: Tick,
-    open: BTreeMap<(Channel, Note), VecDeque<Open>>,
+    held: BTreeMap<(Channel, Note), BTreeMap<Note, Held>>,
     merged: u32,
 }
 
@@ -199,14 +196,9 @@ impl<'a> Voicing<'a> {
             } => {
                 let key = key?;
                 let sound = self.struck(channel, source, key, vel);
-                self.open
-                    .entry((channel, source))
-                    .or_default()
-                    .push_back(Open { key, sound });
-                match sound {
-                    Sound::Written { .. } => Some(event(channel, key, vel, Touch::Hit)),
-                    Sound::Merged | Sound::Closed => None,
-                }
+                let hits = self.held.entry((channel, key)).or_default();
+                hits.entry(source).or_default().open.push_back(sound);
+                (sound != Sound::Merged).then(|| event(channel, key, vel, Touch::Hit))
             }
             Stepped::Off {
                 channel,
@@ -215,11 +207,9 @@ impl<'a> Voicing<'a> {
                 form,
                 mapped,
             } => {
-                let key = match self.take_oldest(channel, source) {
-                    Some(hit) => self.released(channel, hit)?,
-                    None => mapped?,
-                };
-                Some(event(channel, key, vel, Touch::Release(form)))
+                let key = mapped?;
+                self.released(channel, source, key)
+                    .then(|| event(channel, key, vel, Touch::Release(form)))
             }
             Stepped::Choke {
                 channel,
@@ -227,15 +217,12 @@ impl<'a> Voicing<'a> {
                 vel,
                 mapped,
             } => {
-                let key = match self.open.get(&(channel, source)) {
-                    Some(hits) => hits
-                        .iter()
-                        .rev()
-                        .find(|hit| hit.sound != Sound::Closed)
-                        .map(|hit| hit.key)?,
-                    None => mapped?,
-                };
-                Some(event(channel, key, vel, Touch::Choke))
+                let key = mapped?;
+                let hits = self.held.get(&(channel, key));
+                let sounds = hits
+                    .and_then(|hits| hits.get(&source))
+                    .is_none_or(|h| !h.open.is_empty());
+                sounds.then(|| event(channel, key, vel, Touch::Choke))
             }
         }
     }
@@ -249,14 +236,18 @@ impl<'a> Voicing<'a> {
             at: voicing.out.len(),
             tick: voicing.tick,
         };
-        if !self.sounding(channel, key).any(|(note, _)| note != source) {
+        let hits = self.held.entry((channel, key)).or_default();
+        if hits
+            .iter()
+            .all(|(&note, held)| note == source || held.open.is_empty())
+        {
             return written(self);
         }
-        let newest = self
-            .sounding(channel, key)
-            .filter_map(|(_, sound)| match sound {
+        let sounding = hits.values().flat_map(|held| &held.open);
+        let newest = sounding
+            .filter_map(|sound| match *sound {
                 Sound::Written { at, tick } => Some((at, tick)),
-                Sound::Merged | Sound::Closed => None,
+                Sound::Merged => None,
             })
             .max();
         match newest {
@@ -276,9 +267,9 @@ impl<'a> Voicing<'a> {
     /// for each note-on still open there, and every hit sounding there closed.
     fn retrigger(&mut self, channel: Channel, key: Note) {
         let mut open = 0;
-        for hit in self.on_key_mut(channel, key) {
-            open += usize::from(matches!(hit.sound, Sound::Written { .. }));
-            hit.sound = Sound::Closed;
+        for held in self.held.entry((channel, key)).or_default().values_mut() {
+            held.closed += held.open.len();
+            open += held.open.drain(..).filter(|&s| s != Sound::Merged).count();
         }
         let release = NoteEvent {
             channel,
@@ -304,62 +295,38 @@ impl<'a> Voicing<'a> {
         *written = (*written).max(vel);
     }
 
-    /// The key the release of `hit`, just taken off the table, is written on; `None` when a
-    /// retrigger closed it, or it merged into another hit's note-on, or a hit merged into its
-    /// own note-on still sounds: that hit then takes the note-on over, which goes on for it.
-    fn released(&mut self, channel: Channel, hit: Open) -> Option<Note> {
-        match hit.sound {
-            Sound::Closed | Sound::Merged => None,
-            Sound::Written { .. } => {
-                let heir = self
-                    .on_key_mut(channel, hit.key)
-                    .find(|open| open.sound == Sound::Merged);
-                match heir {
-                    Some(heir) => {
-                        heir.sound = hit.sound;
-                        None
-                    }
-                    None => Some(hit.key),
-                }
+    /// Whether the release of the oldest hit of `source` still held on `key` is written: not when
+    /// a retrigger closed that hit, or it merged into another hit's note-on, or a hit merged into
+    /// its own note-on still sounds: that hit then takes the note-on over, which goes on for it.
+    /// A release of no hit is.
+    fn released(&mut self, channel: Channel, source: Note, key: Note) -> bool {
+        let hits = self.held.entry((channel, key)).or_default();
+        let Some(held) = hits.get_mut(&source) else {
+            return true;
+        };
+        let oldest = if held.closed > 0 {
+            held.closed -= 1;
+            Sound::Merged
+        } else {
+            held.open
+                .pop_front()
+                .expect("a source note is held only while it has hits")
+        };
+        if held.closed == 0 && held.open.is_empty() {
+            hits.remove(&source);
+        }
+        let written = oldest != Sound::Merged;
+        let heir = hits
+            .values_mut()
+            .flat_map(|held| &mut held.open)
+            .find(|sound| written && **sound == Sound::Merged);
+        match heir {
+            Some(heir) => {
+                *heir = oldest;
+                false
             }
+            None => written,
         }
-    }
-
-    /// The oldest open hit of `source` on `channel`, taken off the table.
-    fn take_oldest(&mut self, channel: Channel, source: Note) -> Option<Open> {
-        let hits = self.open.get_mut(&(channel, source))?;
-        let oldest = hits.pop_front();
-        if hits.is_empty() {
-            self.open.remove(&(channel, source));
-        }
-        oldest
-    }
-
-    /// Every open hit on `key` of `channel`, closed ones too, with its source note.
-    fn on_key(&self, channel: Channel, key: Note) -> impl Iterator<Item = (Note, &Open)> {
-        self.open
-            .iter()
-            .filter(move |((c, _), _)| *c == channel)
-            .flat_map(|(&(_, note), hits)| hits.iter().map(move |hit| (note, hit)))
-            .filter(move |(_, hit)| hit.key == key)
-    }
-
-    /// Every open hit on `key` of `channel`, closed ones too, to change, in the order of
-    /// [`Self::on_key`].
-    fn on_key_mut(&mut self, channel: Channel, key: Note) -> impl Iterator<Item = &mut Open> {
-        self.open
-            .iter_mut()
-            .filter(move |((c, _), _)| *c == channel)
-            .flat_map(|(_, hits)| hits.iter_mut())
-            .filter(move |hit| hit.key == key)
-    }
-
-    /// Every open hit that still sounds on `key` of `channel`, with its source note and how
-    /// it sounds.
-    fn sounding(&self, channel: Channel, key: Note) -> impl Iterator<Item = (Note, Sound)> + '_ {
-        self.on_key(channel, key)
-            .filter(|(_, hit)| hit.sound != Sound::Closed)
-            .map(|(note, hit)| (note, hit.sound))
     }
 
     fn write(&mut self, kind: TrackEventKind<'a>) {
