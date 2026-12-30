@@ -9,17 +9,16 @@ const structure = {
   footer: [{ section: 'faq' }],
   popular: [['ggd_invasion', 'ezdrummer'] as [string, string]],
 };
-const docs = { en: ['faq'] };
 
 describe('gen-i18n', () => {
   it('lists every message id with its variables', () => {
     expect(argsOf(ftl)).toEqual({ plain: [], 'with-var': ['count', 'name'] });
   });
 
-  const emitted = () => generate(parseSources({ locales, structure, ftl, docs })).ts;
+  const emitted = () => generate(parseSources({ locales, structure, ftl })).ts;
 
   it('emits the Locale type', () => {
-    const { codes } = generate(parseSources({ locales, structure, ftl, docs }));
+    const { codes } = generate(parseSources({ locales, structure, ftl }));
     expect(codes).toContain(`export type Locale = 'en';`);
   });
 
@@ -44,56 +43,46 @@ describe('gen-i18n', () => {
   });
 
   it('rejects a nav target naming an unknown section', () => {
-    expect(() => parseSources({ locales, structure: { ...structure, footer: [{ section: 'nope' }] }, ftl, docs })).toThrow(/unknown section 'nope'/);
+    expect(() => parseSources({ locales, structure: { ...structure, footer: [{ section: 'nope' }] }, ftl })).toThrow(/unknown section 'nope'/);
   });
 
   it('rejects a nav target naming an unknown route', () => {
-    expect(() => parseSources({ locales, structure: { ...structure, nav: [{ route: 'nope' }] }, ftl, docs })).toThrow(/unknown route 'nope'/);
+    expect(() => parseSources({ locales, structure: { ...structure, nav: [{ route: 'nope' }] }, ftl })).toThrow(/unknown route 'nope'/);
   });
 
   it('rejects an ftl with syntax errors', () => {
-    expect(() => parseSources({ locales, structure, ftl: 'broken = { $\n', docs })).toThrow(/app\.ftl/);
+    expect(() => parseSources({ locales, structure, ftl: 'broken = { $\n' })).toThrow(/app\.ftl/);
   });
 
   it('writes :lang rules only for locales with fonts', () => {
     const withFonts = [...locales, { code: 'ja', prefix: 'ja', langTag: 'ja', nativeName: '日本語', fonts: '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif' }];
-    const { css } = generate(parseSources({ locales: withFonts, structure, ftl, docs }));
+    const { css } = generate(parseSources({ locales: withFonts, structure, ftl }));
     expect(css).toBe(':lang(ja) {\n  --font-sans: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;\n  --font-display: var(--font-sans);\n  --font-mono: \'IBM Plex Mono\', "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;\n}\n');
   });
 
-  const withDocs = () => generate(parseSources({
+  const withPolish = () => generate(parseSources({
     locales: [...locales, { code: 'pl', prefix: 'pl', langTag: 'pl', nativeName: 'Polski', fonts: null }],
-    structure: { ...structure, sections: ['guide', 'faq', 'terms'].map((key) => ({ key, slug: key })) },
+    structure,
     ftl: 'a = x\n',
-    docs: { en: ['guide', 'faq', 'terms'], pl: ['guide', 'faq'] },
   }));
 
-  it('lists each locale\'s translated sections from its documents', () => {
-    const out = withDocs();
-    expect(out.ts).toContain('export const TRANSLATED_SECTIONS: Record<Locale, readonly SectionKey[]> = {"en":["guide","faq","terms"],"pl":["guide","faq"]};');
-  });
-
   it('lists the locale codes', () => {
-    const out = withDocs();
+    const out = withPolish();
     expect(out.codes).toContain('export const LOCALE_CODES: readonly Locale[] = ["en","pl"];');
   });
 
   it('keeps the locale table out of the module that lists the codes', () => {
-    const out = withDocs();
+    const out = withPolish();
     expect(out.codes).not.toContain('import');
   });
 
   it('hands the codes on from the locale table\'s module', () => {
-    const out = withDocs();
+    const out = withPolish();
     expect(out.ts).toContain(`export { LOCALE_CODES, type Locale } from './localeCodes.ts';`);
   });
 
   it('carries each locale\'s native name', () => {
-    const out = withDocs();
+    const out = withPolish();
     expect(out.ts).toContain('"nativeName":"Polski"');
-  });
-
-  it('rejects documents for a section the structure does not know', () => {
-    expect(() => parseSources({ locales, structure, ftl: 'a = x\n', docs: { en: ['nope'] } })).toThrow(/docs\/en\.json: unknown section 'nope'/);
   });
 });

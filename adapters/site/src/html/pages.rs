@@ -239,13 +239,10 @@ fn render_sections(
 ) -> Result<Vec<(String, String)>, askama::Error> {
     let mut out = vec![];
     for &k in SectionKey::ALL {
-        let Some(blocks) = texts.docs.blocks(texts.locale, k) else {
-            continue;
-        };
-        let path = href(NavTarget::Section(k), texts.locale, texts.docs);
+        let path = href(NavTarget::Section(k), texts.locale);
         let page = ContentPage {
             heading: texts.get(k.heading()),
-            blocks,
+            blocks: texts.docs.blocks(texts.locale, k),
         };
         out.push((
             path.file(),

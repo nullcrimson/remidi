@@ -25,7 +25,6 @@ pub fn llms_txt(site: &Site, messages: &Messages, docs: &Docs) -> String {
     };
     let sections = SectionKey::ALL
         .iter()
-        .filter(|&&k| docs.has(texts.locale, k))
         .map(|&k| entry(section_meta(k, &texts)))
         .collect::<String>();
     let popular = site

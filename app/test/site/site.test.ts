@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import { href, localHref, pairPath, targetName } from '../../src/site/site';
+import { href, pairPath, targetName } from '../../src/site/site';
 import { FOOTER, LOCALE_CODES, NAV, POPULAR } from '../../src/generated/i18n';
 
 const golden = (file: string): unknown => JSON.parse(readFileSync(
@@ -36,15 +36,6 @@ describe('site content', () => {
 
   it('links the popular conversions to the addresses the site generator records', () => {
     expect(POPULAR.map(([src, tgt]) => pairPath(src, tgt))).toEqual(POPULAR_LINKS);
-  });
-
-  it('points a document link at the same page in the page language', () => {
-    expect(localHref('/engines/', 'pl')).toBe('/pl/engines/');
-    expect(localHref('/faq/', 'pl')).toBe('/pl/faq/');
-  });
-
-  it('leaves a document link in English as it is', () => {
-    expect(localHref('/engines/', 'en')).toBe('/engines/');
   });
 });
 

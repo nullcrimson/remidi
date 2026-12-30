@@ -122,7 +122,8 @@ impl Docs {
         let locale = locale.code();
         let raw: HashMap<String, Vec<Block>> = serde_json::from_str(json)
             .map_err(|source| I18nError::DocsSyntax { locale, source })?;
-        raw.into_iter()
+        let sections: HashMap<SectionKey, Vec<Block>> = raw
+            .into_iter()
             .map(|(k, b)| {
                 SectionKey::ALL
                     .iter()
@@ -130,7 +131,14 @@ impl Docs {
                     .map(|&s| (s, b))
                     .ok_or(I18nError::UnknownSection { locale, key: k })
             })
-            .collect()
+            .collect::<Result<_, _>>()?;
+        match SectionKey::ALL.iter().find(|k| !sections.contains_key(k)) {
+            Some(k) => Err(I18nError::MissingSection {
+                locale,
+                key: k.key(),
+            }),
+            None => Ok(sections),
+        }
     }
 
     fn checked() -> Result<Self, I18nError> {
@@ -142,17 +150,8 @@ impl Docs {
         Self::checked().expect("every locale's documents load, as every_locales_docs_load proves")
     }
 
-    #[cfg(test)]
-    pub fn with_sections(keys: impl Fn(Locale) -> &'static [SectionKey]) -> Self {
-        Self(PerLocale::try_new(|l| Ok(keys(l).iter().map(|&k| (k, vec![])).collect())).unwrap())
-    }
-
-    pub fn blocks(&self, locale: Locale, key: SectionKey) -> Option<&[Block]> {
-        self.0.get(locale).get(&key).map(Vec::as_slice)
-    }
-
-    pub fn has(&self, locale: Locale, key: SectionKey) -> bool {
-        self.blocks(locale, key).is_some()
+    pub fn blocks(&self, locale: Locale, key: SectionKey) -> &[Block] {
+        &self.0.get(locale)[&key]
     }
 }
 
@@ -170,6 +169,14 @@ mod tests {
         assert!(matches!(
             Docs::parse(Locale::En, r#"{ "nope": [] }"#),
             Err(I18nError::UnknownSection { key, .. }) if key == "nope"
+        ));
+    }
+
+    #[test]
+    fn docs_reject_a_language_without_a_section() {
+        assert!(matches!(
+            Docs::parse(Locale::Pl, r#"{ "guide": [], "faq": [] }"#),
+            Err(I18nError::MissingSection { .. })
         ));
     }
 }

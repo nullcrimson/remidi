@@ -584,11 +584,7 @@ fn structured_data(html: &str) -> serde_json::Value {
 #[test]
 fn the_faq_page_carries_structured_data() {
     for &l in Locale::ALL {
-        let path = href(
-            NavTarget::Section(SectionKey::Faq),
-            l,
-            crate::fixtures::docs(),
-        );
+        let path = href(NavTarget::Section(SectionKey::Faq), l);
         let html = page(&path.file());
         let names: Vec<String> = structured_data(html)["mainEntity"]
             .as_array()

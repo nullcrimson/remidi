@@ -3,7 +3,6 @@ use askama::Template;
 use crate::{
     address::{alternates, drum_map_files, sitemap_url, Alternate, LocalPath},
     model::Site,
-    words::Docs,
 };
 
 /// A page as the sitemap lists it: its address in each locale that indexes it, each with every version.
@@ -19,13 +18,13 @@ struct Sitemap {
 }
 
 /// Every indexed page's address, each with `xhtml:link`s to its indexed versions.
-pub fn sitemap(site: &Site, docs: &Docs) -> askama::Result<String> {
+pub fn sitemap(site: &Site) -> askama::Result<String> {
     let pages = site
         .pages()
         .iter()
         .map(|page| IndexedPage {
-            addresses: page.versions(docs).map(|(_, path)| path).collect(),
-            versions: alternates(page, docs),
+            addresses: page.versions().map(|(_, path)| path).collect(),
+            versions: alternates(page),
         })
         .collect();
     Sitemap { pages }.render()
@@ -66,8 +65,7 @@ mod tests {
     }
 
     fn sitemap_xml() -> &'static str {
-        static XML: LazyLock<String> =
-            LazyLock::new(|| sitemap(crate::fixtures::site(), crate::fixtures::docs()).unwrap());
+        static XML: LazyLock<String> = LazyLock::new(|| sitemap(crate::fixtures::site()).unwrap());
         &XML
     }
 
@@ -87,15 +85,10 @@ mod tests {
         let engines = catalog.ids().count() - EXCLUDED_IDS.len();
         let hubs = catalog.hubs().len();
         let pairs = hubs * (hubs - 1) + (engines - hubs) * TARGETS.len();
-        let docs = crate::fixtures::docs();
-        let sections: usize = Locale::ALL
-            .iter()
-            .map(|&l| SectionKey::ALL.iter().filter(|&&k| docs.has(l, k)).count())
-            .sum();
         let reviewed = Locale::ALL.iter().filter(|l| l.reviewed()).count();
         assert_eq!(
             locs.len(),
-            Locale::ALL.len() * (3 + engines) + reviewed * pairs + sections
+            Locale::ALL.len() * (3 + engines + SectionKey::ALL.len()) + reviewed * pairs
         );
     }
 
@@ -252,7 +245,7 @@ mod tests {
     fn lists_no_pair_page_of_an_unreviewed_locale() {
         let pair = Page::from(StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer")));
         for &l in Locale::ALL.iter().filter(|l| !l.reviewed()) {
-            let url = pair.in_locale(l, crate::fixtures::docs()).unwrap().url();
+            let url = pair.in_locale(l).url();
             assert!(all_urls().iter().all(|(loc, _)| *loc != url), "{url}");
         }
     }

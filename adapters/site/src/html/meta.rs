@@ -114,7 +114,7 @@ pub fn section_meta(k: SectionKey, texts: &Texts) -> Meta {
     content_meta(
         texts.get(k.title()).to_owned(),
         texts.get(k.description()).to_owned(),
-        &href(NavTarget::Section(k), texts.locale, texts.docs),
+        &href(NavTarget::Section(k), texts.locale),
     )
 }
 

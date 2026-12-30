@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { loadTranslator } from '../../src/locale/i18n';
+import { LocaleContext } from '../../src/locale/localeContext';
 import { ContentBlocks } from '../../src/site/ContentBlocks';
 
 describe('ContentBlocks', () => {
@@ -17,5 +19,15 @@ describe('ContentBlocks', () => {
     render(<ContentBlocks blocks={[{ faq: [{ q: 'Which note?', a: ['See the ', { text: 'note maps', href: '/engines/' }, '.'] }] }]} />);
     expect(screen.getByRole('heading', { name: 'Which note?' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'note maps' })).toHaveAttribute('href', '/engines/');
+  });
+
+  it('links to the page in the language it is shown in', async () => {
+    const translator = await loadTranslator('pl');
+    render(
+      <LocaleContext.Provider value={{ translator, switchTo: () => undefined, failed: null }}>
+        <ContentBlocks blocks={[{ p: [{ text: 'FAQ', href: '/faq/' }] }]} />
+      </LocaleContext.Provider>,
+    );
+    expect(screen.getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '/pl/faq/');
   });
 });

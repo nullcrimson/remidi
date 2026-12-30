@@ -108,7 +108,7 @@ pub fn localize_shell(
         twitter_description: get(Plain::ConverterTwitterDescription),
         image_alt: get(Plain::ConverterImageAlt),
         og_image: og_image_url(),
-        alternates: alternates(&Page::Converter, docs),
+        alternates: alternates(&Page::Converter),
         json_ld: converter_schema(get(Plain::ConverterAppDescription), &canonical, &site_root),
         canonical,
     }

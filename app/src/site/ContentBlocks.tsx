@@ -1,8 +1,8 @@
 import { contactLink } from './contact';
 import { track } from '../stats/stats';
 import { CONVERTER_STEPS, type Block, type ConverterStep, type Inline } from '../locale/docs';
-import { localHref } from './site';
 import type { SitePath } from '../generated/i18n';
+import { localePath } from '../locale/locale';
 import { useLocale, useT } from '../locale/localeContext';
 import { ProseLink } from '../ui/ProseLink';
 
@@ -39,7 +39,7 @@ function Text({ inline }: { inline: Inline[] }) {
       ? (
           <a
             key={i}
-            href={localHref(part.href, translator.locale)}
+            href={localePath(translator.locale, part.href)}
             className="prose-link"
           >{part.text}
           </a>

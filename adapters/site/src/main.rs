@@ -97,10 +97,7 @@ fn run(out_dir: &Path) -> Result<usize, SiteError> {
     for (path, file) in site.files().chain(&note_maps) {
         write(out_dir.join(path.download()), file)?;
     }
-    write(
-        out_dir.join(SITEMAP.download()),
-        sitemap::sitemap(&site, &docs)?,
-    )?;
+    write(out_dir.join(SITEMAP.download()), sitemap::sitemap(&site)?)?;
     write(out_dir.join("robots.txt"), sitemap::robots())?;
     write(
         out_dir.join("llms.txt"),

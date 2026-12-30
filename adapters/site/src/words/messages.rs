@@ -89,6 +89,11 @@ pub enum I18nError {
     },
     #[error("locales/{locale}/docs.json: unknown section '{key}'")]
     UnknownSection { locale: &'static str, key: String },
+    #[error("locales/{locale}/docs.json: no section '{key}'")]
+    MissingSection {
+        locale: &'static str,
+        key: &'static str,
+    },
 }
 
 /// A value for each locale, in the order of `Locale::ALL`.

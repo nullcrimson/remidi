@@ -55,39 +55,13 @@ fn every_locale_matches_english() {
     let docs = crate::fixtures::docs();
     for &l in Locale::ALL {
         for &k in SectionKey::ALL {
-            if let Some(b) = docs.blocks(l, k) {
-                assert_eq!(
-                    shape(b),
-                    shape(docs.blocks(Locale::En, k).unwrap()),
-                    "{} {}",
-                    l.code(),
-                    k.key()
-                );
-            }
+            assert_eq!(
+                shape(docs.blocks(l, k)),
+                shape(docs.blocks(Locale::En, k)),
+                "{} {}",
+                l.code(),
+                k.key()
+            );
         }
-    }
-}
-
-#[test]
-fn english_has_every_section() {
-    let docs = crate::fixtures::docs();
-    for &k in SectionKey::ALL {
-        assert!(docs.has(Locale::En, k), "{}", k.key());
-    }
-}
-
-#[test]
-fn every_locale_translates_the_guide() {
-    let docs = crate::fixtures::docs();
-    for &l in Locale::ALL {
-        assert!(docs.has(l, SectionKey::Guide), "{}", l.code());
-    }
-}
-
-#[test]
-fn every_locale_translates_the_faq() {
-    let docs = crate::fixtures::docs();
-    for &l in Locale::ALL {
-        assert!(docs.has(l, SectionKey::Faq), "{}", l.code());
     }
 }

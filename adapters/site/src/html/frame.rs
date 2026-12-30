@@ -4,8 +4,8 @@ use super::{
 };
 use crate::{
     address::{
-        alternates, home, og_image_url, page_in, Alternate, LocalPath, NavTarget, Page, StaticPage,
-        FOOTER, NAV,
+        alternates, home, og_image_url, Alternate, LocalPath, NavTarget, Page, StaticPage, FOOTER,
+        NAV,
     },
     app_build::{AnalyticsScript, PageScript, SiteManifest},
     words::{Locale, Plain},
@@ -182,23 +182,21 @@ impl<'a> Frame<'a> {
                     name: l.native_name(),
                     tag: l.lang_tag(),
                     code: l.code(),
-                    href: page_in(page, l, texts.docs),
+                    href: page.in_locale(l),
                     current: l == here,
                 })
                 .collect(),
             offers: Locale::ALL
                 .iter()
                 .filter(|&&l| l != here)
-                .filter_map(|&l| {
-                    page.in_locale(l, texts.docs).map(|href| Offer {
-                        code: l.code(),
-                        tag: l.lang_tag(),
-                        href,
-                        text: texts.messages.get(l, Plain::LangOffer),
-                    })
+                .map(|&l| Offer {
+                    code: l.code(),
+                    tag: l.lang_tag(),
+                    href: page.in_locale(l),
+                    text: texts.messages.get(l, Plain::LangOffer),
                 })
                 .collect(),
-            alternates: alternates(page, texts.docs),
+            alternates: alternates(page),
             indexed: page.indexed_in(here),
             css: &manifest.stylesheet,
             csp: &manifest.content_security_policy,

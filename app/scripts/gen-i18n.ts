@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 interface LocaleEntry { code: string; prefix: string; langTag: string; nativeName: string; fonts: string | null }
 type Target = { route: string } | { section: string };
 interface Structure { routes: Record<string, string>; sections: { key: string; slug: string }[]; nav: Target[]; footer: Target[]; popular: [string, string][] }
-interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string; docs: Record<string, string[]> }
+interface Sources { locales: LocaleEntry[]; structure: Structure; ftl: string }
 
 /** The variables of a message. No kept package types Fluent messages: `fluent-typescript` ended in 2021. */
 class Variables extends Visitor {
@@ -35,10 +35,6 @@ export function parseSources(s: Sources): Sources & { args: Record<string, strin
     if ('section' in t && !keys.has(t.section)) throw new Error(`structure.json: unknown section '${t.section}'`);
     if ('route' in t && !Object.hasOwn(s.structure.routes, t.route)) throw new Error(`structure.json: unknown route '${t.route}'`);
   }
-  for (const [code, sections] of Object.entries(s.docs)) {
-    const unknown = sections.find((k) => !keys.has(k));
-    if (unknown !== undefined) throw new Error(`docs/${code}.json: unknown section '${unknown}'`);
-  }
   return { ...s, args: argsOf(s.ftl) };
 }
 
@@ -62,7 +58,6 @@ export function parseLocale(segment: string): Locale | undefined {
 
 export type SectionKey = ${union(keys)};
 export const SECTION_KEYS: readonly SectionKey[] = ${JSON.stringify(keys)};
-export const TRANSLATED_SECTIONS: Record<Locale, readonly SectionKey[]> = ${JSON.stringify(Object.fromEntries(s.locales.map((l) => [l.code, s.docs[l.code]])))};
 export const SECTION_SLUGS: Record<SectionKey, string> = ${JSON.stringify(Object.fromEntries(s.structure.sections.map((x) => [x.key, x.slug])))};
 export type SitePath = \`/\${string}\`;
 export type RouteName = ${union(Object.keys(s.structure.routes))};
@@ -94,7 +89,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     locales,
     structure: JSON.parse(read('content/structure.json')),
     ftl: read('locales/en/app.ftl'),
-    docs: Object.fromEntries(locales.map((l) => [l.code, Object.keys(JSON.parse(read(`locales/${l.code}/docs.json`)))])),
   }));
   const dir = join(root, 'app/src/generated');
   mkdirSync(dir, { recursive: true });

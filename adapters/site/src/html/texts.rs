@@ -4,7 +4,7 @@ use midiremap_kit::canon::Canon;
 use midiremap_mapping::Outcome;
 
 use crate::{
-    address::{href, label, local_href, LocalPath, NavTarget, SitePath},
+    address::{href, label, LocalPath, NavTarget, SitePath},
     words::{ConverterStep, Docs, Locale, Messages, Phrase, Plain},
 };
 
@@ -81,7 +81,7 @@ impl<'a> Texts<'a> {
     }
 
     pub fn link(&self, english: &str) -> LocalPath {
-        local_href(english, self.locale, self.docs)
+        self.path(SitePath::new(english))
     }
 
     pub fn links(&self, targets: &[NavTarget], current: Option<NavTarget>) -> Vec<NavItem<'a>> {
@@ -89,7 +89,7 @@ impl<'a> Texts<'a> {
             .iter()
             .map(|&t| NavItem {
                 label: self.get(label(t)),
-                href: href(t, self.locale, self.docs),
+                href: href(t, self.locale),
                 current: current == Some(t),
                 converter: t == NavTarget::Converter,
             })
