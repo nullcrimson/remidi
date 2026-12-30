@@ -41,8 +41,8 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'error',
       'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['mr-scroll'] }],
-      // Sizes, radii, shadows and colours come from the theme in src/index.css.
-      'better-tailwindcss/no-restricted-classes': ['error', { restrict: ['^(.*:)?text-\\[\\d', '^(.*:)?rounded(-[a-z]+)?-\\[', '^(.*:)?shadow-\\[', 'rgba\\('] }],
+      // Sizes, radii and shadows come from the theme in src/index.css.
+      'better-tailwindcss/no-restricted-classes': ['error', { restrict: ['^(.*:)?text-\\[\\d', '^(.*:)?rounded(-[a-z]+)?-\\[', '^(.*:)?shadow-\\['] }],
       'better-tailwindcss/enforce-canonical-classes': 'warn',
       'no-restricted-properties': ['error', { object: 'location', property: 'pathname', message: 'Read the locale from src/locale/locale.ts.' }],
     },

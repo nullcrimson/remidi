@@ -97,10 +97,15 @@ const LOADS = ['ImportExpression', 'TSImportType'].map((selector) => ({
   message: 'Only src/engine/midiremap.ts loads a module while the app runs.',
 }));
 
+const RAW_COLOUR = ['Literal[value=/rgba?\\(/]', 'TemplateElement[value.raw=/rgba?\\(/]'].map((selector) => ({
+  selector,
+  message: 'Colours come from the theme in src/index.css.',
+}));
+
 const STORAGE_NAMES = ['localStorage', 'sessionStorage', 'indexedDB'].map((name) => ({ name, message: STORAGE.message }));
 const BROWSER_NAMES = Object.keys(globals.browser).map((name) => ({ name, message: 'src/engine and src/setup are the application, which names nothing of the browser.' }));
 
-/** What only one file may do: reach the browser's storage, and load a module with `import()`. The application names nothing of the browser at all. */
+/** What has one home: the browser's storage, loading a module with `import()`, and colours. The application names nothing of the browser at all. */
 export const oneHomeRules: Linter.Config[] = [
   {
     files: ['src/**/*.{ts,tsx}'],
@@ -110,7 +115,7 @@ export const oneHomeRules: Linter.Config[] = [
     },
   },
   { files: APPLICATION.map((folder) => `src/${folder}/**/*.{ts,tsx}`), rules: { 'no-restricted-globals': ['error', ...BROWSER_NAMES] } },
-  { files: ['src/**/*.{ts,tsx}'], rules: { 'no-restricted-syntax': ['error', STORAGE, ...LOADS] } },
-  { files: ['src/browser/storage.ts'], rules: { 'no-restricted-syntax': ['error', ...LOADS] } },
-  { files: ['src/engine/midiremap.ts'], rules: { 'no-restricted-syntax': ['error', STORAGE] } },
+  { files: ['src/**/*.{ts,tsx}'], rules: { 'no-restricted-syntax': ['error', STORAGE, ...LOADS, ...RAW_COLOUR] } },
+  { files: ['src/browser/storage.ts'], rules: { 'no-restricted-syntax': ['error', ...LOADS, ...RAW_COLOUR] } },
+  { files: ['src/engine/midiremap.ts'], rules: { 'no-restricted-syntax': ['error', STORAGE, ...RAW_COLOUR] } },
 ];
