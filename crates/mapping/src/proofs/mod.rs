@@ -1,7 +1,6 @@
 mod audit;
 mod cymbals;
 mod landings;
-mod open_hats;
 mod pairs;
 mod toms;
 
@@ -40,7 +39,7 @@ fn assert_none(failures: &[String], what: &str) {
 }
 
 /// Whether `c` lands by match on another note than its chain would give it, which the proofs
-/// of that match judge (`open_hats.rs` for an open main hi-hat), not the stand-in table.
+/// of that match judge (the hat ladder's own, in the kit, for an open main hi-hat), not the stand-in table.
 fn lands_by_match(near: &Mapping, tgt: &EngineMap, c: Canon) -> bool {
     near.matched_drum(c).is_some()
         && near.resolve_canon(c).note() != resolve_on(tgt, c, MissingDrums::Nearest).note()

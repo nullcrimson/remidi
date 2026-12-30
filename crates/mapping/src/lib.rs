@@ -232,10 +232,7 @@ fn decoding(src: &EngineMap, overrides: &Overrides) -> Decoding {
 mod tests {
     use std::sync::LazyLock;
 
-    use midiremap_kit::{
-        canon::{k, Rung},
-        engine::Catalog,
-    };
+    use midiremap_kit::{canon::k, engine::Catalog};
     use midiremap_note::n;
     use midiremap_testkit::engine_json;
 
@@ -311,99 +308,6 @@ mod tests {
             Some((k("crash.1.hit"), n(60)))
         );
         assert_eq!(near.get(n(42)).unwrap().played(), None);
-    }
-
-    fn openings(map: &EngineMap) -> Vec<Canon> {
-        let mut played: Vec<Canon> = map
-            .drums()
-            .iter()
-            .map(|d| d.entry.canon())
-            .filter(|c| c.rung().is_some())
-            .collect();
-        played.sort();
-        played.dedup();
-        played
-    }
-
-    fn named_pairs() -> Vec<(&'static EngineMap, &'static EngineMap, Mapping<'static>)> {
-        let catalog = Catalog::shared();
-        let named: Vec<&EngineMap> = catalog
-            .engines()
-            .filter(|m| m.hat_ladder().is_some())
-            .collect();
-        named
-            .iter()
-            .flat_map(|&src| named.iter().map(move |&tgt| (src, tgt)))
-            .map(|(src, tgt)| {
-                let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
-                (src, tgt, mapping)
-            })
-            .collect()
-    }
-
-    fn plays_in_zone(tgt: &EngineMap, canon: Canon) -> bool {
-        let plays_level_in = |zone| {
-            openings(tgt)
-                .iter()
-                .any(|c| matches!(c.rung(), Some((Rung::Level(_), z)) if z == zone))
-        };
-        tgt.hat_ladder().is_some() && canon.rung().is_some_and(|(_, zone)| plays_level_in(zone))
-    }
-
-    #[test]
-    fn a_rung_lands_exactly_in_its_zone_on_a_target_playing_a_level_in_that_zone() {
-        for (src, tgt, mapping) in named_pairs() {
-            for canon in openings(src).into_iter().filter(|&c| plays_in_zone(tgt, c)) {
-                let outcome = mapping.resolve_canon(canon);
-                let zone = outcome.played().and_then(|(c, _)| c.rung()).map(|(_, z)| z);
-                assert!(
-                    matches!(outcome, Outcome::Direct(_)) && zone == canon.rung().map(|(_, z)| z),
-                    "{} -> {}: {canon} {outcome:?}",
-                    src.id(),
-                    tgt.id()
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn every_main_open_hat_lands_on_the_targets_main_open_hat() {
-        for (src, tgt, mapping) in named_pairs() {
-            let (from, to) = (src.hat_ladder().unwrap(), tgt.hat_ladder().unwrap());
-            let (from_main, to_main) = (Rung::Level(from.main()), Rung::Level(to.main()));
-            let mains = openings(src)
-                .into_iter()
-                .filter(|c| c.rung().is_some_and(|(r, _)| r == from_main))
-                .filter(|c| tgt.encode(c.at_rung(to_main)).is_some());
-            for canon in mains {
-                assert_eq!(
-                    mapping.resolve_canon(canon).played().map(|(c, _)| c),
-                    Some(canon.at_rung(to_main)),
-                    "{} -> {}: {canon}",
-                    src.id(),
-                    tgt.id()
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn a_more_open_source_hat_never_lands_less_open() {
-        for (src, tgt, mapping) in named_pairs() {
-            let mut landed: Vec<_> = openings(src)
-                .into_iter()
-                .filter_map(|c| {
-                    let (rung, zone) = c.rung()?;
-                    let (played, _) = mapping.resolve_canon(c).played()?;
-                    Some((zone, rung, played.rung()?.0))
-                })
-                .collect();
-            landed.sort();
-            let flipped = landed
-                .windows(2)
-                .find(|w| w[0].0 == w[1].0 && w[0].2 > w[1].2);
-            assert_eq!(flipped, None, "{} -> {}", src.id(), tgt.id());
-        }
     }
 
     fn onto(tgt: &EngineMap, missing: MissingDrums) -> Mapping<'_> {
@@ -568,9 +472,10 @@ mod tests {
             for missing in [MissingDrums::Nearest, MissingDrums::Drop] {
                 let mapping = onto(map, missing);
                 let unplayed_opening = |canon: Canon| {
-                    canon.rung().is_some()
-                        && map.hat_ladder().is_some()
-                        && map.encode(canon).is_none()
+                    let on_ladder = canon
+                        .rung()
+                        .and_then(|(rung, zone)| map.rung_on(map, rung, zone));
+                    on_ladder.is_some() && map.encode(canon).is_none()
                 };
                 for &canon in Canon::all().iter().filter(|&&c| !unplayed_opening(c)) {
                     assert_eq!(

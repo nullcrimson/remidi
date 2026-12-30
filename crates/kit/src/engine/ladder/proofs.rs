@@ -1,12 +1,18 @@
 use std::cmp::Ordering;
 
-use midiremap_kit::{
-    canon::{HatZone, OpenLevel, Rung},
-    engine::{Catalog, EngineMap, HatLadder},
-};
 use strum::VariantArray;
 
-use super::assert_none;
+use super::HatLadder;
+use crate::{
+    canon::{HatZone, OpenLevel, Rung},
+    engine::{Catalog, EngineMap},
+};
+
+/// Fails, naming how many `breaks` there are and the first few, unless there are none.
+fn assert_none(breaks: &[String]) {
+    let shown = breaks[..breaks.len().min(25)].join("\n");
+    assert!(breaks.is_empty(), "{} breaks, e.g.\n{shown}", breaks.len());
+}
 
 /// A hi-hat's ladder and the rungs it is built from, each in its zone.
 struct Hat {
@@ -33,7 +39,7 @@ impl Hat {
     }
 
     fn main(&self) -> Rung {
-        Rung::Level(self.ladder.main())
+        Rung::Level(self.ladder.main)
     }
 
     /// The rungs it plays in `zone`, or in every zone when `zone` plays no open level, from
@@ -182,15 +188,15 @@ fn every_rung_lands_on_a_played_rung_on_its_side_of_the_main_in_order() {
                 format!(
                     "{:?} main {} -> {:?} main {}: {f}",
                     src.rungs_in(HatZone::Plain),
-                    src.ladder.main(),
+                    src.ladder.main,
                     tgt.rungs_in(HatZone::Plain),
-                    tgt.ladder.main()
+                    tgt.ladder.main
                 )
             })
         })
         .collect();
     assert_eq!(hats.len(), 384);
-    assert_none(&failures, "breaks");
+    assert_none(&failures);
 }
 
 #[test]
@@ -246,5 +252,5 @@ fn every_builtin_pair_lands_each_rung_in_its_zone_on_its_side_in_order() {
         "only {} engines have a hat ladder",
         hats.len()
     );
-    assert_none(&failures, "breaks");
+    assert_none(&failures);
 }

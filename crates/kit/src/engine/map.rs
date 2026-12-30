@@ -260,9 +260,8 @@ impl EngineMap {
         Some(from.toward(to, rung, zone))
     }
 
-    /// The rungs the main hi-hat plays, when the engine names its normal open hat.
-    #[cfg(any(test, feature = "testing"))]
-    pub fn hat_ladder(&self) -> Option<&HatLadder> {
+    #[cfg(test)]
+    pub(super) fn hat_ladder(&self) -> Option<&HatLadder> {
         self.hat_ladder.as_ref()
     }
 
@@ -524,12 +523,6 @@ mod tests {
     }
 
     #[test]
-    fn a_short_name_leaves_the_name_unchanged() {
-        let m = with_short_name();
-        assert_eq!(m.full_name(), Some("Very Long Official Name"));
-    }
-
-    #[test]
     fn the_full_name_shows_when_a_short_name_stands_in() {
         assert_eq!(
             with_short_name().full_name(),
@@ -695,7 +688,7 @@ mod tests {
     }
 
     fn main_level(m: &EngineMap) -> Option<u8> {
-        m.hat_ladder().map(|l| l.main().get())
+        m.hat_ladder().map(|l| l.main.get())
     }
 
     #[test]

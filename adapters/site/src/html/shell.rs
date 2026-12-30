@@ -139,6 +139,8 @@ pub fn localize_shell(
 
 #[cfg(test)]
 mod tests {
+    use expect_test::expect_file;
+
     use super::*;
     use crate::words::Locale;
 
@@ -148,186 +150,25 @@ mod tests {
 
     const MARKED: &str = "<html lang=\"en\"><head><!--app-head--><title>Drumverter</title><!--/app-head--></head><body><div id=\"root\"><!--app-title--><!--/app-title--></div><!--app-noscript--><!--/app-noscript--></body></html>";
 
-    fn english_shell() -> String {
-        localize_shell(
-            MARKED,
-            Locale::En,
-            crate::fixtures::messages(),
-            crate::fixtures::docs(),
-            popular(),
-        )
-        .unwrap()
+    fn localized(html: &str, locale: Locale) -> Result<String, ShellError> {
+        let (messages, docs) = (crate::fixtures::messages(), crate::fixtures::docs());
+        localize_shell(html, locale, messages, docs, popular())
     }
 
     #[test]
-    fn the_english_shell_carries_todays_title() {
-        let out = english_shell();
-        assert!(out.contains("<title>Drumverter — free drum MIDI remapper &#38; converter</title>"));
-    }
-
-    #[test]
-    fn the_english_shell_carries_the_share_image_description() {
-        let out = english_shell();
-        assert!(out.contains(
-            r#"<meta property="og:image:alt" content="Drumverter — drum MIDI converter and remapper" />"#
-        ));
-    }
-
-    #[test]
-    fn the_english_shell_carries_the_software_application_schema() {
-        let out = english_shell();
-        assert!(out.contains(r#""@type":"SoftwareApplication""#));
-    }
-
-    #[test]
-    fn the_english_shell_names_the_site() {
-        let out = english_shell();
-        assert!(out.contains(
-            r#"{"@type":"WebSite","name":"Drumverter","url":"https://drumverter.com/"}"#
-        ));
-    }
-
-    #[test]
-    fn the_polish_shell_names_the_site_at_its_root() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(
-            r#"{"@type":"WebSite","name":"Drumverter","url":"https://drumverter.com/"}"#
-        ));
-    }
-
-    #[test]
-    fn the_english_shell_names_the_organization_and_its_logo() {
-        let out = english_shell();
-        assert!(out.contains(r#"{"@type":"Organization","logo":"https://drumverter.com/icon-512.png","name":"Drumverter","url":"https://drumverter.com/"}"#));
-    }
-
-    #[test]
-    fn the_english_shell_carries_the_noscript_text() {
-        let out = english_shell();
-        assert!(out.contains("enable JavaScript to use the converter"));
-    }
-
-    #[test]
-    fn the_english_shell_carries_the_load_failure_notice() {
-        let out = english_shell();
-        assert!(out.contains(r#"<div id="load-failed" hidden"#));
-    }
-
-    #[test]
-    fn the_english_shell_carries_one_structured_data_block() {
-        let out = english_shell();
-        assert_eq!(out.matches("application/ld+json").count(), 1);
-    }
-
-    #[test]
-    fn the_english_shell_carries_a_heading_the_app_replaces_on_mount() {
-        let m = crate::fixtures::messages();
-        let en = localize_shell(MARKED, Locale::En, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(en.contains(r#"<div id="root"><!--app-title--><h1 class="sr-only">Drumverter — free drum MIDI remapper &#38; converter</h1><nav class="sr-only" aria-label="Popular conversions">"#));
-        assert!(en.contains("</nav><!--/app-title--></div>"));
-    }
-
-    #[test]
-    fn the_english_shell_links_every_popular_conversion() {
-        let out = english_shell();
-        assert!(out.contains(r#"<li><a href="/convert/ggd-invasion-to-ezdrummer/">GetGood Drums Invasion to EZdrummer 3</a></li>"#));
-        assert_eq!(
-            out.matches(r#"<li><a href="/convert/"#).count(),
-            popular().len()
-        );
-    }
-
-    #[test]
-    fn the_english_shell_links_the_note_maps() {
-        let out = english_shell();
-        assert!(out.contains(r#"<li><a href="/engines/">Note maps</a></li>"#));
-    }
-
-    #[test]
-    fn the_polish_shell_links_the_polish_conversions() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(r#"<a href="/pl/convert/ggd-invasion-to-ezdrummer/">"#));
-        assert!(pl.contains(r#"<a href="/pl/engines/">"#));
-    }
-
-    #[test]
-    fn the_polish_shell_carries_a_heading_the_app_replaces_on_mount() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(&format!(
-            r#"<h1 class="sr-only">{}</h1>"#,
-            m.get(Locale::Pl, Plain::ConverterTitle)
-        )));
+    fn the_english_and_polish_shells_match_the_recorded_ones() {
+        let shells = [Locale::En, Locale::Pl].map(|l| localized(MARKED, l).unwrap());
+        expect_file!["../../tests/golden/shells.html"].assert_eq(&(shells.join("\n") + "\n"));
     }
 
     #[test]
     fn localizing_twice_gives_the_same_page() {
-        let m = crate::fixtures::messages();
-        let once =
-            localize_shell(MARKED, Locale::En, m, crate::fixtures::docs(), popular()).unwrap();
-        assert_eq!(
-            localize_shell(&once, Locale::En, m, crate::fixtures::docs(), popular()).unwrap(),
-            once
-        );
-    }
-
-    #[test]
-    fn the_polish_shell_declares_polish() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(r#"<html lang="pl">"#));
-    }
-
-    #[test]
-    fn the_polish_shell_has_its_canonical() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(r#"<link rel="canonical" href="https://drumverter.com/pl/" />"#));
-    }
-
-    #[test]
-    fn the_polish_shell_has_its_title() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(&format!(
-            "<title>{}</title>",
-            m.get(Locale::Pl, Plain::ConverterTitle)
-        )));
-    }
-
-    #[test]
-    fn every_shell_lists_every_version_and_the_default() {
-        let out = english_shell();
-        assert_eq!(
-            out.matches(r#"rel="alternate" hreflang="#).count(),
-            Locale::ALL.len() + 1
-        );
-    }
-
-    #[test]
-    fn the_english_shell_points_the_default_version_at_the_root() {
-        let out = english_shell();
-        assert!(out.contains(r#"hreflang="x-default" href="https://drumverter.com/""#));
-    }
-
-    #[test]
-    fn the_polish_shell_carries_the_polish_load_failure_notice() {
-        let m = crate::fixtures::messages();
-        let pl = localize_shell(MARKED, Locale::Pl, m, crate::fixtures::docs(), popular()).unwrap();
-        assert!(pl.contains(m.get(Locale::Pl, Plain::LoadFailed)));
+        let once = localized(MARKED, Locale::En).unwrap();
+        assert_eq!(localized(&once, Locale::En).unwrap(), once);
     }
 
     #[test]
     fn a_shell_without_markers_is_an_error() {
-        assert!(localize_shell(
-            "<html></html>",
-            Locale::En,
-            crate::fixtures::messages(),
-            crate::fixtures::docs(),
-            popular()
-        )
-        .is_err());
+        assert!(localized("<html></html>", Locale::En).is_err());
     }
 }

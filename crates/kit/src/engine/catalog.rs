@@ -129,10 +129,7 @@ mod tests {
     use midiremap_testkit::engine_json;
 
     use super::*;
-    use crate::{
-        canon::{k, Canon, Rung},
-        engine::HatLadder,
-    };
+    use crate::canon::{k, Canon, Rung};
 
     #[test]
     fn a_mapping_variant_opens_its_hat_like_its_base_kit() {
@@ -141,13 +138,13 @@ mod tests {
             .engines()
             .filter_map(|v| Some((v, catalog.get(v.variant()?.of())?)))
             .filter(|(v, base)| {
-                let base_main = base.hat_ladder().map(HatLadder::main);
+                let base_main = base.hat_ladder().map(|l| l.main);
                 let plays = |l| {
                     v.drums().iter().any(|d| {
                         d.entry.canon().rung().map(|(rung, _)| rung) == Some(Rung::Level(l))
                     })
                 };
-                base_main.is_some_and(plays) && v.hat_ladder().map(HatLadder::main) != base_main
+                base_main.is_some_and(plays) && v.hat_ladder().map(|l| l.main) != base_main
             })
             .map(|(v, _)| v.id())
             .collect();

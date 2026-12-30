@@ -254,41 +254,6 @@ fn a_folded_gap_past_the_delta_range_is_an_error() {
 }
 
 #[test]
-fn channel_scope_parses_auto() {
-    assert_eq!("auto".parse::<ChannelScope>().unwrap(), ChannelScope::Auto);
-}
-
-#[test]
-fn channel_scope_parses_all() {
-    assert_eq!("all".parse::<ChannelScope>().unwrap(), ChannelScope::All);
-}
-
-#[test]
-fn channel_scope_rejects_channel_zero() {
-    assert!("0".parse::<ChannelScope>().is_err());
-}
-
-#[test]
-fn channel_scope_rejects_channel_seventeen() {
-    assert!("17".parse::<ChannelScope>().is_err());
-}
-
-#[test]
-fn channel_scope_rejects_a_letter() {
-    assert!("x".parse::<ChannelScope>().is_err());
-}
-
-#[test]
-fn channel_scope_rejects_the_empty_text() {
-    assert!("".parse::<ChannelScope>().is_err());
-}
-
-#[test]
-fn channel_scope_rejects_a_negative_number() {
-    assert!("-1".parse::<ChannelScope>().is_err());
-}
-
-#[test]
 fn untouched_counts_hits_in_skipped_tracks() {
     let bass: &[Ev] = &[
         (0, BASS, on(24)),

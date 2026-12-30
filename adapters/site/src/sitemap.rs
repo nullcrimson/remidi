@@ -46,7 +46,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        address::{pair_href, Page, StaticPage, DRUM_MAPS},
+        address::{engine_href, pair_href, Page, StaticPage},
         model::{EXCLUDED_IDS, TARGETS},
         words::{Locale, SectionKey},
     };
@@ -93,17 +93,6 @@ mod tests {
     }
 
     #[test]
-    fn lists_the_drum_maps_page_in_every_locale() {
-        let xml = sitemap_xml();
-        let doc = roxmltree::Document::parse(xml).unwrap();
-        let locs = locations(&doc);
-        for &l in Locale::ALL {
-            let url = DRUM_MAPS.in_locale(l).url();
-            assert!(locs.contains(&url.as_str()), "{url}");
-        }
-    }
-
-    #[test]
     fn robots_keeps_crawlers_out_of_the_drum_map_files() {
         assert!(robots().contains("Disallow: /drum-maps/files/\n"));
     }
@@ -111,14 +100,6 @@ mod tests {
     #[test]
     fn lists_no_drum_map_file() {
         assert!(!sitemap_xml().contains("/drum-maps/files/"));
-    }
-
-    #[test]
-    fn lists_the_english_faq() {
-        let xml = sitemap_xml();
-        let doc = roxmltree::Document::parse(xml).unwrap();
-        let locs: Vec<&str> = locations(&doc);
-        assert!(locs.contains(&"https://drumverter.com/faq/"));
     }
 
     #[test]
@@ -174,73 +155,6 @@ mod tests {
         assert!(all_urls().iter().all(|(url, _)| !url.contains("/thanks/")));
     }
 
-    fn version(tag: &str, url: &str) -> (String, String) {
-        (tag.to_owned(), url.to_owned())
-    }
-
-    fn url_entry(location: &str) -> (String, Vec<(String, String)>) {
-        all_urls()
-            .into_iter()
-            .find(|(loc, _)| loc == location)
-            .unwrap()
-    }
-
-    #[test]
-    fn a_translated_page_lists_every_version_and_the_default() {
-        let pl_faq = url_entry("https://drumverter.com/pl/faq/");
-        assert_eq!(pl_faq.1.len(), Locale::ALL.len() + 1);
-    }
-
-    #[test]
-    fn a_translated_page_lists_english_first() {
-        let pl_faq = url_entry("https://drumverter.com/pl/faq/");
-        assert_eq!(
-            pl_faq.1.first(),
-            Some(&version("en", "https://drumverter.com/faq/"))
-        );
-    }
-
-    #[test]
-    fn a_translated_page_lists_its_polish_version() {
-        let pl_faq = url_entry("https://drumverter.com/pl/faq/");
-        assert!(pl_faq
-            .1
-            .contains(&version("pl", "https://drumverter.com/pl/faq/")));
-    }
-
-    #[test]
-    fn a_translated_page_lists_its_brazilian_portuguese_version() {
-        let pl_faq = url_entry("https://drumverter.com/pl/faq/");
-        assert!(pl_faq
-            .1
-            .contains(&version("pt-BR", "https://drumverter.com/pt/faq/")));
-    }
-
-    #[test]
-    fn a_translated_page_lists_the_default_last() {
-        let pl_faq = url_entry("https://drumverter.com/pl/faq/");
-        assert_eq!(
-            pl_faq.1.last(),
-            Some(&version("x-default", "https://drumverter.com/faq/"))
-        );
-    }
-
-    #[test]
-    fn a_polish_home_page_lists_every_version_and_the_default() {
-        let pl_home = url_entry("https://drumverter.com/pl/");
-        assert_eq!(pl_home.1.len(), Locale::ALL.len() + 1);
-    }
-
-    #[test]
-    fn a_polish_engine_page_lists_every_version_and_the_default() {
-        let all = all_urls();
-        let engine = all
-            .iter()
-            .find(|(loc, _)| loc == "https://drumverter.com/pl/engines/ezdrummer/")
-            .unwrap();
-        assert_eq!(engine.1.len(), Locale::ALL.len() + 1);
-    }
-
     #[test]
     fn lists_no_pair_page_of_an_unreviewed_locale() {
         let pair = Page::from(StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer")));
@@ -251,22 +165,25 @@ mod tests {
     }
 
     #[test]
-    fn lists_the_pair_pages_of_the_reviewed_locales() {
-        url_entry("https://drumverter.com/convert/addictive-drums2-to-ezdrummer/");
-        url_entry("https://drumverter.com/ru/convert/addictive-drums2-to-ezdrummer/");
-    }
-
-    #[test]
-    fn a_pair_page_lists_only_its_reviewed_versions_and_the_default() {
-        let (_, versions) =
-            url_entry("https://drumverter.com/ru/convert/addictive-drums2-to-ezdrummer/");
-        let tags: Vec<&str> = versions.iter().map(|(tag, _)| tag.as_str()).collect();
-        let reviewed: Vec<&str> = Locale::ALL
-            .iter()
-            .filter(|l| l.reviewed())
-            .map(|l| l.lang_tag())
-            .chain(["x-default"])
-            .collect();
-        assert_eq!(tags, reviewed);
+    fn lists_each_page_in_every_locale_that_indexes_it_with_its_alternates() {
+        let pair = StaticPage::Pair(pair_href("addictive-drums2-to-ezdrummer"));
+        let engine = StaticPage::Engine(engine_href("ezdrummer"));
+        let all = all_urls();
+        for page in [
+            Page::Converter,
+            engine.into(),
+            pair.into(),
+            StaticPage::DrumMaps.into(),
+            StaticPage::Section(SectionKey::Faq).into(),
+        ] {
+            let versions: Vec<(String, String)> = alternates(&page)
+                .iter()
+                .map(|a| (a.tag.to_owned(), a.url()))
+                .collect();
+            for (_, path) in page.versions() {
+                let listed = all.iter().find(|(loc, _)| *loc == path.url());
+                assert_eq!(listed.map(|(_, v)| v), Some(&versions), "{path}");
+            }
+        }
     }
 }

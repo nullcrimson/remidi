@@ -1,3 +1,6 @@
+#[cfg(test)]
+mod proofs;
+
 use std::collections::BTreeSet;
 
 use crate::canon::{HatZone, OpenLevel, Rung};
@@ -5,15 +8,18 @@ use crate::canon::{HatZone, OpenLevel, Rung};
 /// The rungs an engine's main hi-hat plays in each zone, loose first and then its open levels,
 /// and which open level is its normal open hat.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HatLadder {
+pub(super) struct HatLadder {
     played: BTreeSet<(HatZone, Rung)>,
-    main: OpenLevel,
+    pub(super) main: OpenLevel,
 }
 
 impl HatLadder {
     /// The rungs `played`, each in its zone, `main` the normal open hat's level among them;
     /// `None` when no zone plays `main`.
-    pub fn new(played: impl IntoIterator<Item = (Rung, HatZone)>, main: OpenLevel) -> Option<Self> {
+    pub(super) fn new(
+        played: impl IntoIterator<Item = (Rung, HatZone)>,
+        main: OpenLevel,
+    ) -> Option<Self> {
         let played: BTreeSet<(HatZone, Rung)> = played
             .into_iter()
             .map(|(rung, zone)| (zone, rung))
@@ -24,12 +30,6 @@ impl HatLadder {
             .then_some(Self { played, main })
     }
 
-    /// The normal open hat's level.
-    #[cfg(any(test, feature = "testing"))]
-    pub fn main(&self) -> OpenLevel {
-        self.main
-    }
-
     /// The rung `target` plays this engine's `rung` at, hit in `zone`. Each engine counts among
     /// the rungs it plays in `zone`, or in every zone when `zone` plays no open level. The main
     /// level lands on `target`'s main level, or, where `target` does not play it there, on the
@@ -37,7 +37,7 @@ impl HatLadder {
     /// level (one more than the rungs it plays between them) lands on the `k`-th of `target`'s
     /// rungs on that side of its main level, on the last of them when it has fewer, and where
     /// the main level lands when it has none.
-    pub fn toward(&self, target: &HatLadder, rung: Rung, zone: HatZone) -> Rung {
+    pub(super) fn toward(&self, target: &HatLadder, rung: Rung, zone: HatZone) -> Rung {
         let (from_main, to_main) = (Rung::Level(self.main), Rung::Level(target.main));
         let among = target.rungs(zone);
         let main = closest(to_main, &among);

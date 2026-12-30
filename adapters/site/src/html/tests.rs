@@ -293,18 +293,12 @@ fn no_page_runs_inline_script() {
 }
 
 #[test]
-fn every_static_page_loads_the_page_script() {
-    for (path, html) in rendered() {
-        assert_eq!(html.matches(LOCALE_TAG).count(), 1, "{path}");
-    }
-}
-
-#[test]
 fn the_page_script_decides_the_language_offer_before_the_first_paint() {
     for (path, html) in rendered() {
-        let head = head_of(html);
-        assert!(head.contains(LOCALE_TAG), "{path}");
-        assert!(head.contains(PRELOAD_TAG), "{path}");
+        for tag in [LOCALE_TAG, PRELOAD_TAG] {
+            assert_eq!(html.matches(tag).count(), 1, "{path}");
+            assert!(head_of(html).contains(tag), "{path}");
+        }
     }
 }
 
@@ -318,13 +312,6 @@ fn a_page_in_the_web_fonts_preloads_them_in_its_head() {
 fn a_page_in_system_fonts_preloads_no_font() {
     assert!(!page("ja/engines/index.html").contains(r#"as="font""#));
     assert!(!page("zh/engines/index.html").contains(r#"as="font""#));
-}
-
-#[test]
-fn every_static_page_preloads_the_locale_chunks() {
-    for (path, html) in rendered() {
-        assert_eq!(html.matches(PRELOAD_TAG).count(), 1, "{path}");
-    }
 }
 
 fn page(path: &str) -> &'static str {
