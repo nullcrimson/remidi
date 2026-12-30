@@ -402,6 +402,7 @@ parts-why-unplayed =
         [one] Channel 10 holds { $count } note, and { $target } has no drum for it. Tick every drum part; the rest stays as it is.
        *[other] Channel 10 holds { $count } notes, and { $target } has no drum for them. Tick every drum part; the rest stays as it is.
     }
+parts-why-picked = Only the ticked parts are converted as drums; the rest stays as it is.
 parts-plays-as = What each would play as { $source }:
 parts-track-named = Track “{ $name }” · channel { $channel }
 parts-track-unnamed = Track { $track } · channel { $channel }

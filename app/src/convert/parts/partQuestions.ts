@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { toAppError } from '../../engine/errors';
 import type { FileResult, LoadedFile } from '../../setup/files';
 import type {
-  AutoQuestion,
+  AskReason,
   ChannelScope,
+  FileParts,
   Midiremap,
   Part,
   PartSummary,
@@ -13,8 +14,11 @@ import { asksForParts, samePart, type PickedParts } from '../../setup/part';
 import type { FailedFile } from '../run/batch';
 import type { Picks } from '../run/useConverter';
 
+/** The parts of one file. */
+export type PartList = FileParts & { file: string };
+
 /** A file converting under `auto` would ask about, with the question it asks. */
-export type PartQuestion = AutoQuestion & { file: string };
+type PartQuestion = PartList & { asks: AskReason };
 
 /** Parts a conversion left as they are beside channel-10 drums in their track, and the pick that converts them too. */
 export interface Offer {
@@ -26,6 +30,8 @@ export interface Offer {
 interface PartQuestions {
   /** Each file `auto` would ask about, in file order. */
   asked: PartQuestion[];
+  /** The files whose parts are on show to tick, in file order: those asked about, and those with parts picked. */
+  listed: PartList[];
   /** The files whose parts could not be read, and why: converting them fails the same way. */
   unreadable: FailedFile[];
   /** The asked files no part is picked in yet. */
@@ -34,12 +40,13 @@ interface PartQuestions {
   offers: Offer[];
 }
 
-type Asking = { kind: 'asked'; question: PartQuestion } | { kind: 'unreadable'; failure: FailedFile } | { kind: 'converts' };
+type Read = { kind: 'read'; list: PartList } | { kind: 'unreadable'; failure: FailedFile };
 
-function asking(core: Midiremap, file: LoadedFile, setup: QuestionSetup): Asking {
+const isAsked = (list: PartList): list is PartQuestion => list.asks !== null;
+
+function readParts(core: Midiremap, file: LoadedFile, setup: QuestionSetup): Read {
   try {
-    const question = core.autoQuestion(file.bytes, setup);
-    return question === undefined ? { kind: 'converts' } : { kind: 'asked', question: { file: file.name, ...question } };
+    return { kind: 'read', list: { file: file.name, ...core.fileParts(file.bytes, setup) } };
   } catch (err) {
     return { kind: 'unreadable', failure: { name: file.name, error: toAppError(err) } };
   }
@@ -56,7 +63,7 @@ function offerOf(result: FileResult): Offer[] {
   }];
 }
 
-/** The questions `auto` asks about `files`, which of them wait for a pick, and what the last conversion offers. */
+/** The questions `auto` asks about `files`, which of them wait for a pick, whose parts are on show, and what the last conversion offers. */
 export function usePartQuestions(
   core: Midiremap | null,
   files: LoadedFile[],
@@ -65,18 +72,20 @@ export function usePartQuestions(
   picks: Picks,
   results: FileResult[],
 ): PartQuestions {
-  const askings = useMemo(
-    () => (core === null || !asksForParts(channel) ? [] : files.map((f) => asking(core, f, setup))),
+  const read = useMemo(
+    () => (core === null || !asksForParts(channel) ? [] : files.map((f) => readParts(core, f, setup))),
     [core, files, setup, channel],
   );
-  const asked = useMemo(() => askings.flatMap((a) => (a.kind === 'asked' ? [a.question] : [])), [askings]);
-  const unreadable = useMemo(() => askings.flatMap((a) => (a.kind === 'unreadable' ? [a.failure] : [])), [askings]);
+  const lists = useMemo(() => read.flatMap((r) => (r.kind === 'read' ? [r.list] : [])), [read]);
+  const asked = useMemo(() => lists.filter(isAsked), [lists]);
+  const listed = useMemo(() => lists.filter((l) => isAsked(l) || picks[l.file] !== undefined), [lists, picks]);
+  const unreadable = useMemo(() => read.flatMap((r) => (r.kind === 'unreadable' ? [r.failure] : [])), [read]);
   const waiting = useMemo(
     () => new Set(asked.filter((q) => picks[q.file] === undefined).map((q) => q.file)),
     [asked, picks],
   );
   const offers = useMemo(() => results.flatMap(offerOf), [results]);
-  return { asked, unreadable, waiting, offers };
+  return { asked, listed, unreadable, waiting, offers };
 }
 
 /** The names of `files` that wait for a pick, in file order. */

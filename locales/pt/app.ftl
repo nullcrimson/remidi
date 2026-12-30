@@ -432,6 +432,7 @@ parts-why-unplayed =
         [one] O canal 10 tem { $count } nota, mas o { $target } não tem peça para ela. Marque todas as partes de bateria; o resto fica como está.
        *[other] O canal 10 tem { $count } notas, mas o { $target } não tem peça para elas. Marque todas as partes de bateria; o resto fica como está.
     }
+parts-why-picked = Só as partes marcadas são convertidas como bateria; o resto fica como está.
 parts-plays-as = O que cada uma tocaria com { $source } como origem:
 parts-track-named = Faixa “{ $name }” · canal { $channel }
 parts-track-unnamed = Faixa { $track } · canal { $channel }

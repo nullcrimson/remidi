@@ -426,6 +426,7 @@ parts-why-unplayed =
         [few] Na kanale 10 są { $count } nuty, ale wtyczka { $target } nie ma dla nich instrumentu. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
        *[other] Na kanale 10 jest { $count } nut, ale wtyczka { $target } nie ma dla nich instrumentu. Zaznacz wszystkie partie perkusji; reszta zostanie bez zmian.
     }
+parts-why-picked = Jako perkusja konwertowane są tylko zaznaczone partie; reszta zostaje bez zmian.
 parts-plays-as = Co zagra każda z nich, jeśli źródłem jest { $source }:
 parts-track-named = Ścieżka „{ $name }” · kanał { $channel }
 parts-track-unnamed = Ścieżka { $track } · kanał { $channel }

@@ -402,6 +402,7 @@ parts-why-unplayed =
         [one] Kanal 10 enthält { $count } Note, aber { $target } hat kein Instrument dafür. Haken Sie alle Drum-Parts an; der Rest bleibt, wie er ist.
        *[other] Kanal 10 enthält { $count } Noten, aber { $target } hat für keine davon ein Instrument. Haken Sie alle Drum-Parts an; der Rest bleibt, wie er ist.
     }
+parts-why-picked = Nur die angehakten Parts werden als Drums konvertiert; der Rest bleibt, wie er ist.
 parts-plays-as = Das würden sie mit { $source } als Quelle spielen:
 parts-track-named = Spur „{ $name }“ · Kanal { $channel }
 parts-track-unnamed = Spur { $track } · Kanal { $channel }

@@ -354,6 +354,7 @@ parts-why-unplayed =
     { $count ->
        *[other] チャンネル10には{ $count }個のノートがありますが、{ $target }にはそれを鳴らすパーツがありません。ドラムのパートをすべてチェックしてください。残りはそのままです。
     }
+parts-why-picked = チェックしたパートだけがドラムとして変換されます。残りはそのままです。
 parts-plays-as = 変換元が{ $source }の場合に鳴るパーツ：
 parts-track-named = トラック「{ $name }」 · チャンネル{ $channel }
 parts-track-unnamed = トラック{ $track } · チャンネル{ $channel }

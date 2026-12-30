@@ -26,8 +26,8 @@ pub use convert::{
     convert, Conversion, Converted, FallbackTally, Loss, Report, Unmapped, UnmappedFate,
 };
 pub use inspect::{
-    auto_question, note_hits, source_advice, Advised, AutoQuestion, Lacks, Named, NoteHits,
-    PartSummary, PlayedDrum, Plays, SourceAdvice,
+    file_parts, note_hits, source_advice, Advised, FileParts, Lacks, Named, NoteHits, PartSummary,
+    PlayedDrum, Plays, SourceAdvice,
 };
 
 pub use self::{

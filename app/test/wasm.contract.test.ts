@@ -355,8 +355,8 @@ describe('test stub', () => {
       0x00, 0x99, 0x7f, 0x64, 0x30, 0x89, 0x7f, 0x00,
       0x00, 0xff, 0x2f, 0x00,
     ]);
-    const question = real.auto_question(kitBesideTambourine, 'general_midi', 'ggd_invasion', NO_EDITS, 'nearest', 'remove');
-    expect(question?.why).toEqual({ kind: 'channelTenUnplayed', dropped: 1, target: 'ggd_invasion' });
+    const file = real.file_parts(kitBesideTambourine, 'general_midi', 'ggd_invasion', NO_EDITS, 'nearest', 'remove');
+    expect(file.asks).toEqual({ kind: 'channelTenUnplayed', dropped: 1, target: 'ggd_invasion' });
   });
 
   it('returns the same remap fields as the real module', () => {

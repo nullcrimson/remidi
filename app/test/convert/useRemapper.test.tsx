@@ -323,7 +323,7 @@ describe('the session', () => {
       const screen = await chosen();
       act(() => screen.current.addFiles([FILE]));
       await waitFor(() => expect(stub.source_advice).toHaveBeenCalled());
-      const asked = () => [stub.plan, stub.auto_question, stub.source_advice].map((f) => vi.mocked(f).mock.calls.length);
+      const asked = () => [stub.plan, stub.file_parts, stub.source_advice].map((f) => vi.mocked(f).mock.calls.length);
       const before = [sessionWrites(), ...asked()];
       act(() => screen.current.editor.openPick(KICK));
       act(() => screen.current.openEditor('all', null));
@@ -343,7 +343,7 @@ describe('the drum parts of a file', () => {
   const ASKED = { name: 'song.mid', bytes: new Uint8Array([7]) };
 
   beforeEach(() => {
-    vi.mocked(stub.auto_question).mockImplementation((mid) => (mid[0] === 7 ? { parts: PARTS, why: { kind: 'noChannelTen' } } : undefined));
+    vi.mocked(stub.file_parts).mockImplementation((mid) => ({ parts: PARTS, asks: mid[0] === 7 ? { kind: 'noChannelTen' } : null }));
   });
 
   it('are asked about with the pair, the edits and the settings a conversion reads', async () => {
@@ -352,7 +352,7 @@ describe('the drum parts of a file', () => {
     act(() => screen.current.setUnrecognized('keep'));
     playKickOn(screen, note(50));
     act(() => screen.current.addFiles([ASKED]));
-    expect(stub.auto_question).toHaveBeenLastCalledWith(ASKED.bytes, 'ggd_invasion', 'ezdrummer', { edits: { 'kick.main': 50 }, srcEdits: {} }, 'drop', 'keep');
+    expect(stub.file_parts).toHaveBeenLastCalledWith(ASKED.bytes, 'ggd_invasion', 'ezdrummer', { edits: { 'kick.main': 50 }, srcEdits: {} }, 'drop', 'keep');
   });
 
   it('are not asked about when a channel is chosen', async () => {
@@ -391,6 +391,19 @@ describe('the drum parts of a file', () => {
     await act(() => actionsOf(screen.current).alsoConvert(screen.current.questions.offers[0]));
     expect(partEvents()).toEqual([['parts-offer-taken', { parts: 1 }]]);
     expect(vi.mocked(stub.remap).mock.lastCall?.[4]).toEqual({ parts: [PARTS[0].part, drums] });
+  });
+
+  it('are on show while a pick is in force, also for a file nothing is asked about', async () => {
+    const screen = await chosen();
+    const listed = () => screen.current.questions.listed.map((l) => l.file);
+    act(() => screen.current.addFiles([FILE]));
+    expect(listed()).toEqual([]);
+    act(() => screen.current.setParts(FILE.name, [PARTS[0].part]));
+    act(() => screen.current.chooseTgt(engineId('superior_drummer3')));
+    expect(listed()).toEqual([FILE.name]);
+    expect(screen.current.questions.asked).toEqual([]);
+    act(() => screen.current.setParts(FILE.name, []));
+    expect(listed()).toEqual([]);
   });
 });
 

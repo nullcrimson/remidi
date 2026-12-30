@@ -353,6 +353,7 @@ parts-why-unplayed =
     { $count ->
        *[other] 10번 채널에 노트가 { $count }개 있지만 { $target }에는 이를 연주할 악기가 없습니다. 드럼 파트를 모두 체크하세요. 나머지는 그대로 둡니다.
     }
+parts-why-picked = 체크한 파트만 드럼으로 변환됩니다. 나머지는 그대로 둡니다.
 parts-plays-as = 원본이 { $source }일 때 연주되는 악기:
 parts-track-named = 트랙 '{ $name }' · 채널 { $channel }
 parts-track-unnamed = 트랙 { $track } · 채널 { $channel }

@@ -95,6 +95,26 @@ test('Auto offers another channel of a channel-10 track and converts it on reque
   ]);
 });
 
+test('a part converted on request stays on show with its tick, and unticking it leaves it out again', async ({ page }) => {
+  await openPair(page);
+  await addFiles(page, midFile('mjod.mid', [{ channel: DRUMS, key: KICK }, { channel: 1, key: KICK }]));
+  const list = page.getByRole('group', { name: 'Which parts of mjod.mid are the drums?' });
+  await convert(page);
+  await expect(list).toHaveCount(0);
+  await page.getByRole('button', { name: 'Convert this part too' }).click();
+  await expect(list.getByText('Only the ticked parts are converted as drums')).toBeVisible();
+  await expect(list.getByRole('checkbox', { name: /channel 10/ })).toBeChecked();
+
+  const bass = list.getByRole('checkbox', { name: /channel 1(?!0)/ });
+  await expect(bass).toBeChecked();
+  await press(bass);
+  await convert(page);
+  expect(hitsOf(await download(page))).toEqual([
+    { channel: DRUMS, key: EZ_KICK },
+    { channel: 1, key: KICK },
+  ]);
+});
+
 const split = (name = 'split.mid') => midFile(name, [{ channel: 1, key: KICK }], [{ channel: 2, key: KICK }]);
 
 const partQuestion = (page: Page, file: string) => page.getByRole('group', { name: `Which parts of ${file} are the drums?` });

@@ -438,6 +438,7 @@ parts-why-unplayed =
         [one] Il canale 10 contiene { $count } nota, ma { $target } non ha nessuno strumento per suonarla. Spunta tutte le parti di batteria; il resto non cambia.
        *[other] Il canale 10 contiene { $count } note, ma { $target } non ha nessuno strumento per suonarle. Spunta tutte le parti di batteria; il resto non cambia.
     }
+parts-why-picked = Solo le parti spuntate vengono convertite come batteria; il resto non cambia.
 parts-plays-as = Cosa suonerebbe ciascuna con { $source } come origine:
 parts-track-named = Traccia “{ $name }” · canale { $channel }
 parts-track-unnamed = Traccia { $track } · canale { $channel }

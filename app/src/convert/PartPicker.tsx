@@ -8,7 +8,7 @@ import { TextButton } from '../ui/TextButton';
 import { canonLabels } from '../engine/canon';
 import { partLabel, samePart } from '../setup/part';
 import { drumsLine } from './parts/partPlays';
-import { sameTracks, type PartQuestion } from './parts/partQuestions';
+import { sameTracks, type PartList } from './parts/partQuestions';
 import type { Remapper } from './useRemapper';
 import type { Picks } from './run/useConverter';
 
@@ -49,13 +49,14 @@ function PartPlays({ summary, labelOf }: { summary: PartSummary; labelOf: (canon
   );
 }
 
-/** Why `auto` asks about `question`, in the words for its reason. */
-function why({ parts, why: reason }: PartQuestion, engines: Engine[], t: Translate): string {
-  switch (reason.kind) {
+/** Why the parts of a file are on show: what `auto` asks of them, else that the ticked ones are converted. */
+function why({ parts, asks }: PartList, engines: Engine[], t: Translate): string {
+  if (asks === null) return t({ id: 'parts-why-picked' });
+  switch (asks.kind) {
     case 'noChannelTen':
       return t({ id: 'parts-why', args: { count: parts.length } });
     case 'channelTenUnplayed':
-      return t({ id: 'parts-why-unplayed', args: { count: reason.dropped, target: engineName(engines, reason.target) } });
+      return t({ id: 'parts-why-unplayed', args: { count: asks.dropped, target: engineName(engines, asks.target) } });
   }
 }
 
@@ -63,7 +64,7 @@ function toggled(parts: Part[], part: Part): Part[] {
   return parts.some((p) => samePart(p, part)) ? parts.filter((p) => !samePart(p, part)) : [...parts, part];
 }
 
-/** A file `auto` asks about: its parts to tick as the drums, and a shortcut to tick the tracks named as in another file. */
+/** One file: its parts to tick as the drums, and a shortcut to tick the tracks named as in another file. */
 function Question({
   question,
   others,
@@ -73,8 +74,8 @@ function Question({
   labelOf,
   onPick,
 }: {
-  question: PartQuestion;
-  others: PartQuestion[];
+  question: PartList;
+  others: PartList[];
   picks: Picks;
   source: string | null;
   engines: Engine[];
@@ -147,19 +148,19 @@ export type PartPickerSource = Pick<Remapper, 'questions' | 'picks' | 'src' | 'e
   editor: Pick<Remapper['editor'], 'canonOptions'>;
 };
 
-/** The files `auto` asks about, each with its parts to tick as the drums. */
+/** The files `auto` asks about and those with parts picked, each with its parts to tick as the drums. */
 export function PartPicker({ remapper }: { remapper: PartPickerSource }) {
-  const { questions: { asked }, picks, src, engines, editor: { canonOptions }, setParts } = remapper;
+  const { questions: { listed }, picks, src, engines, editor: { canonOptions }, setParts } = remapper;
   const labelOf = useMemo(() => canonLabels(canonOptions), [canonOptions]);
-  if (asked.length === 0) return null;
+  if (listed.length === 0) return null;
   const source = src === null ? null : engineName(engines, src);
   return (
     <div className="flex flex-col gap-3">
-      {asked.map((q) => (
+      {listed.map((q) => (
         <Question
           key={q.file}
           question={q}
-          others={asked.filter((o) => o.file !== q.file)}
+          others={listed.filter((o) => o.file !== q.file)}
           picks={picks}
           source={source}
           engines={engines}

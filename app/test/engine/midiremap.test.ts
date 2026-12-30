@@ -20,8 +20,8 @@ describe('midiremap wrapper', () => {
     expect(handed(stub.plan)).toEqual(['ggd_invasion', 'ezdrummer', overrides, 'drop']);
     core.remap(file, setup, { scope: '10' });
     expect(handed(stub.remap)).toEqual([file, 'ggd_invasion', 'ezdrummer', overrides, { scope: '10' }, 'drop', 'keep']);
-    core.autoQuestion(file, { ...setup.pair, overrides, missing: 'drop', unrecognized: 'keep' });
-    expect(handed(stub.auto_question)).toEqual([file, 'ggd_invasion', 'ezdrummer', overrides, 'drop', 'keep']);
+    core.fileParts(file, { ...setup.pair, overrides, missing: 'drop', unrecognized: 'keep' });
+    expect(handed(stub.file_parts)).toEqual([file, 'ggd_invasion', 'ezdrummer', overrides, 'drop', 'keep']);
     core.remapRack(setup, presetName('Kit'));
     expect(handed(stub.remap_rack)).toEqual(['ggd_invasion', 'ezdrummer', overrides, 'drop', 'keep', 'Kit']);
   });

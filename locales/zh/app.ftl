@@ -355,6 +355,7 @@ parts-why-unplayed =
     { $count ->
        *[other] 通道 10 上有 { $count } 个音符，但 { $target } 里没有对应的鼓件。请勾选所有鼓分轨，其余保持不变。
     }
+parts-why-picked = 只有勾选的分轨会作为鼓转换，其余保持不变。
 parts-plays-as = 来源为 { $source } 时触发的鼓件：
 parts-track-named = 音轨“{ $name }” · 通道 { $channel }
 parts-track-unnamed = 音轨 { $track } · 通道 { $channel }

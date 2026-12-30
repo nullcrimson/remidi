@@ -8,5 +8,5 @@ pub use self::{
     advice::{source_advice, Advised, Named, SourceAdvice},
     fit::Lacks,
     hits::{note_hits, NoteHits, PlayedDrum, Plays},
-    summary::{auto_question, AutoQuestion, PartSummary},
+    summary::{file_parts, FileParts, PartSummary},
 };

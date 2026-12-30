@@ -1,10 +1,10 @@
 import type {
   Advised,
-  AutoQuestion,
   Drum,
   Engine,
   EngineId,
   Family,
+  FileParts,
   MissingDrums,
   Overrides,
   PresetName,
@@ -26,13 +26,13 @@ type WasmModule = typeof import('@wasm');
 export type {
   Advised,
   AskReason,
-  AutoQuestion,
   Canon,
   ChannelScope,
   Drum,
   Engine,
   EngineId,
   Family,
+  FileParts,
   MissingDrums,
   Note,
   NoteNamings,
@@ -84,8 +84,8 @@ export interface Midiremap {
   parsePresetFile(json: string): LoadedPreset;
   plan(pair: EnginePair, overrides: Overrides, missing: MissingDrums): VoicePlan[];
   remap(mid: Uint8Array, setup: PairSetup, selection: Selection): Conversion;
-  /** What converting `mid` under `auto` would ask, its parts played as `src`: the question `remap` asks when `setup` is its own. */
-  autoQuestion(mid: Uint8Array, setup: QuestionSetup): AutoQuestion | undefined;
+  /** The parts of `mid`, played as `src`, and what converting it under `auto` would ask: the question `remap` asks when `setup` is its own. */
+  fileParts(mid: Uint8Array, setup: QuestionSetup): FileParts;
   /** The Ableton rack that plays the source's MIDI on the target as `remap` converts it, named after `presetName` when given. */
   remapRack(setup: PairSetup, presetName?: PresetName): RackFile;
   /** What to tell a visitor converting the hits of `files` converting each with its selection reads, from `source` to `target`, with the ids it was computed for; a file that does not parse, or lacks a picked part, is left out. */
@@ -118,8 +118,8 @@ function calls(m: WasmModule): Midiremap {
     plan: ({ src, tgt }, overrides, missing) => call(() => m.plan(src, tgt, overrides, missing)),
     remap: (mid, { pair: { src, tgt }, overrides, missing, unrecognized }, selection) =>
       call(() => m.remap(mid, src, tgt, overrides, selection, missing, unrecognized)),
-    autoQuestion: (mid, { src, tgt, overrides, missing, unrecognized }) =>
-      call(() => m.auto_question(mid, src, tgt, overrides, missing, unrecognized)),
+    fileParts: (mid, { src, tgt, overrides, missing, unrecognized }) =>
+      call(() => m.file_parts(mid, src, tgt, overrides, missing, unrecognized)),
     remapRack: ({ pair: { src, tgt }, overrides, missing, unrecognized }, presetName) =>
       call(() => m.remap_rack(src, tgt, overrides, missing, unrecognized, presetName)),
     sourceAdvice: (files, source, target) => call(() => m.source_advice(files, source, target)),

@@ -434,6 +434,7 @@ parts-why-unplayed =
         [one] Le canal 10 contient { $count } note, mais { $target } n’a aucun élément pour la jouer. Cochez toutes les parties de batterie ; le reste ne change pas.
        *[other] Le canal 10 contient { $count } notes, mais { $target } n’a aucun élément pour les jouer. Cochez toutes les parties de batterie ; le reste ne change pas.
     }
+parts-why-picked = Seules les parties cochées sont converties comme batterie ; le reste ne change pas.
 parts-plays-as = Ce que chacune jouerait avec { $source } comme source :
 parts-track-named = Piste « { $name } » · canal { $channel }
 parts-track-unnamed = Piste { $track } · canal { $channel }

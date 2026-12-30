@@ -4,7 +4,7 @@
 use std::{collections::BTreeMap, error::Error};
 
 use midiremap_convert::{
-    convert, note_hits, parse_preset, Advised, AutoQuestion, Conversion, ConvertError, Known,
+    convert, note_hits, parse_preset, Advised, Conversion, ConvertError, FileParts, Known,
     LoadedPreset, Loss, NoteHits, PresetError, PresetName, Selection,
 };
 use midiremap_daw::{rack_file, RackFile};
@@ -158,18 +158,18 @@ pub fn remap(
     Ok(convert(mid, &settings.mapping(src, tgt), &selection)?.into_ts()?)
 }
 
-/// The question converting `mid` under `auto` would ask, its parts played as `src_id`'s layout
-/// when one is given: the same question [`remap`] asks when `tgt_id` and the settings are its
-/// own; nothing when it would convert without asking.
+/// The parts of `mid`, played as `src_id`'s layout when one is given, and the question converting
+/// it under `auto` would ask: the same one [`remap`] asks when `tgt_id` and the settings are its
+/// own.
 #[wasm_bindgen]
-pub fn auto_question(
+pub fn file_parts(
     mid: &[u8],
     src_id: Option<String>,
     tgt_id: Option<String>,
     overrides: Ts<Overrides>,
     missing: Ts<MissingDrums>,
     unrecognized: Ts<Unrecognized>,
-) -> Result<Option<Ts<AutoQuestion>>, WasmError> {
+) -> Result<Ts<FileParts>, WasmError> {
     let settings = Settings::read(&overrides, &missing, &unrecognized)?;
     let source = src_id.map(|id| engine(&id, Role::Source)).transpose()?;
     let target = tgt_id.map(|id| engine(&id, Role::Target)).transpose()?;
@@ -181,10 +181,8 @@ pub fn auto_question(
         (None, Some(source)) => Known::Source(source),
         (None, None) => Known::Nothing,
     };
-    midiremap_convert::auto_question(mid, known)
-        .map_err(ConvertError::from)?
-        .map(|q| q.into_ts().map_err(WasmError::from))
-        .transpose()
+    let parts = midiremap_convert::file_parts(mid, known).map_err(ConvertError::from)?;
+    Ok(parts.into_ts()?)
 }
 
 /// The Ableton rack that plays drum MIDI written for `src_id` on `tgt_id` with these edits and

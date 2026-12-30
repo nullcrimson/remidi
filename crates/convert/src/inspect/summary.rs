@@ -18,26 +18,25 @@ pub struct PartSummary {
     pub plays: Option<Plays>,
 }
 
-/// What `Auto` asks of a file: which of `parts`, every one with hits, are the drums, and why it
-/// asks.
+/// The parts of a file with hits, and why `Auto` asks which of them are the drums; `asks` is
+/// `None` when it converts without asking.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify), tsify(missing_as_null))]
-pub struct AutoQuestion {
+pub struct FileParts {
     pub parts: Vec<PartSummary>,
-    pub why: AskReason,
+    pub asks: Option<AskReason>,
 }
 
-/// The question `Auto` asks of `midi`, its parts played as the source `known` gives, the same
-/// question converting asks when `known` is that conversion's mapping; `None` when it converts
-/// without asking.
-pub fn auto_question(midi: &[u8], known: Known) -> Result<Option<AutoQuestion>, CodecError> {
+/// The parts of `midi`, played as the source `known` gives, and the question `Auto` asks of them:
+/// the same one converting asks when `known` is that conversion's mapping.
+pub fn file_parts(midi: &[u8], known: Known) -> Result<FileParts, CodecError> {
     let index = PartIndex::of(midi::parse(midi)?.smf());
-    Ok(match auto(&index, known) {
-        Choice::Ask { why } => Some(AutoQuestion {
-            parts: summaries(&index, known, |_| true),
-            why,
-        }),
-        Choice::Convert { .. } => None,
+    Ok(FileParts {
+        parts: summaries(&index, known, |_| true),
+        asks: match auto(&index, known) {
+            Choice::Ask { why } => Some(why),
+            Choice::Convert { .. } => None,
+        },
     })
 }
 
@@ -129,31 +128,36 @@ mod tests {
     }
 
     #[test]
-    fn auto_question_lists_the_parts_only_of_a_file_auto_asks_about() {
+    fn file_parts_lists_every_part_and_says_why_auto_asks() {
         let asked = tracks(&[&[(0, 1, on(36))], &[(0, 2, on(38))]]);
-        let question = auto_question(&asked, Known::Nothing).unwrap().unwrap();
-        let parts: Vec<String> = question.parts.iter().map(|s| s.part.to_string()).collect();
-        assert_eq!(parts, ["1:1", "2:2"]);
-        assert_eq!(question.why, AskReason::NoChannelTen);
+        let read = |midi: &[u8]| {
+            let file = file_parts(midi, Known::Nothing).unwrap();
+            let parts: Vec<String> = file.parts.iter().map(|s| s.part.to_string()).collect();
+            (parts.join(" "), file.asks)
+        };
+        assert_eq!(
+            read(&asked),
+            ("1:1 2:2".to_owned(), Some(AskReason::NoChannelTen))
+        );
         let drums = tracks(&[&[(0, DRUMS, on(36)), (0, 1, on(38))]]);
-        assert!(auto_question(&drums, Known::Nothing).unwrap().is_none());
+        assert_eq!(read(&drums), ("1:1 1:10".to_owned(), None));
     }
 
     #[test]
-    fn auto_question_plays_the_parts_with_the_source_edits_of_the_mapping() {
+    fn file_parts_plays_them_with_the_source_edits_of_the_mapping() {
         let midi = tracks(&[&[(0, 1, on(36))], &[(0, 2, on(38))]]);
         let catalog = Catalog::builtin();
         let gm = catalog.get("general_midi").unwrap();
         let edits = r#"{"edits":{},"srcEdits":{"36":"snare1.hit"}}"#;
         let edits: Overrides = serde_json::from_str(edits).unwrap();
         let mapping = Mapping::new(gm, gm, &edits, MissingDrums::Nearest);
-        let question = auto_question(&midi, Known::Mapping(&mapping)).unwrap();
-        let plays = question.unwrap().parts[0].plays.clone().unwrap();
+        let file = file_parts(&midi, Known::Mapping(&mapping)).unwrap();
+        let plays = file.parts[0].plays.clone().unwrap();
         assert_eq!(plays.drums[0].canon.to_string(), "snare1.hit");
     }
 
     #[test]
-    fn auto_question_asks_as_converting_does_only_when_it_knows_the_mapping() {
+    fn file_parts_asks_as_converting_does_only_when_it_knows_the_mapping() {
         let midi = tracks(&[&[(0, 1, on(36)), (0, 1, on(38))], &[(0, DRUMS, on(54))]]);
         let catalog = Catalog::builtin();
         let (gm, invasion) = (
@@ -161,17 +165,17 @@ mod tests {
             catalog.get("ggd_invasion").unwrap(),
         );
         let mapping = Mapping::new(gm, invasion, &Overrides::default(), MissingDrums::Nearest);
-        let asked = auto_question(&midi, Known::Mapping(&mapping)).unwrap();
+        let file = file_parts(&midi, Known::Mapping(&mapping)).unwrap();
         assert_eq!(
-            asked.map(|q| (q.parts.len(), q.why)),
-            Some((
+            (file.parts.len(), file.asks),
+            (
                 2,
-                AskReason::ChannelTenUnplayed {
+                Some(AskReason::ChannelTenUnplayed {
                     dropped: 1,
                     target: EngineId::from(invasion)
-                }
-            ))
+                })
+            )
         );
-        assert!(auto_question(&midi, Known::Source(gm)).unwrap().is_none());
+        assert_eq!(file_parts(&midi, Known::Source(gm)).unwrap().asks, None);
     }
 }

@@ -7,7 +7,7 @@ import { canonLabels } from '../../src/engine/canon';
 import type { PartSummary, AskReason } from '../../src/engine/midiremap';
 import type { PickedParts } from '../../src/setup/part';
 import type { Picks } from '../../src/convert/run/useConverter';
-import type { PartQuestion } from '../../src/convert/parts/partQuestions';
+import type { PartList } from '../../src/convert/parts/partQuestions';
 import { canon, typed } from '../typed';
 
 const KIT = typed<PartSummary>({
@@ -26,9 +26,9 @@ const KIT = typed<PartSummary>({
 });
 const BASS = typed<PartSummary>({ part: { track: 2, channel: 2 }, trackName: null, hits: 30, plays: null });
 
-function remapper(asked: (Omit<PartQuestion, 'why'> & { why?: AskReason })[], picks: Picks, setParts = vi.fn()) {
+function remapper(listed: (Omit<PartList, 'asks'> & { asks?: AskReason | null })[], picks: Picks, setParts = vi.fn()) {
   return typed<PartPickerSource>({
-    questions: { asked: asked.map((q) => ({ why: { kind: 'noChannelTen' }, ...q })), unreadable: [], waiting: new Set(), offers: [] },
+    questions: { asked: [], listed: listed.map((q) => ({ asks: { kind: 'noChannelTen' }, ...q })), unreadable: [], waiting: new Set(), offers: [] },
     picks,
     src: 'ggd_invasion',
     engines: [
@@ -41,7 +41,7 @@ function remapper(asked: (Omit<PartQuestion, 'why'> & { why?: AskReason })[], pi
 }
 
 describe('PartPicker', () => {
-  it('shows nothing when no file is asked about', () => {
+  it('shows nothing when no file has parts to tick', () => {
     const { container } = render(<PartPicker remapper={remapper([], {})} />);
     expect(container).toBeEmptyDOMElement();
   });
@@ -63,11 +63,18 @@ describe('PartPicker', () => {
 
   it('says why it asks of a file whose channel 10 the target plays none of, counting the notes it would drop', () => {
     const tambourine = typed<PartSummary>({ part: { track: 2, channel: 10 }, trackName: null, hits: 3, plays: null });
-    const why = typed<AskReason>({ kind: 'channelTenUnplayed', dropped: 1, target: 'ezdrummer' });
-    render(<PartPicker remapper={remapper([{ file: 'song.mid', parts: [KIT, tambourine], why }], {})} />);
+    const asks = typed<AskReason>({ kind: 'channelTenUnplayed', dropped: 1, target: 'ezdrummer' });
+    render(<PartPicker remapper={remapper([{ file: 'song.mid', parts: [KIT, tambourine], asks }], {})} />);
     expect(screen.getByText(
       'Channel 10 holds 1 note, and EZdrummer 3 has no drum for it. Tick every drum part; the rest stays as it is.',
     )).toBeInTheDocument();
+  });
+
+  it('says that only the ticked parts are converted when nothing is asked', () => {
+    render(<PartPicker remapper={remapper([{ file: 'song.mid', parts: [KIT, BASS], asks: null }], { 'song.mid': [KIT.part] })} />);
+    expect(screen.getByText('Only the ticked parts are converted as drums; the rest stays as it is.')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Kit/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Track 2/ })).not.toBeChecked();
   });
 
   it('ticking a part picks it', async () => {
