@@ -141,7 +141,7 @@ function knownWhole(raw: string, { engines, vocabulary }: Known): boolean {
     && among(missing, MISSING_OPTIONS.map((o) => o.value))
     && among(unrecognized, UNRECOGNIZED_OPTIONS.map((o) => o.value))
     && (typeof presetId === 'string' || among(presetId, [null]))
-    && Object.keys(session.fields).every((field) => field === 'version' || field in EMPTY_SESSION);
+    && Object.keys(session.fields).every((field) => field === 'version' || Object.hasOwn(EMPTY_SESSION, field));
 }
 
 let kept = true;
