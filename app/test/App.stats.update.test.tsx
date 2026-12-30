@@ -44,7 +44,7 @@ describe('the update notice in the app', () => {
   it('sends update-shown with the page age', async () => {
     await startOutdated();
     await notice();
-    expect(umami).toHaveBeenCalledWith('update-shown', { age: 'hour', failed: false, files: false });
+    expect(umami.mock.calls).toEqual([['update-shown', { age: 'hour', failed: false, files: false }]]);
   });
 
   it('names the lost files once a file is added', async () => {

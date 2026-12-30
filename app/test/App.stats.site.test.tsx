@@ -1,13 +1,13 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { ErrorBoundary } from '../src/site/ErrorBoundary';
 import type { Runtime } from '../src/convert/run/runtime';
 import { addMidi, convert, pickEngines, startApp, store } from './eventSteps';
 import { recordDownloads } from './downloads';
 import { RUNTIME } from './runtime';
-import { fakeUmami } from './umami';
+import { fakeUmami, sentBy } from './umami';
 
 recordDownloads();
 
@@ -21,118 +21,72 @@ function Boom(): never {
 describe('the events of language, navigation, tips and failures', () => {
   const umami = fakeUmami();
 
-  beforeEach(() => {
+  const sent = sentBy(umami);
+
+  /** Clicks without following the link: the page here has nowhere to go. */
+  const click = async (element: HTMLElement) => {
     document.addEventListener('click', (e) => e.preventDefault(), { once: true, capture: true });
-  });
+    await userEvent.click(element);
+  };
 
-  it('sends language-picked with where app for a language chosen in the menu', async () => {
+  it('tell the pages, dialogs and languages opened, and nothing for the page and language already shown', async () => {
     await startApp();
-    await userEvent.click(screen.getByRole('link', { name: 'Polski', hidden: true }));
-    expect(umami).toHaveBeenCalledWith('language-picked', { to: 'pl', where: 'app' });
+    await click(header().getByRole('link', { name: 'Converter' }));
+    await click(screen.getByRole('link', { name: 'English', hidden: true }));
+    expect(sent()).toEqual([]);
+    await click(header().getByRole('link', { name: 'Note maps' }));
+    await click(footer().getByRole('link', { name: 'Note maps' }));
+    expect(sent()).toEqual([
+      ['nav-used', { target: 'noteMaps', where: 'header' }],
+      ['nav-used', { target: 'noteMaps', where: 'footer' }],
+    ]);
+    await click(footer().getByRole('link', { name: 'Buy me a coffee' }));
+    expect(sent()).toEqual([['tip-answered', { answer: 'other', where: 'footer', site: 'converter' }]]);
+    await click(screen.getByRole('link', { name: 'Polski', hidden: true }));
+    expect(sent()).toEqual([['language-picked', { to: 'pl', where: 'app' }]]);
   });
 
-  it('sends no language-picked for the language already shown', async () => {
+  it.each([['FAQ', 'faq'], ['How to use', 'guide']])('tell the section opened from the footer: %s', async (name, section) => {
     await startApp();
-    await userEvent.click(screen.getByRole('link', { name: 'English', hidden: true }));
-    expect(umami).not.toHaveBeenCalledWith('language-picked', expect.anything());
+    await click(footer().getByRole('link', { name }));
+    expect(sent()).toEqual([['section-opened', { section }]]);
   });
 
-  it('sends section-opened for a footer section that opens as a dialog', async () => {
+  it.each([
+    ['link', '€5', '5'],
+    ['link', 'Other amount', 'other'],
+    ['button', 'Close', 'closed'],
+  ] as const)('tell the tip asked for once and its answer: %s %s', async (role, name, answer) => {
+    store('tip', { downloads: 2 });
     await startApp();
-    await userEvent.click(footer().getByRole('link', { name: 'FAQ' }));
-    expect(umami).toHaveBeenCalledWith('section-opened', { section: 'faq' });
+    await pickEngines();
+    await addMidi('a.mid');
+    await convert();
+    sent();
+    await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
+    const toast = await screen.findByRole('group', { name: 'Leave a tip' });
+    expect(sent()).toEqual([['downloaded', { files: 1, how: 'single' }], ['tip-asked', { after: 'converted', site: 'converter' }]]);
+    await click(within(toast).getByRole(role, { name }));
+    expect(sent()).toEqual([['tip-answered', { answer, where: 'toast', site: 'converter' }]]);
   });
 
-  it('sends section-opened with guide for the guide', async () => {
-    await startApp();
-    await userEvent.click(footer().getByRole('link', { name: 'How to use' }));
-    expect(umami).toHaveBeenCalledWith('section-opened', { section: 'guide' });
-  });
-
-  it('sends nav-used for a header link to another page', async () => {
-    await startApp();
-    await userEvent.click(header().getByRole('link', { name: 'Note maps' }));
-    expect(umami).toHaveBeenCalledWith('nav-used', { target: 'noteMaps', where: 'header' });
-  });
-
-  it('sends no nav-used for the converter link on the converter', async () => {
-    await startApp();
-    await userEvent.click(header().getByRole('link', { name: 'Converter' }));
-    expect(umami).not.toHaveBeenCalledWith('nav-used', expect.anything());
-  });
-
-  it('sends nav-used for a footer link to another page', async () => {
-    await startApp();
-    await userEvent.click(footer().getByRole('link', { name: 'Note maps' }));
-    expect(umami).toHaveBeenCalledWith('nav-used', { target: 'noteMaps', where: 'footer' });
-  });
-
-  it('sends tip-answered from the footer tip link', async () => {
-    await startApp();
-    await userEvent.click(footer().getByRole('link', { name: 'Buy me a coffee' }));
-    expect(umami).toHaveBeenCalledWith('tip-answered', { answer: 'other', where: 'footer', site: 'converter' });
-  });
-
-  describe('the tip toast', () => {
-    const askForTip = async () => {
-      store('tip', { downloads: 2 });
-      await startApp();
-      await pickEngines();
-      await addMidi('a.mid');
-      await convert();
-      await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      return screen.findByRole('group', { name: 'Leave a tip' });
-    };
-
-    it('sends tip-asked once for one toast, naming the download and the converter', async () => {
-      await askForTip();
-      expect(umami.mock.calls.filter(([name]) => name === 'tip-asked')).toEqual([['tip-asked', { after: 'converted', site: 'converter' }]]);
-    });
-
-    it('sends tip-answered with the amount chosen', async () => {
-      const toast = await askForTip();
-      await userEvent.click(within(toast).getByRole('link', { name: '€5' }));
-      expect(umami).toHaveBeenCalledWith('tip-answered', { answer: '5', where: 'toast', site: 'converter' });
-    });
-
-    it('sends tip-answered with other for the other amount', async () => {
-      const toast = await askForTip();
-      await userEvent.click(within(toast).getByRole('link', { name: 'Other amount' }));
-      expect(umami).toHaveBeenCalledWith('tip-answered', { answer: 'other', where: 'toast', site: 'converter' });
-    });
-
-    it('sends tip-answered with closed when the toast is closed', async () => {
-      const toast = await askForTip();
-      await userEvent.click(within(toast).getByRole('button', { name: 'Close' }));
-      expect(umami).toHaveBeenCalledWith('tip-answered', { answer: 'closed', where: 'toast', site: 'converter' });
-    });
-  });
-
-  it('sends load-failed with the kind when the converter cannot load', async () => {
+  it('tell why the converter cannot load', async () => {
     const failing: Runtime = { ...RUNTIME, load: () => Promise.reject(new Error('wasm boom')) };
     render(<App runtime={failing} />);
-    await waitFor(() => expect(umami).toHaveBeenCalledWith('load-failed', { kind: 'wasmUnavailable', detail: 'wasm boom' }));
+    await waitFor(() => expect(umami).toHaveBeenCalled());
+    expect(sent()).toEqual([['load-failed', { kind: 'wasmUnavailable', detail: 'wasm boom' }]]);
   });
 
-  describe('the error screen', () => {
-    beforeEach(() => {
-      vi.spyOn(console, 'error').mockImplementation(() => {});
-    });
-
-    it('sends crashed when the error screen appears', () => {
-      render(<ErrorBoundary onReload={vi.fn()}><Boom /></ErrorBoundary>);
-      expect(umami).toHaveBeenCalledWith('crashed', {
-        error: 'Error: render exploded',
-        thrown: expect.stringMatching(/^Boom@/),
-        components: expect.stringMatching(/^Boom@/),
-      });
-    });
-
-    it('sends storage-cleared when the reset is confirmed', async () => {
-      render(<ErrorBoundary onReload={vi.fn()}><Boom /></ErrorBoundary>);
-      await userEvent.click(screen.getByRole('button', { name: 'Reset saved data…' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Delete and reload' }));
-      expect(umami).toHaveBeenCalledWith('storage-cleared');
-    });
+  it('tell a crash, and the reset confirmed on its screen', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<ErrorBoundary onReload={vi.fn()}><Boom /></ErrorBoundary>);
+    expect(sent()).toEqual([['crashed', {
+      error: 'Error: render exploded',
+      thrown: expect.stringMatching(/^Boom@/),
+      components: expect.stringMatching(/^Boom@/),
+    }]]);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset saved data…' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete and reload' }));
+    expect(sent()).toEqual([['storage-cleared']]);
   });
 });

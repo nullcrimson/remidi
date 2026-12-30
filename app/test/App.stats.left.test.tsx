@@ -2,14 +2,15 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { addMidi, convert, pickEngines, startApp } from './eventSteps';
-import { fakeUmami } from './umami';
+import { fakeUmami, sentBy } from './umami';
 
 describe('left-unconverted', () => {
   const umami = fakeUmami();
+  const sent = sentBy(umami);
   const leave = () => {
-    umami.mockClear();
+    sent();
     window.dispatchEvent(new Event('pagehide'));
-    return umami.mock.calls;
+    return sent();
   };
 
   it('is sent with what converting waited for: the engines', async () => {

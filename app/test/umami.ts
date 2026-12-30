@@ -14,3 +14,11 @@ export function fakeUmami(): Mock<Track> {
   });
   return track;
 }
+
+/**
+ * What a walk through the app asks after each step: every event sent since it asked last, in
+ * order, so that one sent twice, or beside another, shows as well as one that is missing.
+ */
+export function sentBy(umami: Mock<Track>): () => Parameters<Track>[] {
+  return () => umami.mock.calls.splice(0);
+}
