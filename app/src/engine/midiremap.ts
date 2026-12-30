@@ -130,8 +130,9 @@ function calls(m: WasmModule): Midiremap {
 
 /**
  * A loader of the WASM module that loads and initializes it on its first call; every
- * call yields that same load, so a loader handed to several readers loads once. `onFailed` is
- * called when that load fails: Vite reports only a script it cannot load, not the module's `.wasm`.
+ * call yields that same load, so a loader handed to several readers loads once. The call after a
+ * load that failed loads again. `onFailed` is called for each load that fails: Vite reports only a
+ * script it cannot load, not the module's `.wasm`.
  */
 export function moduleLoader(onFailed: () => void = () => {}): LoadMidiremap {
   let loading: Promise<Midiremap> | null = null;
@@ -140,6 +141,7 @@ export function moduleLoader(onFailed: () => void = () => {}): LoadMidiremap {
       await m.default();
       return calls(m);
     }).catch((err: unknown) => {
+      loading = null;
       onFailed();
       throw err;
     });

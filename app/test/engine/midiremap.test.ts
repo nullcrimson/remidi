@@ -98,12 +98,23 @@ describe('midiremap wrapper', () => {
 });
 
 describe('moduleLoader', () => {
-  it('says once that the module could not start, to whichever reader asked first', async () => {
+  it('says once that the module could not start, however many readers wait for it', async () => {
     vi.mocked(stub.default).mockRejectedValueOnce(new Error('no wasm'));
     const failed = vi.fn();
     const load = moduleLoader(failed);
-    await expect(load()).rejects.toThrow('no wasm');
-    await expect(load()).rejects.toThrow('no wasm');
+    const [first, second] = [load(), load()];
+    await expect(first).rejects.toThrow('no wasm');
+    await expect(second).rejects.toThrow('no wasm');
     expect(failed).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads again for the next reader after a load that failed, and only then', async () => {
+    vi.mocked(stub.default).mockRejectedValueOnce(new Error('no wasm'));
+    const load = moduleLoader();
+    await expect(load()).rejects.toThrow('no wasm');
+    const core = await load();
+    expect(core.engines()).not.toHaveLength(0);
+    expect(await load()).toBe(core);
+    expect(stub.default).toHaveBeenCalledTimes(2);
   });
 });
