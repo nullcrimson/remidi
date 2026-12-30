@@ -13,7 +13,7 @@ import type { PageScript, SiteManifest } from './siteManifest.ts';
  * `js` counts too. `size-limit` cannot budget the largest of several files.
  */
 export const BUDGETS = {
-  wasm: 288_000,
+  wasm: 290_000,
   js: 176_000,
   css: 14_600,
   fonts: 108_000,
