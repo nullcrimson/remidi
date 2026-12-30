@@ -193,6 +193,19 @@ describe('real WASM module', () => {
     expect(advice.missing).toBeGreaterThan(0);
   });
 
+  it('advises on the hits the selection of each file takes', () => {
+    const selections: Selection[] = [{ scope: 'auto' }, { scope: '1' }];
+    const kinds = selections.map((selection) => real.source_advice([{ bytes: UNKNOWN_MIDI, selection }], 'ggd_invasion', null).advice.kind);
+    expect(kinds).toEqual(['unknown', 'fits']);
+  });
+
+  it('lists the notes of a source and the drums of a target', () => {
+    const notes = (drums: { note: number }[]) => drums.map((d) => d.note);
+    const [read, played] = [notes(real.engine_notes('superior_drummer3')), notes(real.engine_drums('superior_drummer3'))];
+    expect(read).toEqual(expect.arrayContaining(played));
+    expect(read.length).toBeGreaterThan(played.length);
+  });
+
   it('says a source that recognizes every hit fits', () => {
     expect(real.source_advice([auto(MIDI), auto(CHINA_MIDI)], 'ggd_invasion', 'ezdrummer').advice).toEqual({ kind: 'fits' });
   });

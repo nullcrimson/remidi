@@ -254,6 +254,17 @@ fn a_folded_gap_past_the_delta_range_is_an_error() {
 }
 
 #[test]
+fn a_damaged_file_says_so_when_it_asks_which_parts_are_the_drums() {
+    let mut midi = tracks(&[&[(0, 2, on(24))], &[(0, BASS, on(24)), (10, BASS, off(24))]]);
+    midi.truncate(midi.len() - 5);
+    let Conversion::Ask { parts, damage, .. } = ggd_to_ezd_auto(&midi) else {
+        panic!("two parts with hits off channel 10 are asked about");
+    };
+    assert_eq!(parts.len(), 2);
+    assert_eq!(damage.len(), 1);
+}
+
+#[test]
 fn untouched_counts_hits_in_skipped_tracks() {
     let bass: &[Ev] = &[
         (0, BASS, on(24)),

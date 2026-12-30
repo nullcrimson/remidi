@@ -41,7 +41,7 @@ function skippedLines(rack: RackRequest): NoticeLine[] {
  * Saves the Ableton rack `rack` asks for and returns the notice that says how to load it, or
  * why it could not be made; `onDownloaded` hears of a rack that was saved.
  */
-export function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () => void): NoticeLine[] {
+function saveRack(core: Midiremap, rack: RackRequest, onDownloaded: () => void): NoticeLine[] {
   const { pair, edits, missing, unrecognized, presetName } = rack;
   const overrides = { edits: edits.edits, srcEdits: edits.srcEdits };
   let file: RackFile;

@@ -385,6 +385,32 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_release_ends_the_oldest_hit_of_its_note_though_another_note_took_the_key_since() {
+        let mid = drums(&[
+            (0, on(23)),
+            (10, on(24)),
+            (10, on(23)),
+            (10, off(23)),
+            (10, off(24)),
+            (50, off(23)),
+        ]);
+        assert_eq!(
+            events(
+                &convert_edited(&mid, r#"{"edits":{},"srcEdits":{}}"#).bytes,
+                0
+            ),
+            [
+                (0, DRUMS, on(36)),
+                (10, DRUMS, off(36)),
+                (0, DRUMS, on(36)),
+                (10, DRUMS, off(36)),
+                (0, DRUMS, on(36)),
+                (70, DRUMS, off(36)),
+            ]
+        );
+    }
+
+    #[test]
     fn a_choke_after_the_release_goes_once_another_cymbal_took_the_key() {
         let edits = r#"{"edits":{},"srcEdits":{"99":"crash.1.hit"}}"#;
         let alone = drums(&[(0, on(52)), (10, off(52)), (80, choke(52))]);

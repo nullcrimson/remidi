@@ -29,7 +29,7 @@ use clap::{Parser, Subcommand};
 use crate::{
     command::{checked_output, Context, Invocation, Run, APP},
     plan::{BrowserTests, Plan, Selection, Target},
-    schedule::{run_plan, Outcome, Verdict},
+    schedule::{is_green, run_plan, Outcome, Verdict},
     step::Step,
 };
 
@@ -254,7 +254,7 @@ fn gate(selection: &Selection) -> Result<ExitCode> {
     gate.summarize(&outcomes)?;
     println!("gate    {}s", total.as_secs());
     gate.timings(&outcomes, total)?;
-    Ok(if outcomes.values().all(|o| o.passed()) {
+    Ok(if is_green(&outcomes) {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

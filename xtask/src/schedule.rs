@@ -44,6 +44,11 @@ impl Outcome {
     }
 }
 
+/// Whether the gate is green: every step ran and passed.
+pub fn is_green(outcomes: &BTreeMap<Step, Outcome>) -> bool {
+    outcomes.values().all(|o| o.passed())
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum State {
     Waiting,
@@ -359,7 +364,14 @@ mod tests {
             outcomes.keys().copied().collect::<Vec<_>>(),
             [Step::GenI18n, Step::Tsc]
         );
-        assert!(outcomes.values().all(|o| o.passed()));
+        assert!(is_green(&outcomes));
+    }
+
+    #[test]
+    fn one_failed_step_among_passed_ones_is_not_green() {
+        let (_, outcomes) = play(&partial(&[Step::Eslint, Step::Tsc]), &[Step::Eslint]);
+        assert!(outcomes[&Step::Tsc].passed());
+        assert!(!is_green(&outcomes));
     }
 
     #[test]
