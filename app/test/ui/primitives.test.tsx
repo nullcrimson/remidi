@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '../../src/ui/Button';
@@ -135,6 +135,17 @@ describe('ProseLink', () => {
 });
 
 describe('TextField', () => {
+  it('passes on the Enter that is typed and not the one that accepts a composed word', () => {
+    const onKeyDown = vi.fn();
+    render(<TextField aria-label="Name" onKeyDown={onKeyDown} />);
+    const field = screen.getByLabelText('Name');
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(onKeyDown).not.toHaveBeenCalled();
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 13 });
+    expect(onKeyDown).toHaveBeenCalledOnce();
+  });
+
   it('passes input props through', async () => {
     const onChange = vi.fn();
     render(<TextField aria-label="Name" mono value="" onChange={onChange} />);
