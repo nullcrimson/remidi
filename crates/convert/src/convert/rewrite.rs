@@ -13,8 +13,8 @@ use midly::{
 use super::report::{Report, Tally, UnmappedFate};
 use crate::{
     midi::{
-        is_closed, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick, Touch,
-        END_OF_TRACK,
+        channel_wire, is_closed, Channel, ChannelFilter, CodecError, NoteEvent, Release, Tick,
+        Touch, END_OF_TRACK,
     },
     parts::TrackFilters,
 };
@@ -183,29 +183,6 @@ impl<'a> Voicing<'a> {
             self.write(kind);
         }
         Ok(())
-    }
-
-    /// Whether the release or choke `stepped` of another track is about a hit here: one that waits
-    /// for its release, or a key that was struck. One of a note nothing plays goes with its hits.
-    fn concerns(&self, stepped: &Stepped) -> bool {
-        match *stepped {
-            Stepped::Off { mapped: None, .. } | Stepped::Choke { mapped: None, .. } => true,
-            Stepped::Off {
-                channel,
-                source,
-                mapped: Some(key),
-                ..
-            } => {
-                let hits = self.held.get(&(channel, key));
-                hits.is_some_and(|hits| hits.contains_key(&source))
-            }
-            Stepped::Choke {
-                channel,
-                mapped: Some(key),
-                ..
-            } => self.ringing.contains_key(&(channel, key)),
-            Stepped::Pass(_) | Stepped::Untouched(_) | Stepped::Hit { .. } => false,
-        }
     }
 
     /// The event `stepped` writes, or `None` when it goes.
@@ -406,10 +383,41 @@ fn tally(report: &mut Tally, stepped: &Stepped) {
 /// track, in order, and what it becomes, `None` when it goes.
 type Followed<'a> = Vec<(usize, Option<TrackEventKind<'a>>)>;
 
+/// What plays on one key of one channel, all tracks together: the hits not released yet, each
+/// with its tick and source note, in the order they came, and the last note struck.
+#[derive(Clone, Default)]
+struct Key {
+    sounding: Vec<(Tick, Note)>,
+    ringing: Option<Note>,
+}
+
+impl Key {
+    /// Whether `touch` of `source` at `tick` is about what this key plays now: not about a hit that
+    /// a newer one of another note took it from, nor an end while a hit of the same tick goes on.
+    /// `None` when it is about nothing struck here.
+    fn heeds(&mut self, tick: Tick, source: Note, touch: Touch) -> Option<bool> {
+        match touch {
+            Touch::Hit => {
+                self.sounding.push((tick, source));
+                self.ringing = Some(source);
+                None
+            }
+            Touch::Release(_) => {
+                let &(newest, _) = self.sounding.last()?;
+                let oldest = self.sounding.iter().position(|&(_, note)| note == source)?;
+                let (struck, _) = self.sounding.remove(oldest);
+                let goes_on = |&(tick, note): &(Tick, Note)| tick == newest && note != source;
+                Some(struck == newest && !self.sounding.iter().any(goes_on))
+            }
+            Touch::Choke => self.ringing.map(|last| last == source),
+        }
+    }
+}
+
 /// What `filters` let follow a hit in another track, track by track. All tracks are played
-/// together, what falls on one tick track by track, and each such release or choke is decided by
-/// what sounds when it comes. One that is about nothing struck stays as it is, for it could end
-/// another drum's.
+/// together, what falls on one tick track by track, and such a release or choke moves with its
+/// hit while that is what its key plays; it goes once a newer hit of another note took the key.
+/// One whose note keeps its number stays, and so does one that is about nothing struck.
 fn follow<'a>(smf: &Smf<'a>, mapping: &Mapping, filters: &TrackFilters) -> Vec<Followed<'a>> {
     let follows = |track: usize, kind: &TrackEventKind| {
         NoteEvent::of(kind).is_some_and(|event| filters.follows(track, event.channel))
@@ -419,38 +427,38 @@ fn follow<'a>(smf: &Smf<'a>, mapping: &Mapping, filters: &TrackFilters) -> Vec<F
     if !tracks.any(|(track, events)| events.iter().any(|ev| follows(track, &ev.kind))) {
         return followed;
     }
-    let mut voicing = Voicing::default();
+    let mut keys = vec![Key::default(); 16 * Note::COUNT];
     let mut at = vec![0; smf.tracks.len()];
-    let firsts = smf.tracks.iter().enumerate();
-    let mut queue: BinaryHeap<_> = firsts
-        .filter_map(|(track, events)| {
-            Some(Reverse((
-                Tick::default().after(events.first()?.delta),
-                track,
-            )))
-        })
-        .collect();
+    let first = |(track, events): (usize, &Track)| {
+        let tick = Tick::default().after(events.first()?.delta);
+        Some(Reverse((tick, track)))
+    };
+    let mut queue: BinaryHeap<_> = smf.tracks.iter().enumerate().filter_map(first).collect();
     while let Some(Reverse((tick, track))) = queue.pop() {
         let place = at[track];
         at[track] += 1;
         if let Some(ev) = smf.tracks[track].get(at[track]) {
             queue.push(Reverse((tick.after(ev.delta), track)));
         }
-        let kind = smf.tracks[track][place].kind;
-        voicing.tick = tick;
-        if follows(track, &kind) {
-            let stepped = step(mapping, ChannelFilter::ALL, kind);
-            if voicing.concerns(&stepped) {
-                followed[track].push((place, voicing.voiced(stepped)));
-            }
+        let Some(event) = NoteEvent::of(&smf.tracks[track][place].kind) else {
+            continue;
+        };
+        let follows = filters.follows(track, event.channel);
+        if !follows && !filters.own(track).accepts(event.channel) {
             continue;
         }
-        match step(mapping, filters.own(track), kind) {
-            Stepped::Pass(_) | Stepped::Untouched(_) => {}
-            stepped => {
-                if let Some(kind) = voicing.voiced(stepped) {
-                    voicing.write(kind);
-                }
+        let Some(note) = mapping.destination(event.note).map(|to| to.note()) else {
+            if follows {
+                followed[track].push((place, None));
+            }
+            continue;
+        };
+        let channel = usize::from(channel_wire(event.channel).as_int());
+        let key = &mut keys[channel * Note::COUNT + note.index()];
+        if let Some(heeded) = key.heeds(tick, event.note, event.touch) {
+            if follows && note != event.note {
+                let moved = NoteEvent { note, ..event }.kind();
+                followed[track].push((place, heeded.then_some(moved)));
             }
         }
     }

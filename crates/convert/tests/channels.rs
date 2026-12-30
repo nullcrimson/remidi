@@ -144,9 +144,40 @@ fn a_choke_in_another_track_leaves_a_newer_cymbal_of_a_third_alone() {
 fn a_release_in_another_track_ends_no_newer_hit_of_a_third() {
     let old = [(0, DRUMS, on(52))];
     let new = [(60, DRUMS, on(65)), (70, DRUMS, off(65))];
-    let midi = tracks(&[&old, &new, &[(90, DRUMS, off(52))]]);
-    let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
-    assert_eq!(events(&out.bytes, 2), []);
+    let release = |tick| {
+        let midi = tracks(&[&old, &new, &[(tick, DRUMS, off(52))]]);
+        let out = ggd_to_ezd(&midi, ChannelScope::Auto).unwrap();
+        events(&out.bytes, 2)
+    };
+    assert_eq!(release(90), []);
+    // The newer one has ended: without this release the older would never.
+    assert_eq!(release(160), [(160, DRUMS, off(49))]);
+}
+
+#[test]
+fn a_release_in_another_track_ends_hits_struck_together_with_the_last_of_them() {
+    let (one, two) = ([(0, DRUMS, on(52))], [(0, DRUMS, on(65))]);
+    let releases = [(30, DRUMS, off(65)), (30, DRUMS, off(52))];
+    let out = ggd_to_ezd(&tracks(&[&one, &two, &releases]), ChannelScope::Auto).unwrap();
+    assert_eq!(events(&out.bytes, 2), [(60, DRUMS, off(49))]);
+}
+
+/// 35 and 36 of General MIDI are both the kick on 36 of EZdrummer.
+#[test]
+fn a_release_in_another_track_stays_when_its_note_keeps_its_number() {
+    let catalog = Catalog::builtin();
+    let (src, tgt) = (
+        catalog.get("general_midi").unwrap(),
+        catalog.get("ezdrummer").unwrap(),
+    );
+    let mapping = Mapping::new(src, tgt, &Overrides::default(), MissingDrums::Nearest);
+    let old = [(0, DRUMS, on(36))];
+    let new = [(60, DRUMS, on(35)), (70, DRUMS, off(35))];
+    for release in [(90, DRUMS, off(36)), (160, DRUMS, off(36))] {
+        let midi = tracks(&[&old, &new, &[release]]);
+        let out = convert(&midi, &mapping, &ChannelScope::Auto.into()).map(support::done);
+        assert_eq!(events(&out.unwrap().bytes, 2), [release]);
+    }
 }
 
 #[test]
