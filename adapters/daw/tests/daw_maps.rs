@@ -390,6 +390,17 @@ fn a_logic_row_keeps_its_id_from_build_to_build() {
 }
 
 #[test]
+fn logic_draws_a_closed_an_open_and_a_pedalled_hat_apart() {
+    let rows = logic_rows(&Daw::Logic.drum_map(invasion()));
+    let (closed, open, pedal) = (43, 45, 48);
+    let pictures = [closed, open, pedal].map(|note| {
+        let row = rows.iter().find(|row| row_note(row) == note).unwrap();
+        int(row, "kStepSequenceInstrumentIconKey")
+    });
+    assert_eq!(pictures, [4526, 4527, 4528]);
+}
+
+#[test]
 fn logic_draws_each_tom_with_its_own_picture() {
     let icon_of = |name: &str| {
         logic_rows(&Daw::Logic.drum_map(invasion()))
