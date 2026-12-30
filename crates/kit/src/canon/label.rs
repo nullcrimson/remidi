@@ -96,7 +96,8 @@ impl Canon {
                     SnareArtic::Ghost => format!("{base} Ghost Note"),
                     SnareArtic::Rim => format!("{base} Rim"),
                     SnareArtic::Rimshot => format!("{base} Rimshot"),
-                    SnareArtic::Sidestick => "Side Stick".into(),
+                    SnareArtic::Sidestick if i == Idx::FIRST => "Side Stick".into(),
+                    SnareArtic::Sidestick => format!("{base} Side Stick"),
                     SnareArtic::Flam => format!("{base} Flam"),
                     SnareArtic::Ruff => format!("{base} Ruff"),
                     SnareArtic::Off => format!("{base} (Off)"),
@@ -218,6 +219,15 @@ mod tests {
             Canon(Slot::Snare(idx(1), SnareArtic::Sidestick)).label(),
             "Side Stick"
         );
+    }
+
+    #[test]
+    fn every_drum_has_a_label_of_its_own() {
+        let mut named = std::collections::BTreeMap::new();
+        for &canon in Canon::all() {
+            assert_eq!(named.insert(canon.label(), canon), None, "{canon}");
+        }
+        assert_eq!(k("snare2.sidestick").label(), "Snare 2 Side Stick");
     }
 
     #[test]
