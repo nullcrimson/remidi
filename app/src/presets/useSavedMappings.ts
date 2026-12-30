@@ -3,11 +3,11 @@ import type { PresetName } from '../engine/midiremap';
 import type { StoredEdits } from '../setup/overrides';
 import { track } from '../stats/stats';
 import { meet } from '../stats/trouble';
+import { quarantine } from '../browser/quarantine';
 import { onStoredChange, readStoredStrict, writeStored } from '../browser/storage';
 import {
   MAPPINGS_CAP,
   parseMappings,
-  quarantine,
   readStore,
   serializeMappings,
   sortByRecent,
