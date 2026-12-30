@@ -6,8 +6,8 @@ import { Toast } from '../ui/Toast';
 
 /**
  * The notice that a newer build than this tab's is out, pinned in the toast slot. It says what
- * a reload costs: the files added, presets this visit could not store, and, when storage
- * answers, that saved presets and settings stay. It draws and sends nothing; `onReload` and
+ * a reload costs: the files added, presets this visit could not store, and, when the browser
+ * kept the settings, that they and the saved presets stay. It draws and sends nothing; `onReload` and
  * `onClose` do.
  */
 export function UpdateNotice({

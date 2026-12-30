@@ -1,5 +1,5 @@
 import { expect, openPair, test } from './fixtures';
-import { chosenEngine, leaveEditor, openEditor, openSettings, press, retarget, targetNote } from './steps';
+import { chosenEngine, leaveEditor, openEditor, openSettings, pickEngine, press, retarget, targetNote } from './steps';
 
 test('the last engines, settings and unsaved edits come back on a fresh visit', async ({ page }) => {
   await openPair(page);
@@ -30,6 +30,49 @@ test('a link with engines wins over the remembered ones', async ({ page }) => {
   await page.goto('/?from=ezdrummer&to=general_midi');
   await expect(chosenEngine(page, 'FROM')).toHaveText('EZdrummer 3');
   await expect(chosenEngine(page, 'TO')).toHaveText(/General MIDI/);
+});
+
+test('a page opened by a link keeps the engines and edits chosen since through a reload', async ({ page }) => {
+  await page.goto('/#from=ggd_invasion&to=general_midi');
+  await pickEngine(page, 'TO', 'ezdrummer 3', 'EZdrummer 3');
+  await openEditor(page);
+  await retarget(page, 'Kick', 'E2');
+  await leaveEditor(page);
+
+  await page.reload();
+  await expect(chosenEngine(page, 'TO')).toHaveText('EZdrummer 3');
+  await expect(page.getByRole('button', { name: '1 drum edited — review changes', exact: true })).toBeVisible();
+
+  await page.goto('/engines/');
+  await page.goBack();
+  await expect(chosenEngine(page, 'TO')).toHaveText('EZdrummer 3');
+  await expect(page.getByRole('button', { name: '1 drum edited — review changes', exact: true })).toBeVisible();
+});
+
+test('two tabs keep their own engines and edits', async ({ page, context }) => {
+  await openPair(page);
+  await openEditor(page);
+  await retarget(page, 'Kick', 'E2');
+  await leaveEditor(page);
+
+  const other = await context.newPage();
+  await other.goto('/#from=bfd3&to=general_midi');
+  await expect(chosenEngine(other, 'FROM')).toHaveText(/^BFD3/);
+
+  await page.reload();
+  await expect(chosenEngine(page, 'FROM')).toHaveText('GetGood Drums Invasion');
+  await expect(page.getByRole('button', { name: '1 drum edited — review changes', exact: true })).toBeVisible();
+  await other.reload();
+  await expect(chosenEngine(other, 'FROM')).toHaveText(/^BFD3/);
+});
+
+test('choosing the engine already chosen keeps the edits', async ({ page }) => {
+  await openPair(page);
+  await openEditor(page);
+  await retarget(page, 'Kick', 'E2');
+  await leaveEditor(page);
+  await pickEngine(page, 'FROM', 'invasion', 'GetGood Drums Invasion');
+  await expect(page.getByRole('button', { name: '1 drum edited — review changes', exact: true })).toBeVisible();
 });
 
 test('a link with engines keeps the remembered settings', async ({ page }) => {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { track } from './stats/stats';
-import { readStoredStrict } from './browser/storage';
 import type { Outdated, UpdateCheck } from './browser/update';
+import { useSessionKept } from './convert/selection/session';
 import { UpdateNotice } from './site/UpdateNotice';
 import { ConverterTip } from './tip/ConverterTip';
 import { useTipAsked } from './tip/tipNote';
@@ -37,6 +37,7 @@ export function ToastSlot({
   const outdated = useSyncExternalStore(updates.subscribe, updates.outdated);
   const unreadable = useSyncExternalStore(updates.subscribe, updates.unreadable);
   const asked = useTipAsked();
+  const settingsKept = useSessionKept();
   const shown = tips && asked !== null ? null : outdated;
   const told = useRef<Outdated | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -81,7 +82,7 @@ export function ToastSlot({
           outdated={shown}
           files={files}
           presetsUnsaved={presetsUnsaved}
-          settingsKept={readStoredStrict('session') !== 'blocked'}
+          settingsKept={settingsKept}
           onReload={() => reloadNow(shown)}
           onClose={(hadFocus, how) => close(shown, hadFocus, how)}
         />

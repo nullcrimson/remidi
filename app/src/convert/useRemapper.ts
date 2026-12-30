@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { cameBack } from '../browser/arrival';
 import { vocabularyOf } from '../engine/canon';
 import type { ChannelScope, Engine, EngineId, MissingDrums, OctaveBase, Unrecognized } from '../engine/midiremap';
 import { pairOf } from '../engine/enginePair';
@@ -8,7 +9,7 @@ import { preselection } from './selection/preselect';
 import type { Runtime } from './run/runtime';
 import type { SelectionEvent } from '../setup/setup';
 import { suggestedFrom, type PickVia } from '../setup/source';
-import { loadSession, restored, saveSession } from './selection/session';
+import { loadSession, restored, saveSession, tabHasSession } from './selection/session';
 import { screenOf, step } from './selection/screen';
 import { IDLE, resultsOf, useConverter, withPick, withPicks, type Conv } from './run/useConverter';
 import { convertSetupOf, keyFor, leftBy } from './selection/convertSetup';
@@ -35,19 +36,23 @@ const UNREADY: ConvertRun = { kind: 'unready', conv: IDLE };
 
 /**
  * Screen state for the converter. The last setup (engines, settings, unsaved edits) is
- * restored from the session and saved on every change; once the catalog loads, a link's
- * engine pair wins and anything this version no longer knows is dropped. Until then the
+ * restored from the session and saved on every change; once the catalog loads, the engine pair of
+ * a link the visitor followed wins and anything this version no longer knows is dropped. A page the
+ * browser brings back stays as the tab left it, though the link is still in its address. Until then the
  * editor is empty and the session keeps its stored edits. A change to what is converted is one
  * {@link SelectionEvent}, which also takes the run on show away.
  */
 export function useRemapper({ load, converter: batches }: Runtime) {
+  const [returned] = useState(() => cameBack() && tabHasSession());
   const [session] = useState(loadSession);
   const [screen, dispatch] = useReducer(step, session, screenOf);
   const { setup, oct, view, overlay } = screen;
   const { src: source, tgt, channel, missing, unrecognized, presetId, overrides } = setup;
   const src = source?.id ?? null;
   const catalog = useEngineCatalog(load, (list, loaded) => {
-    const link = preselection(window.location, list);
+    const named = preselection(window.location, list);
+    const leftSince = returned && ((named?.src ?? session.src) !== session.src || (named?.tgt ?? session.tgt) !== session.tgt);
+    const link = leftSince ? null : named;
     for (const event of restored(session, link, list, vocabularyOf(loaded.canonCatalog()))) dispatch({ of: 'setup', event });
   });
   const pair = useMemo(() => pairOf(src, tgt), [src, tgt]);

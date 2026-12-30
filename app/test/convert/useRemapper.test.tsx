@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import type { BatchResult } from '../../src/convert/run/batch';
 import type { Converter } from '../../src/convert/run/converter';
 import type { Runtime } from '../../src/convert/run/runtime';
-import { loadSession, saveSession, type Session } from '../../src/convert/selection/session';
+import { readStored } from '../../src/browser/storage';
+import { loadSession, saveSession, useSessionKept, type Session } from '../../src/convert/selection/session';
 import { useRemapper, type Remapper } from '../../src/convert/useRemapper';
 import { WasmCallError } from '../../src/engine/errors';
 import type { Note, PartSummary, Report } from '../../src/engine/midiremap';
@@ -44,7 +45,10 @@ async function converted(): Promise<Screen> {
   return screen;
 }
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 it('lists the engines by display name', async () => {
   const screen = await opened();
@@ -169,6 +173,9 @@ describe('the session', () => {
     srcEdits: { 24: 'snare1.hit' },
   });
 
+  const setAside = () =>
+    (JSON.parse(readStored('quarantine') ?? '[]') as { raw: string }[]).map((entry) => JSON.parse(entry.raw) as unknown);
+
   afterEach(() => window.history.replaceState({}, '', '/'));
 
   it('brings back the last setup and unsaved edits, and holds each change of them', async () => {
@@ -186,6 +193,68 @@ describe('the session', () => {
     const screen = await opened();
     expect(screen.current).toMatchObject({ src: 'ggd_invasion', tgt: null, presetId: null });
     expect(screen.current.editor.edits).toEqual({});
+    expect(setAside()).toEqual([{ ...STORED, version: 1, tgt: 'gone_engine' }]);
+  });
+
+  it('sets nothing aside for a session it knows whole', async () => {
+    saveSession(STORED);
+    await opened();
+    expect(setAside()).toEqual([]);
+  });
+
+  describe('after a link', () => {
+    const arrivedBy = (type: NavigationTimingType) =>
+      vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as unknown as PerformanceEntry]);
+    const link = () => window.history.replaceState({}, '', '/#from=ezdrummer');
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it.each(['reload', 'back_forward'] as const)('stays as this tab left it on a %s', async (type) => {
+      saveSession(STORED);
+      link();
+      arrivedBy(type);
+      const screen = await opened();
+      expect(screen.current).toMatchObject({ src: 'ggd_invasion', tgt: 'ezdrummer', presetId: 'p1' });
+      expect(screen.current.editor.edits).toEqual(STORED.edits);
+    });
+
+    it('gives way to the link when the visitor follows it', async () => {
+      saveSession(STORED);
+      link();
+      arrivedBy('navigate');
+      const screen = await opened();
+      expect(screen.current).toMatchObject({ src: 'ezdrummer', presetId: null });
+      expect(screen.current.editor.edits).toEqual({});
+    });
+
+    it('gives way to the link on a reload of a tab that kept no session', async () => {
+      saveSession(STORED);
+      sessionStorage.clear();
+      link();
+      arrivedBy('reload');
+      const screen = await opened();
+      expect(screen.current.src).toBe('ezdrummer');
+    });
+  });
+
+  it('tells whether a reload brings it back: while the browser keeps it for the tab or for good', async () => {
+    const screen = await chosen();
+    const { result: kept } = renderHook(useSessionKept);
+    const refuse = (storage: Storage) =>
+      vi.spyOn(storage, 'setItem').mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+    expect(kept.current).toBe(true);
+    const shared = refuse(localStorage);
+    act(() => screen.current.setMissing('drop'));
+    expect(kept.current).toBe(true);
+    const own = refuse(sessionStorage);
+    act(() => screen.current.setMissing('nearest'));
+    expect(kept.current).toBe(false);
+    shared.mockRestore();
+    own.mockRestore();
+    act(() => screen.current.setMissing('drop'));
+    expect(kept.current).toBe(true);
   });
 
   it('keeps its edits when a link names the same pair', async () => {
@@ -202,6 +271,7 @@ describe('the session', () => {
     expect(screen.current.editor).toMatchObject({ edits: { 'kick.main': 35 }, srcEdits: { 26: null } });
     expect(Object.keys(screen.current.editor.edits)).toEqual(['kick.main']);
     expect(Object.keys(screen.current.editor.srcEdits)).toEqual(['26']);
+    expect(setAside()).toMatchObject([{ edits: { 'kick.main': 35, 'bogus.drum': 40 }, srcEdits: { 24: 'bogus.drum', 26: null } }]);
   });
 
   it('keeps its edits when the module cannot load', async () => {
