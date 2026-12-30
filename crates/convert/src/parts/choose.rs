@@ -20,13 +20,23 @@ impl TrackFilters {
         Self(vec![filter; index.tracks()])
     }
 
-    /// Accepting in each track of `index`'s file the channels `parts` names in it, every one of
-    /// which has hits in the file.
-    fn of<'p>(index: &PartIndex, parts: impl IntoIterator<Item = &'p Part>) -> Self {
+    /// Accepting in each track of `index`'s file the channels `picked` names in it, every one of
+    /// which has hits in the file. A channel with all its parts picked is accepted in every track:
+    /// where it has no hit, its releases and chokes can only be those of the picked.
+    fn of(index: &PartIndex, picked: &PartSet) -> Self {
+        let left: BTreeSet<Channel> = index
+            .parts()
+            .difference(picked)
+            .map(|part| part.channel)
+            .collect();
         let mut filters = vec![ChannelFilter::NONE; index.tracks()];
-        for part in parts {
-            let filter = &mut filters[part.track.index()];
-            *filter = filter.with(part.channel);
+        for part in picked {
+            let everywhere = !left.contains(&part.channel);
+            for (track, filter) in filters.iter_mut().enumerate() {
+                if everywhere || track == part.track.index() {
+                    *filter = filter.with(part.channel);
+                }
+            }
         }
         Self(filters)
     }
@@ -145,7 +155,7 @@ pub(crate) fn choose(
         }
         Selection::Parts(parts) => match parts.iter().find(|p| !present.contains(p)) {
             Some(&missing) => return Err(missing),
-            None => TrackFilters::of(index, parts.iter()),
+            None => TrackFilters::of(index, &parts.iter().copied().collect()),
         },
     };
     let picked = present

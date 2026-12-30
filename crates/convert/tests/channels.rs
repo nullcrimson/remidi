@@ -69,6 +69,42 @@ fn auto_leaves_tracks_without_channel_10_hits_untouched() {
     assert_eq!(events(&out.bytes, 1), bass_track());
 }
 
+/// A hit in one track, its choke and its release in another, as some programs split a drum part.
+fn split(channel: u8) -> Vec<u8> {
+    tracks(&[
+        &[(0, channel, on(24)), (96, channel, silent_on(24))],
+        &[(12, channel, choke(24)), (12, channel, off(24))],
+    ])
+}
+
+#[test]
+fn auto_moves_the_releases_and_chokes_of_a_hit_in_another_track() {
+    let out = ggd_to_ezd(&split(DRUMS), ChannelScope::Auto).unwrap();
+    assert_eq!(
+        events(&out.bytes, 1),
+        [(12, DRUMS, choke(36)), (12, DRUMS, off(36))]
+    );
+    let out = ggd_to_ezd(&split(BASS), ChannelScope::Auto).unwrap();
+    assert_eq!(
+        events(&out.bytes, 1),
+        [(12, BASS, choke(36)), (12, BASS, off(36))]
+    );
+}
+
+#[test]
+fn a_picked_part_moves_its_releases_in_other_tracks_unless_they_may_be_another_parts() {
+    let out = ggd_to_ezd_parts(&split(BASS), &["1:1"]).unwrap();
+    assert_eq!(events(&out.bytes, 1)[1], (12, BASS, off(36)));
+
+    let two = tracks(&[
+        &[(0, BASS, on(24))],
+        &[(12, BASS, off(24))],
+        &[(0, BASS, on(24)), (9, BASS, off(24))],
+    ]);
+    let out = ggd_to_ezd_parts(&two, &["1:1"]).unwrap();
+    assert_eq!(events(&out.bytes, 1), [(12, BASS, off(24))]);
+}
+
 #[test]
 fn auto_reports_no_unmapped_notes_for_untouched_tracks() {
     let midi = drum_track_beside_a_bass_track();
