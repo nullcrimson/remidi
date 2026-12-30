@@ -4,7 +4,7 @@
 
 use std::error::Error;
 
-use midly::Smf;
+use midly::{num::u28, EventIter, MetaMessage, Smf, Track, TrackEvent, TrackEventKind};
 use serde::Serialize;
 
 use super::{
@@ -66,10 +66,54 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<Parsed<'_>, CodecError> {
     let unreadable = |e: midly::Error| CodecError::Parse(Box::new(e));
     let (header, tracks) = midly::parse(bytes).map_err(unreadable)?;
     let (declared, _) = tracks.size_hint();
-    let tracks = tracks.collect_tracks().map_err(unreadable)?;
+    let tracks = tracks
+        .map(|events| events.map(read_track))
+        .collect::<Result<_, _>>()
+        .map_err(unreadable)?;
     let smf = Smf { header, tracks };
     let damage = damage(&smf, declared);
     Ok(Parsed { smf, damage })
+}
+
+/// The events of a track up to the first that cannot be read. A meta event `midly` refuses for what it
+/// says, such as an SMPTE offset past its frame rate, is kept as an unknown one: it plays nothing, and
+/// its length tells where the next event starts.
+fn read_track(mut events: EventIter) -> Track {
+    let mut track = Track::new();
+    loop {
+        let unread = events.unread();
+        if let Some(Ok(event)) = events.next() {
+            track.push(event);
+        } else if let Some((event, rest)) = opaque_meta(unread) {
+            track.push(event);
+            events = EventIter::new(rest);
+        } else {
+            return track;
+        }
+    }
+}
+
+/// The meta event `raw` starts with, its data left unread, and the bytes after it; `None` where there
+/// is none, or not the whole of it.
+fn opaque_meta(raw: &[u8]) -> Option<(TrackEvent<'_>, &[u8])> {
+    let (delta, raw) = varlen(raw)?;
+    let (&[0xff, kind], raw) = raw.split_first_chunk()? else {
+        return None;
+    };
+    let (len, raw) = varlen(raw)?;
+    let (data, rest) = raw.split_at_checked(usize::try_from(len.as_int()).ok()?)?;
+    let kind = TrackEventKind::Meta(MetaMessage::Unknown(kind, data));
+    Some((TrackEvent { delta, kind }, rest))
+}
+
+/// The variable-length number `raw` starts with, of four bytes at most, and the bytes after it.
+fn varlen(raw: &[u8]) -> Option<(u28, &[u8])> {
+    let len = 1 + raw.iter().take(4).position(|byte| byte & 0x80 == 0)?;
+    let (bytes, rest) = raw.split_at(len);
+    let value = bytes
+        .iter()
+        .fold(0, |value, byte| value << 7 | u32::from(byte & 0x7f));
+    Some((u28::new(value), rest))
 }
 
 /// What `smf`, whose header declares `declared` tracks, had lost.
@@ -214,6 +258,35 @@ mod tests {
             damage_of(&file(1, b"\0\x60", &[whole(data)])),
             [cut(1, 3, 10)]
         );
+    }
+
+    #[test]
+    fn a_meta_event_with_odd_data_is_kept_and_the_track_read_on() {
+        let odd: [&[u8]; 5] = [
+            b"\xff\x54\x05\x21\x00\x00\x19\x00",
+            b"\xff\x54\x05\x00\x00\x3c\x00\x00",
+            b"\xff\x54\x05\x00\x00\x00\x00\x64",
+            b"\xff\x59\x01\x00",
+            b"\xff\x59\x00",
+        ];
+        for event in odd {
+            let track = [b"\x81\x00", event, &hits(5), END_OF_TRACK].concat();
+            let bytes = file(1, b"\0\x60", &[whole(track)]);
+            let parsed = parse(&bytes).unwrap();
+            assert_eq!(parsed.damage, [], "{event:x?}");
+            assert_eq!(parsed.smf.tracks[0].len(), 7, "{event:x?}");
+            let written = write(&parsed.smf).unwrap();
+            assert!(written.windows(event.len()).any(|bytes| bytes == event));
+        }
+    }
+
+    #[test]
+    fn a_download_cut_inside_an_odd_meta_event_cuts_the_track() {
+        for event in [b"\0\xff".as_slice(), b"\0\xff\x59", b"\0\xff\x59\x82"] {
+            let track = [&hits(9), event].concat();
+            let bytes = file(1, b"\0\x60", &[(track.len() + 9, track)]);
+            assert_eq!(damage_of(&bytes), [cut(1, 3, 9)], "{event:x?}");
+        }
     }
 
     #[test]
