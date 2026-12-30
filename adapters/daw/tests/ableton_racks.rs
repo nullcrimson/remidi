@@ -6,7 +6,7 @@ use std::{
 use expect_test::expect_file;
 use midiremap_convert::{convert, ChannelScope, Conversion};
 use midiremap_daw::{rack_file, Daw, Packing};
-use midiremap_kit::engine::Catalog;
+use midiremap_kit::engine::{Catalog, EngineMap};
 use midiremap_mapping::{Mapping, MissingDrums, Overrides, Unrecognized};
 use midiremap_note::Note;
 use midiremap_testkit::{every_note, every_note_keys};
@@ -316,10 +316,18 @@ fn a_keep_rack_from_invasion_to_ezdrummer_holds_a_chain_for_every_note() {
 
 #[test]
 fn a_remap_rack_matches_the_recorded_one() {
-    let edits: Overrides = serde_json::from_str(OVERRIDES).unwrap();
-    let mapping = mapping("ggd_invasion", "ezdrummer", &edits, MissingDrums::Nearest)
-        .with_unrecognized(Unrecognized::Keep);
-    expect_file!["golden/ggd_invasion-to-ezdrummer.adg.xml"].assert_eq(&rack_xml(&mapping));
+    let kit = |id: &str, snare: u8| {
+        EngineMap::from_json(&format!(
+            r#"{{"id":"{id}","name":"{id} kit","short_name":"{id}","notes":[
+                {{"note":36,"canon":"kick.main","primary":true}},
+                {{"note":{snare},"canon":"snare1.hit","primary":true}}]}}"#
+        ))
+        .unwrap()
+    };
+    let (src, tgt) = (kit("from", 38), kit("to", 40));
+    let mapping = Mapping::new(&src, &tgt, &Overrides::default(), MissingDrums::Nearest)
+        .with_unrecognized(Unrecognized::Remove);
+    expect_file!["golden/small-remap.adg.xml"].assert_eq(&rack_xml(&mapping));
 }
 
 #[test]

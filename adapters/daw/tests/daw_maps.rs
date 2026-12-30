@@ -250,13 +250,26 @@ fn files_match_the_recorded_invasion_maps() {
             Daw::StudioOne,
             expect_file!["golden/ggd_invasion.pitchlist"],
         ),
-        (
-            Daw::AbletonLive,
-            expect_file!["golden/ggd_invasion.adg.xml"],
-        ),
-        (Daw::Logic, expect_file!["golden/ggd_invasion.logic.xml"]),
     ] {
         recorded.assert_eq(&daw.drum_map(invasion()));
+    }
+}
+
+/// These two repeat hundreds of lines a note, so they are recorded for a kit of three.
+#[test]
+fn the_long_files_match_the_recorded_maps_of_a_small_kit() {
+    let kit = EngineMap::from_json(
+        r#"{"id":"small","name":"Small","short_name":"Small Kit","notes":[
+            {"note":36,"canon":"kick.main","primary":true},
+            {"note":38,"canon":"snare1.hit","primary":true},
+            {"note":49,"canon":"crash.1.hit","primary":true}]}"#,
+    )
+    .unwrap();
+    for (daw, recorded) in [
+        (Daw::AbletonLive, expect_file!["golden/small.adg.xml"]),
+        (Daw::Logic, expect_file!["golden/small.logic.xml"]),
+    ] {
+        recorded.assert_eq(&daw.drum_map(&kit));
     }
 }
 
