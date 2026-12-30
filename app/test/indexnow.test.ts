@@ -2,6 +2,7 @@ import {
   changedUrls,
   datePages,
   hashPages,
+  liveOrUnchanged,
   pageFile,
   parseDay,
   parseLive,
@@ -35,7 +36,8 @@ describe('IndexNow for changed pages only', () => {
 
     files['index.html'] = page('B2', 'home');
     files['faq/index.html'] = page('B2', 'faq, updated');
-    expect(changedUrls(hashPages(urls, (f) => files[f]), parseLive(before))).toEqual(['https://drumverter.com/faq/']);
+    const live = datePages(before, undefined, parseDay('2026-09-01'));
+    expect(changedUrls(hashPages(urls, (f) => files[f]), live)).toEqual(['https://drumverter.com/faq/']);
   });
 
   it('hashes a page the same whatever attributes its stats script carries', () => {
@@ -102,10 +104,8 @@ describe('sitemap lastmod', () => {
     expect(datePages({ [added]: 'c' }, live, today)).toEqual({ [added]: { hash: 'c', lastmod: '2026-09-28' } });
   });
 
-  it('dates an unchanged page today when its live entry has no date', () => {
-    expect(datePages({ [home]: 'a' }, { [home]: { hash: 'a' } }, today)).toEqual({
-      [home]: { hash: 'a', lastmod: '2026-09-28' },
-    });
+  it('leaves an unchanged page without a date when its live entry has none', () => {
+    expect(datePages({ [home]: 'a' }, { [home]: { hash: 'a' } }, today)).toEqual({ [home]: { hash: 'a' } });
   });
 
   it('reads a published entry with its date', () => {
@@ -114,8 +114,8 @@ describe('sitemap lastmod', () => {
     });
   });
 
-  it('reads a bare hash from before pages carried dates', () => {
-    expect(parseLive({ [home]: 'a' })).toEqual({ [home]: { hash: 'a' } });
+  it('reads a published entry without a date', () => {
+    expect(parseLive({ [home]: { hash: 'a' } })).toEqual({ [home]: { hash: 'a' } });
   });
 
   it('refuses a published date that is not a day', () => {
@@ -126,20 +126,12 @@ describe('sitemap lastmod', () => {
 
   it('refuses a published entry without a hash', () => {
     expect(() => parseLive({ [home]: { lastmod: '2026-09-01' } })).toThrow(
-      `page-hashes.json: the entry for ${home} is neither a hash nor { hash, lastmod }`,
+      `page-hashes.json: the entry for ${home} is not { hash, lastmod? }`,
     );
   });
 
-  it('refuses a published entry without a date', () => {
-    expect(() => parseLive({ [home]: { hash: 'a' } })).toThrow(
-      `page-hashes.json: the entry for ${home} is neither a hash nor { hash, lastmod }`,
-    );
-  });
-
-  it('refuses a published entry that is neither text nor an object', () => {
-    expect(() => parseLive({ [faq]: 7 })).toThrow(
-      `page-hashes.json: the entry for ${faq} is neither a hash nor { hash, lastmod }`,
-    );
+  it('refuses a published entry that is not an object', () => {
+    expect(() => parseLive({ [faq]: 'b' })).toThrow(`page-hashes.json: the entry for ${faq} is not { hash, lastmod? }`);
   });
 
   it('refuses a published file that is not an object of pages', () => {
@@ -157,7 +149,7 @@ describe('sitemap lastmod', () => {
 
   it('adds a lastmod after the loc of each dated URL only', () => {
     const xml = `<urlset>\n  <url><loc>${home}</loc></url>\n  <url><loc>${faq}</loc></url>\n</urlset>\n`;
-    expect(withLastmod(xml, { [home]: { hash: 'a', lastmod: sep1 } })).toBe(
+    expect(withLastmod(xml, { [home]: { hash: 'a', lastmod: sep1 }, [faq]: { hash: 'b' } })).toBe(
       `<urlset>\n  <url><loc>${home}</loc><lastmod>2026-09-01</lastmod></url>\n  <url><loc>${faq}</loc></url>\n</urlset>\n`,
     );
   });
@@ -166,5 +158,34 @@ describe('sitemap lastmod', () => {
     const xml = `<urlset><url><loc>${home}</loc></url><url><loc>${faq}</loc></url></urlset>`;
     const dated = withLastmod(xml, { [home]: { hash: 'a', lastmod: sep1 }, [faq]: { hash: 'b', lastmod: sep2 } });
     expect(sitemapUrls(dated)).toEqual([home, faq]);
+  });
+});
+
+describe('a live site that cannot be read', () => {
+  const home = 'https://drumverter.com/';
+  const now = { [home]: 'a' };
+  const down: Parameters<typeof liveOrUnchanged>[1] = () => Promise.reject(new Error('page-hashes.json: HTTP 503'));
+
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('is asked again before the deploy goes on without it', async () => {
+    const live = { [home]: { hash: 'b', lastmod: parseDay('2026-09-01') } };
+    const read = vi.fn(down).mockRejectedValueOnce(new Error('HTTP 503')).mockResolvedValueOnce(live);
+    expect(await liveOrUnchanged(now, read, [0, 0])).toEqual(live);
+    expect(console.log).not.toHaveBeenCalled();
+  });
+
+  it('does not stop the deploy, which submits no page and dates none', async () => {
+    const read = vi.fn(down);
+    const live = await liveOrUnchanged(now, read, [0, 0]);
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(changedUrls(now, live)).toEqual([]);
+    expect(datePages(now, live, parseDay('2026-09-28'))).toEqual({ [home]: { hash: 'a' } });
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('::warning::'));
   });
 });

@@ -1,21 +1,22 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { STATS_SCRIPT } from './siteManifest.ts';
 
 const KEY = 'b70482caafc9bdd6b2cc45b7fd07ddae';
 const PUBLISHED = 'page-hashes.json';
 const LIVE_TIMEOUT_MS = 10_000;
+const LIVE_RETRIES_MS = [5_000, 20_000];
 const LOC = /<loc>([^<]+)<\/loc>/g;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 type Day = string & { readonly day: unique symbol };
 type Hashes = Record<string, string>;
-type Page = { hash: string; lastmod: Day };
+/** A page's content, and the day it last changed where that is known. */
+type Page = { hash: string; lastmod?: Day };
 type Pages = Record<string, Page>;
-type LivePage = { hash: string; lastmod?: Day };
-type LivePages = Record<string, LivePage>;
 
 /** `text` as a calendar day, `YYYY-MM-DD`; anything else is refused. */
 export function parseDay(text: string): Day {
@@ -50,23 +51,16 @@ export function hashPages(urls: string[], read: (file: string) => string): Hashe
   );
 }
 
-function parseLivePage(url: string, entry: unknown): LivePage {
-  if (typeof entry === 'string') return { hash: entry };
-  if (
-    typeof entry === 'object' && entry !== null
-    && 'hash' in entry && typeof entry.hash === 'string'
-    && 'lastmod' in entry && typeof entry.lastmod === 'string'
-  ) {
-    return { hash: entry.hash, lastmod: parseDay(entry.lastmod) };
+function parseLivePage(url: string, entry: unknown): Page {
+  if (typeof entry === 'object' && entry !== null && 'hash' in entry && typeof entry.hash === 'string') {
+    if (!('lastmod' in entry)) return { hash: entry.hash };
+    if (typeof entry.lastmod === 'string') return { hash: entry.hash, lastmod: parseDay(entry.lastmod) };
   }
-  throw new Error(`${PUBLISHED}: the entry for ${url} is neither a hash nor { hash, lastmod }`);
+  throw new Error(`${PUBLISHED}: the entry for ${url} is not { hash, lastmod? }`);
 }
 
-/**
- * The published file as pages: an entry is `{ hash, lastmod }`, or a bare hash from before
- * pages carried dates. Anything else is refused.
- */
-export function parseLive(json: unknown): LivePages {
+/** The published file as pages: an entry is `{ hash, lastmod? }`, and anything else is refused. */
+export function parseLive(json: unknown): Pages {
   if (typeof json !== 'object' || json === null || Array.isArray(json)) {
     throw new Error(`${PUBLISHED} is not an object of pages`);
   }
@@ -74,24 +68,25 @@ export function parseLive(json: unknown): LivePages {
 }
 
 /** URLs new or changed since `live`; every URL when nothing is live yet. */
-export function changedUrls(now: Hashes, live: LivePages | undefined): string[] {
+export function changedUrls(now: Hashes, live: Pages | undefined): string[] {
   return Object.keys(now).filter((url) => live?.[url]?.hash !== now[url]);
 }
 
-/** Each page with the day its content last changed: the live date if unchanged, else `today`. */
-export function datePages(now: Hashes, live: LivePages | undefined, today: Day): Pages {
+/** Each page with the day its content last changed: as live, date or none, if unchanged, else `today`. */
+export function datePages(now: Hashes, live: Pages | undefined, today: Day): Pages {
   return Object.fromEntries(
     Object.entries(now).map(([url, hash]) => {
       const was = live?.[url];
-      return [url, { hash, lastmod: was?.hash === hash && was.lastmod ? was.lastmod : today }];
+      return [url, was?.hash === hash ? was : { hash, lastmod: today }];
     }),
   );
 }
 
 export function withLastmod(xml: string, pages: Pages): string {
-  return xml.replace(LOC, (loc, url: string) =>
-    pages[url] ? `${loc}<lastmod>${pages[url].lastmod}</lastmod>` : loc,
-  );
+  return xml.replace(LOC, (loc, url: string) => {
+    const lastmod = pages[url]?.lastmod;
+    return lastmod ? `${loc}<lastmod>${lastmod}</lastmod>` : loc;
+  });
 }
 
 export function payload(origin: string, urls: string[]) {
@@ -103,11 +98,33 @@ export function payload(origin: string, urls: string[]) {
   };
 }
 
-async function livePages(origin: string): Promise<LivePages | undefined> {
+async function livePages(origin: string): Promise<Pages | undefined> {
   const res = await fetch(`${origin}/${PUBLISHED}`, { signal: AbortSignal.timeout(LIVE_TIMEOUT_MS) });
   if (res.status === 404) return undefined;
   if (!res.ok) throw new Error(`${PUBLISHED}: HTTP ${res.status}`);
   return parseLive(await res.json());
+}
+
+/**
+ * What `read` finds live, tried again after each of `retries`. A site that stays unreadable must not
+ * stop the deploy that repairs it: its pages then count as unchanged, on a day not known.
+ */
+export async function liveOrUnchanged(
+  now: Hashes,
+  read: () => Promise<Pages | undefined>,
+  retries: number[],
+): Promise<Pages | undefined> {
+  try {
+    return await read();
+  } catch (err) {
+    const [pause, ...later] = retries;
+    if (pause === undefined) {
+      console.log(`::warning::No page dates and no IndexNow submission in this deploy: ${String(err)}`);
+      return Object.fromEntries(Object.entries(now).map(([url, hash]) => [url, { hash }]));
+    }
+    await sleep(pause);
+    return liveOrUnchanged(now, read, later);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -117,7 +134,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const urls = sitemapUrls(xml);
   const now = hashPages(urls, (file) => readFileSync(join(dist, file), 'utf8'));
   const origin = siteOrigin(urls);
-  const live = await livePages(origin);
+  const live = await liveOrUnchanged(now, () => livePages(origin), LIVE_RETRIES_MS);
   const pages = datePages(now, live, parseDay(new Date().toISOString().slice(0, 10)));
   writeFileSync(sitemap, withLastmod(xml, pages));
   writeFileSync(join(dist, PUBLISHED), JSON.stringify(pages));
