@@ -29,7 +29,13 @@ export function LocaleProvider({
       setTranslator(next);
       setFailed(null);
       applyDocument(next);
-      if (push) history.pushState(null, '', converterPath(locale));
+      if (push) {
+        const open: unknown = history.state;
+        const path = converterPath(locale);
+        // What is open on this entry, as the note editor, goes on in the new one; the page to close it to speaks the new language.
+        if (open !== null) history.replaceState(null, '', path);
+        history.pushState(open, '', path);
+      }
     } catch (err) {
       if (request !== latest.current) return;
       console.error(err);

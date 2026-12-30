@@ -1,5 +1,6 @@
 import { addFiles, DRUMS, expect, midFile, openPair, test } from './fixtures';
-import { openLanguageMenu, openSettings, pickLanguage } from './steps';
+import { messages } from './messages';
+import { openEditor, openLanguageMenu, openSettings, pickLanguage } from './steps';
 
 test('/pl/ renders Polish with lang="pl"', async ({ page }) => {
   await page.goto('/pl/');
@@ -23,6 +24,31 @@ test.describe('a short screen', () => {
     await pickLanguage(page, '한국어');
     await expect(page).toHaveURL(/\/ko\/faq\/$/);
   });
+});
+
+test('a language chosen in the note editor stays once the editor is closed, and Back does not open it again', async ({ page }) => {
+  await openPair(page);
+  await openEditor(page);
+  await pickLanguage(page, 'Polski');
+  const m = messages('pl');
+  await page.getByRole('button', { name: m('edit-back') }).click();
+  await expect(page.getByRole('button', { name: m('summary-edit') })).toBeVisible();
+  await expect(page).toHaveURL(/\/pl\/$/);
+
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Edit individual notes' })).toBeVisible();
+});
+
+test('a list filter brought back by Back still filters', async ({ page }) => {
+  await page.goto('/engines/');
+  await page.getByRole('searchbox').fill('superior');
+  const rows = page.locator('#main [data-q]:visible');
+  await expect(rows).toHaveCount(1);
+  await rows.first().click();
+  await page.waitForURL(/\/engines\/.+/);
+  await page.goBack();
+  await expect(page.getByRole('searchbox')).toHaveValue('superior');
+  await expect(rows).toHaveCount(1);
 });
 
 test('the language menu keeps the page', async ({ page }) => {
