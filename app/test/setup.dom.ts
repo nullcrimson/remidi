@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { beforeEach } from 'vitest';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});
 
 class ResizeObserverStub {
   observe(): void {}

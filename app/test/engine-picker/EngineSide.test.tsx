@@ -70,6 +70,17 @@ describe('EngineSide', () => {
     expect(card()).toHaveFocus();
   });
 
+  it.each([
+    ['a click', () => userEvent.click(within(picker()!).getByRole('option', { name: 'EZdrummer' }))],
+    ['Enter', () => userEvent.keyboard('{Enter}')],
+  ])('closes the picker on %s on the engine already chosen, and changes nothing', async (_, choose) => {
+    const onChange = side('ezdrummer');
+    await userEvent.click(card());
+    await choose();
+    expect(picker()).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('closes the picker on Escape without picking', async () => {
     const onChange = side(null);
     await userEvent.click(card());

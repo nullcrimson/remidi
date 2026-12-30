@@ -92,7 +92,7 @@ export function EngineSide({ side, label, value, disabledId, engines, next, onCh
             disabledId={disabledId}
             engines={engines}
             onChange={(id) => {
-              onChange(id);
+              if (id !== value) onChange(id);
               onOpenChange(false);
             }}
             favorites={favorites}
