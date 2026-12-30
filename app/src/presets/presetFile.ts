@@ -27,7 +27,7 @@ export function toPresetFile(p: PresetContent): string {
 export function presetFileName(name: string): string {
   const slug = name
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '');
   return `${slug || 'preset'}-drumverter.json`;
 }

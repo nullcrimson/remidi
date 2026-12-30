@@ -23,6 +23,15 @@ describe('preset file', () => {
     expect(presetFileName('  GGD → EZD (live)! ')).toBe('ggd-ezd-live-drumverter.json');
   });
 
+  it('keeps the letters of every language in the file name', () => {
+    expect(['Мой метал', 'どらむ', 'Été 2', 'ड्रम किट'].map(presetFileName)).toEqual([
+      'мой-метал-drumverter.json',
+      'どらむ-drumverter.json',
+      'été-2-drumverter.json',
+      'ड्रम-किट-drumverter.json',
+    ]);
+  });
+
   it('names the file preset when the name has no letters or digits', () => {
     expect(presetFileName('→→')).toBe('preset-drumverter.json');
   });
