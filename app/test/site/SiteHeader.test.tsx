@@ -9,9 +9,9 @@ const umami = fakeUmami();
 const cup = () => screen.queryByRole('link', { name: 'Buy me a coffee' });
 
 describe('SiteHeader', () => {
-  it('shows the brand heading', () => {
+  it('shows the brand heading, its dash spaced', () => {
     render(<SiteHeader asksTip />);
-    expect(screen.getByRole('heading', { level: 1, name: /^Drumverter/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /^Drumverter/ })).toHaveTextContent('— drum MIDI converter');
   });
 
   it('shows the shared nav', () => {

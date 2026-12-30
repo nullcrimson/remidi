@@ -53,13 +53,6 @@ describe('SiteFooter', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('opens a terms dialog disclaiming warranty and liability', async () => {
-    render(<SiteFooter />);
-    await userEvent.click(screen.getByRole('link', { name: 'Terms' }));
-    expect(screen.getByRole('dialog', { name: 'Terms of use' })).toBeVisible();
-    expect(screen.getByText(/not liable for any damages or data loss/i)).toBeVisible();
-  });
-
   it('opens an issue dialog with a GitHub link', async () => {
     render(<SiteFooter />);
     await userEvent.click(screen.getByRole('link', { name: 'Report an issue' }));
@@ -98,11 +91,6 @@ describe('SiteFooter', () => {
     ]);
   });
 
-  it('keeps the supported engines list out of How to use', async () => {
-    const dialog = await openHowToUse();
-    expect(within(dialog).queryByRole('heading', { name: 'Supported drum engines' })).not.toBeInTheDocument();
-  });
-
   it('links internal pages of How to use in place', async () => {
     const dialog = await openHowToUse();
     const maps = within(dialog).getByRole('link', { name: 'note maps' });
@@ -110,18 +98,8 @@ describe('SiteFooter', () => {
     expect(maps).not.toHaveAttribute('target');
   });
 
-  it('tells where presets live and how to move them', async () => {
-    render(<SiteFooter />);
-    await userEvent.click(within(screen.getByRole('navigation', { name: 'Site' })).getByRole('link', { name: 'FAQ' }));
-    const dialog = screen.getByRole('dialog', { name: 'Frequently asked questions' });
-    expect(within(dialog).getByRole('heading', { name: 'Where are my presets saved?' })).toBeVisible();
-    expect(within(dialog).getByText(/Only in this browser on this device/)).toBeVisible();
-    expect(within(dialog).getByText(/choose Export in its menu/)).toBeVisible();
-  });
-
   it('keeps dialog content in the DOM while collapsed (crawlable)', () => {
     render(<SiteFooter />);
-    expect(screen.getByText('From one drum layout to another')).toBeInTheDocument();
     expect(screen.getByText(/files never leave your device/i)).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

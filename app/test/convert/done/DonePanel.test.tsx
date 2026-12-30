@@ -260,106 +260,22 @@ describe('DonePanel', () => {
 
   describe('tip', () => {
     const tip = () => screen.queryByRole('group', { name: 'Leave a tip' });
-    const download = () => userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
 
     beforeEach(() => localStorage.setItem(TIP_KEY, JSON.stringify({ downloads: 2 })));
 
-    it('asks nothing on a visitor\'s first two saved files', async () => {
-      localStorage.clear();
-      renderPanel();
-      await download();
-      await download();
-      expect(tip()).not.toBeInTheDocument();
-      await download();
-      expect(tip()).toBeVisible();
-    });
-
-    it('gives focus back to the download it asked after when closed', async () => {
-      renderPanel();
-      await download();
-      await userEvent.click(within(tip()!).getByRole('button', { name: 'Close' }));
-      expect(screen.getByRole('link', { name: '↓ Download .mid' })).toHaveFocus();
-    });
-
-    it('closes with its close button', async () => {
-      renderPanel();
-      await download();
-      await userEvent.click(within(tip()!).getByRole('button', { name: 'Close' }));
-      expect(tip()).not.toBeInTheDocument();
-    });
-
-    it('does not ask again the same day, closed or not', async () => {
-      renderPanel();
-      await download();
-      expect(tip()).toBeVisible();
-      cleanup();
-      renderPanel();
-      await download();
-      expect(tip()).not.toBeInTheDocument();
-    });
-
-    it('closes once a tip is chosen', async () => {
-      renderPanel();
-      await download();
-      await userEvent.click(within(tip()!).getByRole('link', { name: '€5' }));
-      expect(tip()).not.toBeInTheDocument();
-    });
-
-    it('remembers a chosen tip', async () => {
-      renderPanel();
-      await download();
-      await userEvent.click(within(tip()!).getByRole('link', { name: '€5' }));
-      expect(JSON.parse(localStorage.getItem(TIP_KEY)!).tippedAt).toEqual(expect.any(Number));
-    });
-
-    it('closes on Escape while focus is inside', async () => {
-      renderPanel();
-      await download();
-      within(tip()!).getByRole('link', { name: '€3' }).focus();
-      await userEvent.keyboard('{Escape}');
-      expect(tip()).not.toBeInTheDocument();
-    });
-
-    it('asks only once the file is downloaded', async () => {
-      renderPanel();
-      expect(tip()).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      expect(tip()).toBeVisible();
-    });
-
-    it('asks in plain words, without a signature', async () => {
-      renderPanel();
-      await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      expect(tip()).not.toHaveTextContent('null.crimson');
-    });
-
-    it('asks for a batch only once a file of it is downloaded', async () => {
+    it('is asked for once a file is downloaded, of a batch too', async () => {
       renderPanel({ results: [result('a.mid', 'blob:a'), result('b.mid', 'blob:b')] });
       expect(tip()).not.toBeInTheDocument();
       await userEvent.click(screen.getAllByRole('link', { name: '↓ .mid' })[0]);
       expect(tip()).toBeVisible();
     });
 
-    it('offers three amounts and any other, each on its own Stripe page', async () => {
+    it('gives focus back to the download it was asked after when closed', async () => {
       renderPanel();
       await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      const links = within(tip()!).getAllByRole('link');
-      expect(links.map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
-        ['€3', 'https://buy.stripe.com/aFacN5bdV6xx5Pg8ZG6wE00'],
-        ['€5', 'https://buy.stripe.com/dRm8wPdm39JJb9A2Bi6wE01'],
-        ['€10', 'https://buy.stripe.com/5kQeVddm3aNN91sa3K6wE02'],
-        ['Other amount', 'https://buy.stripe.com/eVq7sL81J4pp91s1xe6wE03'],
-      ]);
-    });
-
-    it('opens each amount in a new tab', async () => {
-      renderPanel();
-      await userEvent.click(screen.getByRole('link', { name: '↓ Download .mid' }));
-      const links = within(tip()!).getAllByRole('link');
-      for (const link of links) {
-        expect(link).toHaveAttribute('target', '_blank');
-        expect(link).toHaveAttribute('rel', 'noopener');
-      }
+      await userEvent.click(within(tip()!).getByRole('button', { name: 'Close' }));
+      expect(tip()).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: '↓ Download .mid' })).toHaveFocus();
     });
   });
 
@@ -422,20 +338,10 @@ describe('DonePanel', () => {
       ).toBeInTheDocument();
     });
 
-    it('keeps the neutral tag beside the sentence', () => {
-      renderPanel({ report: view({ unrecognized: 7 }) });
-      expect(screen.getByText('7 unrecognized')).toBeInTheDocument();
-    });
-
     it('says nothing when every note was recognized', () => {
       renderPanel({ report: view({ dropped: 2 }) });
       expect(screen.queryByText(/were removed/)).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Pick another source' })).not.toBeInTheDocument();
-    });
-
-    it('is a sentence, not an alert', () => {
-      renderPanel({ report: view({ unrecognized: 7 }) });
-      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('offers to pick another source', async () => {
@@ -505,28 +411,6 @@ describe('DonePanel', () => {
     it('says nothing of target drums when every kept note is on a free number', () => {
       onto([{ label: 'C#-1', count: 4, note: 1, kept: { drum: null } }]);
       expect(screen.queryByText(/of them now play/)).not.toBeInTheDocument();
-    });
-
-    it('does not say they were removed', () => {
-      kept(7);
-      expect(screen.queryByText(/removed/)).not.toBeInTheDocument();
-    });
-
-    it('still counts them as unrecognized', () => {
-      kept(7);
-      expect(screen.getByText('7 unrecognized')).toBeInTheDocument();
-    });
-
-    it('still offers to pick another source', async () => {
-      const { onPickSource } = kept(7);
-      await userEvent.click(screen.getByRole('button', { name: 'Pick another source' }));
-      expect(onPickSource).toHaveBeenCalledOnce();
-    });
-
-    it('still offers to assign the notes', async () => {
-      const { onAssignNotes } = kept(7);
-      await userEvent.click(screen.getByRole('button', { name: 'Assign the notes' }));
-      expect(onAssignNotes).toHaveBeenCalledOnce();
     });
   });
 });

@@ -7,7 +7,7 @@ import type { Runtime } from '../src/convert/run/runtime';
 import { RUNTIME } from './runtime';
 import * as stub from './stubs/wasm';
 import { typed } from './typed';
-import { pickFrom, pickTo } from './eventSteps';
+import { pickFrom, pickTo, startApp } from './eventSteps';
 
 describe('App states', () => {
   it('shows the loading state before the module is ready', () => {
@@ -23,6 +23,15 @@ describe('App states', () => {
     expect(screen.getByRole('heading', { name: /^Drumverter/ })).toBeInTheDocument();
     expect(await screen.findByText(/Failed to load converter/i)).toBeInTheDocument();
     expect(screen.getByText(/wasm boom/)).toBeInTheDocument();
+  });
+
+  it('shows what the notes convert to only once both engines are chosen', async () => {
+    await startApp();
+    expect(screen.queryByText(/drums have a/)).not.toBeInTheDocument();
+    await pickFrom('GGD Invasion');
+    expect(screen.queryByRole('button', { name: /Edit individual notes/ })).not.toBeInTheDocument();
+    await pickTo('EZdrummer');
+    expect(screen.getByText(/drums have a/)).toBeInTheDocument();
   });
 
   it('shows the conversion error banner when a file fails to convert', async () => {

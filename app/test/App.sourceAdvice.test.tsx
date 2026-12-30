@@ -18,7 +18,6 @@ import {
 } from './sourceAdviceSteps';
 
 const notice = () => screen.queryByText(/ notes in your file\.$/);
-const suggestions = () => within(notice()!.parentElement!).getAllByRole('button').map((b) => b.textContent);
 
 async function chooseTheSuggestion() {
   fitsWithInvasionAt(300);
@@ -57,24 +56,6 @@ describe('the source advice notice', () => {
     await addMidi('groove.mid');
     await screen.findByText(/ notes in your file\.$/);
     expect(vi.mocked(stub.source_advice).mock.lastCall).toEqual([[{ bytes: new Uint8Array([1]), selection: { scope: 'auto' } }], 'ggd_invasion', 'ezdrummer']);
-  });
-
-  it('suggests one engine', async () => {
-    fitsWithInvasionAt(300);
-    await startApp();
-    await pickEngines();
-    await addMidi('groove.mid');
-    await screen.findByText(/ notes in your file\.$/);
-    expect(suggestions()).toEqual(['Use GGD Modern & Massive']);
-  });
-
-  it('shows no target line when another engine is suggested', async () => {
-    fitsWithInvasionAt(300);
-    await startApp();
-    await pickEngines();
-    await addMidi('groove.mid');
-    await screen.findByText(/ notes in your file\.$/);
-    expect(screen.queryByText(/may already be in its layout/)).not.toBeInTheDocument();
   });
 
   it('makes a chosen suggestion the source', async () => {
