@@ -4,18 +4,20 @@ import { UnsavedNotice } from '../presets/UnsavedNotice';
 import { Button } from '../ui/Button';
 import { TextButton } from '../ui/TextButton';
 
-/** The editor's sticky footer: change count, Reset all, save as preset, Done. */
+/** The editor's sticky footer: what storage or a drop has to say, change count, Reset all, save as preset, Done. */
 export function EditFooter({
   changes,
   onResetAll,
   savePreset,
   presetsUnsaved,
+  notice,
   onDone,
 }: {
   changes: number;
   onResetAll: () => void;
   savePreset: ReactElement;
   presetsUnsaved: boolean;
+  notice: ReactElement | false;
   onDone: () => void;
 }) {
   const t = useT();
@@ -33,6 +35,7 @@ export function EditFooter({
           <UnsavedNotice />
         </div>
       )}
+      {notice && <div className="w-full">{notice}</div>}
       <span className="font-mono text-label text-t4">
         {t({ id: 'edit-changes', args: { count: changes } })}
       </span>

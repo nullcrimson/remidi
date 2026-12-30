@@ -49,11 +49,13 @@ test('a dropped preset file is imported', async ({ page }) => {
   await expect(presetChip(page, 'Dropped kit')).toBeVisible();
 });
 
-test('a file dropped while the note editor is open joins the list', async ({ page }) => {
+test('a drop on the open note editor is answered there, and its MIDI file joins the list', async ({ page }) => {
   await openPair(page);
   await openEditor(page);
-  await drop(page, 'late.mid', midi([{ channel: DRUMS, key: 24 }]));
+  await drop(page, 'late.mid', midi([{ channel: DRUMS, key: 24 }]), { name: 'notes.txt', bytes: Buffer.from('not midi') });
   await expect(page.getByRole('heading', { name: 'Edit notes' })).toBeVisible();
+  await expect(page.getByText('Added late.mid.')).toBeInViewport();
+  await expect(page.getByText(/Skipped notes\.txt — only \.mid files/)).toBeInViewport();
   await leaveEditor(page);
   await expect(page.locator('[data-state]').filter({ hasText: 'late.mid' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Convert 1 file to EZdrummer 3' })).toBeEnabled();

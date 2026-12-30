@@ -280,6 +280,7 @@ library-list = Elenco plugin: { $side }
 library-favourites = Preferiti
 library-all = Tutti i plugin
 library-none = nessun risultato
+files-added = File aggiunti: { $names }.
 files-skipped = Impossibile aggiungere { $names }: si possono aggiungere solo file .mid e preset esportati (.json)
 files-failed-reason =
     { $reason ->

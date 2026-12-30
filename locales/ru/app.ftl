@@ -299,6 +299,7 @@ library-list = Плагины: { $side }
 library-favourites = Избранное
 library-all = Все плагины
 library-none = ничего не найдено
+files-added = Добавлено: { $names }.
 files-skipped = Пропущено: { $names }. Подходят только файлы .mid и экспортированные пресеты (.json)
 files-failed-reason =
     { $reason ->

@@ -46,6 +46,7 @@ const props = {
   oct: 'c1' as const,
   savePreset: <button type="button">Save as preset</button>,
   presetsUnsaved: false,
+  notice: false as const,
   assigning: null,
   initialShow: 'all' as const,
   onClose: vi.fn(),

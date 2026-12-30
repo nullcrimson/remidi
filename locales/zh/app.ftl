@@ -243,6 +243,7 @@ library-list = { $side }鼓音源列表
 library-favourites = 收藏
 library-all = 全部鼓音源
 library-none = 无匹配项
+files-added = 已添加 { $names }。
 files-skipped = 已跳过 { $names }：只能添加 .mid 文件和导出的预设（.json）
 files-failed-reason =
     { $reason ->

@@ -284,6 +284,7 @@ library-list = Wtyczki: { $side }
 library-favourites = Ulubione
 library-all = Wszystkie wtyczki
 library-none = brak wyników
+files-added = Dodano: { $names }.
 files-skipped = Pominięto { $names } — można dodać tylko pliki .mid i wyeksportowane presety (.json)
 files-failed-reason =
     { $reason ->

@@ -78,10 +78,13 @@ export default function App({ runtime }: { runtime: Runtime }) {
     tgt: remapper.tgt,
     saved,
     notify,
+    listShown: true,
     focus: useAddedFocus(request, surface, remapper.adviceSettled, noticePlace),
   };
   const pickFiles = useFileIntake({ ...intake, via: 'picker' });
-  const dropFiles = useFileIntake({ ...intake, via: 'drop' });
+  const notifyEditor = useCallback((lines: NoticeLine[]) => setNotice({ lines, at: 'editor' }), []);
+  const editing = view.kind === 'edit';
+  const dropFiles = useFileIntake({ ...intake, via: 'drop', listShown: !editing, notify: editing ? notifyEditor : notify });
   const trySample = useSampleFile({ ...intake, focus: request, core, convert: actions?.convert ?? null });
   const names = pair && namesOf(remapper.engines, pair);
   const steps = stepStates({ file: remapper.files.length > 0, engines: pair !== null, convert: isConverted(conv) });
@@ -108,6 +111,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
             oct={remapper.oct}
             savePreset={<SavePreset pair={view.pair} existingPreset={openPreset} atCap={saved.atCap} onSave={(name) => presets.save(view.pair, name)} onUpdate={presets.update} />}
             presetsUnsaved={saved.unsaved}
+            notice={notice?.at === 'editor' && <StatusNotice lines={notice.lines} onDismiss={dismissNotice} />}
             assigning={view.assigning}
             initialShow={view.show}
             onClose={closeEditor}
@@ -136,7 +140,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
         />
 
         {noticePlace === 'engines' && sourceNotice}
-        {notice?.at === 'engines' && <StatusNotice lines={notice.lines} onDismiss={dismissNotice} />}
+        {(notice?.at === 'engines' || notice?.at === 'editor') && <StatusNotice lines={notice.lines} onDismiss={dismissNotice} />}
         {saved.unsaved && <UnsavedNotice />}
         <SavedMappingChips
           onFocusFallback={() => request('from')}

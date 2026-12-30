@@ -11,8 +11,8 @@ import { track } from '../stats/stats';
 import { meet } from '../stats/trouble';
 import { skippedNotice } from '../presets/presetImport';
 
-/** The status notice and where it shows: above the saved mappings, or under the summary row of `pair`. */
-export type Notice = { lines: NoticeLine[]; at: 'engines' } | { lines: NoticeLine[]; at: 'summary'; pair: EnginePair };
+/** The status notice and where it shows: above the saved mappings, there and in the open editor, or under the summary row of `pair`. */
+export type Notice = { lines: NoticeLine[]; at: 'engines' | 'editor' } | { lines: NoticeLine[]; at: 'summary'; pair: EnginePair };
 
 interface RackSettings extends Omit<PairSetup, 'overrides'> {
   targetName: string;

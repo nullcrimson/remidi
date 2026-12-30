@@ -268,6 +268,7 @@ library-list = { $side } engines
 library-favourites = Favourites
 library-all = All engines
 library-none = no matches
+files-added = Added { $names }.
 files-skipped = Skipped { $names } — only .mid files and exported presets (.json) can be added
 files-failed-reason =
     { $reason ->

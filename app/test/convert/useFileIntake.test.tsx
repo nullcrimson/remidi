@@ -12,7 +12,7 @@ const PRESET = {
   text: JSON.stringify({ name: 'My kit', src: 'ggd_invasion', tgt: 'ezdrummer' }),
 };
 
-function intake(load: LoadMidiremap) {
+function intake(load: LoadMidiremap, listShown = true) {
   const add = vi.fn(<P extends { presets: PresetContent[] }>(plan: (now: SavedMapping[]) => P) => plan([]));
   const notify = vi.fn<(lines: NoticeLine[]) => void>();
   const { result } = renderHook(() =>
@@ -24,6 +24,7 @@ function intake(load: LoadMidiremap) {
       saved: { add: add as SavedMappings['add'] },
       notify,
       focus: vi.fn(),
+      listShown,
       via: 'picker',
     }),
   );
@@ -62,6 +63,22 @@ describe('useFileIntake', () => {
     expect(notify.mock.calls[0][0]).toHaveLength(2);
   });
 
+  it('says what a drop brought, taken or not, where the file list is not on screen', () => {
+    const { onFiles, notify } = intake(moduleLoader(), false);
+    onFiles([{ name: 'a.mid', bytes: new Uint8Array([1]) }], ['song.gp5'], [], { mid: ['broken.mid'], presets: [] });
+    expect(notify.mock.calls).toEqual([[[
+      { message: { id: 'files-added', args: { names: 'a.mid' } } },
+      { message: { id: 'files-unreadable', args: { names: 'broken.mid', count: 1 } } },
+      { message: { id: 'files-skipped', args: { names: 'song.gp5' } } },
+    ]]]);
+  });
+
+  it('leaves files and skipped names to the file list where it is on screen', () => {
+    const { onFiles, notify } = intake(moduleLoader());
+    onFiles([{ name: 'a.mid', bytes: new Uint8Array([1]) }], ['song.gp5']);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it('takes the good files of a mixed drop although the statistics script throws', () => {
     window.umami = {
       track: () => {
@@ -70,7 +87,7 @@ describe('useFileIntake', () => {
     };
     const storeFiles = vi.fn();
     const saved = { add: vi.fn() as SavedMappings['add'] };
-    const setup = { load: moduleLoader(), storeFiles, src: null, tgt: null, saved, notify: vi.fn(), focus: vi.fn(), via: 'drop' } as const;
+    const setup = { load: moduleLoader(), storeFiles, src: null, tgt: null, saved, notify: vi.fn(), focus: vi.fn(), listShown: true, via: 'drop' } as const;
     const { result } = renderHook(() => useFileIntake(setup));
     const file = { name: 'a.mid', bytes: new Uint8Array([1]) };
     result.current([file], ['song.gp5']);

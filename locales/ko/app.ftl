@@ -241,6 +241,7 @@ library-list = { $side } 음원 목록
 library-favourites = 즐겨찾기
 library-all = 전체 음원
 library-none = 검색 결과 없음
+files-added = 추가한 파일: { $names }.
 files-skipped = { $names } 건너뜀 — .mid 파일과 내보낸 프리셋(.json)만 추가할 수 있습니다
 files-failed-reason =
     { $reason ->

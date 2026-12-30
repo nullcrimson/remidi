@@ -242,6 +242,7 @@ library-list = { $side }のドラム音源一覧
 library-favourites = お気に入り
 library-all = すべてのドラム音源
 library-none = 該当なし
+files-added = { $names }を追加しました。
 files-skipped = { $names }はスキップしました。追加できるのは.midファイルと、エクスポートしたプリセット（.json）だけです
 files-failed-reason =
     { $reason ->

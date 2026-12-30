@@ -26,6 +26,7 @@ interface EditViewProps {
   oct: OctaveBase;
   savePreset: ReactElement;
   presetsUnsaved: boolean;
+  notice: ReactElement | false;
   assigning: Assigning | null;
   initialShow: EditFilter;
   onClose: (how: Exclude<CloseHow, 'history'>) => void;
@@ -39,6 +40,7 @@ export function EditView({
   oct,
   savePreset,
   presetsUnsaved,
+  notice,
   assigning,
   initialShow,
   onClose,
@@ -168,6 +170,7 @@ export function EditView({
         }}
         savePreset={savePreset}
         presetsUnsaved={presetsUnsaved}
+        notice={notice}
         onDone={() => onClose('done')}
       />
     </div>

@@ -27,6 +27,8 @@ export interface IntakeSetup {
   saved: Pick<SavedMappings, 'add'>;
   notify: (lines: NoticeLine[]) => void;
   focus: (target: FocusTarget) => void;
+  /** Whether the file list is on screen; where it is not, the notice also says what was taken and what was not. */
+  listShown: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export function useFileIntake({
   saved,
   notify,
   focus,
+  listShown,
   via,
 }: IntakeSetup & { via: 'picker' | 'drop' | 'sample' }): OnFiles {
   const { add } = saved;
@@ -51,7 +54,10 @@ export function useFileIntake({
     (files, skipped, presets = [], unreadable = { mid: [], presets: [] }) => {
       const names = [...unreadable.mid, ...unreadable.presets];
       countRefused(skipped, names.length);
-      const unread: NoticeLine[] = names.length > 0 ? [{ message: unreadableNotice(names, locale) }] : [];
+      const told: NoticeLine[] = [];
+      if (!listShown && files.length > 0) told.push({ message: { id: 'files-added', args: { names: listed(locale, files.map((f) => f.name)) } } });
+      if (names.length > 0) told.push({ message: unreadableNotice(names, locale) });
+      if (!listShown && skipped.length > 0) told.push({ message: { id: 'files-skipped', args: { names: listed(locale, skipped) } } });
       if (presets.length > 0) {
         void load()
           .then(
@@ -65,10 +71,10 @@ export function useFileIntake({
           )
           .then(({ lines, skipped, failed }) => {
             track('preset-imported', { files: presets.length, skipped, failed });
-            notify([...unread, ...lines]);
+            notify([...told, ...lines]);
           });
-      } else if (unread.length > 0) {
-        notify(unread);
+      } else if (told.length > 0) {
+        notify(told);
       }
       if (files.length === 0 && skipped.length === 0) return;
       storeFiles(files, skipped);
@@ -76,6 +82,6 @@ export function useFileIntake({
       track('midi-added', { files: files.length, via, unreadable: unreadable.mid.length });
       focus(src === null ? 'from' : tgt === null ? 'to' : 'convert');
     },
-    [load, storeFiles, src, tgt, add, notify, focus, via, locale],
+    [load, storeFiles, src, tgt, add, notify, focus, listShown, via, locale],
   );
 }
