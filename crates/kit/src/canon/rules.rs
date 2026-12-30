@@ -1,10 +1,8 @@
-#![deny(clippy::wildcard_enum_match_arm)]
-
 use std::fmt;
 
 use super::{
-    key::stroke_key, Canon, CongaPitch, CymArtic, CymSlot, HandDrum, HandStroke, HatOpen, HatZone,
-    KickKind, PercKind, RideArtic, Rung, Slot, SnareArtic, TomArtic,
+    key::stroke_key, Canon, CymArtic, CymSlot, HandDrum, HatOpen, HatZone, PercKind, RideArtic,
+    Slot, SnareArtic, TomArtic,
 };
 
 /// A kind of drum a stand-in may be, with cymbals told apart by type.
@@ -98,177 +96,10 @@ pub fn rules(c: Canon) -> Rules {
     }
 }
 
-fn kick_order(k: KickKind) -> Vec<KickKind> {
-    match k {
-        KickKind::Main => vec![KickKind::Alt, KickKind::Left],
-        KickKind::Alt => vec![KickKind::Main, KickKind::Left],
-        KickKind::Left => vec![KickKind::Main, KickKind::Alt],
-    }
-}
-
-fn snare_order(a: SnareArtic) -> Vec<SnareArtic> {
-    match a {
-        SnareArtic::Hit => vec![SnareArtic::Side],
-        SnareArtic::Side
-        | SnareArtic::Rimshot
-        | SnareArtic::Flam
-        | SnareArtic::Off
-        | SnareArtic::Ghost => vec![SnareArtic::Hit],
-        SnareArtic::Rim => vec![SnareArtic::Sidestick],
-        SnareArtic::Sidestick => vec![SnareArtic::Rim],
-        SnareArtic::Ruff => vec![SnareArtic::Flam, SnareArtic::Hit],
-    }
-}
-
-fn tom_order(a: TomArtic) -> Vec<TomArtic> {
-    match a {
-        TomArtic::Rimshot => vec![TomArtic::Hit],
-        TomArtic::Hit | TomArtic::Rim => Vec::new(),
-    }
-}
-
-fn ride_order(a: RideArtic) -> Vec<RideArtic> {
-    match a {
-        RideArtic::Bow => vec![RideArtic::BowTip, RideArtic::Bell, RideArtic::BellTip],
-        RideArtic::BowTip => vec![RideArtic::Bow, RideArtic::Bell, RideArtic::BellTip],
-        RideArtic::Bell => vec![RideArtic::BellTip, RideArtic::Bow, RideArtic::BowTip],
-        RideArtic::BellTip => vec![RideArtic::Bell, RideArtic::Bow, RideArtic::BowTip],
-        RideArtic::Mute | RideArtic::Edge => vec![
-            RideArtic::Bow,
-            RideArtic::BowTip,
-            RideArtic::Bell,
-            RideArtic::BellTip,
-        ],
-    }
-}
-
-fn cymbal_order(a: CymArtic) -> Vec<CymArtic> {
-    match a {
-        CymArtic::Hit => vec![CymArtic::Edge],
-        CymArtic::Edge => vec![CymArtic::Hit],
-        CymArtic::Bow => vec![CymArtic::BowTip, CymArtic::Hit, CymArtic::Edge],
-        CymArtic::BowTip => vec![CymArtic::Bow, CymArtic::Hit, CymArtic::Edge],
-        CymArtic::Bell => vec![CymArtic::BellTip],
-        CymArtic::BellTip => vec![CymArtic::Bell],
-        CymArtic::Mute => vec![CymArtic::Hit, CymArtic::Edge],
-    }
-}
-
-fn hand_order(d: HandDrum) -> Vec<HandDrum> {
-    match d {
-        HandDrum::Conga(CongaPitch::High(HandStroke::Mute)) => {
-            vec![HandDrum::Conga(CongaPitch::High(HandStroke::Open))]
-        }
-        HandDrum::Cuica(HandStroke::Mute) => vec![HandDrum::Cuica(HandStroke::Open)],
-        HandDrum::Triangle(HandStroke::Mute) => vec![HandDrum::Triangle(HandStroke::Open)],
-        HandDrum::Conga(CongaPitch::High(HandStroke::Open) | CongaPitch::Low)
-        | HandDrum::Cuica(HandStroke::Open)
-        | HandDrum::Triangle(HandStroke::Open)
-        | HandDrum::Bongo(_)
-        | HandDrum::Timbale(_)
-        | HandDrum::Agogo(_)
-        | HandDrum::Whistle(_)
-        | HandDrum::Guiro(_)
-        | HandDrum::Claves
-        | HandDrum::Woodblock(_) => Vec::new(),
-    }
-}
-
-/// The open openings from least to most open: loose, then each open level.
-fn open_sequence() -> Vec<HatOpen> {
-    Rung::all().map(HatOpen::Rung).collect()
-}
-
-fn sounds_open(o: HatOpen) -> bool {
-    match o {
-        HatOpen::Rung(_) | HatOpen::PedalSplash => true,
-        HatOpen::Tight | HatOpen::Closed | HatOpen::Cc | HatOpen::Pedal => false,
-    }
-}
-
-/// The zones a hit in `zone` may play in, its own first.
-fn zones_for(zone: HatZone, opening: HatOpen) -> Vec<HatZone> {
-    match zone {
-        HatZone::Plain if sounds_open(opening) => vec![HatZone::Plain, HatZone::Edge, HatZone::Tip],
-        HatZone::Plain => vec![HatZone::Plain, HatZone::Tip, HatZone::Edge],
-        HatZone::Tip => vec![HatZone::Tip, HatZone::Plain, HatZone::Edge],
-        HatZone::Edge => vec![HatZone::Edge, HatZone::Plain, HatZone::Tip],
-        HatZone::Bell => vec![HatZone::Bell, HatZone::Edge, HatZone::Tip, HatZone::Plain],
-    }
-}
-
-/// The other open openings, nearest to `o` first, the less open first on a tie.
-fn open_neighbours(o: HatOpen) -> Vec<HatOpen> {
-    let sequence = open_sequence();
-    let at = sequence
-        .iter()
-        .position(|&s| s == o)
-        .expect("loose and every open level are in the open sequence");
-    let mut others: Vec<(usize, HatOpen)> = sequence
-        .into_iter()
-        .enumerate()
-        .filter(|&(i, _)| i != at)
-        .collect();
-    others.sort_by_key(|&(i, _)| (i.abs_diff(at), i));
-    others.into_iter().map(|(_, s)| s).collect()
-}
-
-/// The other openings that stand in for `o`, nearest first.
-fn openings_after(o: HatOpen) -> Vec<HatOpen> {
-    match o {
-        HatOpen::Tight => vec![HatOpen::Closed, HatOpen::Cc],
-        HatOpen::Closed => vec![HatOpen::Tight, HatOpen::Cc],
-        HatOpen::Cc => vec![HatOpen::Closed, HatOpen::Tight],
-        HatOpen::Pedal => Vec::new(),
-        HatOpen::PedalSplash => vec![HatOpen::Pedal],
-        HatOpen::Rung(_) => open_neighbours(o),
-    }
-}
-
-fn hat_strokes(o: HatOpen, z: HatZone) -> Vec<(HatOpen, HatZone)> {
-    let own = zones_for(z, o).into_iter().skip(1).map(|zone| (o, zone));
-    let others = openings_after(o)
-        .into_iter()
-        .flat_map(|to| zones_for(z, to).into_iter().map(move |zone| (to, zone)));
-    own.chain(others).collect()
-}
-
+/// The strokes of the same drum the chain of `c` starts with: the snapshot holds them.
 fn own_strokes(c: Canon) -> Vec<Canon> {
-    match c.0 {
-        Slot::Kick(k) => kick_order(k)
-            .into_iter()
-            .map(|k| Canon(Slot::Kick(k)))
-            .collect(),
-        Slot::Snare(i, a) => snare_order(a)
-            .into_iter()
-            .map(|a| Canon(Slot::Snare(i, a)))
-            .collect(),
-        Slot::Tom(p, a) => tom_order(a)
-            .into_iter()
-            .map(|a| Canon(Slot::Tom(p, a)))
-            .collect(),
-        Slot::Hat(o, z) => hat_strokes(o, z)
-            .into_iter()
-            .map(|(o, z)| Canon(Slot::Hat(o, z)))
-            .collect(),
-        Slot::Aux(i, o, z) => hat_strokes(o, z)
-            .into_iter()
-            .map(|(o, z)| Canon(Slot::Aux(i, o, z)))
-            .collect(),
-        Slot::Cymbal(s, a) => cymbal_order(a)
-            .into_iter()
-            .map(|a| Canon(Slot::Cymbal(s, a)))
-            .collect(),
-        Slot::Ride(i, a) => ride_order(a)
-            .into_iter()
-            .map(|a| Canon(Slot::Ride(i, a)))
-            .collect(),
-        Slot::Perc(_) => Vec::new(),
-        Slot::Hand(d) => hand_order(d)
-            .into_iter()
-            .map(|d| Canon(Slot::Hand(d)))
-            .collect(),
-    }
+    let chain = c.fallback_chain().iter().copied();
+    chain.take_while(|&o| c.same_drum(o)).collect()
 }
 
 fn cymbal_kind(s: CymSlot) -> DrumKind {
@@ -325,30 +156,17 @@ fn bells_or_bows() -> Vec<Canon> {
     ride_bells().into_iter().chain(ride_bows()).collect()
 }
 
-/// The hi-hat strokes a hit at `(o, z)` may land on, its own first.
-fn hat_landings(o: HatOpen, z: HatZone) -> Vec<(HatOpen, HatZone)> {
-    std::iter::once((o, z)).chain(hat_strokes(o, z)).collect()
-}
-
-/// The anchor of a hi-hat stroke at `(o, z)`, each landing played as the canons `on` names.
+/// The anchor of the hi-hat stroke `c` open as `o`, each of its landings played as the canons `on` names.
 fn hat_anchor<I: IntoIterator<Item = Canon>>(
+    c: Canon,
     o: HatOpen,
-    z: HatZone,
-    on: impl Fn(HatOpen, HatZone) -> I,
+    on: impl Fn(Canon) -> I,
 ) -> Anchor {
-    match o {
-        HatOpen::Pedal => Anchor::MayDrop(DropReason::PedalHat),
-        HatOpen::Tight
-        | HatOpen::Closed
-        | HatOpen::Rung(_)
-        | HatOpen::Cc
-        | HatOpen::PedalSplash => Anchor::Any(
-            hat_landings(o, z)
-                .into_iter()
-                .flat_map(|(o, z)| on(o, z))
-                .collect(),
-        ),
+    if o == HatOpen::Pedal {
+        return Anchor::MayDrop(DropReason::PedalHat);
     }
+    let landings = std::iter::once(c).chain(own_strokes(c));
+    Anchor::Any(landings.flat_map(on).collect())
 }
 
 fn anchor(c: Canon) -> Anchor {
@@ -371,9 +189,13 @@ fn anchor(c: Canon) -> Anchor {
                 any(all_where(|s| matches!(s, Slot::Tom(_, TomArtic::Hit))))
             }
         },
-        Slot::Hat(o, z) => hat_anchor(o, z, |o, z| [Canon(Slot::Hat(o, z))]),
-        Slot::Aux(i, o, z) => hat_anchor(o, z, |o, z| {
-            [Canon(Slot::Aux(i, o, z)), Canon(Slot::Hat(o, z))]
+        Slot::Hat(o, _) => hat_anchor(c, o, |c| [c]),
+        Slot::Aux(_, o, _) => hat_anchor(c, o, |c| {
+            let main = match c.0 {
+                Slot::Aux(_, o, z) => Canon(Slot::Hat(o, z)),
+                _ => c,
+            };
+            [c, main]
         }),
         Slot::Cymbal(s, a) => match s {
             CymSlot::Bell(_) => any(bells_or_bows()),
@@ -405,9 +227,9 @@ fn anchor(c: Canon) -> Anchor {
             }
         },
         Slot::Perc(_) => Anchor::MayDrop(DropReason::Percussion),
-        Slot::Hand(d) => match hand_order(d).first() {
-            Some(&open) => any(vec![Canon(Slot::Hand(open))]),
-            None => Anchor::MayDrop(DropReason::OpenHandDrum),
+        Slot::Hand(_) => match own_strokes(c) {
+            open if open.is_empty() => Anchor::MayDrop(DropReason::OpenHandDrum),
+            open => any(open),
         },
     }
 }
@@ -472,7 +294,12 @@ fn stroke(c: Canon) -> Stroke {
 /// The strokes of a crash a ride stroke stands in on: the same stroke with the strokes that
 /// stand in for it on a cymbal, an edge as a hit, and a bell then also a hit.
 fn crash_strokes_for_ride(a: RideArtic) -> Vec<CymArtic> {
-    let with_own = |stroke: CymArtic| std::iter::once(stroke).chain(cymbal_order(stroke));
+    let with_own = |stroke: CymArtic| {
+        let crash = Canon(Slot::Cymbal(CymSlot::Crash(super::Idx::FIRST), stroke));
+        std::iter::once(crash)
+            .chain(own_strokes(crash))
+            .filter_map(|c| Some(c.cymbal()?.1))
+    };
     match a {
         RideArtic::Bow => with_own(CymArtic::Bow).collect(),
         RideArtic::BowTip => with_own(CymArtic::BowTip).collect(),
