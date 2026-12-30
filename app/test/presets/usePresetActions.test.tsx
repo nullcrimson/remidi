@@ -5,7 +5,7 @@ import type { SavedMappings } from '../../src/presets/useSavedMappings';
 import type { SavedMapping } from '../../src/presets/mappings';
 import { ENGLISH } from '../../src/locale/i18n';
 import type { NoticeLine } from '../../src/ui/notice';
-import { enginePair, presetName, typed } from '../typed';
+import { canon, enginePair, presetName, typed } from '../typed';
 
 const { t } = ENGLISH;
 
@@ -34,6 +34,7 @@ function arrange(skipped = 0, mappings = [kit]) {
   const setup = typed<PresetSetup>({
     edits: { 'china.1.hit': 52 },
     srcEdits: { 60: null },
+    vocabulary: new Map(['kick.main', 'china.1.hit', 'snare1.hit'].map((key) => [key, canon(key)])),
     loadMapping: vi.fn(() => skipped),
     setPreset: vi.fn(),
     openEditor: vi.fn(),
@@ -60,6 +61,17 @@ describe('usePresetActions', () => {
     const { actions, setup } = arrange();
     actions.save(enginePair('ggd_invasion', 'ezdrummer'), presetName('Mine'));
     expect(setup.setPreset).toHaveBeenCalledWith('new-id');
+  });
+
+  it('keeps the edits of drums it does not know through an update, unless their note is edited anew', () => {
+    const newer = typed<SavedMapping>({ ...kit, edits: { 'kick.main': 35, 'future.hit': 70 }, srcEdits: { 25: 'future.hit', 60: 'future.hit' } });
+    const { actions, saved } = arrange(1, [newer]);
+    actions.update(newer, newer.name);
+    expect(saved.update).toHaveBeenCalledWith(newer, {
+      name: 'My kit',
+      edits: { 'china.1.hit': 52, 'future.hit': 70 },
+      srcEdits: { 25: 'future.hit', 60: null },
+    });
   });
 
   it('updates a preset with the current edits under its new name', () => {

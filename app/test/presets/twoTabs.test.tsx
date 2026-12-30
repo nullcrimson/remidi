@@ -5,7 +5,7 @@ import { serializeMappings, parseMappings, type SavedMapping } from '../../src/p
 import { usePresetActions } from '../../src/presets/usePresetActions';
 import { useSavedMappings } from '../../src/presets/useSavedMappings';
 import type { Edits } from '../../src/setup/overrides';
-import { enginePair, presetName, typed } from '../typed';
+import { canon, enginePair, presetName, typed } from '../typed';
 
 const KEY = 'midiremap:mappings';
 const PAIR = enginePair('ggd_invasion', 'ezdrummer');
@@ -25,6 +25,7 @@ function tab() {
     const setup = {
       edits,
       srcEdits: {},
+      vocabulary: new Map([['kick.main', canon('kick.main')]]),
       setPreset,
       loadMapping: (m: SavedMapping) => {
         setEdits(typed<Edits>(m.edits));

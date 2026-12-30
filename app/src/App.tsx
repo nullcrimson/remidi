@@ -61,7 +61,7 @@ export default function App({ runtime }: { runtime: Runtime }) {
   const saved = useSavedMappings();
   const [reportOpen, setReportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const presets = usePresetActions({ ...remapper, edits: editor.edits, srcEdits: editor.srcEdits, openEditor: () => openEditor('preset') }, saved, notify);
+  const presets = usePresetActions({ ...remapper, edits: editor.edits, srcEdits: editor.srcEdits, vocabulary: editor.vocabulary, openEditor: () => openEditor('preset') }, saved, notify);
   const openPreset = presets.open(remapper.presetId);
   const edited = useEditedSummary(editor, remapper.oct, openPreset);
   const { request } = focus;

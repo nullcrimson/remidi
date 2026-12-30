@@ -39,28 +39,49 @@ export function knownEdits(stored: StoredEdits, vocabulary: Vocabulary): KnownEd
   return { edits, srcEdits, skipped } as KnownEdits;
 }
 
-export function parseEdits(value: unknown): StoredEdits['edits'] | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  const out: StoredEdits['edits'] = {};
-  for (const [drum, raw] of Object.entries(value)) {
-    const note = parseNote(raw);
-    if (note === null) return null;
-    out[drum] = note;
-  }
-  return out;
+/** The stored edits `knownEdits` leaves out. */
+export function unknownEdits(stored: StoredEdits, vocabulary: Vocabulary): StoredEdits {
+  return {
+    edits: Object.fromEntries(Object.entries(stored.edits).filter(([key]) => !vocabulary.has(key))),
+    srcEdits: Object.fromEntries(byNote(stored.srcEdits).filter(([, key]) => key !== null && !vocabulary.has(key))),
+  };
 }
 
-export function parseSrcEdits(value: unknown): StoredEdits['srcEdits'] | null {
-  if (value === undefined) return {};
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
-  const out: StoredEdits['srcEdits'] = {};
-  for (const [key, drum] of Object.entries(value)) {
-    const note = parseNote(Number(key));
-    if (note === null || (typeof drum !== 'string' && drum !== null)) return null;
-    out[note] = drum;
-  }
-  return out;
+/** What could be read of a stored record, and whether that is the whole of it. */
+export interface Read<T> {
+  read: T;
+  whole: boolean;
 }
+
+function readRecord<V>(value: unknown, entry: (key: string, value: unknown) => [PropertyKey, V] | null): Read<Record<PropertyKey, V>> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return { read: {}, whole: false };
+  const entries = Object.entries(value).map(([key, raw]) => entry(key, raw));
+  const read = entries.filter((e) => e !== null);
+  return { read: Object.fromEntries(read) as Record<PropertyKey, V>, whole: read.length === entries.length };
+}
+
+/** Reads stored target edits, those it cannot read left out. */
+export function readEdits(value: unknown): Read<StoredEdits['edits']> {
+  return readRecord(value, (drum, raw) => {
+    const note = parseNote(raw);
+    return note === null ? null : [drum, note];
+  });
+}
+
+/** Reads stored source edits, those it cannot read left out; the first releases stored none. */
+export function readSrcEdits(value: unknown): Read<StoredEdits['srcEdits']> {
+  if (value === undefined) return { read: {}, whole: true };
+  return readRecord(value, (key, drum) => {
+    const note = parseNote(Number(key));
+    return note === null || (typeof drum !== 'string' && drum !== null) ? null : [note, drum];
+  });
+}
+
+const wholeOnly = <T>({ read, whole }: Read<T>): T | null => (whole ? read : null);
+
+export const parseEdits = (value: unknown) => wholeOnly(readEdits(value));
+
+export const parseSrcEdits = (value: unknown) => wholeOnly(readSrcEdits(value));
 
 function sameRecord(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
   const keys = Object.keys(a);

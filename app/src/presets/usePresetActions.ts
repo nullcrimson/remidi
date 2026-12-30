@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { EnginePair } from '../engine/enginePair';
 import { uniqueName, type SavedMapping } from './mappings';
+import type { Vocabulary } from '../engine/canon';
 import type { Overrides, PresetName } from '../engine/midiremap';
-import { editCount } from '../setup/overrides';
+import { editCount, unknownEdits } from '../setup/overrides';
 import type { NoticeLine } from '../ui/notice';
 import { skippedNotice } from './presetImport';
 import { sameMapping } from './mergeMappings';
@@ -11,6 +12,7 @@ import { track } from '../stats/stats';
 
 /** What the preset actions read from and change on the screen. */
 export interface PresetSetup extends Overrides {
+  vocabulary: Vocabulary;
   loadMapping: (m: SavedMapping) => number;
   setPreset: (id: string | null) => void;
   openEditor: () => void;
@@ -19,14 +21,15 @@ export interface PresetSetup extends Overrides {
 /**
  * Presets as the screen uses them: save and update from the open pair and its edits,
  * duplicate, load (saying which edits were skipped) and open for editing. An update starts from
- * the version of the preset this page opened, not from what another tab made of it since.
+ * the version of the preset this page opened, not from what another tab made of it since, and keeps
+ * the edits of that version whose drums only another version of the app knows.
  */
 export function usePresetActions(
   setup: PresetSetup,
   saved: SavedMappings,
   notify: (lines: NoticeLine[] | null) => void,
 ) {
-  const { edits, srcEdits, loadMapping, setPreset, openEditor } = setup;
+  const { edits, srcEdits, vocabulary, loadMapping, setPreset, openEditor } = setup;
   const [opened, setOpened] = useState<ReadonlyMap<string, SavedMapping>>(
     () => new Map(saved.mappings.map((m) => [m.id, m])),
   );
@@ -59,7 +62,13 @@ export function usePresetActions(
       setPreset(changed.preset.id);
     },
     update: (m: SavedMapping, name: PresetName) => {
-      const { preset, kept } = saved.update(versionOf(m), { name, edits, srcEdits });
+      const version = versionOf(m);
+      const unknown = unknownEdits(version, vocabulary);
+      const { preset, kept } = saved.update(version, {
+        name,
+        edits: { ...unknown.edits, ...edits },
+        srcEdits: { ...unknown.srcEdits, ...srcEdits },
+      });
       reportSaved('update', kept);
       nowOpen(preset);
       setPreset(preset.id);
