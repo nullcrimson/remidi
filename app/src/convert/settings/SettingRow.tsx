@@ -24,7 +24,10 @@ export function SettingRow({
   const tipId = useId();
   return (
     <div className="flex flex-col gap-1.25">
-      <div className="flex min-h-7 items-center gap-2 text-label text-t4">
+      <div className="
+        flex min-h-7 flex-wrap items-center gap-2 text-label text-t4
+      "
+      >
         <Tooltip content={<TooltipBody title={tipTitle}>{tip}</TooltipBody>}>
           <span
             id={labelId}

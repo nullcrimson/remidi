@@ -95,6 +95,19 @@ for (const code of LOCALES) {
         await fits(page, 'rack saved');
       });
 
+      test('the settings fit', async ({ page }) => {
+        await page.goto(`/${prefix(code)}/?from=ggd_invasion&to=ezdrummer`);
+        await page.getByTestId('settings-fold').locator('summary').click();
+        await expect(page.getByRole('radiogroup').first()).toBeVisible();
+        expect(await clipped(page)).toEqual([]);
+        await fits(page, 'settings');
+        const card = (await page.getByTestId('settings-fold').boundingBox())!;
+        for (const option of await page.getByRole('radiogroup').locator('label').all()) {
+          const box = (await option.boundingBox())!;
+          expect(box.x + box.width, await option.innerText()).toBeLessThanOrEqual(card.x + card.width);
+        }
+      });
+
       test('the offer to convert another part fits, its file name one long word', async ({ page }) => {
         const m = messages(code);
         await page.goto(`/${prefix(code)}/?from=ggd_invasion&to=ezdrummer`);
