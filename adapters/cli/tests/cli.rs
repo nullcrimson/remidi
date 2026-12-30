@@ -350,8 +350,13 @@ fn replaces_an_existing_file_only_when_forced_and_the_input_never() {
     assert_eq!(hit_keys(&std::fs::read(&other).unwrap()), [36]);
 
     let same = dir.path().join(".").join("song.mid");
-    for extra in [&[][..], &["--force"]] {
-        let (done, said) = convert(&same, extra);
+    let linked = dir.path().join("linked.mid");
+    std::fs::hard_link(&song, &linked).unwrap();
+    for (output, extra) in [&same, &linked]
+        .into_iter()
+        .flat_map(|output| [(output, &[][..]), (output, &["--force"])])
+    {
+        let (done, said) = convert(output, extra);
         assert!(!done && said.contains("is the input"), "stderr was: {said}");
         assert_eq!(std::fs::read(&song).unwrap(), one_kick_smf());
     }

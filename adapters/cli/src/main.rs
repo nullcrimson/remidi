@@ -3,7 +3,7 @@
 
 use std::{
     fs::OpenOptions,
-    io::Write,
+    io::{ErrorKind, Write},
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -214,17 +214,17 @@ fn run_convert(a: ConvertArgs) -> Result<ExitCode> {
 /// Writes the converted file. An existing one is replaced only when asked to, and the input
 /// never: a conversion loses drums, so it could not be made again.
 fn write_output(input: &Path, output: &Path, force: bool, bytes: &[u8]) -> Result<()> {
-    if let (Ok(source), Ok(existing)) = (input.canonicalize(), output.canonicalize()) {
-        anyhow::ensure!(
-            source != existing,
-            "{} is the input; name another output",
-            output.display()
-        );
-        anyhow::ensure!(
+    match same_file::is_same_file(input, output) {
+        Ok(true) => anyhow::bail!("{} is the input; name another output", output.display()),
+        Ok(false) => anyhow::ensure!(
             force,
             "{} exists; pass --force to replace it",
             output.display()
-        );
+        ),
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        Err(e) => {
+            return Err(e).with_context(|| format!("cannot look at {}", output.display()));
+        }
     }
     OpenOptions::new()
         .write(true)
