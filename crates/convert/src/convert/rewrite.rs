@@ -153,6 +153,8 @@ struct Voicing<'a> {
     fold: DeltaFold,
     tick: Tick,
     held: BTreeMap<(Channel, Note), BTreeMap<Note, Held>>,
+    /// The source note that struck each key last: what rings there once every hit is released.
+    ringing: BTreeMap<(Channel, Note), Note>,
     merged: u32,
 }
 
@@ -196,6 +198,7 @@ impl<'a> Voicing<'a> {
             } => {
                 let key = key?;
                 let sound = self.struck(channel, source, key, vel);
+                self.ringing.insert((channel, key), source);
                 let hits = self.held.entry((channel, key)).or_default();
                 hits.entry(source).or_default().open.push_back(sound);
                 (sound != Sound::Merged).then(|| event(channel, key, vel, Touch::Hit))
@@ -219,10 +222,14 @@ impl<'a> Voicing<'a> {
             } => {
                 let key = mapped?;
                 let hits = self.held.get(&(channel, key));
-                let sounds = hits
+                let held = hits
                     .and_then(|hits| hits.get(&source))
-                    .is_none_or(|h| !h.open.is_empty());
-                sounds.then(|| event(channel, key, vel, Touch::Choke))
+                    .is_some_and(|held| !held.open.is_empty());
+                let rings = self
+                    .ringing
+                    .get(&(channel, key))
+                    .is_none_or(|&last| last == source);
+                (held || rings).then(|| event(channel, key, vel, Touch::Choke))
             }
         }
     }

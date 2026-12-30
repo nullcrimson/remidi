@@ -385,6 +385,58 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_choke_after_the_release_goes_once_another_cymbal_took_the_key() {
+        let edits = r#"{"edits":{},"srcEdits":{"99":"crash.1.hit"}}"#;
+        let alone = drums(&[(0, on(52)), (10, off(52)), (80, choke(52))]);
+        assert_eq!(
+            events(&convert_edited(&alone, edits).bytes, 0),
+            [
+                (0, DRUMS, on(49)),
+                (10, DRUMS, off(49)),
+                (80, DRUMS, choke(49)),
+            ]
+        );
+        let taken = drums(&[
+            (0, on(52)),
+            (10, off(52)),
+            (50, on(99)),
+            (30, choke(52)),
+            (30, choke(99)),
+            (10, off(99)),
+        ]);
+        assert_eq!(
+            events(&convert_edited(&taken, edits).bytes, 0),
+            [
+                (0, DRUMS, on(49)),
+                (10, DRUMS, off(49)),
+                (50, DRUMS, on(49)),
+                (60, DRUMS, choke(49)),
+                (10, DRUMS, off(49)),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_choke_of_one_of_two_cymbals_struck_together_is_kept_while_its_note_is_held() {
+        let mid = drums(&[
+            (0, on(52)),
+            (0, on(99)),
+            (30, choke(52)),
+            (30, off(52)),
+            (0, off(99)),
+        ]);
+        let out = convert_edited(&mid, r#"{"edits":{},"srcEdits":{"99":"crash.1.hit"}}"#);
+        assert_eq!(
+            events(&out.bytes, 0),
+            [
+                (0, DRUMS, on(49)),
+                (30, DRUMS, choke(49)),
+                (30, DRUMS, off(49)),
+            ]
+        );
+    }
+
+    #[test]
     fn a_release_without_a_hit_moves_with_the_mapping() {
         let b = Catalog::builtin();
         let mapping = Mapping::new(
