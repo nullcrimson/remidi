@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSavedMappings } from '../../src/presets/useSavedMappings';
-import { MAPPINGS_CAP, parseMappings } from '../../src/presets/mappings';
+import { MAPPINGS_CAP, readStore } from '../../src/presets/mappings';
 import type { StoredEdits } from '../../src/setup/overrides';
 import { engineId, presetName, typed } from '../typed';
 import { storedName } from '../../src/browser/storage';
@@ -18,7 +18,7 @@ const base = {
 };
 
 function stored() {
-  return parseMappings(localStorage.getItem(MAPPINGS_KEY));
+  return readStore(localStorage.getItem(MAPPINGS_KEY)).items;
 }
 
 describe('useSavedMappings', () => {
@@ -48,6 +48,23 @@ describe('useSavedMappings', () => {
     expect(quarantine).toHaveLength(1);
     expect(quarantine[0].raw).toEqual({ id: 'x', name: 'broken' });
     expect(typeof quarantine[0].at).toBe('number');
+  });
+
+  it('tells of an entry it cannot read, also after a change has set it aside', () => {
+    localStorage.setItem(MAPPINGS_KEY, JSON.stringify([{ id: 'x', name: 'broken' }]));
+    const { result } = renderHook(() => useSavedMappings());
+    expect(result.current.unreadable).toBe(true);
+    act(() => result.current.save(base));
+    expect(result.current.unreadable).toBe(true);
+    expect(renderHook(() => useSavedMappings()).result.current.unreadable).toBe(false);
+  });
+
+  it('tells of an entry another tab left that it cannot read', () => {
+    const { result } = renderHook(() => useSavedMappings());
+    expect(result.current.unreadable).toBe(false);
+    localStorage.setItem(MAPPINGS_KEY, JSON.stringify([{ id: 'x', name: 'broken' }]));
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: MAPPINGS_KEY, storageArea: localStorage })));
+    expect(result.current.unreadable).toBe(true);
   });
 
   it('keeps a preset the browser could not store in the list', () => {

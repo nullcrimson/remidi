@@ -64,6 +64,7 @@ preset-skipped =
 import-failed = { $file } 파일을 가져오지 못했습니다: { $error }
 import-at-cap = { $file } 파일을 가져오지 못했습니다: 프리셋은 최대 { $cap }개까지입니다
 presets-unsaved = 프리셋을 저장하지 못했습니다: 브라우저 저장 공간이 가득 찼거나 차단되어 있습니다. 새로고침하면 사라집니다.
+presets-unreadable = 저장된 프리셋 중 일부를 읽을 수 없어 목록에 표시되지 않습니다. 삭제되지는 않았습니다.
 import-done = '{ $name }' 프리셋을 가져왔습니다.
 import-done-skipped =
     '{ $name }' 프리셋을 가져왔습니다(편집 { $count ->
@@ -243,6 +244,7 @@ library-all = 전체 음원
 library-none = 검색 결과 없음
 files-added = 추가한 파일: { $names }.
 files-skipped = { $names } 건너뜀 — .mid 파일과 내보낸 프리셋(.json)만 추가할 수 있습니다
+drop-empty = 추가된 항목이 없습니다: 놓은 항목에 파일이 없습니다. DAW에서 클립을 끌어왔다면 먼저 .mid 파일로 내보내세요.
 files-failed-reason =
     { $reason ->
         [unreadable] 읽을 수 없음

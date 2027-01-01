@@ -7,7 +7,6 @@ import { quarantine } from '../browser/quarantine';
 import { onStoredChange, readStoredStrict, writeStored } from '../browser/storage';
 import {
   MAPPINGS_CAP,
-  parseMappings,
   readStore,
   serializeMappings,
   sortByRecent,
@@ -42,6 +41,8 @@ export interface SavedMappings {
   follow: (version: SavedMapping) => SavedMapping;
   /** True while the list holds a change the browser has not stored. */
   unsaved: boolean;
+  /** True once storage held an entry this version cannot read; it stays true when a change sets that entry aside. */
+  unreadable: boolean;
 }
 
 /** The presets as this tab shows them, and as storage held them when this tab last read or wrote it. */
@@ -49,12 +50,14 @@ interface Kept {
   mine: SavedMapping[];
   base: SavedMapping[];
   copies: Merged['copies'];
+  unreadable: boolean;
 }
 
 function first(): Kept {
   const read = readStoredStrict('mappings');
-  const base = read === 'blocked' ? [] : sortByRecent(parseMappings(read.value));
-  return { mine: base, base, copies: new Map() };
+  const { items, invalid } = readStore(read === 'blocked' ? null : read.value);
+  const base = sortByRecent(items);
+  return { mine: base, base, copies: new Map(), unreadable: invalid.length > 0 };
 }
 
 const created = ({ name, src, tgt, edits, srcEdits }: PresetContent): SavedMapping => ({
@@ -101,9 +104,9 @@ export function useSavedMappings(): SavedMappings {
     const read = readStoredStrict('mappings');
     if (read === 'blocked') return null;
     const { items, invalid } = readStore(read.value);
-    const { mine, base, copies } = latest.current;
+    const { mine, base, copies, unreadable } = latest.current;
     const merged = mergeMappings(told || read.value !== null ? base : [], mine, items);
-    show({ mine: merged.mappings, base: items, copies: new Map([...copies, ...merged.copies]) });
+    show({ mine: merged.mappings, base: items, copies: new Map([...copies, ...merged.copies]), unreadable: unreadable || invalid.length > 0 });
     return invalid;
   }, [show]);
 
@@ -112,12 +115,12 @@ export function useSavedMappings(): SavedMappings {
   /** Begins a change: the presets as they are now, and the one way to store what they become. */
   const begin = () => {
     const invalid = refresh(false);
-    const { mine: now, base, copies } = latest.current;
+    const { mine: now, base, copies, unreadable } = latest.current;
     const store = (next: SavedMapping[]): boolean => {
       const mine = sortByRecent(next);
       const stored = invalid !== null && quarantine(invalid) && writeStored('mappings', serializeMappings(mine));
       if (stored && invalid.length > 0) meet('presets-set-aside');
-      show({ mine, base: stored ? mine : base, copies });
+      show({ mine, base: stored ? mine : base, copies, unreadable });
       return stored;
     };
     return { now, store };
@@ -175,5 +178,6 @@ export function useSavedMappings(): SavedMappings {
     remove,
     follow,
     unsaved,
+    unreadable: kept.unreadable,
   };
 }

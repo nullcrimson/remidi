@@ -73,6 +73,12 @@ describe('useFileIntake', () => {
     ]]]);
   });
 
+  it('says that a drop held no file', () => {
+    const { onFiles, notify } = intake(moduleLoader());
+    onFiles([], []);
+    expect(notify.mock.calls).toEqual([[[{ message: { id: 'drop-empty' } }]]]);
+  });
+
   it('leaves files and skipped names to the file list where it is on screen', () => {
     const { onFiles, notify } = intake(moduleLoader());
     onFiles([{ name: 'a.mid', bytes: new Uint8Array([1]) }], ['song.gp5']);

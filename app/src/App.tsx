@@ -15,7 +15,7 @@ import { PlanSummary } from './convert/PlanSummary';
 import { ConvertStepEnd } from './convert/ConvertStepEnd';
 import { ReportModal } from './report/ReportModal';
 import { SavedMappingChips } from './presets/SavedMappingChips';
-import { UnsavedNotice } from './presets/UnsavedNotice';
+import { PresetsNotice } from './presets/PresetsNotice';
 import { ErrorText } from './ui/ErrorText';
 import { StatusNotice } from './ui/StatusNotice';
 import { Step } from './convert/Step';
@@ -141,7 +141,8 @@ export default function App({ runtime }: { runtime: Runtime }) {
 
         {noticePlace === 'engines' && sourceNotice}
         {(notice?.at === 'engines' || notice?.at === 'editor') && <StatusNotice lines={notice.lines} onDismiss={dismissNotice} />}
-        {saved.unsaved && <UnsavedNotice />}
+        {saved.unreadable && <PresetsNotice id="presets-unreadable" />}
+        {saved.unsaved && <PresetsNotice id="presets-unsaved" />}
         <SavedMappingChips
           onFocusFallback={() => request('from')}
           mappings={saved.mappings}

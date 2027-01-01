@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { serializeMappings, parseMappings, type SavedMapping } from '../../src/presets/mappings';
+import { readStore, serializeMappings, type SavedMapping } from '../../src/presets/mappings';
 import { usePresetActions } from '../../src/presets/usePresetActions';
 import { useSavedMappings } from '../../src/presets/useSavedMappings';
 import type { Edits } from '../../src/setup/overrides';
@@ -14,7 +14,7 @@ const kick = (note: number) => typed<Edits>({ 'kick.main': note });
 const kit = typed<SavedMapping>({ id: 'kit', name: presetName('Kit'), src: PAIR.src, tgt: PAIR.tgt, edits: kick(39), srcEdits: {}, updatedAt: 1 });
 
 /** What storage holds: each preset's name and its kick. */
-const stored = () => Object.fromEntries(parseMappings(localStorage.getItem(KEY)).map((m) => [m.name, typed<{ 'kick.main'?: number }>(m.edits)['kick.main']]));
+const stored = () => Object.fromEntries(readStore(localStorage.getItem(KEY)).items.map((m) => [m.name, typed<{ 'kick.main'?: number }>(m.edits)['kick.main']]));
 
 /** One page: the presets and the open setup, wired as the app wires them. */
 function tab() {
@@ -189,7 +189,7 @@ describe('a preset open in two tabs', () => {
       hear();
       return { a, b };
     };
-    const versions = () => parseMappings(localStorage.getItem(KEY)).map((m) => typed<{ 'kick.main'?: number }>(m.edits)['kick.main']).sort();
+    const versions = () => readStore(localStorage.getItem(KEY)).items.map((m) => typed<{ 'kick.main'?: number }>(m.edits)['kick.main']).sort();
 
     it.each([['heard of', hear], ['did not hear of', () => {}]])('keeps what the other tab then made of the copy when the first %s it', (_, between) => {
       const { a, b } = copied();

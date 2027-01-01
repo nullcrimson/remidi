@@ -36,8 +36,12 @@ export function CardDropzone({
       depth.current = 0;
       setOver(false);
       const files = Array.from(e.dataTransfer?.files ?? []);
-      if (files.length === 0) track('files-refused', { kind: 'nothing-dropped', files: 'one' });
-      void takeFiles(files, onFiles);
+      if (files.length > 0) {
+        void takeFiles(files, onFiles);
+        return;
+      }
+      track('files-refused', { kind: 'nothing-dropped', files: 'one' });
+      onFiles([], []);
     };
     window.addEventListener('dragenter', onEnter);
     window.addEventListener('dragover', onOver);

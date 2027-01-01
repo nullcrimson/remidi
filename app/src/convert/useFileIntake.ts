@@ -35,7 +35,7 @@ export interface IntakeSetup {
  * Takes files picked, dropped or made as a sample: MIDI files join the list and focus moves to the next
  * missing step (FROM, TO, then Convert); presets are imported once `load` has yielded the
  * converter module, so one dropped while it loads is not lost; unreadable files and
- * import results are reported through `notify`, in one notice.
+ * import results are reported through `notify`, in one notice, and so is a drop that held no file.
  */
 export function useFileIntake({
   load,
@@ -55,6 +55,7 @@ export function useFileIntake({
       const names = [...unreadable.mid, ...unreadable.presets];
       countRefused(skipped, names.length);
       const told: NoticeLine[] = [];
+      if (files.length + skipped.length + presets.length + names.length === 0) told.push({ message: { id: 'drop-empty' } });
       if (!listShown && files.length > 0) told.push({ message: { id: 'files-added', args: { names: listed(locale, files.map((f) => f.name)) } } });
       if (names.length > 0) told.push({ message: unreadableNotice(names, locale) });
       if (!listShown && skipped.length > 0) told.push({ message: { id: 'files-skipped', args: { names: listed(locale, skipped) } } });

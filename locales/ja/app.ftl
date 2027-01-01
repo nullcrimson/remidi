@@ -64,6 +64,7 @@ preset-skipped =
 import-failed = { $file }をインポートできませんでした：{ $error }
 import-at-cap = { $file }をインポートできませんでした：プリセットは{ $cap }個までです
 presets-unsaved = プリセットを保存できませんでした：ブラウザの保存領域がいっぱいか、ブロックされています。再読み込みすると消えます。
+presets-unreadable = 保存したプリセットの一部を読み込めなかったため、一覧に表示されていません。削除はされていません。
 import-done = 「{ $name }」をインポートしました。
 import-done-skipped =
     「{ $name }」をインポートしました（{ $count ->
@@ -244,6 +245,7 @@ library-all = すべてのドラム音源
 library-none = 該当なし
 files-added = { $names }を追加しました。
 files-skipped = { $names }はスキップしました。追加できるのは.midファイルと、エクスポートしたプリセット（.json）だけです
+drop-empty = ファイルがドロップされなかったため、何も追加されませんでした。DAWのクリップは、先に.midファイルとして書き出してください。
 files-failed-reason =
     { $reason ->
         [unreadable] 読み込めません

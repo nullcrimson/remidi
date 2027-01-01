@@ -27,7 +27,7 @@ interface UnreadableFiles {
 
 /**
  * Receives what was picked or dropped: MIDI files, names skipped for their type, preset
- * files, and the files the browser could not read.
+ * files, and the files the browser could not read. All are empty for a drop that held no file.
  */
 export type OnFiles = (
   files: LoadedFile[],

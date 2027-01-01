@@ -68,6 +68,7 @@ preset-skipped =
 import-failed = No se pudo importar { $file }: { $error }
 import-at-cap = No se pudo importar { $file }: ya no caben más presets (máximo { $cap })
 presets-unsaved = No se pudieron guardar los presets: el almacenamiento del navegador está lleno o bloqueado. Se perderán al recargar.
+presets-unreadable = No se pudieron leer algunos de tus presets guardados, por eso no aparecen en la lista. No se han borrado.
 import-done = Preset “{ $name }” importado.
 import-done-skipped =
     Preset “{ $name }” importado ({ $count ->
@@ -278,6 +279,7 @@ library-all = Todos los plugins
 library-none = sin resultados
 files-added = Agregados: { $names }.
 files-skipped = Omitidos: { $names } — solo se pueden agregar archivos .mid y presets exportados (.json)
+drop-empty = No se agregó nada: no se soltó ningún archivo. Si arrastraste un clip desde tu DAW, expórtalo primero como archivo .mid.
 files-failed-reason =
     { $reason ->
         [unreadable] ilegible

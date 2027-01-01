@@ -30,6 +30,7 @@ function arrange(skipped = 0, mappings = [kit]) {
     follow: (version) => version,
     remove: vi.fn(),
     unsaved: false,
+    unreadable: false,
   };
   const setup = typed<PresetSetup>({
     edits: { 'china.1.hit': 52 },

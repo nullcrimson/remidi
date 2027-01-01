@@ -115,6 +115,13 @@ describe('App presets', () => {
     expect(screen.queryByText(/my-kit\.drumverter\.json/)).not.toBeInTheDocument();
   });
 
+  it('says that a stored preset could not be read', async () => {
+    await start([{ id: 'broken' }]);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "Some of your saved presets couldn't be read, so they're missing from the list. They haven't been deleted.",
+    );
+  });
+
   it('says a duplicated preset will be gone on reload when the browser cannot store it', async () => {
     await start();
     const set = failWrites();

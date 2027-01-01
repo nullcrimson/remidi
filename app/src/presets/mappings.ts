@@ -89,10 +89,6 @@ export function readStore(raw: string | null): Store {
   return { items: [], invalid: [parsed] };
 }
 
-export function parseMappings(raw: string | null): SavedMapping[] {
-  return readStore(raw).items;
-}
-
 export function serializeMappings(mappings: SavedMapping[]): string {
   return JSON.stringify({ version: STORE_VERSION, items: mappings });
 }

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { useT } from '../locale/localeContext';
-import { UnsavedNotice } from '../presets/UnsavedNotice';
+import { PresetsNotice } from '../presets/PresetsNotice';
 import { Button } from '../ui/Button';
 import { TextButton } from '../ui/TextButton';
 
@@ -32,7 +32,7 @@ export function EditFooter({
     >
       {presetsUnsaved && (
         <div className="w-full">
-          <UnsavedNotice />
+          <PresetsNotice id="presets-unsaved" />
         </div>
       )}
       {notice && <div className="w-full">{notice}</div>}

@@ -68,6 +68,7 @@ preset-skipped =
 import-failed = Couldn't import { $file }: { $error }
 import-at-cap = Couldn't import { $file }: preset limit reached ({ $cap })
 presets-unsaved = Couldn't save presets: the browser's storage is full or blocked. They will be gone when you reload.
+presets-unreadable = Some of your saved presets couldn't be read, so they're missing from the list. They haven't been deleted.
 import-done = Imported '{ $name }'.
 import-done-skipped =
     Imported '{ $name }' ({ $count ->
@@ -270,6 +271,7 @@ library-all = All engines
 library-none = no matches
 files-added = Added { $names }.
 files-skipped = Skipped { $names } — only .mid files and exported presets (.json) can be added
+drop-empty = Nothing was added: that drop had no file in it. If you dragged a clip from your DAW, export it as a .mid file first.
 files-failed-reason =
     { $reason ->
         [unreadable] unreadable

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { engineId, presetName, typed } from '../typed';
-import { parseMappings, parsePresetName, readStore, serializeMappings, sortByRecent, uniqueName, type SavedMapping } from '../../src/presets/mappings';
+import { parsePresetName, readStore, serializeMappings, sortByRecent, uniqueName, type SavedMapping } from '../../src/presets/mappings';
 
 const sample = typed<SavedMapping>({
   id: 'a1',
@@ -12,7 +12,7 @@ const sample = typed<SavedMapping>({
   updatedAt: 1000,
 });
 
-describe('parseMappings', () => {
+describe('the presets readStore finds', () => {
   it('keeps a preset that only remembers the engine pair', () => {
     const pairOnly: SavedMapping = {
       id: 'p',
@@ -23,79 +23,79 @@ describe('parseMappings', () => {
       srcEdits: {},
       updatedAt: 1,
     };
-    expect(parseMappings(serializeMappings([pairOnly]))).toEqual([pairOnly]);
+    expect(readStore(serializeMappings([pairOnly])).items).toEqual([pairOnly]);
   });
 
   it('returns empty for null or empty input', () => {
-    expect(parseMappings(null)).toEqual([]);
-    expect(parseMappings('')).toEqual([]);
+    expect(readStore(null).items).toEqual([]);
+    expect(readStore('').items).toEqual([]);
   });
 
   it('returns empty for corrupt JSON', () => {
-    expect(parseMappings('{')).toEqual([]);
+    expect(readStore('{').items).toEqual([]);
   });
 
   it('returns empty for JSON that is not an array', () => {
-    expect(parseMappings('{"id":"x"}')).toEqual([]);
-    expect(parseMappings('42')).toEqual([]);
+    expect(readStore('{"id":"x"}').items).toEqual([]);
+    expect(readStore('42').items).toEqual([]);
   });
 
   it('round-trips a valid mapping', () => {
-    expect(parseMappings(serializeMappings([sample]))).toEqual([sample]);
+    expect(readStore(serializeMappings([sample])).items).toEqual([sample]);
   });
 
   it('drops entries missing required fields', () => {
     const raw = JSON.stringify([sample, { id: 'b', name: 'x', src: 's', tgt: 't' }]);
-    expect(parseMappings(raw)).toEqual([sample]);
+    expect(readStore(raw).items).toEqual([sample]);
   });
 
   it('defaults srcEdits to empty for legacy entries without it', () => {
     const legacy = { ...sample };
     delete (legacy as { srcEdits?: unknown }).srcEdits;
-    const parsed = parseMappings(JSON.stringify([legacy]));
+    const parsed = readStore(JSON.stringify([legacy])).items;
     expect(parsed[0].srcEdits).toEqual({});
   });
 
   it('keeps unassigned source notes (null) through a round trip', () => {
     const withNull = { ...sample, srcEdits: { 38: null, 41: 'tom.floor3.hit' } };
-    expect(parseMappings(serializeMappings([withNull]))[0].srcEdits).toEqual({
+    expect(readStore(serializeMappings([withNull])).items[0].srcEdits).toEqual({
       38: null,
       41: 'tom.floor3.hit',
     });
   });
 
   it('drops entries whose srcEdits keys are not valid notes', () => {
-    expect(parseMappings(JSON.stringify([{ ...sample, srcEdits: { abc: 'kick.main' } }]))).toEqual(
+    expect(readStore(JSON.stringify([{ ...sample, srcEdits: { abc: 'kick.main' } }])).items).toEqual(
       [],
     );
-    expect(parseMappings(JSON.stringify([{ ...sample, srcEdits: { 200: 'kick.main' } }]))).toEqual(
+    expect(readStore(JSON.stringify([{ ...sample, srcEdits: { 200: 'kick.main' } }])).items).toEqual(
       [],
     );
   });
 
   it('drops entries whose edits contain a note above 127', () => {
     const raw = JSON.stringify([{ ...sample, edits: { 'kick.main': 200 } }]);
-    expect(parseMappings(raw)).toEqual([]);
+    expect(readStore(raw).items).toEqual([]);
   });
 
   it('drops entries whose edits contain a negative note', () => {
     const raw = JSON.stringify([{ ...sample, edits: { 'kick.main': -1 } }]);
-    expect(parseMappings(raw)).toEqual([]);
+    expect(readStore(raw).items).toEqual([]);
   });
 
   it('drops entries whose edits contain a note that is not a whole number', () => {
     const raw = JSON.stringify([{ ...sample, edits: { 'kick.main': 1.5 } }]);
-    expect(parseMappings(raw)).toEqual([]);
+    expect(readStore(raw).items).toEqual([]);
   });
 
   it('drops entries whose edits contain a note that is not a number', () => {
     const raw = JSON.stringify([{ ...sample, edits: { 'kick.main': 'x' } }]);
-    expect(parseMappings(raw)).toEqual([]);
+    expect(readStore(raw).items).toEqual([]);
   });
 
   it('drops entries with non-object edits', () => {
-    expect(parseMappings(JSON.stringify([{ ...sample, edits: [] }]))).toEqual([]);
-    expect(parseMappings(JSON.stringify([{ ...sample, edits: null }]))).toEqual([]);
+    expect(readStore(JSON.stringify([{ ...sample, edits: [] }])).items).toEqual([]);
+    expect(readStore(JSON.stringify([{ ...sample, edits: null }])).items).toEqual([]);
   });
 });
 

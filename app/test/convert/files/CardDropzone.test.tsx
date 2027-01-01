@@ -68,6 +68,17 @@ describe('CardDropzone', () => {
     await waitFor(() => expect(onFiles).toHaveBeenCalledWith([], ['note.txt'], [], { mid: [], presets: [] }));
   });
 
+  it('hands over an empty drop, such as a clip dragged from a DAW', () => {
+    const onFiles = vi.fn();
+    render(
+      <CardDropzone onFiles={onFiles}>
+        <div>body</div>
+      </CardDropzone>,
+    );
+    fireEvent.drop(window, { dataTransfer: { files: [] } });
+    expect(onFiles.mock.calls).toEqual([[[], []]]);
+  });
+
   it('hides the overlay after a drop', () => {
     render(
       <CardDropzone onFiles={() => {}}>
