@@ -8,6 +8,7 @@ import { reportLink, type ReportContext } from '../../report/reportLink';
 import type { FailedFile } from '../run/batch';
 import { ErrorText } from '../../ui/ErrorText';
 import type { ReportView } from '../../report/report';
+import { baseName } from '../../setup/files';
 import { lossShares } from '../../report/lossProps';
 import type { Converted } from '../run/useConverter';
 import { zipFiles } from './zip';
@@ -144,7 +145,7 @@ export function DonePanel({
         <div className="flex w-full flex-col items-center gap-1.5">
           {single
             ? (
-                <Button variant="primary" size="lg" href={results[0].url} download={results[0].name} onClick={() => markSaved('single')}>
+                <Button variant="primary" size="lg" href={results[0].url} download={baseName(results[0].name)} onClick={() => markSaved('single')}>
                   {t({ id: 'done-download-one' })}
                 </Button>
               )
@@ -172,7 +173,7 @@ export function DonePanel({
                 <span className="min-w-0 truncate font-mono text-t2">{r.name}</span>
                 <span className="flex shrink-0 items-center gap-3">
                   <span className="text-t4">{fileStatus(reportByName.get(r.name), t)}</span>
-                  <TextButton href={r.url} download={r.name} onClick={() => markSaved('file')}>{t({ id: 'done-file-download' })}</TextButton>
+                  <TextButton href={r.url} download={baseName(r.name)} onClick={() => markSaved('file')}>{t({ id: 'done-file-download' })}</TextButton>
                 </span>
               </li>
             ))}

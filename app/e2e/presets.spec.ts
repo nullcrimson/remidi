@@ -152,6 +152,28 @@ test('a browser that cannot store presets says they will be gone', async ({ page
   await expect(page.getByRole('region', { name: 'Edit actions' }).getByText(unsaved)).toBeVisible();
 });
 
+test('a saved preset that cannot be read is told of, and kept when another is saved', async ({ page }) => {
+  await saveKickPreset(page, NAME);
+  const damaged = { id: 'damaged', name: 'Old kit' };
+  await page.evaluate((entry) => {
+    const store = JSON.parse(localStorage.getItem('midiremap:mappings')!) as { items: unknown[] };
+    store.items.push(entry);
+    localStorage.setItem('midiremap:mappings', JSON.stringify(store));
+  }, damaged);
+  await page.reload();
+  const message = page.getByText("Some of your saved presets couldn't be read, so they're missing from the list. They haven't been deleted.");
+  await expect(message).toBeVisible();
+  await expect(presetChip(page, NAME)).toBeVisible();
+
+  await chipMenu(page, NAME, 'Duplicate');
+  await expect(presetChip(page, `${NAME} copy`)).toBeVisible();
+  await expect(message).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('midiremap:quarantine'))).toContain(JSON.stringify(damaged));
+  await page.reload();
+  await expect(presetChip(page, `${NAME} copy`)).toBeVisible();
+  await expect(message).toHaveCount(0);
+});
+
 test('a preset saved in another tab appears in this one', async ({ page, context, isMobile }) => {
   test.skip(isMobile, 'a rule about the store, not the layout');
   await openPair(page);

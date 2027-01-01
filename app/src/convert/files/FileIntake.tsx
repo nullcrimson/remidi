@@ -1,5 +1,5 @@
 import { useRef, type ReactElement } from 'react';
-import { listed } from '../../locale/list';
+import { listedFiles } from '../../locale/list';
 import { useLocale, useT } from '../../locale/localeContext';
 import type { FailedFile } from '../run/batch';
 import type { LoadedFile } from '../../setup/files';
@@ -173,8 +173,8 @@ export function FileIntake({
   const pick = () => input.current?.click();
   const skippedLine = (skipped.length > 0 || replaced.length > 0) && (
     <div role="status" className="flex w-full flex-col gap-1 text-label text-t4">
-      {replaced.length > 0 && <p>{t({ id: 'files-replaced', args: { count: replaced.length, names: listed(locale, replaced) } })}</p>}
-      {skipped.length > 0 && <p>{t({ id: 'files-skipped', args: { names: listed(locale, skipped) } })}</p>}
+      {replaced.length > 0 && <p>{t({ id: 'files-replaced', args: { count: replaced.length, names: listedFiles(locale, replaced) } })}</p>}
+      {skipped.length > 0 && <p>{t({ id: 'files-skipped', args: { names: listedFiles(locale, skipped) } })}</p>}
     </div>
   );
   const kept = files.length > 0;

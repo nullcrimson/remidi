@@ -6,7 +6,7 @@ import type { OnFiles } from './files/takeFiles';
 import type { LoadMidiremap } from '../engine/midiremap';
 import type { NoticeLine } from '../ui/notice';
 import type { Locale, Message } from '../generated/i18n';
-import { listed } from '../locale/list';
+import { listedFiles } from '../locale/list';
 import { useLocale } from '../locale/localeContext';
 import { importPresets, type ImportResult } from '../presets/presetImport';
 import type { FocusTarget } from './focusTarget';
@@ -15,7 +15,7 @@ import { track } from '../stats/stats';
 
 /** The notice for files the browser could not read, listing them in the words of `locale`. */
 function unreadableNotice(names: string[], locale: Locale): Message {
-  return { id: 'files-unreadable', args: { names: listed(locale, names), count: names.length } };
+  return { id: 'files-unreadable', args: { names: listedFiles(locale, names), count: names.length } };
 }
 
 /** Where files taken in go, and what taking them in reads and reports to. */
@@ -56,9 +56,9 @@ export function useFileIntake({
       countRefused(skipped, names.length);
       const told: NoticeLine[] = [];
       if (files.length + skipped.length + presets.length + names.length === 0) told.push({ message: { id: 'drop-empty' } });
-      if (!listShown && files.length > 0) told.push({ message: { id: 'files-added', args: { names: listed(locale, files.map((f) => f.name)) } } });
+      if (!listShown && files.length > 0) told.push({ message: { id: 'files-added', args: { names: listedFiles(locale, files.map((f) => f.name)) } } });
       if (names.length > 0) told.push({ message: unreadableNotice(names, locale) });
-      if (!listShown && skipped.length > 0) told.push({ message: { id: 'files-skipped', args: { names: listed(locale, skipped) } } });
+      if (!listShown && skipped.length > 0) told.push({ message: { id: 'files-skipped', args: { names: listedFiles(locale, skipped) } } });
       if (presets.length > 0) {
         void load()
           .then(

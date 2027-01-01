@@ -2,6 +2,7 @@
 
 import { useT } from '../../locale/localeContext';
 import { useEffect, useRef, useState } from 'react';
+import { droppedFiles, openFolders } from './droppedFiles';
 import { takeFiles, type OnFiles } from './takeFiles';
 import { track } from '../../stats/stats';
 import type { ElementChildren } from '../../ui/elementChildren';
@@ -35,9 +36,9 @@ export function CardDropzone({
       e.preventDefault();
       depth.current = 0;
       setOver(false);
-      const files = Array.from(e.dataTransfer?.files ?? []);
-      if (files.length > 0) {
-        void takeFiles(files, onFiles);
+      const { files, folders } = droppedFiles(e.dataTransfer);
+      if (files.length + folders.length > 0) {
+        void openFolders(folders).then((found) => takeFiles([...files, ...found.files], onFiles, found));
         return;
       }
       track('files-refused', { kind: 'nothing-dropped', files: 'one' });

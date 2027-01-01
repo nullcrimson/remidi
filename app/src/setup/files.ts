@@ -13,8 +13,12 @@ export function withoutMidExtension(name: string): string {
   return ext === undefined ? name : name.slice(0, -ext.length);
 }
 
+/** The name of the file at `path`, without its folders. */
+export const baseName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+
 export interface LoadedFile {
   bytes: Uint8Array;
+  /** Its file name; its path, as `Grooves/Fills/01.mid`, when it came in a folder. */
   name: string;
   /** The parts picked as the file's drums, when the user picked them. */
   parts?: PickedParts;
