@@ -257,7 +257,7 @@ files-replaced =
     { $count ->
        *[other] 已用刚添加的文件替换 { $names }。
     }
-files-drop = 将一个或多个 .mid 文件拖放到任意位置
+files-drop = 将 .mid 文件或文件夹拖放到任意位置
 files-choose = 选择文件
 files-presets = 导出的预设文件（.json）也可以用同样的方式拖放或选择。
 files-sample = 用示例律动试一试

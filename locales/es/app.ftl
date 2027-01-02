@@ -291,7 +291,7 @@ files-replaced =
         [one] Se reemplazó { $names } por el archivo que acabas de agregar.
        *[other] Se reemplazaron { $names } por los archivos que acabas de agregar.
     }
-files-drop = Suelta uno o varios .mid en cualquier lugar
+files-drop = Suelta archivos .mid o una carpeta en cualquier lugar
 files-choose = Elegir archivos
 files-presets = Los archivos de preset que exportaste (.json) se pueden soltar o elegir de la misma forma.
 files-sample = Probar con un groove de ejemplo

@@ -283,7 +283,7 @@ files-replaced =
         [one] { $names } wurde durch die eben hinzugefügte Datei ersetzt.
        *[other] { $names } wurden durch die eben hinzugefügten Dateien ersetzt.
     }
-files-drop = Eine oder mehrere .mid-Dateien irgendwo ablegen
+files-drop = { "." }mid-Dateien oder einen Ordner irgendwo ablegen
 files-choose = Dateien auswählen
 files-presets = Exportierte Presets (.json) können Sie genauso ablegen oder auswählen.
 files-sample = Mit einem Beispiel-Groove ausprobieren

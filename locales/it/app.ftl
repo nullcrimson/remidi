@@ -295,7 +295,7 @@ files-replaced =
         [one] { $names } è stato sostituito dal file appena aggiunto.
        *[other] { $names } sono stati sostituiti dai file appena aggiunti.
     }
-files-drop = Trascina uno o più .mid ovunque
+files-drop = Trascina file .mid o una cartella ovunque
 files-choose = Scegli file
 files-presets = Anche i preset esportati (.json) si trascinano o si scelgono allo stesso modo.
 files-sample = Prova con un groove di esempio

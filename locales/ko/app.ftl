@@ -255,7 +255,7 @@ files-replaced =
     { $count ->
        *[other] 방금 추가한 파일로 바꿨습니다: { $names }.
     }
-files-drop = { "." }mid 파일(여러 개 가능)을 아무 곳에나 끌어다 놓으세요
+files-drop = { "." }mid 파일이나 폴더를 아무 곳에나 끌어다 놓으세요
 files-choose = 파일 선택
 files-presets = 내보낸 프리셋 파일(.json)도 같은 방법으로 끌어다 놓거나 선택할 수 있습니다.
 files-sample = 샘플 그루브로 사용해 보기

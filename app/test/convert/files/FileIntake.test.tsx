@@ -12,7 +12,7 @@ describe('FileIntake', () => {
     render(
       <FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
     );
-    expect(screen.getByText(/drop one or more .mid files/i)).toBeInTheDocument();
+    expect(screen.getByText(/drop \.mid files or a folder/i)).toBeInTheDocument();
     expect(
       screen.getByText('Preset files you exported (.json) can be dropped or chosen the same way.'),
     ).toBeInTheDocument();
@@ -23,7 +23,7 @@ describe('FileIntake', () => {
     render(
       <FileIntake {...ALL_ADDED} files={[]} failures={[]} onFiles={() => {}} onRemove={() => {}} onClear={() => {}} />,
     );
-    const picker = screen.getByRole('button', { name: /Drop one or more \.mid files anywhere Choose files$/ });
+    const picker = screen.getByRole('button', { name: /Drop \.mid files or a folder anywhere Choose files$/ });
     await userEvent.click(picker);
     expect(click).toHaveBeenCalledOnce();
     click.mockRestore();

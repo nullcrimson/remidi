@@ -283,7 +283,7 @@ files-replaced =
         [one] Replaced { $names } with the file you just added.
        *[other] Replaced { $names } with the files you just added.
     }
-files-drop = Drop one or more .mid files anywhere
+files-drop = Drop .mid files or a folder anywhere
 files-choose = Choose files
 files-presets = Preset files you exported (.json) can be dropped or chosen the same way.
 files-sample = Try it with a sample groove

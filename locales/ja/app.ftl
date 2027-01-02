@@ -256,7 +256,7 @@ files-replaced =
     { $count ->
        *[other] { $names }を、いま追加したファイルに置き換えました。
     }
-files-drop = { "." }midファイル（複数可）をページのどこかにドロップ
+files-drop = { "." }midファイルやフォルダをページのどこかにドロップ
 files-choose = ファイルを選択
 files-presets = エクスポートしたプリセット（.json）も、同じようにドロップまたは選択できます。
 files-sample = サンプルのグルーヴで試す

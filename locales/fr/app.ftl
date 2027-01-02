@@ -295,7 +295,7 @@ files-replaced =
         [one] { $names } a été remplacé par le fichier que vous venez d’ajouter.
        *[other] { $names } ont été remplacés par les fichiers que vous venez d’ajouter.
     }
-files-drop = Déposez un ou plusieurs fichiers .mid n’importe où
+files-drop = Déposez des fichiers .mid ou un dossier n’importe où
 files-choose = Choisir des fichiers
 files-presets = Les presets que vous avez exportés (.json) se déposent ou se choisissent de la même façon.
 files-sample = Essayer avec un groove d’exemple

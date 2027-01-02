@@ -300,7 +300,7 @@ files-replaced =
         [few] Zastąpiono { $names } właśnie dodanymi plikami.
        *[other] Zastąpiono { $names } właśnie dodanymi plikami.
     }
-files-drop = Upuść jeden lub kilka plików .mid w dowolnym miejscu
+files-drop = Upuść pliki .mid lub folder w dowolnym miejscu
 files-choose = Wybierz pliki
 files-presets = Wyeksportowane pliki presetów (.json) można upuścić lub wybrać tak samo.
 files-sample = Wypróbuj na przykładowym rytmie
